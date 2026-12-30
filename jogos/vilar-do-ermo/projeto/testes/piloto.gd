@@ -311,7 +311,7 @@ func _querer_habilidade() -> String:
 ## Apagar com três ou mais a arder (com todos, se são menos); a Vela no começo da luta; o Sopro em quem está à frente, dois ou mais, ou um chefe.
 func _querer_frio_ou_brasa(f: Frade, perto: Array, chefe: bool) -> String:
 	if f.pode_usar("apagar"):
-		var ardem := partida.quem_arde(float(f.regra_de("apagar")["raio_m"]), f).size()
+		var ardem := partida.quem_arde(f.regra_de("apagar"), f).size()
 		if ardem >= mini(3, perto.size()):
 			return "apagar"
 	if f.pode_usar("vela_posta") and partida.comando_de(f).velas.size() < 2 and (perto.size() >= 2 or chefe) and f.distancia(_mais_perto()) < 7.0:

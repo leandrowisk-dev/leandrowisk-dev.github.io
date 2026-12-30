@@ -10,8 +10,10 @@ const RISCO := 10.0
 const LEQUE := 11.0
 const CACO := 12.0
 const FUMO := 13.0
+const RAIO := 14.0
 
 const SOPRO_S := 0.62
+const RAIO_S := 0.26
 const CACOS_S := 0.5
 const RISCO_S := 0.2
 const APAGA_S := 0.95
@@ -29,8 +31,8 @@ var _velas: Array[VelaPosta] = []
 
 
 func _ready() -> void:
-	Eventos.sopro_saiu.connect(func(quem: Node3D, alcance: float, cone: float) -> void:
-		_por("sopro", SOPRO_S, {"onde": quem.global_position, "virado": quem.global_rotation.y, "alcance": alcance, "cone": cone}))
+	Eventos.sopro_saiu.connect(func(quem: Node3D, alcance: float, cone: float, elemento: String) -> void:
+		_por("sopro", SOPRO_S, {"brasa": elemento == "fogo", "onde": quem.global_position, "virado": quem.global_rotation.y, "alcance": alcance, "cone": cone}))
 	Eventos.gelo_partiu.connect(func(onde: Vector3, raio: float) -> void: _por("cacos", CACOS_S, {"onde": onde, "raio": raio, "osso": 0.0}))
 	Eventos.estado_pegou.connect(func(quem: Node3D, e: String) -> void:
 		if e == "sangramento":
@@ -39,7 +41,9 @@ func _ready() -> void:
 		_velas.append(v as VelaPosta)
 		if (v as VelaPosta).nas_costas == null:
 			_por("crava", 0.35, {"onde": (v as VelaPosta).onde()}))
-	Eventos.vela_atirou.connect(func(de: Vector3, em: Vector3) -> void: _por("voo", VOO_S, {"onde": de + Vector3(0, 1.1, 0), "em": em + Vector3(0, 0.9, 0)}))
+	Eventos.corrente_saltou.connect(func(de: Vector3, em: Vector3) -> void: _por("raio", RAIO_S, {"onde": de, "em": em, "fase": float(_vivas.size() * 7 + 1)}))
+	Eventos.vela_acendeu.connect(func(onde: Vector3, raio: float, _e: String) -> void: _por("tomba", TOMBA_S, {"onde": onde, "raio": raio}))
+	Eventos.vela_atirou.connect(func(de: Vector3, em: Vector3, elemento: String) -> void: _por("voo", VOO_S, {"frio": elemento == "frio", "onde": de + Vector3(0, 1.1, 0), "em": em + Vector3(0, 0.9, 0)}))
 	Eventos.vela_tombou.connect(func(v: RefCounted, raio: float) -> void:
 		_velas.erase(v)
 		_por("tomba" if raio > 0.0 else "fumo", TOMBA_S, {"onde": (v as VelaPosta).onde(), "raio": raio}))
@@ -49,7 +53,7 @@ func _ready() -> void:
 		_por("fagulhas", FAGULHAS_S, {"onde": (quem as Frade).ponto("cajado"), "virado": quem.global_rotation.y, "frio": elemento == "frio", "alcance": (quem as Lutador).alcance}))
 	Eventos.tenebrario_soprou.connect(func(quem: Node3D, raio: float, em_frente: bool) -> void:
 		if em_frente:
-			_por("sopro", SOPRO_S, {"onde": quem.global_position, "virado": quem.global_rotation.y, "alcance": raio, "cone": 0.7})
+			_por("sopro", SOPRO_S, {"brasa": false, "onde": quem.global_position, "virado": quem.global_rotation.y, "alcance": raio, "cone": 0.7})
 		else:
 			_por("snuff", SNUFF_S, {"onde": quem.global_position, "raio": raio}))
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: calar())
@@ -88,8 +92,8 @@ func pecas() -> Array[Array]:
 			"crava": chao.append([v["onde"] + Vector3(0, 0.07, 0), Vector2.ONE * 2.6 * f, TrevasAVista.ONDA, 1.0, 1.0 - f])
 			"voo":
 				var em: Vector3 = (v["onde"] as Vector3).lerp(v["em"], f) + Vector3(0, 0.5 * sin(f * PI), 0)
-				altas.append([em - Vector3(0, 0.3, 0), Vector2(0.55, 0.8), ElementosAVista.FOGO, 3.0, 1.0])
-				for i in 3:
+				altas.append([em - Vector3(0, 0.3, 0), Vector2(0.55, 0.8), ElementosAVista.FRIO if v["frio"] else ElementosAVista.FOGO, 3.0, 1.0])
+				for i in 0 if v["frio"] else 3:
 					var atras := maxf(f - 0.12 * (i + 1), 0.0)
 					altas.append([(v["onde"] as Vector3).lerp(v["em"], atras) + Vector3(0, 0.5 * sin(atras * PI), 0), Vector2.ONE * (0.24 - 0.05 * i), TrevasAVista.FAGULHA, 0.0, 0.9 - 0.2 * i, 0.0])
 			"tomba":
@@ -107,6 +111,11 @@ func pecas() -> Array[Array]:
 					var a := i * 2.4
 					var r := float(v["raio"]) * (0.25 + 0.62 * absf(sin(i * 1.7)))
 					altas.append([v["onde"] + Vector3(sin(a) * r, 0, cos(a) * r), Vector2(0.55, 0.65 + 0.2 * sin(float(v["t"]) * 5.0 + i)), TrevasAVista.COLUNA, i * 4.1, calor * 0.9])
+			"raio":
+				var d: Vector3 = v["em"] - v["onde"]
+				var longe := maxf(Vector2(d.x, d.z).length(), 0.4)
+				# treme duas vezes enquanto dura: muda de desenho, e não de sítio
+				altas.append([((v["onde"] as Vector3) + (v["em"] as Vector3)) / 2.0, Vector2(1.3, longe), RAIO, float(v["fase"]) + floorf(f * 3.0) * 1.7, 1.0 - f * f, longe, atan2(d.x, d.z)])
 			"fagulhas": _fagulhas(v, f, altas)
 			"snuff": _snuff(v, f, chao, altas)
 	for vela in _velas:
@@ -119,6 +128,8 @@ func pecas() -> Array[Array]:
 		else:
 			chao.append([onde + Vector3(0, 0.07, 0), Vector2.ONE * 2.2, TrevasAVista.CHAO, 0.0, (0.55 + 0.5 * pulo) * fim])
 			altas.append([onde, Vector2(1.05, 1.9) * (1.0 + 0.12 * pulo), TrevasAVista.VELA, onde.x, fim])
+		if vela.regra.get("elemento", "") == "frio":  # Vela de gelo: cristais ao pé dela
+			altas.append([onde + Vector3(0, 0.05 if not nas_costas else 1.2, 0), Vector2(1.0, 0.75) * (0.6 if nas_costas else 1.0), ElementosAVista.FRIO, 0.0, fim])
 	_do_heroi(altas)
 	chao.append_array(altas)
 	return chao
@@ -130,14 +141,14 @@ func _sopro(v: Dictionary, f: float, chao: Array[Array], altas: Array[Array]) ->
 	var some := 1.0 - smoothstep(0.55, 1.0, f)
 	var alcance: float = v["alcance"]
 	var meia := acos(float(v["cone"]))
-	chao.append([v["onde"] + Vector3(0, 0.08, 0), Vector2.ONE * 2.0 * alcance, LEQUE, correu, some, v["cone"], v["virado"]])
+	chao.append([v["onde"] + Vector3(0, 0.08, 0), Vector2.ONE * 2.0 * alcance, LEQUE, correu, -some if v["brasa"] else some, v["cone"], v["virado"]])
 	for i in 11:
 		var a := float(v["virado"]) + lerpf(-meia, meia, i / 10.0) * 0.96
 		var longe := alcance * (0.93 if i % 2 == 0 else 0.62)
 		if correu * alcance < longe - 0.4:
 			continue
 		var sobe := clampf((correu * alcance - longe + 0.4) / 0.6, 0.0, 1.0)
-		altas.append([v["onde"] + Vector3(sin(a), 0, cos(a)) * longe, Vector2(0.95, 0.95 if i % 2 == 0 else 0.6) * Vector2(1.0, sobe * some), ElementosAVista.FRIO, 0.0, 1.0])
+		altas.append([v["onde"] + Vector3(sin(a), 0, cos(a)) * longe, Vector2(0.95, 0.95 if i % 2 == 0 else 0.6) * Vector2(1.0, sobe * some), ElementosAVista.FOGO if v["brasa"] else ElementosAVista.FRIO, i * 1.7, 1.0])
 
 
 func _cacos(v: Dictionary, f: float, chao: Array[Array], altas: Array[Array]) -> void:
@@ -218,3 +229,17 @@ func _do_heroi(altas: Array[Array]) -> void:
 	for c in f.partida.camponeses:
 		if (c as Campones).tem_lasca():  # a lasca cravada: uma ponta de osso que lhe sai do peito
 			altas.append([c.global_position + Vector3(0, 0.75, 0), Vector2(0.55, 1.15), CACO, 2.2, 1.0, 1.0])
+		if (c as Campones).marcado():  # leva mais: uma ponta de osso virada para ele, por cima da cabeça
+			altas.append([c.global_position + Vector3(0, 1.75 + 0.08 * sin(Time.get_ticks_msec() * 0.008), 0), Vector2(0.6, 0.62), CACO, PI, 1.0, 1.0])
+	_dos_mortos(f, altas)
+
+
+## Exército de gelo ou de brasa: o elemento na mão de cada um.
+func _dos_mortos(f: Frade, altas: Array[Array]) -> void:
+	var h := f.comando.heroi
+	if not h.tem("mortos_de_gelo") and not h.tem("mortos_de_brasa"):
+		return
+	var forma := ElementosAVista.FRIO if h.tem("mortos_de_gelo") else ElementosAVista.FOGO
+	for l: Lacaio in f.partida.lacaios_de(f):
+		if l.pronto and l.vivo():
+			altas.append([l.global_position + l.global_basis.z * 0.45 + l.global_basis.x * -0.25 + Vector3(0, 0.75, 0), Vector2(0.4, 0.5), forma, float(l.get_instance_id() % 97), 1.0])

@@ -1,4 +1,6 @@
 {
+  "escolhas": {"_leia": "Medidas das escolhas da árvore que o texto delas diz e o `muda` não traz. ceifa_ate_m = até onde uma queda conta. larga_m = até onde a Lâmina larga e o Cerco procuram o vizinho do alvo. junto_a_cada_s = de quanto em quanto o lacaio mede se está perto dele. chega_m = a esta distância do ponto o exército chegou. elite_vira_vezes = parte do tempo que uma elite obedece ao golpe que manda. estalar_ergue_em_s = o corpo estalado que se levanta. puxao_chega_s = quanto demora quem é puxado a chegar à cova. lacaio_reducao_teto_pct = o mesmo teto do herói.",
+    "ceifa_ate_m": 10.0, "larga_m": 1.5, "junto_a_cada_s": 0.5, "chega_m": 2.0, "elite_vira_vezes": 0.5, "estalar_ergue_em_s": 1.0, "puxao_chega_s": 0.3, "lacaio_reducao_teto_pct": 50},
   "_leia": "A conta única. resultado = base x (1 + soma da parte 1) x (1 + soma da parte 2)..., na ordem de `partes`; dentro da parte, soma. Cada fonte de bônus diz em que parte entra e de que tipo é: do mesmo tipo (tipo não vazio) vale só a maior. _pct = pontos percentuais.",
   "partes": [
     {"id": "base", "_o_que": "a Especialização muda a base do golpe"},

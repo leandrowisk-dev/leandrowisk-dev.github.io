@@ -95,6 +95,15 @@ var _pressa_pct := 0.0
 ## As velas acesas na arma. Só muda acertando, ou depois de muito tempo sem acertar ninguém.
 var velas_acesas := 0
 var _sem_acertar := 0.0
+# --- escolhas do Golpe da arma ---
+var _protege_s := 0.0
+## Acertos seguidos na mesma pessoa.
+var _seguido: Campones
+var _seguidos := 0
+var _desde_seguido := 0.0
+## Quedas perto dele: o braço vai mais depressa.
+var _ceifas := 0
+var _ceifas_s := 0.0
 ## Este golpe sopra as sete.
 var _sopra := false
 
@@ -208,11 +217,15 @@ func regra_de(nome_dela: String) -> Dictionary:
 		var g := maxi(heroi.grau(nome_dela), 1)
 		for campo: String in Arvore.item(nome_dela)["valores"]:
 			_por_no_campo(r, campo, Arvore.valor(nome_dela, campo, g))
-		for id in heroi.escolhas_de(nome_dela):
+		var delas := heroi.escolhas_de(nome_dela)
+		for id in delas:  # primeiro o que troca um número por outro; depois o que lhe soma e o multiplica
 			if id in COM_NOME:
 				r[id] = heroi.muda(id)
 			else:
-				_variar(r, heroi.muda(id))
+				_variar(r, heroi.muda(id), true)
+		for id in delas:
+			if id not in COM_NOME:
+				_variar(r, heroi.muda(id), false)
 		if float(h["mana"]) > 0.0:
 			r["mana"] = maxf(float(r["mana"]), 1.0)
 	if nome_dela == ultimate():  # nenhuma linha nem poder encurta a Suprema
@@ -254,8 +267,10 @@ const CAMPO := {"recarga": "recarga_s", "dura": "dura_s", "a_cada": "a_cada_s", 
 
 
 ## `x_vezes` multiplica o campo x, `x_mais` soma; o resto é regra nova, que o verbo da habilidade lê.
-static func _variar(r: Dictionary, muda: Dictionary) -> void:
+static func _variar(r: Dictionary, muda: Dictionary, trocas: bool) -> void:
 	for m: String in muda:
+		if trocas == (m.ends_with("_vezes") or m.ends_with("_mais")):
+			continue
 		var nome := m.trim_suffix("_vezes").trim_suffix("_mais")
 		var campo: String = CAMPO.get(nome, nome)
 		var numero: bool = r.get(campo) is float or r.get(campo) is int
@@ -292,11 +307,13 @@ func pode_usar(nome_dela: String) -> bool:
 		return false
 	if h.has("minimo_lacaios") and partida.lacaios_de(self).filter(func(l: Lacaio) -> bool: return l.pronto).size() < int(h["minimo_lacaios"]):
 		return false
-	if h.has("recusa_sem") and partida.quem_arde(float(h["raio_m"]), self).is_empty():
+	if h.has("recusa_sem") and partida.quem_arde(h, self).is_empty():
 		return false
 	if h.has("corpo_a_ate_m"):
 		return partida.corpo_perto(global_position, float(h["corpo_a_ate_m"])) != null
-	return not h.has("minimo_corpos") or partida.corpo_perto(global_position, float(h["raio"]), true) != null
+	if h.has("cone_graus"):
+		return partida.tem_para_a_corrente(h, self)
+	return not h.has("minimo_corpos") or h.has("lacaio_dano_pct") or partida.corpo_perto(global_position, float(h["raio"]), true) != null
 
 
 ## Na vitória ele toca a campainha uma vez, e o bairro inteiro se ergue.
@@ -534,7 +551,7 @@ func _golpear() -> void:
 	elif direcao != Vector3.ZERO:
 		olhar_para(global_position + direcao)
 	# depois do acerto já pode andar ou usar outro botão; só o golpe seguinte espera o fim
-	var ritmo := float(regra["ritmo"]) * comando.heroi.vezes("velocidade_ataque_pct")
+	var ritmo := float(regra["ritmo"]) * (comando.heroi.vezes("velocidade_ataque_pct") + _ceifas * float(comando.heroi.muda("golpe_que_ceifa").get("ritmo_pct", 0.0)) / 100.0)
 	_sopra = _arma.has("velas") and velas_acesas >= int(_arma["velas"]["quantas"])
 	agir("attack", ritmo, float(regra["anda_anim_s"]), {}, _arma["velas"]["gesto"] if _sopra else _gesto_do_golpe())
 	_entre_golpes = float(_arma["velas"]["livre_anim_s"] if _sopra else regra["livre_anim_s"]) / ritmo
@@ -746,12 +763,12 @@ func _comecar_habilidade(nome_dela: String) -> void:
 	_pressa_pct = 0.0
 	if nome_dela != ultimate():
 		comando.heroi.registro.aconteceu("habilidade_vai", {"habilidade": nome_dela, "sem_apanhar_s": _desde_dano})
-	agir(h["animacao"], float(h["ritmo"]) * (1.0 + _pressa_pct / 100.0), float(h["livre_anim_s"]), marcos, _como(h))
+	agir(h["animacao"], float(h["ritmo"]) / float(h.get("gesto_vezes", 1.0)) * (1.0 + _pressa_pct / 100.0), float(h["livre_anim_s"]), marcos, _como(h))
 
 
 func _valer_habilidade() -> void:
 	var qual := _habilidade
-	if qual == "" or not pode_usar(qual):  # o lacaio caiu ou o corpo sumiu no meio do gesto
+	if qual == "" or not pode_usar(qual) or comando.heroi.habilidades()[qual].has("cone_graus") and partida.primeiro_da_corrente(regra_de(qual), self) == null:  # o lacaio caiu ou o corpo sumiu no meio do gesto
 		_habilidade = ""
 		ator.soltar()
 		if _neste_aparelho():
@@ -792,6 +809,9 @@ func _valer_habilidade() -> void:
 			var critico: bool = h["critico_certo"] or comando.critico.sai(comando.heroi.chance_de_critico())
 			for i in int(h.get("lascas", 1)):
 				partida.lancar_estilhaco(self, h, critico, deg_to_rad(float(h.get("leque_graus", 0.0))) * (i / maxf(float(h.get("lascas", 1)) - 1.0, 1.0) - (0.5 if h.has("lascas") else 0.0)))
+		"soltar_corrente":
+			partida.soltar_corrente(h, self, h["critico_certo"] or comando.critico.sai(comando.heroi.chance_de_critico()))
+			pegou = 1
 		"acender_trevas":
 			partida.acender_trevas(h, self)
 		"estalar_corpo":
@@ -803,6 +823,8 @@ func _valer_habilidade() -> void:
 			partida.abrir_cova(perto.global_position if perto else global_position + global_basis.z * float(h["sem_alvo_a_frente"]), h, self)
 	if qual != ultimate():
 		_certeiro = false
+	for id in comando.heroi.escolhas_de(qual):
+		comando.valeu(id + ".usada")
 	comando.heroi.registro.aconteceu("habilidade_valeu", {"com": qual, "habilidade": qual, "onde": global_position, "pegou": pegou, "pegos": pegos})
 
 
@@ -1099,11 +1121,85 @@ func golpe_pegou(quem: Lutador) -> void:
 		_golpes_certos = 0
 		vezes = float(copista["mana_vezes"])
 	ganhar_mana(comando.heroi.mana_do_golpe() * vezes)
+	_escolhas_do_golpe(quem as Campones)
 	var g: Dictionary = _vida["guarda"]
 	if comando.heroi.tem_guarda() and distancia(quem) <= float(g["pessoa_ate_m"]):
 		_guarda_s = float(g["dura_s"])
 		if _neste_aparelho():
 			Eventos.guarda_ligou.emit(_guarda_s)
+
+
+## O que as escolhas do Golpe da arma fazem a cada acerto.
+func _escolhas_do_golpe(quem: Campones) -> void:
+	var h := comando.heroi
+	if quem == null:
+		return
+	var protege := h.muda("golpe_protege")
+	if not protege.is_empty():
+		_protege_s = float(protege["por_s"])
+		comando.valeu("golpe_protege")
+	var abre := h.muda("golpe_que_abre")
+	if not abre.is_empty():
+		_seguidos = _seguidos + 1 if _seguido == quem and _desde_seguido <= float(abre["por_s"]) else 1
+		_seguido = quem
+		_desde_seguido = 0.0
+		if _seguidos >= int(abre["acerto"]):
+			_seguidos = 0
+			quem.por_estado(abre["estado"], 0, self, float(abre["por_s"]))
+			comando.valeu("golpe_que_abre")
+	var manda := h.muda("golpe_que_manda")
+	if not manda.is_empty():
+		var s := float(manda["provoca_s"])
+		quem.marcar(float(manda["lacaio_dano_pct"]), s)
+		quem.provocar(s * (float(Dados.tabela("combate")["escolhas"]["elite_vira_vezes"]) if quem.de_elite() else 1.0))
+		comando.mandado = quem
+		comando.mandado_s = s
+		comando.valeu("golpe_que_manda")
+
+
+## Alguém caiu, de quem for: Golpe que ceifa conta os que caem perto dele.
+func viu_cair(onde: Vector3) -> void:
+	var c := comando.heroi.muda("golpe_que_ceifa")
+	if c.is_empty() or not vivo() or onde.distance_to(global_position) > float(Dados.tabela("combate")["escolhas"]["ceifa_ate_m"]):
+		return
+	_ceifas = mini(_ceifas + 1, int(c["pilha"]))
+	_ceifas_s = float(c["por_s"])
+	comando.valeu("golpe_que_ceifa")
+
+
+## Os mortos dele derrubam, ele fecha-se um pouco. Tem o seu teto por segundo.
+func curar_dos_mortos() -> void:
+	var c := comando.heroi.muda("erguer_cura")
+	if c.is_empty() or not vivo():
+		return
+	_sobra_de_cura += comando.cura_dos_mortos.deixar(vida_maxima * float(c["cura_por_queda_deles_pct"]) / 100.0, vida_maxima * float(c["cura_teto_pct"]) / 100.0)
+	var inteiro := floori(_sobra_de_cura + 0.001)
+	_sobra_de_cura = maxf(_sobra_de_cura - inteiro, 0.0)
+	if inteiro > 0 and vida < vida_maxima:
+		comando.valeu("erguer_cura")
+		mudar_vida(inteiro)
+
+
+## Menos dano enquanto dura: o golpe que protege, uma vela dele por perto, as velas do Ofício, o lume guardado. Somam-se.
+func _passo_das_escolhas(delta: float) -> void:
+	_protege_s = maxf(_protege_s - delta, 0.0)
+	_desde_seguido += delta
+	_ceifas_s = maxf(_ceifas_s - delta, 0.0)
+	if _ceifas_s == 0.0:
+		_ceifas = 0
+	var h := comando.heroi
+	var menos := 0.0
+	if _protege_s > 0.0:
+		menos += float(h.muda("golpe_protege").get("reducao_dano_pct", 0.0))
+	var guarda := h.muda("vela_guarda")
+	if not guarda.is_empty() and comando.velas.any(func(v: VelaPosta) -> bool: return v.onde().distance_to(global_position) <= float(guarda["perto_m"])):
+		menos += float(guarda["reducao_dano_pct"])
+		comando.valeu("vela_guarda")
+	if comando.trevas.ativas():
+		menos += float(h.muda("trevas_guardam").get("reducao_dano_pct", 0.0))
+	if comando.lume_s > 0.0:
+		menos += comando.lumes * comando.lume_guarda_pct
+	h.do_momento["reducao_dano_pct"] = menos
 
 
 func em_guarda() -> bool:
@@ -1208,6 +1304,7 @@ func _pensar(delta: float) -> void:
 	_gastar_escudo(delta)
 	_passo_da_pocao(delta)
 	_passo_da_guarda(delta)
+	_passo_das_escolhas(delta)
 	_passo_da_mana(delta)
 	_entre_golpes -= delta
 	_cabo_s = maxf(_cabo_s - delta, 0.0)

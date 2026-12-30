@@ -316,7 +316,7 @@ func teste_erguer_andando_olho_de_copista_e_pavio_curto() -> void:
 		r_modo("botao")
 		j.por_vela(f.position, f.regra_de("vela_posta"), f)
 		var tiros := [0]
-		var conta := func(_d: Vector3, _e: Vector3) -> void: tiros[0] += 1
+		var conta := func(_d: Vector3, _e: Vector3, _q: String) -> void: tiros[0] += 1
 		Eventos.vela_atirou.connect(conta)
 		await _passos(roundi(4.2 * 60))
 		Eventos.vela_atirou.disconnect(conta)

@@ -68,7 +68,7 @@ func _medir(qual: String, semente: int, op: Dictionary) -> void:
 	var ligou: Array[Array] = [
 		[Eventos.golpe_acertou, func(q: Node3D, _a: Node3D, d: int) -> void: conta.call("acerta " + ("ele" if q is Frade else "lacaio"), d)],
 		[Eventos.tenebrario_soprou, func(_q: Node3D, _r: float, _e: bool) -> void: conta.call("apagou as sete")],
-		[Eventos.vela_atirou, func(_d: Vector3, _e: Vector3) -> void: conta.call("vela atira")],
+		[Eventos.vela_atirou, func(_d: Vector3, _e: Vector3, _q: String) -> void: conta.call("vela atira")],
 		[Eventos.chamas_apagadas, func(o: Array[Vector3], _q: Vector3) -> void: conta.call("apagar, pessoas", o.size())],
 		[Eventos.habilidade_saiu, func(h: String, _q: Vector3) -> void: conta.call(h)]]
 	for l: Array in ligou:

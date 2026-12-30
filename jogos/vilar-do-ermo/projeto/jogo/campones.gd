@@ -620,7 +620,8 @@ func levar_a_carga() -> void:
 
 
 func provocar(segundos: float) -> void:
-	provocado = segundos
+	if not ficha.get("chefe", false):
+		provocado = maxf(provocado, segundos)
 
 
 ## Um elemento, uma pancada ou uma cova o deixa assim. `golpe` = o dano que trouxe o estado. Devolve se pegou.
@@ -630,6 +631,8 @@ func por_estado(id: String, golpe := 0, de: Lutador = null, dura := 0.0, lento_p
 	var estava_no_gelo := congelado()
 	var ja_atordoado := atordoado()
 	var mais := partida.comando_de(de).heroi.nos_estados(id) if de else {}
+	if de:
+		mais.merge(partida.comando_de(de).no_estado.get(id, {}), true)
 	if lento_pct > 0.0:
 		mais["lento"] = lento_pct / 100.0
 	if not estados.por(id, golpe, dura, mais):
@@ -700,11 +703,27 @@ func sangrar(tirou: int, de: Lutador) -> void:
 		por_estado("sangramento", tirou, de)
 
 
-## A chama apaga-se de uma vez. Devolve quanto ainda lhe ia tirar.
+## A chama apaga-se de uma vez, e a ferida fecha. Devolve quanto ainda lhe iam tirar.
 func apagar_se() -> float:
-	var resto := estados.resto_da_queima()
+	var resto := estados.resto_da_queima() + estados.resto_das_feridas()
 	estados.tirar("queimadura")
+	estados.tirar("sangramento")
 	return resto
+
+
+## Puxado para a cova que cede: leva mais do Estalar, do Estilhaço e da Corrente, por um tempo.
+func ceder(pct: float, segundos: float) -> void:
+	_cede = pct
+	_cede_s = segundos
+
+
+func cede_vezes() -> float:
+	return 1.0 + _cede / 100.0 if _cede_s > 0.0 else 1.0
+
+
+## Leva mais de alguém, agora? É o que o sinal por cima da cabeça diz.
+func marcado() -> bool:
+	return _marca_s > 0.0 or _cede_s > 0.0
 
 
 ## A lasca fica nele: o próximo Estalar ou crítico arranca-a.
@@ -780,6 +799,8 @@ var _certo_s := 0.0
 var _quem_queimou: Lutador
 var _marca := 0.0
 var _marca_s := 0.0
+var _cede := 0.0
+var _cede_s := 0.0
 ## Quanto o golpe que vai a caminho ainda pode tirar dele (o teto da Ultimate). -1 = sem teto.
 var cabe := -1
 
@@ -795,6 +816,7 @@ func _ajustar_o_passo() -> void:
 func _passar_os_estados(delta: float) -> void:
 	provocado = maxf(provocado - delta, 0.0)
 	_marca_s = maxf(_marca_s - delta, 0.0)
+	_cede_s = maxf(_cede_s - delta, 0.0)
 	_gelo_partiu = maxf(_gelo_partiu - delta, 0.0)
 	_certo_s = maxf(_certo_s - delta, 0.0)
 	if not _cravada.is_empty():

@@ -38,7 +38,7 @@
     },
     "avancar": {
       "nome": "Toque de avançar", "curto": "Avançar", "faz": "mandar_avancar", "mira": true, "dica": "Avançar: o exército corre e bate mais forte", "elemento": "",
-      "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 12.0, "mana": 15, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "sem_alvo_a_frente": 6.0,
+      "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 12.0, "mana": 15, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "lento_no_raio": 3.0, "sem_alvo_a_frente": 6.0,
       "papel": ["manda"], "produz": [], "aproveita": ["lacaio"], "na_mao": "Apontar: o dedo escolhe onde a luta acontece"
     },
     "estalar": {

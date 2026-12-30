@@ -43,6 +43,8 @@ var brasas: Array[Dictionary] = []
 var lumes := 0
 var lume_pct := 0.0
 var lume_s := 0.0
+## E quanto cada lume tira do que ele apanha.
+var lume_guarda_pct := 0.0
 ## Olho de copista: cada crítico soma dano crítico, até tantas vezes: segundos que faltam a cada um.
 var _afiado: Array[float] = []
 var _afia_pct := 0.0
@@ -54,6 +56,33 @@ var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
 var _rendeu := {}
 var _rendeu_s := 0.0
 var _por_golpe: Dictionary = Dados.tabela("combate")["por_golpe"]
+
+
+## O que uma escolha soma aos estados que este golpe põe, enquanto ele fere: {estado: {vezes, mais_s}}.
+var no_estado: Dictionary = {}
+## Em quem ele mandou bater (Golpe que manda): sem ordem de Avançar, os lacaios vão a ele.
+var mandado: Lutador
+var mandado_s := 0.0
+## A cura que as quedas dos lacaios lhe dão, com o teto dela.
+var cura_dos_mortos := Torneira.new(1.0)
+## Quantas vezes cada escolha fez efeito: é o que a bateria dos pilotos conta.
+var valeram: Dictionary = {}
+
+
+func valeu(id: String) -> void:
+	valeram[id] = int(valeram.get(id, 0)) + 1
+
+
+## Alguém caiu enquanto durava a ordem: com a escolha, ela dura mais.
+func caiu_na_ordem() -> void:
+	var q := heroi.muda("avancar_quedas")
+	if q.is_empty() or not avancando():
+		return
+	var cabe := minf(float(q["dura_teto_s"]) - float(ordem.get("ganhou", 0.0)), float(q["dura_por_queda_s"]))
+	if cabe > 0.0:
+		ordem["ganhou"] = float(ordem.get("ganhou", 0.0)) + cabe
+		ordem["resta"] = float(ordem["resta"]) + cabe
+		valeu("avancar_quedas")
 
 
 func novo_golpe() -> int:
@@ -115,6 +144,7 @@ func guardar_lume(quantos: int, regra: Dictionary) -> void:
 	lumes = mini(quantos, int(regra["pilha"]))
 	lume_pct = float(regra["dano_pct"])
 	lume_s = float(regra["por_s"])
+	lume_guarda_pct = float(regra.get("reducao_dano_pct", 0.0))
 
 
 ## O exército bate mais por um tempo. Vale o ânimo maior.
@@ -214,4 +244,8 @@ func passo(delta: float) -> void:
 		_rendeu.clear()
 	mana_devolvida.passo(delta)
 	cura_de_item.passo(delta)
+	cura_dos_mortos.passo(delta)
+	mandado_s -= delta
+	if mandado_s <= 0.0 or not is_instance_valid(mandado) or not mandado.vivo():
+		mandado = null
 	_estouros.assign(_estouros.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))

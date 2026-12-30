@@ -27,7 +27,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 varying flat vec4 qual;
 void vertex() {
 	qual = INSTANCE_CUSTOM;
-	if ((qual.x > 2.5 && qual.x < 5.5) || (qual.x > 10.5 && qual.x < 11.5)) {  // a luz, a queimadura, a onda e o leque no chão: deitados
+	if ((qual.x > 2.5 && qual.x < 5.5) || (qual.x > 10.5 && qual.x < 11.5) || qual.x > 13.5) {  // o raio, a luz, a queimadura, a onda e o leque no chão: deitados
 		VERTEX = vec3(VERTEX.x, 0.0, VERTEX.y - 0.5);
 		MODELVIEW_MATRIX = VIEW_MATRIX * MODEL_MATRIX;
 		MODELVIEW_MATRIX[3].z += 0.12 + 0.03 * min(qual.x - 3.0, 3.0);
@@ -71,6 +71,19 @@ void fragment() {
 		float pulo = 0.1 * sin(TIME * 9.0 + qual.y);
 		d = max(max(lingua(p, -0.42, 0.66 - pulo, 0.34, qual.y), lingua(p, 0.42, 0.6 + pulo, 0.34, qual.y + 2.0)), lingua(p, 0.0, 0.92 + pulo * 0.5, 0.42, qual.y + 4.0));
 		dentro = mix(vec3(1.0, 0.94, 0.74), vec3(1.0, 0.72, 0.22), p.y); borda = vec3(0.92, 0.30, 0.08);
+	} else if (qual.x > 13.5) {  // o raio da Corrente: uma linha quebrada, com farpas. y = semente, w = comprido (m)
+		float em = p.y * qual.w * 2.2;
+		float passo = floor(em);
+		float x0 = (fract(sin(passo * 12.99 + qual.y) * 437.5) - 0.5) * 0.9;
+		float x1 = (fract(sin((passo + 1.0) * 12.99 + qual.y) * 437.5) - 0.5) * 0.9;
+		float pontas = smoothstep(0.0, 0.12, p.y) * (1.0 - smoothstep(0.88, 1.0, p.y));
+		float t = fract(em);
+		float fio = abs(p.x - mix(x0, x1, t) * pontas);
+		float farpa = abs(p.x - x0 * pontas - (x0 > 0.0 ? 1.0 : -1.0) * t * 0.55) + step(0.75, t) * 9.0 + step(0.12, abs(x0) * -1.0 + 0.3) * 9.0;
+		float miolo = max(1.0 - smoothstep(0.05, 0.11, fio), (1.0 - smoothstep(0.02, 0.06, farpa)) * 0.8);
+		float halo = 1.0 - smoothstep(0.08, 0.42, fio);
+		ALBEDO = mix(vec3(0.42, 0.22, 0.95), vec3(1.0, 0.98, 1.0), miolo);
+		ALPHA = clamp(miolo + halo * 0.6, 0.0, 1.0) * qual.z;
 	} else if (qual.x > 12.5) {  // o fumo de uma chama que se apagou: um rolo que sobe e se abre
 		vec2 v = vec2(p.x + (grao(vec2(p.y * 3.0 - TIME * 1.6, qual.y)) - 0.5) * 0.9 * p.y, p.y);
 		float meia = 0.14 + 0.5 * p.y;
@@ -96,8 +109,8 @@ void fragment() {
 		float frente = smoothstep(qual.y - 0.22, qual.y - 0.03, r);
 		float beira = 1.0 - smoothstep(qual.w, qual.w + 0.12, a);
 		float luz = max(max(smoothstep(0.42, 0.8, raias) * 0.8, frente), beira * 0.8);
-		ALBEDO = mix(vec3(0.16, 0.45, 0.92), vec3(0.8, 0.95, 1.0), luz);
-		ALPHA = dentro_dele * (0.34 + 0.6 * luz) * qual.z;
+		ALBEDO = qual.z < 0.0 ? brasa(luz * 1.1) : mix(vec3(0.16, 0.45, 0.92), vec3(0.8, 0.95, 1.0), luz);  // força negativa: de brasa
+		ALPHA = dentro_dele * (0.34 + 0.6 * luz) * abs(qual.z);
 	} else if (qual.x > 9.5) {  // risco claro que atravessa quem sangra
 		float meia = 0.075 * (1.0 - pow(abs(p.y * 2.0 - 1.0), 2.0));
 		float q = 1.0 - abs(p.x) / max(meia, 0.001);
@@ -216,9 +229,9 @@ func ensaiar(onde: Vector3) -> void:
 	_por(5, onde, 2.0, 1.0, TrevasAVista.ONDA)
 	_por(6, onde, 1.0, 2.0, TrevasAVista.COLUNA)
 	_por(7, onde + Vector3(0, 1, 0), 0.2, 0.2, TrevasAVista.FAGULHA)
-	for i in range(8, 14):  # as formas de HabilidadesAVista, uma de cada
+	for i in range(8, 15):  # as formas de HabilidadesAVista, uma de cada
 		_por(i, onde, 1.0, 1.6, float(i), 0.5)
-	multimesh.visible_instance_count = 14
+	multimesh.visible_instance_count = 15
 	show()
 
 
@@ -229,7 +242,8 @@ func descansar() -> void:
 
 func _por(i: int, onde: Vector3, largo: float, alto: float, forma: float, fase := i * 1.7, forca := 1.0, mais := 1.0, virado := 0.0) -> void:
 	var deitado := forma >= TrevasAVista.CHAO and forma <= TrevasAVista.ONDA or forma == HabilidadesAVista.LEQUE
-	multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, virado) * Basis.from_scale(Vector3(largo, alto, largo if deitado else 1.0)), onde))
+	var comprido := alto if forma == HabilidadesAVista.RAIO else largo
+	multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, virado) * Basis.from_scale(Vector3(largo, alto, comprido if deitado else 1.0)), onde))
 	multimesh.set_instance_custom_data(i, Color(forma, fase, forca, mais))
 
 

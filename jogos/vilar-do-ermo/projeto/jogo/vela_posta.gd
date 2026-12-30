@@ -6,6 +6,7 @@ var regra: Dictionary = {}
 var resta := 0.0
 ## Quem a leva. Nulo = está no chão.
 var nas_costas: Lutador
+var caiu_quem_a_levava := false
 ## O número do golpe que a cravou: tudo o que ela atira é o mesmo golpe.
 var golpe := 0
 var _onde := Vector3.ZERO
@@ -31,6 +32,7 @@ func onde() -> Vector3:
 			_onde = Vector3(nas_costas.global_position.x, 0, nas_costas.global_position.z)
 		else:
 			nas_costas = null
+			caiu_quem_a_levava = true
 	return _onde
 
 
