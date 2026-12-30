@@ -103,3 +103,4 @@
 - 2026-12-30 — Varinha de osso fino modelada e aceite pelo Diretor. O Animador refaz dedos, `wand_1` e `wand_2`; até lá a mão ainda está na pega antiga e o jogo não a deve importar.
 - 2026-12-30 — Pega nova e tiros `wand_1` e `wand_2` refeitos e aceites pelo Diretor. Fica anotado: na `death` a varinha não deita por completo no chão.
 - 2026-12-30: o usuário aprovou a pegada fechada da varinha e as poses de duelo ("Sim"); o golpe não pode parecer gesto de maestro.
+- 2026-12-30: o usuário aprovou os golpes da varinha ("Sim, aprovo os golpes da varinha").
