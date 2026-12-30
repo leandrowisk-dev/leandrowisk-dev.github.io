@@ -65,7 +65,7 @@
 | **Cinza nos olhos** | 20 | 14 s | 8 |
 | **Mortalha** | 20 | 26 s | 4 |
 | **Alcunha** | 10 | 9 s | 3 |
-| **Corrente do livro** | 20 | 6 s | 3 |
+| **Corrente do livro** | 25 | nenhuma | 3 |
 | **Calar** | 15 | 16 s | 8 |
 <!-- FIM CUSTOS -->
 

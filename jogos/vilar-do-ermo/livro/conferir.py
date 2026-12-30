@@ -255,6 +255,36 @@ def etapa_2():
     for k, x in seis.items():
         for h, v in {**x["habilidades"], **x["ultimate"]}.items(): ver(h in A and v in H[h]["letras"] and max(A[h]["leva"], A[v]["leva"]) <= 2, k, "na etapa 2 usa o que ainda não existe:", h, v)
         ver(len(x["habilidades"]) == 4 and W[x["arma"]]["leva"] <= 2, k, "na etapa 2 não tem 4 habilidades, ou a arma ainda não existe")
+def arvore_livre():
+    "a árvore livre: 2 + 2 + 3, textos com o número dentro, desenho que existe, a cópia do jogo igual e os pilotos dentro dos pontos"
+    import livre as L
+    A, o = L.A, "arvore_livre"; vistos = Counter(); H = ler.bruto("necromante", "habilidades")["itens"]
+    folha = (AQUI.parent / "projeto/interface/pecas/folhas.json").read_text(); pal = re.search(r"const PALAVRAS := \{(.*?)\}", (AQUI.parent / "projeto/interface/paginas_da_arvore.gd").read_text(), re.S)[1]
+    PALAVRAS = set(re.findall(r'"(\w+)":', pal)); TAGS = set(A["etiquetas"]); FALTAM = set(A["desenhos_por_fazer"])
+    ver(L.pontos_no(A["regras"]["nivel_maximo"]) == 32, o, "não são 32 pontos no 30")
+    for h, x in L.ITENS.items():
+        ver(x["grupo"] in L.GRUPOS and x["tipo"] in ("habilidade", "molde", "suprema"), h, "grupo ou tipo que não existe")
+        ver(f'"{x["simbolo"]}"' in folha or x["simbolo"] in FALTAM, h, "ícone que não existe:", x["simbolo"]); ver(set(x["funcoes"]) <= set(A["funcoes"]) and x["funcoes"], h, "sem função da barra")
+        ver([len(x["ramos"].get(r, ())) for r in L.RAMOS] == [2, 2, 3], h, "não tem 2 + 2 + 3"); teto = A["regras"]["graus_comprados"] + A["regras"]["graus_de_peca"]
+        for k, v in x["graus"].items(): ver(len(v) >= teto and (len(set(v)) == 1 or all(b > a for a, b in zip(v, v[1:]))), h, "graus que não sobem:", k)
+        if "diz" in x: L.escreve(x["diz"], {}, resta=x["graus"])
+        for r, es in x["ramos"].items():
+            for e in es:
+                i = e["id"]; vistos[i] += 1; t = L.escreve(e["texto"], e["muda"]); solto = set(re.findall(r"\d+", re.sub(r"\{.*?\}", "", e["texto"]).replace("1º", "").replace("2º", "")))
+                ver(not solto, i, "número escrito à mão no texto:", solto); ver(len(t) <= 125, i, f"texto de {len(t)} letras, e cabem 125"); ver("{" not in t, i, "campo por preencher")
+                ver(e["simbolo"] in PALAVRAS and f'"s_{e["simbolo"]}"' in folha, i, "símbolo sem desenho ou sem palavra:", e["simbolo"]); ver(set(e["etiquetas"]) <= TAGS and e["etiquetas"], i, "etiqueta que não existe")
+                ver(set(e.get("produz", [])) | set(e.get("aproveita", [])) <= RECURSOS | {"lacaio", "corpo"}, i, "estado que não existe"); ver(e["muda"], i, "não muda nada")
+    for i, n in vistos.items(): ver(n == 1 and i not in L.ITENS, i, "id repetido")
+    fam = [e["familia"] for e in A["especializacoes"].values()]; ver(len(set(fam)) == len(fam) or A["regras"]["especializacoes"]["uma_por_familia"], o, "famílias")
+    for k, e in A["especializacoes"].items(): ver(e["texto"] and e["custa"] and e["simbolo"] in PALAVRAS, k, "especialização sem regra, preço ou desenho"); ver(e["pede"] is None or e["pede"] in L.ITENS, k, "pede o que não existe")
+    for c in A["sugestoes"]["cartas"]: ver(c["motivos"] and all(m["quando"] and m["texto"] for m in c["motivos"]), o, "carta sem motivo escrito")
+    ver(L.JOGO.exists() and json.loads(L.JOGO.read_text()) == L.para_o_jogo(), o, "a cópia do jogo é velha. Rode livro/livre.py --copia")
+    P = ler.le(L.PILOTOS)["itens"]; ver(len(P) == 4 and L.JOGO_PILOTOS.exists() and L.JOGO_PILOTOS.read_text() == L.PILOTOS.read_text(), o, "pilotos: são 4, e a cópia dos testes tem de ser igual")
+    for k, b in P.items():
+        for r in L.anda(b)[2]: ver(False, "piloto", k + ":", r)
+        ver(len(b["ordem"]) == 32 and len(set(b["barra"])) == 4 and all(L.ITENS[h]["tipo"] == "habilidade" for h in b["barra"]), "piloto", k, "não gasta 32 pontos ou a barra não tem 4")
+        ver(set(b["barra"]) <= set(L.anda(b)[0]), "piloto", k, "leva na barra o que não aprendeu"); q = [A["especializacoes"][e]["familia"] for e in b["especializacoes"]]; ver(len(set(q)) == len(q), "piloto", k, "duas especializações da mesma família")
+    tela = "".join(f.read_text() for f in (AQUI.parent / "projeto").rglob("*.gd") if "testes" not in f.parts); ver("arvores_de_piloto" not in tela, o, "o jogo lê as árvores dos pilotos: nunca à vista do jogador")
 def em_dia():
     import economia, tabelas
     ruim, T = economia.main(cala=True)
@@ -269,7 +299,7 @@ if __name__ == "__main__":
         try: classe(c)
         except KeyError as x: ver(False, c + ":", "id citado que não existe:", x)
     if quais == classes() and not erros:
-        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2()
+        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2(); arvore_livre()
         if not erros: em_dia()
     for a in avisos: print("aviso:", a)
     if erros: print("\n".join(dict.fromkeys(erros))); sys.exit(f"{len(set(erros))} erros")

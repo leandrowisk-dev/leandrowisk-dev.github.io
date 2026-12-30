@@ -1,0 +1,2400 @@
+{
+ "_leia": "A árvore livre do Necromante: fonte única (substitui arvore.json quando o Programador a ligar). livre.py mede-a, escreve as tabelas de revisao/arvore-livre.md e copia-a para projeto/dados/arvore_livre.json. Nos textos, {campo} é o número de `muda` (ou do grau, no `diz`): {x:%} em percentagem, {x:+%} quanto passa de 1, {x:-%} quanto falta para 1, {x:-} sem o sinal de menos. novo = o jogo ainda não sabe fazer. conta = só para o simulador.",
+ "regras": {
+  "nivel_maximo": 30,
+  "pontos": {
+   "por_nivel_desde_o_2": 1,
+   "um_a_mais_nos_niveis": [
+    4,
+    8,
+    12
+   ]
+  },
+  "graus_comprados": 5,
+  "graus_de_peca": 1,
+  "escolhas_por_ramo": 1,
+  "trocar_custa": 0,
+  "trocar_em": "fora_da_luta",
+  "espacos": [
+   {
+    "nivel": 1,
+    "habilidades": 3
+   },
+   {
+    "nivel": 5,
+    "habilidades": 4
+   }
+  ],
+  "principal_mais_cara": {
+   "com_quantas_de_ferir": 3,
+   "mana_vezes": 1.15
+  },
+  "especializacoes": {
+   "niveis": [
+    5,
+    10
+   ],
+   "uma_por_familia": true,
+   "custa_pontos": 0
+  },
+  "mana_do_golpe_minima_pct": 50,
+  "escudo": "vale_o_maior",
+  "area": {
+   "cheia_ate": 4,
+   "resto_vezes": 0.1,
+   "vale_em": [
+    "estalar",
+    "sopro",
+    "oficio_de_trevas",
+    "cova_longe",
+    "vela_que_cai",
+    "vela_acende",
+    "despedida"
+   ]
+  }
+ },
+ "grupos": {
+  "basica": {
+   "nome": "Básica",
+   "o_que_e": "Encher a mana, sem parar",
+   "simbolo": "espada",
+   "abre": 1,
+   "ajuste_1": 2,
+   "ajuste_2": 4,
+   "transformacao": 7
+  },
+  "principal": {
+   "nome": "Principal",
+   "o_que_e": "Gastar a mana em muitos",
+   "simbolo": "osso",
+   "abre": 1,
+   "ajuste_1": 2,
+   "ajuste_2": 3,
+   "transformacao": 5
+  },
+  "exercito": {
+   "nome": "Exército",
+   "o_que_e": "Os mortos, e as ordens deles",
+   "simbolo": "cranio",
+   "abre": 2,
+   "ajuste_1": 3,
+   "ajuste_2": 5,
+   "transformacao": 7
+  },
+  "corpos": {
+   "nome": "Corpos",
+   "o_que_e": "Juntar gente e estourar quem caiu",
+   "simbolo": "cova",
+   "abre": 3,
+   "ajuste_1": 4,
+   "ajuste_2": 6,
+   "transformacao": 8
+  },
+  "frio_e_brasa": {
+   "nome": "Frio e brasa",
+   "o_que_e": "Prender com gelo, cobrar com fogo",
+   "simbolo": "fogo",
+   "abre": 4,
+   "ajuste_1": 5,
+   "ajuste_2": 7,
+   "transformacao": 9
+  },
+  "suprema": {
+   "nome": "Suprema",
+   "o_que_e": "O botão que decide",
+   "simbolo": "suprema",
+   "abre": 6,
+   "ajuste_1": 8,
+   "ajuste_2": 10,
+   "transformacao": 11
+  }
+ },
+ "funcoes": {
+  "enche": "Enche a mana",
+  "limpa": "Limpa grupo",
+  "junta": "Junta gente",
+  "defende": "Defende",
+  "comanda": "Comanda",
+  "decide": "Decide"
+ },
+ "etiquetas": [
+  "um alvo",
+  "grupo",
+  "junta",
+  "defesa",
+  "mana",
+  "exército",
+  "frio",
+  "fogo",
+  "raio"
+ ],
+ "desenhos_por_fazer": [
+  "ic_corrente"
+ ],
+ "sugestoes": {
+  "_leia": "As 3 cartas ao subir de nível. Cada carta escolhe a primeira opção que serve, pela ordem dos motivos; empate, a que custa menos toques e depois a ordem deste arquivo. {x} é preenchido com o nome na tela. Ver revisao/arvore-livre.md.",
+  "mostra": 3,
+  "nunca": [
+   "escolha fechada pelo nível",
+   "escolha de habilidade não aprendida ou fora da barra",
+   "escolha que aproveita o que nada nele produz (fogo, frio, sangramento, corpo, lacaio)",
+   "a mesma escolha recusada nos 2 últimos níveis, se houver outra",
+   "duas cartas da mesma habilidade"
+  ],
+  "mede": "usos de cada habilidade, golpes e quedas que cada uma deu, desde o nível anterior; mana em zero e pancadas levadas, em segundos de luta",
+  "cartas": [
+   {
+    "id": "aprofunda",
+    "titulo": "Mais do que você usa",
+    "motivos": [
+     {
+      "quando": "a habilidade mais usada tem transformação aberta e por escolher",
+      "da": "transformacao",
+      "texto": "É a que você mais usa: {n} vezes neste nível"
+     },
+     {
+      "quando": "a habilidade mais usada tem ajuste aberto e por escolher",
+      "da": "ajuste",
+      "texto": "É a que você mais usa: {n} vezes neste nível"
+     },
+     {
+      "quando": "mais de 40% dos golpes dele foram com a arma, e o Golpe tem escolha aberta",
+      "da": "ajuste ou transformacao de golpe",
+      "texto": "Você bate muito com a arma"
+     },
+     {
+      "quando": "nada disso",
+      "da": "grau da habilidade que mais derrubou",
+      "texto": "Foi com {habilidade} que você mais derrubou"
+     }
+    ]
+   },
+   {
+    "id": "combina",
+    "titulo": "Combina com você",
+    "motivos": [
+     {
+      "quando": "uma escolha aproveita um estado que a barra, a arma ou um poder vestido já põe",
+      "da": "a escolha",
+      "texto": "{de} deixa {estado}, e isto aproveita"
+     },
+     {
+      "quando": "uma escolha põe um estado que a barra, a especialização ou um poder já aproveita",
+      "da": "a escolha",
+      "texto": "Isto deixa {estado}, e {de} aproveita"
+     },
+     {
+      "quando": "uma escolha tem a etiqueta da especialização dele",
+      "da": "a escolha",
+      "texto": "Serve a {especializacao}"
+     },
+     {
+      "quando": "uma peça vestida dá grau ou poder a uma habilidade da barra",
+      "da": "escolha ou grau dela",
+      "texto": "{peca} já melhora {habilidade}"
+     }
+    ]
+   },
+   {
+    "id": "falta",
+    "titulo": "O que lhe falta",
+    "motivos": [
+     {
+      "quando": "há espaço vazio na barra",
+      "da": "aprender a habilidade aberta que acende mais luzes apagadas",
+      "texto": "Há um espaço vazio na barra. {habilidade}: {funcao}"
+     },
+     {
+      "quando": "a Suprema abriu e não foi aprendida",
+      "da": "aprender a Suprema",
+      "texto": "O botão que decide a luta difícil"
+     },
+     {
+      "quando": "morreu, ou passou mais de 25% da luta abaixo de 40% da vida",
+      "da": "escolha com a etiqueta defesa",
+      "texto": "Você apanhou muito neste nível"
+     },
+     {
+      "quando": "passou mais de 25% da luta sem mana para a Principal",
+      "da": "escolha com a etiqueta mana",
+      "texto": "A mana acabou {n} vezes"
+     },
+     {
+      "quando": "a luz limpa grupo está apagada",
+      "da": "habilidade ou escolha com a etiqueta grupo",
+      "texto": "Falta-lhe quem limpe um grupo"
+     },
+     {
+      "quando": "nada disso",
+      "da": "escolha com a etiqueta que ele menos tem entre defesa, grupo e um alvo",
+      "texto": "Você quase não tem {etiqueta}"
+     }
+    ]
+   }
+  ]
+ },
+ "itens": {
+  "golpe": {
+   "nome": "Golpe da arma",
+   "grupo": "basica",
+   "tipo": "molde",
+   "simbolo": "ic_atacar",
+   "etiquetas": [
+    "um alvo",
+    "mana"
+   ],
+   "funcoes": [
+    "enche"
+   ],
+   "gratis": true,
+   "graus": {
+    "golpe_dano_pct": [
+     0,
+     6,
+     12,
+     18,
+     24,
+     30,
+     36
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "golpe_mana",
+      "nome": "Enche mais mana",
+      "texto": "Cada golpe que acerta dá {mana_golpe_pct}% mais mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_golpe_pct": 30
+      },
+      "conta": {
+       "mana_golpe": 0.3
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_forte",
+      "nome": "Bate mais forte",
+      "texto": "O golpe fere {golpe_dano_pct}% mais",
+      "simbolo": "espada",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "golpe_dano_pct": 10
+      },
+      "conta": {
+       "golpe": 0.1
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "golpe_protege",
+      "nome": "Bater protege",
+      "texto": "Acertar dá {reducao_dano_pct}% menos dano recebido por {por_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "reducao_dano_pct": 6,
+       "por_s": 3
+      },
+      "conta": {
+       "red": 5
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_critico",
+      "nome": "Mais críticos",
+      "texto": "+{critico_chance_pct}% de chance de crítico, em tudo o que é seu",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "critico_chance_pct": 4
+      },
+      "conta": {
+       "chance": 4
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "golpe_que_abre",
+      "nome": "Abre a guarda",
+      "texto": "O {acerto}º acerto seguido na mesma pessoa a deixa Vulnerável por {por_s} s",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "acerto": 4,
+       "por_s": 3,
+       "estado": "vulneravel"
+      },
+      "conta": {
+       "vuln@1": 0.3,
+       "vuln@g": 0.1
+      },
+      "novo": true,
+      "produz": [
+       "vulneravel"
+      ]
+     },
+     {
+      "id": "golpe_que_ceifa",
+      "nome": "Embala",
+      "texto": "Cada queda: golpes {ritmo_pct}% mais depressa por {por_s} s, até {pilha} vezes",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo",
+       "mana"
+      ],
+      "muda": {
+       "ritmo_pct": 5,
+       "por_s": 5,
+       "pilha": 3
+      },
+      "conta": {
+       "golpe@g": 0.12,
+       "golpe@1": 0.02,
+       "mana_golpe@g": 0.09
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_que_manda",
+      "nome": "Aponta o alvo",
+      "texto": "Os lacaios atacam quem você acertou, com {lacaio_dano_pct}% mais dano, e ele se vira para eles por {provoca_s} s",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "lacaio_dano_pct": 20,
+       "provoca_s": 2
+      },
+      "conta": {
+       "um_marca": 0.17,
+       "um_isca": 5
+      },
+      "novo": true,
+      "aproveita": [
+       "lacaio"
+      ]
+     }
+    ]
+   }
+  },
+  "estilhaco": {
+   "nome": "Estilhaço de osso",
+   "grupo": "principal",
+   "tipo": "habilidade",
+   "simbolo": "ic_estilhaco",
+   "etiquetas": [
+    "grupo"
+   ],
+   "funcoes": [
+    "limpa"
+   ],
+   "gratis": true,
+   "graus": {
+    "dano_vezes": [
+     1.3,
+     1.37,
+     1.44,
+     1.51,
+     1.58,
+     1.65,
+     1.72
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "estilhaco_que_volta",
+      "nome": "Vai e volta",
+      "texto": "Volta para a sua mão e fere outra vez, com {volta_dano_vezes:%} da força",
+      "simbolo": "troca",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "volta_dano_vezes": 0.12
+      },
+      "conta": {
+       "h:estilhaco": 0.11
+      },
+      "novo": false
+     },
+     {
+      "id": "estilhaco_fura",
+      "nome": "Mais larga",
+      "texto": "A lasca fica {largura_vezes} vezes mais larga e atravessa mais {atravessa_mais}",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "largura_vezes": 1.35,
+       "atravessa_mais": 1
+      },
+      "conta": {},
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "estilhaco_barato",
+      "nome": "Custa menos",
+      "texto": "Custa {mana_mais:-} de mana a menos",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_mais": -2
+      },
+      "conta": {
+       "cm": -2
+      },
+      "novo": true
+     },
+     {
+      "id": "estilhaco_fundo",
+      "nome": "Marca mais fundo",
+      "texto": "Sangramento {sangramento_pct}% mais forte. De gelo: Lentidão mais {lentidao_mais_s} s",
+      "simbolo": "lasca",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "sangramento_pct": 100,
+       "lentidao_mais_s": 1.5
+      },
+      "conta": {
+       "h:estilhaco@1": 0.18,
+       "h:estilhaco@g": 0.06
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "estilhaco_em_leque",
+      "nome": "Três em leque",
+      "texto": "{lascas} lascas em leque, cada uma com {dano_vezes:%} do dano, e atravessa {atravessa}",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "lascas": 3,
+       "leque_graus": 40,
+       "dano_vezes": 0.52,
+       "atravessa": 3
+      },
+      "conta": {
+       "h:estilhaco@1": -0.12
+      },
+      "novo": true
+     },
+     {
+      "id": "estilhaco_que_crava",
+      "nome": "Fica cravada",
+      "texto": "Fica na pessoa por {cravada_s} s; o próximo Estalar, ou crítico, tira mais {detona_parte:%}",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "cravada_s": 6,
+       "detona_parte": 0.3
+      },
+      "conta": {
+       "h:estilhaco@1": 0.2,
+       "h:estilhaco@g": 0.08
+      },
+      "novo": false
+     },
+     {
+      "id": "estilhaco_de_gelo",
+      "nome": "Vira gelo",
+      "texto": "Vira frio: atrasa no 1º acerto, congela no 2º. Já não sangra",
+      "simbolo": "gelo",
+      "etiquetas": [
+       "frio",
+       "defesa"
+      ],
+      "muda": {
+       "elemento": "frio"
+      },
+      "conta": {
+       "el": "frio",
+       "um_lento": 3,
+       "trava@g": 0.06
+      },
+      "novo": true,
+      "produz": [
+       "lentidao",
+       "congelamento"
+      ]
+     }
+    ]
+   },
+   "diz": "Uma lasca em linha, a 7 m, atravessa 4 pessoas: {dano_vezes} vezes o seu dano. Sangra"
+  },
+  "corrente": {
+   "nome": "Corrente do livro",
+   "grupo": "principal",
+   "tipo": "habilidade",
+   "simbolo": "ic_corrente",
+   "etiquetas": [
+    "grupo",
+    "raio"
+   ],
+   "funcoes": [
+    "limpa"
+   ],
+   "gratis": false,
+   "graus": {
+    "dano_vezes": [
+     1.35,
+     1.42,
+     1.49,
+     1.56,
+     1.63,
+     1.7,
+     1.77
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "corrente_longa",
+      "nome": "Salta mais uma",
+      "texto": "Pega mais {saltos_mais} pessoa",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "saltos_mais": 1
+      },
+      "conta": {},
+      "novo": true
+     },
+     {
+      "id": "corrente_de_frente",
+      "nome": "Mais forte na primeira",
+      "texto": "A primeira pessoa leva {primeiro_vezes:+%} de dano",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "primeiro_vezes": 1.25
+      },
+      "conta": {
+       "h:corrente@1": 0.25,
+       "h:corrente@g": 0.08
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "corrente_barata",
+      "nome": "Custa menos",
+      "texto": "Custa {mana_mais:-} de mana a menos",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_mais": -2
+      },
+      "conta": {
+       "cm": -2
+      },
+      "novo": true
+     },
+     {
+      "id": "corrente_nos_pes",
+      "nome": "Prende os pés",
+      "texto": "Todos os que ela pega ficam {lentidao_pct}% mais lentos por {lentidao_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "lentidao_pct": 30,
+       "lentidao_s": 2
+      },
+      "conta": {
+       "um_lento": 5
+      },
+      "novo": true,
+      "produz": [
+       "lentidao"
+      ]
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "corrente_que_volta",
+      "nome": "Volta à mão",
+      "texto": "O último salto acaba em você: escudo de {escudo_por_pessoa_pct}% da vida por pessoa, por {por_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "escudo_por_pessoa_pct": 2,
+       "por_s": 4
+      },
+      "conta": {
+       "um_escudo": 0.45
+      },
+      "novo": true
+     },
+     {
+      "id": "corrente_no_osso",
+      "nome": "Pelo osso",
+      "texto": "Salta também pelos lacaios, sem os ferir: alcança {salto_vezes} vezes mais longe e pega mais {saltos_mais} pessoa",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "por_lacaio": true,
+       "salto_vezes": 1.5,
+       "saltos_mais": 1
+      },
+      "conta": {},
+      "novo": true,
+      "aproveita": [
+       "lacaio"
+      ]
+     },
+     {
+      "id": "corrente_presa",
+      "nome": "Morde o mesmo",
+      "texto": "Sem mais ninguém perto, cada salto que sobra volta à mesma pessoa, com {repete_vezes:%} da força",
+      "simbolo": "troca",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "repete_vezes": 0.15
+      },
+      "conta": {
+       "h:corrente@1": 0.3,
+       "h:corrente@g": 0.02
+      },
+      "novo": true
+     }
+    ]
+   },
+   "abre": 2,
+   "base": {
+    "mana": 25,
+    "recarga_s": 0,
+    "alcance": 6.0,
+    "salto_m": 4.0,
+    "saltos": 3,
+    "perde_por_salto": 0.25,
+    "elemento": "raio",
+    "principal": true,
+    "animacao": "cast",
+    "gesto": "attack_blade",
+    "sai_de": "cajado",
+    "ritmo": 1.4,
+    "efeito_anim_s": 0.42,
+    "livre_anim_s": 0.7
+   },
+   "diz": "Um raio em quem está à frente, que salta para mais 3: {dano_vezes} vezes o seu dano, e cada salto perde um quarto"
+  },
+  "erguer": {
+   "nome": "Os mortos se erguem",
+   "grupo": "exercito",
+   "tipo": "molde",
+   "simbolo": "ic_ergue",
+   "etiquetas": [
+    "exército"
+   ],
+   "funcoes": [
+    "comanda"
+   ],
+   "gratis": true,
+   "graus": {
+    "lacaio_dano_pct": [
+     0,
+     6,
+     12,
+     18,
+     24,
+     30,
+     36
+    ],
+    "lacaio_vida_pct": [
+     0,
+     5,
+     10,
+     15,
+     20,
+     25,
+     30
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "erguer_larga",
+      "nome": "Pega dois",
+      "texto": "O golpe do lacaio pega também o vizinho, com {vizinho_parte:%} do dano",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "vizinho_parte": 0.5
+      },
+      "conta": {
+       "um_alvos@g": 0.3
+      },
+      "novo": false
+     },
+     {
+      "id": "erguer_junto",
+      "nome": "Protegidos por você",
+      "texto": "Lacaio a até {perto_m} m de você leva {lacaio_reducao_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "perto_m": 4,
+       "lacaio_reducao_pct": 20
+      },
+      "conta": {
+       "mortos": 0.05,
+       "evita": 2
+      },
+      "novo": false
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "erguer_cura",
+      "nome": "Mortos dão vida",
+      "texto": "Cada queda feita por lacaio cura {cura_por_queda_deles_pct}% da sua vida, até {cura_teto_pct}% por segundo",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "cura_por_queda_deles_pct": 1,
+       "cura_teto_pct": 2
+      },
+      "conta": {
+       "escudo_pct_s@1": 0.02,
+       "escudo_pct_s@14": 0.25,
+       "escudo_pct_s@24": 0.32,
+       "escudo_pct_s@40": 0.38
+      },
+      "novo": true
+     },
+     {
+      "id": "erguer_teimosos",
+      "nome": "Levantam outra vez",
+      "texto": "A cada {a_cada_s} s, o lacaio que cai volta com {volta_vida_pct}% da vida",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "a_cada_s": 10,
+       "volta_s": 2,
+       "volta_vida_pct": 40
+      },
+      "conta": {
+       "mortos": 0.12,
+       "evita": 1
+      },
+      "novo": false
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "mortos_de_gelo",
+      "nome": "Mortos de gelo",
+      "texto": "O golpe dos lacaios vira frio: atrasa quem eles batem",
+      "simbolo": "gelo",
+      "etiquetas": [
+       "exército",
+       "frio",
+       "defesa"
+      ],
+      "muda": {
+       "elemento": "frio",
+       "sem_preco": true
+      },
+      "conta": {
+       "el": "frio",
+       "um_lento": 4,
+       "sempreco": 1
+      },
+      "novo": true,
+      "produz": [
+       "lentidao"
+      ]
+     },
+     {
+      "id": "mortos_de_brasa",
+      "nome": "Mortos em brasa",
+      "texto": "O golpe dos lacaios vira fogo e deixa Queimadura, com {queimadura_vezes:%} da força. O Apagar cobra-a",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "exército",
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "elemento": "fogo",
+       "sem_preco": true,
+       "queimadura_vezes": 0.55
+      },
+      "conta": {
+       "el": "fogo",
+       "sempreco": 1,
+       "brasa": 0.55
+      },
+      "novo": true,
+      "produz": [
+       "queimadura"
+      ]
+     },
+     {
+      "id": "mortos_depressa",
+      "nome": "Mortos apressados",
+      "texto": "Batem {lacaio_ritmo_pct}% mais depressa, com {lacaio_vida_menos_pct}% menos vida",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "lacaio_ritmo_pct": 38,
+       "lacaio_vida_menos_pct": 25
+      },
+      "conta": {
+       "lac": 0.295,
+       "mortos@1": -0.07,
+       "mortos@g": -0.12,
+       "evita": -1.2
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "avancar": {
+   "nome": "Toque de avançar",
+   "grupo": "exercito",
+   "tipo": "habilidade",
+   "simbolo": "ic_avancar",
+   "etiquetas": [
+    "exército"
+   ],
+   "funcoes": [
+    "comanda"
+   ],
+   "gratis": false,
+   "graus": {
+    "dura_s": [
+     4,
+     4.4,
+     4.8,
+     5.2,
+     5.6,
+     6,
+     6.4
+    ],
+    "dano_pct": [
+     110,
+     117,
+     124,
+     131,
+     138,
+     145,
+     152
+    ],
+    "velocidade_vezes": [
+     1.4,
+     1.45,
+     1.5,
+     1.55,
+     1.6,
+     1.65,
+     1.7
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "avancar_dura",
+      "nome": "Dura mais",
+      "texto": "A ordem dura {dura_mais} s a mais",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "dura_mais": 1
+      },
+      "conta": {
+       "avx": 0.2
+      },
+      "novo": true
+     },
+     {
+      "id": "avancar_protege",
+      "nome": "Chegam inteiros",
+      "texto": "Sob a ordem, os lacaios levam {lacaio_reducao_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "lacaio_reducao_pct": 30
+      },
+      "conta": {
+       "mortos": 0.03,
+       "evita": 2
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "avancar_marca",
+      "nome": "Marca o alvo",
+      "texto": "Quem está no ponto mirado leva {marca_pct}% mais dos lacaios durante a ordem",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "marca_pct": 30
+      },
+      "conta": {
+       "um_marca@1": 0.13,
+       "um_marca@g": 0.05
+      },
+      "novo": true
+     },
+     {
+      "id": "avancar_quedas",
+      "nome": "Quedas prolongam",
+      "texto": "Cada queda durante a ordem a faz durar mais {dura_por_queda_s} s, até {dura_teto_s} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "dura_por_queda_s": 0.5,
+       "dura_teto_s": 3
+      },
+      "conta": {
+       "avx@g": 0.45
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "cerco",
+      "nome": "Seguram o ponto",
+      "texto": "Quem está a {provoca_raio_m} m do ponto só ataca lacaio por {provoca_s} s, e o golpe deles pega mais {vizinhos} ao lado, com {vizinho_parte:%}",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "provoca_raio_m": 4,
+       "provoca_s": 3,
+       "vizinhos": 2,
+       "vizinho_parte": 0.4
+      },
+      "conta": {
+       "um_isca": 3,
+       "um_alvos@g": 0.29
+      },
+      "novo": true
+     },
+     {
+      "id": "carga",
+      "nome": "Primeiro golpe pesado",
+      "texto": "O 1º golpe de cada lacaio vale {primeiro_golpe_vezes} vezes e faz tropeçar; a ordem dura {dura_vezes:-%} menos",
+      "simbolo": "espada",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "primeiro_golpe_vezes": 2.5,
+       "tropeca": true,
+       "dura_vezes": 0.6
+      },
+      "conta": {
+       "lac": 0.24
+      },
+      "novo": false
+     },
+     {
+      "id": "roda",
+      "nome": "Fazem uma roda",
+      "texto": "Voltam e cercam você por {dura_s} s: {roda_reducao_pct}% menos dano recebido, e quem entra fica lento. O bônus da ordem cai {dano_pct_vezes:-%}",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "volta": true,
+       "dura_s": 3,
+       "roda_reducao_pct": 50,
+       "dano_pct_vezes": 0.7
+      },
+      "conta": {
+       "um_lento": 5,
+       "evita": 3,
+       "mortos": 0.04
+      },
+      "novo": false
+     }
+    ]
+   },
+   "diz": "O exército corre ao ponto e bate {dano_pct}% mais forte por {dura_s} s"
+  },
+  "cortejo": {
+   "nome": "Cortejo",
+   "grupo": "exercito",
+   "tipo": "habilidade",
+   "simbolo": "ic_cortejo",
+   "etiquetas": [
+    "exército"
+   ],
+   "funcoes": [
+    "comanda"
+   ],
+   "gratis": false,
+   "graus": {
+    "extra_dura_s": [
+     12,
+     14,
+     16,
+     18,
+     20,
+     22,
+     24
+    ],
+    "vida_pct": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50,
+     60
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "cortejo_longe",
+      "nome": "Chama de mais longe",
+      "texto": "Ergue corpos {raio_mais} m mais longe, e mais {extras_mais} passam do limite",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "raio_mais": 3,
+       "extras_mais": 2
+      },
+      "conta": {
+       "mortos@g": 0.22,
+       "mortos@1": 0.04,
+       "evita@g": 1.5
+      },
+      "novo": true
+     },
+     {
+      "id": "cortejo_barato",
+      "nome": "Custa menos",
+      "texto": "Custa {mana_mais:-} de mana a menos",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_mais": -25
+      },
+      "conta": {
+       "cm": -25
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "cortejo_dura",
+      "nome": "Os a mais ficam",
+      "texto": "Os que passam do limite duram {extra_dura_mais} s a mais",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército"
+      ],
+      "muda": {
+       "extra_dura_mais": 8
+      },
+      "conta": {
+       "mortos": 0.07
+      },
+      "novo": true
+     },
+     {
+      "id": "cortejo_escudo",
+      "nome": "Erguer dá escudo",
+      "texto": "Cada corpo erguido dá escudo de {escudo_por_corpo_pct}% da vida por {por_s} s, até {escudo_teto_pct}%",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "escudo_por_corpo_pct": 4,
+       "por_s": 8,
+       "escudo_teto_pct": 16
+      },
+      "conta": {
+       "um_escudo": 0.35
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "cortejo_curto",
+      "nome": "Volta depressa",
+      "texto": "Recarga {recarga_vezes:-%} menor, mas ergue no máximo {corpos_maximos}",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército",
+       "defesa"
+      ],
+      "muda": {
+       "recarga_vezes": 0.55,
+       "corpos_maximos": 2
+      },
+      "conta": {
+       "mortos": 0.09,
+       "evita": 2
+      },
+      "novo": false
+     },
+     {
+      "id": "cortejo_de_guerra",
+      "nome": "Grito de guerra",
+      "texto": "Todo o exército bate {lacaio_dano_pct}% mais por {por_s} s",
+      "simbolo": "espada",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "lacaio_dano_pct": 40,
+       "por_s": 8
+      },
+      "conta": {
+       "um_animo": 0.14
+      },
+      "novo": false
+     },
+     {
+      "id": "despedida",
+      "nome": "Vão-se com estrondo",
+      "texto": "Os que passam do limite correm e estouram no fim, com {no_fim_estoura.dano_parte:%} do Estalar",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "no_fim_estoura": {
+        "dano_parte": 0.5,
+        "corre_s": 1.5,
+        "corre_vezes": 1.6
+       }
+      },
+      "conta": {
+       "hab@14": 0.035,
+       "hab@24": 0.05,
+       "hab@40": 0.06
+      },
+      "novo": false
+     }
+    ]
+   },
+   "diz": "Ergue todos os corpos a até 7 m; os que passam do limite duram {extra_dura_s} s"
+  },
+  "estalar": {
+   "nome": "Estalar ossos",
+   "grupo": "corpos",
+   "tipo": "habilidade",
+   "simbolo": "ic_estalar",
+   "etiquetas": [
+    "grupo"
+   ],
+   "funcoes": [
+    "limpa"
+   ],
+   "gratis": false,
+   "graus": {
+    "dano": [
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "raio": [
+     3,
+     3.08,
+     3.16,
+     3.24,
+     3.32,
+     3.4,
+     3.48
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "estouro_largo",
+      "nome": "Alcança mais longe",
+      "texto": "O estouro fica {raio_vezes:=%} mais largo, e mais {cheia_mais} pessoa leva o dano todo",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_vezes": 1.1,
+       "cheia_mais": 1
+      },
+      "conta": {},
+      "novo": false
+     },
+     {
+      "id": "estouro_seco",
+      "nome": "Mais forte no centro",
+      "texto": "Quem está a até {centro_m} m do corpo leva {centro_dano_vezes:+%}",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "centro_m": 1.5,
+       "centro_dano_vezes": 1.3
+      },
+      "conta": {
+       "h:estalar@1": 0.3
+      },
+      "novo": false
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "estalar_corpo",
+      "nome": "Estoura e se ergue",
+      "texto": "A cada {a_cada_s} s, o corpo que estoura também se ergue como lacaio, se houver lugar",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército"
+      ],
+      "muda": {
+       "ergue_a_cada_s": 10,
+       "a_cada_s": 10
+      },
+      "conta": {
+       "mortos": 0.09
+      },
+      "novo": true
+     },
+     {
+      "id": "estalar_mana",
+      "nome": "Grupo dá mana",
+      "texto": "Pegar {pegou} ou mais dá {mana} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana",
+       "grupo"
+      ],
+      "muda": {
+       "pegou": 3,
+       "mana": 9
+      },
+      "conta": {
+       "mana_s@g": 2.2
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "estouro_que_prende",
+      "nome": "Atordoa",
+      "texto": "Atordoamento por {prende_s} s, com {dano_vezes:-%} menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa",
+       "grupo"
+      ],
+      "muda": {
+       "dano_vezes": 0.75,
+       "prende_s": 1.5
+      },
+      "conta": {
+       "h:estalar": -0.25,
+       "trava@g": 0.16,
+       "evita_t@g": 4
+      },
+      "novo": false,
+      "produz": [
+       "atordoamento"
+      ]
+     },
+     {
+      "id": "estouro_duplo",
+      "nome": "Estoura duas vezes",
+      "texto": "Dois estouros de {dano_vezes:%} do dano, com {segundo_em_s} s entre eles",
+      "simbolo": "troca",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "dano_vezes": 0.74,
+       "segundo_em_s": 0.6
+      },
+      "conta": {
+       "h:estalar@1": 0.48,
+       "h:estalar@g": 0.1
+      },
+      "novo": true
+     },
+     {
+      "id": "estouro_de_brasa",
+      "nome": "Vira fogo",
+      "texto": "Vira fogo, e todos os que ele pega ficam com Queimadura",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "elemento": "fogo"
+      },
+      "conta": {
+       "el": "fogo"
+      },
+      "novo": true,
+      "produz": [
+       "queimadura"
+      ]
+     }
+    ]
+   },
+   "diz": "Um corpo no chão estoura: {dano} de dano em {raio} m. Gasta o corpo, e nenhuma mana"
+  },
+  "cova_antiga": {
+   "nome": "Cova antiga",
+   "grupo": "corpos",
+   "tipo": "habilidade",
+   "simbolo": "ic_cova",
+   "etiquetas": [
+    "junta",
+    "grupo"
+   ],
+   "funcoes": [
+    "junta"
+   ],
+   "gratis": false,
+   "graus": {
+    "puxa_m": [
+     3.5,
+     3.75,
+     4,
+     4.25,
+     4.5,
+     4.75,
+     5
+    ],
+    "forca_pct": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50,
+     60
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "cova_cede",
+      "nome": "A terra cede",
+      "texto": "Quem foi puxado leva {marca_pct}% mais dano do Estalar e da Principal por {por_s} s",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "junta",
+       "grupo"
+      ],
+      "muda": {
+       "marca_pct": 20,
+       "por_s": 4
+      },
+      "conta": {
+       "h:estalar@g": 0.05,
+       "h:estilhaco@g": 0.05,
+       "h:corrente@g": 0.05,
+       "h:estalar@1": 0.08,
+       "h:estilhaco@1": 0.08,
+       "h:corrente@1": 0.08
+      },
+      "novo": true
+     },
+     {
+      "id": "cova_lama",
+      "nome": "Terra mole",
+      "texto": "Quem foi puxado fica {lentidao_pct}% mais lento por {lentidao_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "lentidao_pct": 40,
+       "lentidao_s": 3
+      },
+      "conta": {
+       "um_lento": 5
+      },
+      "novo": true,
+      "produz": [
+       "lentidao"
+      ]
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "cova_depressa",
+      "nome": "Num instante",
+      "texto": "O gesto leva metade do tempo, e a recarga é {recarga_mais:-} s menor",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "gesto_vezes": 0.5,
+       "recarga_mais": -2
+      },
+      "conta": {
+       "cr": -0.14,
+       "tg": 0.5
+      },
+      "novo": true
+     },
+     {
+      "id": "cova_longe",
+      "nome": "Puxa de mais longe",
+      "texto": "Puxa quem está {puxa_mais} m mais longe, e fere cada um que puxa: {dano_ao_puxar} de dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "junta",
+       "grupo"
+      ],
+      "muda": {
+       "puxa_mais": 1.5,
+       "dano_ao_puxar": 4
+      },
+      "conta": {
+       "extra_hab@1": 1.0,
+       "extra_hab@14": 4.7,
+       "extra_hab@24": 5.1,
+       "extra_hab@40": 5.5
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "cova_de_dois",
+      "nome": "Puxa duas vezes",
+      "texto": "{outra_em_s} s depois puxa outra vez e deixa mais um corpo; a recarga sobe {recarga_vezes:=%}",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "junta",
+       "grupo"
+      ],
+      "muda": {
+       "outra_em_s": 2,
+       "corpos": 2,
+       "recarga_vezes": 1.2
+      },
+      "conta": {
+       "corpos": 0.03,
+       "dois": 1,
+       "cr": 0.2
+      },
+      "novo": true
+     },
+     {
+      "id": "cova_que_ergue",
+      "nome": "Levanta sozinho",
+      "texto": "O corpo se ergue em {ergue_em_s} s, com a vida cheia, mesmo com o exército cheio, por {fora_do_limite_s} s",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "ergue_em_s": 2,
+       "fora_do_limite_s": 10
+      },
+      "conta": {
+       "mortos": 0.13
+      },
+      "novo": true
+     },
+     {
+      "id": "cova_que_prende",
+      "nome": "Caem dentro",
+      "texto": "Quem foi puxado cai dentro: Atordoamento por {prende_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa",
+       "junta"
+      ],
+      "muda": {
+       "prende_s": 1.5
+      },
+      "conta": {
+       "trava@g": 0.1,
+       "evita_t@g": 4
+      },
+      "novo": false,
+      "produz": [
+       "atordoamento"
+      ]
+     }
+    ]
+   },
+   "diz": "Puxa para uma cova, a até 6 m, quem está a {puxa_m} m dela, e deixa um corpo"
+  },
+  "sopro": {
+   "nome": "Sopro frio",
+   "grupo": "frio_e_brasa",
+   "tipo": "habilidade",
+   "simbolo": "ic_sopro",
+   "etiquetas": [
+    "frio",
+    "grupo",
+    "defesa"
+   ],
+   "funcoes": [
+    "defende"
+   ],
+   "gratis": false,
+   "graus": {
+    "dano": [
+     22,
+     26,
+     30,
+     34,
+     38,
+     42,
+     46
+    ],
+    "lentidao_pct": [
+     30,
+     35,
+     40,
+     45,
+     50,
+     55,
+     60
+    ],
+    "lentidao_s": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "sopro_alcance",
+      "nome": "Chega mais longe",
+      "texto": "O sopro chega {alcance_mais} m mais longe",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "alcance_mais": 2
+      },
+      "conta": {},
+      "novo": true
+     },
+     {
+      "id": "sopro_de_perto",
+      "nome": "Mais forte de perto",
+      "texto": "Quem está a até {perto_m} m leva {perto_dano_vezes:+%}",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "perto_m": 2.5,
+       "perto_dano_vezes": 1.35
+      },
+      "conta": {
+       "h:sopro@1": 0.28
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "sopro_efeito",
+      "nome": "O efeito fica mais",
+      "texto": "Lentidão mais {lentidao_mais_s} s, gelo mais {prende_mais_s} s, Queimadura {queimadura_pct}% mais forte",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "lentidao_mais_s": 2,
+       "prende_mais_s": 0.4,
+       "queimadura_pct": 40
+      },
+      "conta": {
+       "um_lento": 6,
+       "trava@g": 0.04
+      },
+      "novo": true
+     },
+     {
+      "id": "sopro_que_colhe",
+      "nome": "Corpos dão mana",
+      "texto": "Cada corpo no sopro se desfaz e dá {corpo_vira_mana} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "corpo_vira_mana": 10
+      },
+      "conta": {
+       "mana_s": 1.1,
+       "mana_s@g": 0.8
+      },
+      "novo": false,
+      "aproveita": [
+       "corpo"
+      ]
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "geada",
+      "nome": "Congela na hora",
+      "texto": "Congelamento por {prende_s} s em vez de Lentidão",
+      "simbolo": "gelo",
+      "etiquetas": [
+       "frio",
+       "defesa"
+      ],
+      "muda": {
+       "prende_s": 1.2,
+       "lentidao_vezes": 0.0
+      },
+      "conta": {
+       "trava@g": 0.13,
+       "evita_t@g": 5
+      },
+      "novo": false,
+      "produz": [
+       "congelamento"
+      ]
+     },
+     {
+      "id": "sopro_longo",
+      "nome": "Vira uma faixa",
+      "texto": "Faixa reta de {alcance} m, com {dano_vezes:+%} de dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "frio",
+       "grupo"
+      ],
+      "muda": {
+       "alcance": 8.0,
+       "cone": 0.9,
+       "dano_vezes": 1.3
+      },
+      "conta": {
+       "h:sopro@1": 0.15
+      },
+      "novo": false
+     },
+     {
+      "id": "sopro_de_brasa",
+      "nome": "Vira fogo",
+      "texto": "Vira fogo: {dano_vezes:+%} de dano e Queimadura. Já não atrasa",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "um alvo"
+      ],
+      "muda": {
+       "elemento": "fogo",
+       "dano_vezes": 1.35,
+       "lentidao_vezes": 0.0
+      },
+      "conta": {
+       "el": "fogo",
+       "h:sopro": 0.35
+      },
+      "novo": true,
+      "produz": [
+       "queimadura"
+      ]
+     }
+    ]
+   },
+   "diz": "Um cone de 5 m: {dano} de frio e {lentidao_pct}% de Lentidão por {lentidao_s} s. Quem já está lento congela"
+  },
+  "vela_posta": {
+   "nome": "Vela posta",
+   "grupo": "frio_e_brasa",
+   "tipo": "habilidade",
+   "simbolo": "ic_vela",
+   "etiquetas": [
+    "fogo",
+    "um alvo"
+   ],
+   "funcoes": [
+    "enche"
+   ],
+   "gratis": false,
+   "graus": {
+    "dano": [
+     7,
+     7.5,
+     8,
+     8.5,
+     9,
+     9.5,
+     10
+    ],
+    "dura_s": [
+     8,
+     8.5,
+     9,
+     9.5,
+     10,
+     10.5,
+     11
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "vela_longe",
+      "nome": "Atira mais longe",
+      "texto": "Atira {raio_m_mais} m mais longe, e {dano_vezes:+%} de dano",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "raio_m_mais": 3,
+       "dano_vezes": 1.1
+      },
+      "conta": {
+       "h:vela_posta": 0.18
+      },
+      "novo": true
+     },
+     {
+      "id": "vela_acende",
+      "nome": "Queima ao cravar",
+      "texto": "Ao cravar, fere uma vez todos a até {ao_cravar_m} m",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "ao_cravar_vezes": 1.0,
+       "ao_cravar_m": 2.5
+      },
+      "conta": {},
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "vela_que_cai",
+      "nome": "Tomba no fim",
+      "texto": "Quando acaba, tomba: {tomba.dano} de dano a até {tomba.raio_m} m, e o efeito dela",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "tomba": {
+        "dano": 14,
+        "raio_m": 3
+       }
+      },
+      "conta": {},
+      "novo": false
+     },
+     {
+      "id": "vela_guarda",
+      "nome": "Luz que protege",
+      "texto": "A até {perto_m} m de uma Vela, você leva {reducao_dano_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "perto_m": 4,
+       "reducao_dano_pct": 8
+      },
+      "conta": {
+       "red": 4
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "vela_de_sete",
+      "nome": "Atira em dobro",
+      "texto": "Atira o dobro das vezes e dura {dura_vezes:-%} menos",
+      "simbolo": "vela",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "a_cada_vezes": 0.5,
+       "dura_vezes": 0.6
+      },
+      "conta": {
+       "h:vela_posta": 0.2
+      },
+      "novo": false
+     },
+     {
+      "id": "vela_que_anda",
+      "nome": "Anda com o exército",
+      "texto": "Vai nas costas do lacaio mais forte, com {dano_vezes:+%} de dano",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "presa_em": "lacaio_mais_forte",
+       "dano_vezes": 1.15
+      },
+      "conta": {
+       "h:vela_posta@g": 0.1,
+       "h:vela_posta@1": 0.34
+      },
+      "novo": false
+     },
+     {
+      "id": "vela_de_gelo",
+      "nome": "Vira chama fria",
+      "texto": "Vira frio: atrasa, e congela quem já está lento",
+      "simbolo": "gelo",
+      "etiquetas": [
+       "frio",
+       "defesa"
+      ],
+      "muda": {
+       "elemento": "frio"
+      },
+      "conta": {
+       "el": "frio",
+       "um_lento": 5,
+       "trava@g": 0.06
+      },
+      "novo": true,
+      "produz": [
+       "lentidao",
+       "congelamento"
+      ]
+     }
+    ]
+   },
+   "diz": "Crava uma vela por {dura_s} s: a cada segundo, {dano} de fogo e Queimadura em duas pessoas a até 6 m. Duas velas no máximo"
+  },
+  "apagar": {
+   "nome": "Apagar",
+   "grupo": "frio_e_brasa",
+   "tipo": "habilidade",
+   "simbolo": "ic_apagar",
+   "etiquetas": [
+    "fogo",
+    "grupo",
+    "mana"
+   ],
+   "funcoes": [
+    "enche"
+   ],
+   "gratis": false,
+   "graus": {
+    "resto_vezes": [
+     1,
+     1.1,
+     1.2,
+     1.3,
+     1.4,
+     1.5,
+     1.6
+    ],
+    "dano": [
+     8,
+     10,
+     12,
+     14,
+     16,
+     18,
+     20
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "apagar_muitos",
+      "nome": "Mais gente, mais dano",
+      "texto": "{por_pessoa_pct}% mais dano por pessoa apagada, até {teto_pct}%",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "por_pessoa_pct": 8,
+       "teto_pct": 40
+      },
+      "conta": {
+       "h:apagar@1": 0.07,
+       "h:apagar@g": 0.38
+      },
+      "novo": true
+     },
+     {
+      "id": "apagar_um",
+      "nome": "Forte num só",
+      "texto": "Se só um arde, fere {so_um_vezes:+%}",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "so_um_vezes": 1.7
+      },
+      "conta": {
+       "h:apagar@1": 0.7
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "apagar_mana",
+      "nome": "Devolve mais mana",
+      "texto": "{mana_por_pessoa} de mana por pessoa, até {mana_devolvida_maximo}",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_por_pessoa": 20,
+       "mana_devolvida_maximo": 70
+      },
+      "conta": {
+       "mana_s@g": 2.4,
+       "mana_s@1": 1.05
+      },
+      "novo": true
+     },
+     {
+      "id": "apagar_fumo",
+      "nome": "Fumo nos olhos",
+      "texto": "Quem se apaga tropeça e fica {lentidao_pct}% mais lento por {lentidao_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "tropeca": true,
+       "lentidao_pct": 30,
+       "lentidao_s": 2
+      },
+      "conta": {
+       "um_lento": 4,
+       "evita_t@g": 1
+      },
+      "novo": true,
+      "produz": [
+       "lentidao"
+      ]
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "apagar_em_corrente",
+      "nome": "Passa o lume",
+      "texto": "Cada um que se apaga acende um vizinho a até {acende_m} m",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "acende_m": 2.5
+      },
+      "conta": {
+       "h:apagar@g": 0.37
+      },
+      "novo": false,
+      "produz": [
+       "queimadura"
+      ]
+     },
+     {
+      "id": "apagar_e_guardar",
+      "nome": "Guarda a força",
+      "texto": "Metade da mana; cada um dá a você +{dano_pct}% de dano e {reducao_dano_pct}% menos dano recebido por {por_s} s, até {pilha} vezes",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "dano_pct": 2,
+       "reducao_dano_pct": 2,
+       "por_s": 6,
+       "pilha": 5,
+       "mana_vezes": 0.5
+      },
+      "conta": {
+       "mais_tudo@g": 0.04,
+       "mais_tudo@1": 0.01,
+       "red@g": 4,
+       "mana_s@g": -1.0,
+       "mana_s@1": -0.3
+      },
+      "novo": false
+     },
+     {
+      "id": "apagar_feridas",
+      "nome": "Cobra as feridas",
+      "texto": "Vale também para o Sangramento: tira de uma vez o que faltava",
+      "simbolo": "lasca",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "cobra": [
+        "queimadura",
+        "sangramento"
+       ]
+      },
+      "conta": {
+       "cobra": 1,
+       "h:apagar@1": 0.3
+      },
+      "novo": true,
+      "aproveita": [
+       "sangramento"
+      ]
+     }
+    ]
+   },
+   "diz": "Quem arde a até 9 m perde de uma vez o que faltava arder, vezes {resto_vezes}, mais {dano}, e dá 8 de mana"
+  },
+  "oficio_de_trevas": {
+   "nome": "Ofício de trevas",
+   "grupo": "suprema",
+   "tipo": "suprema",
+   "simbolo": "ic_trevas",
+   "etiquetas": [
+    "fogo",
+    "grupo"
+   ],
+   "funcoes": [
+    "decide"
+   ],
+   "gratis": false,
+   "graus": {
+    "dano": [
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "ultima.dano": [
+     50,
+     54,
+     58,
+     62,
+     66,
+     70,
+     74
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "trevas_largas",
+      "nome": "Velas mais largas",
+      "texto": "Cada vela fere {raio_m_mais} m mais longe, e mais {cheia_mais} pessoa leva o dano todo",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_m_mais": 1.5,
+       "cheia_mais": 1
+      },
+      "conta": {},
+      "novo": true
+     },
+     {
+      "id": "trevas_guardam",
+      "nome": "A contagem protege",
+      "texto": "Com velas acesas, você leva {reducao_dano_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "reducao_dano_pct": 25
+      },
+      "conta": {
+       "red": 2.5
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "trevas_mana",
+      "nome": "Velas dão mana",
+      "texto": "Cada vela que se apaga dá {mana} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana": 10
+      },
+      "conta": {
+       "mana_s": 1.0
+      },
+      "novo": true
+     },
+     {
+      "id": "trevas_fecho",
+      "nome": "Último estrondo maior",
+      "texto": "A última vela fere {ultima_dano_vezes:+%}",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "ultima_dano_vezes": 1.5
+      },
+      "conta": {
+       "ult": 0.2
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "trevas_lentas",
+      "nome": "Dez velas",
+      "texto": "{velas} velas, e não sete, uma por segundo",
+      "simbolo": "vela",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "velas": 10
+      },
+      "conta": {},
+      "novo": false
+     },
+     {
+      "id": "trevas_por_ele",
+      "nome": "Cresce com as quedas",
+      "texto": "Cada queda na contagem soma {ultima_por_queda_pct}% ao último estrondo, até {teto_pct}%",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "ultima_por_queda_pct": 14,
+       "teto_pct": 126
+      },
+      "conta": {},
+      "novo": false
+     },
+     {
+      "id": "trevas_no_livro",
+      "nome": "Somem com você",
+      "texto": "Com velas acesas, quem está a mais de {some_a_m} m não o vê",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "some_a_m": 4.0
+      },
+      "conta": {
+       "evita": 4
+      },
+      "novo": false
+     }
+    ]
+   },
+   "graus_de_peca": 0,
+   "diz": "Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: {ultima.dano} a 6 m, e Atordoamento"
+  }
+ },
+ "especializacoes": {
+  "voto_procissao": {
+   "nome": "Procissão",
+   "familia": "exercito",
+   "simbolo": "cranio",
+   "etiquetas": [
+    "exército"
+   ],
+   "texto": "O exército se ergue a cada {ergue_a_cada_s} s, e não 3. Lacaios batem {lacaio_dano_pct}% mais, e cada queda deles dá {mana_por_queda_deles} de mana",
+   "custa": "O seu golpe fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
+   "muda": {
+    "ergue_a_cada_s": 1.0,
+    "lacaio_dano_pct": 12,
+    "mana_por_queda_deles": 5,
+    "golpe_menos_pct": 15,
+    "mana_menos_pct": 15
+   },
+   "conta": {
+    "golpe": -0.15,
+    "lac": 0.275,
+    "mana_golpe": -0.15,
+    "evita": 1.5,
+    "mana_s@1": 0.1,
+    "mana_s@14": 1.2,
+    "mana_s@24": 1.6,
+    "mana_s@40": 2.0
+   },
+   "pede": null
+  },
+  "voto_pira": {
+   "nome": "Pira",
+   "familia": "corpo",
+   "simbolo": "fogo",
+   "etiquetas": [
+    "grupo"
+   ],
+   "texto": "O Estalar gasta dois corpos, se houver: o segundo estoura a até {segundo_m} m, com {segundo_vezes:%} da força",
+   "custa": "O exército para de se erguer com {contas_ate} de pé, e o seu golpe enche {mana_menos_pct}% menos mana",
+   "muda": {
+    "segundo_vezes": 0.3,
+    "segundo_m": 4,
+    "contas_ate": 4,
+    "mana_menos_pct": 10
+   },
+   "conta": {
+    "lac": -0.14,
+    "mana_golpe": -0.1,
+    "pira": 1
+   },
+   "pede": "estalar"
+  },
+  "voto_mao_fria": {
+   "nome": "Mão Fria",
+   "familia": "mao",
+   "simbolo": "gelo",
+   "etiquetas": [
+    "frio"
+   ],
+   "texto": "O golpe sai de longe, é de frio e atravessa {atravessa} pessoas",
+   "custa": "Fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
+   "muda": {
+    "elemento": "frio",
+    "atravessa": 3,
+    "golpe_menos_pct": 15,
+    "mana_menos_pct": 15
+   },
+   "conta": {
+    "golpe@g": 0.02,
+    "golpe@1": -0.06,
+    "mana_golpe": -0.15,
+    "evita": 3
+   },
+   "pede": null
+  }
+ }
+}
