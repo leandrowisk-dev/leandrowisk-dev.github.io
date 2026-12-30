@@ -434,7 +434,7 @@ O efeito cai entre dois quadros: use o segundo. Começam e acabam no quadro 1 do
   `RightForeArm`, `RightHand`, os dedos das duas mãos, `sec_capa_*`, `sec_ombro_*`, `sec_rosario_1`, `sec_campainha_1`, `sec_matraca_1`.
 - Ficam no ciclo: `Hips`, as duas pernas e pés, `sec_barra_*`, `sec_corrente_*`, `sec_livro` e tudo o mais que pende de `Hips`.
 - *Blend* de 0,07 s a entrar e entre um tiro e o outro, e 0,12 s a sair (dentro da duração). No Godot: `AnimationNodeOneShot` com o filtro nestes ossos.
-- Parado, toque a ação inteira, sem máscara: a bacia empurra e o calcanhar de trás sobe. Os pés não saem do sítio (3 mm). A andar e a correr, só a parte de cima.
+- Parado, toque a ação inteira, sem máscara: a bacia empurra e o calcanhar de trás sobe. Os pés não saem do sítio (0,0 mm). A andar e a correr, só a parte de cima.
 
 **De onde sai o tiro.** Da ponta: leia o ponto do osso no instante do efeito, e mande a bola para o alvo, na horizontal. Para onde a varinha aponta nesse instante:
 
@@ -454,7 +454,7 @@ O efeito cai entre dois quadros: use o segundo. Começam e acabam no quadro 1 do
 | Tiro e paragem, as duas | 12° | 33° |
 
 33° é o limite natural do punho para esse lado; é o antebraço, um pouco abaixo e por fora, que deixa a varinha a apontar em frente. A mão fica 2 cm abaixo do ombro no tiro.
-A mão esquerda não acompanha: na `wand_1` vai para trás com o tronco, na `wand_2` fica junto à anca.
+A mão esquerda não acompanha: na `wand_1` vai para trás com o tronco, na `wand_2` fica ao lado da anca, um pouco aberta.
 As poses estão em `estudio/varinha.py` (`duelo`, `TEMPOS`), iguais às da Bruxa do Fogo; as medidas dele em `golpes_varinha.py`, que as regrava em 25 s, sem Blender.
 
 **Mão na varinha.** Punho fechado: a varinha atravessa a palma, os quatro dedos à volta do cabo e o polegar deitado ao comprido dela. O cabo passa 5 mm da palma. A pega está em `varinha_pega.json`
@@ -463,11 +463,19 @@ As poses estão em `estudio/varinha.py` (`duelo`, `TEMPOS`), iguais às da Bruxa
 os 15 ossos `mixamorig:RightHand{Index,Middle,Ring,Pinky,Thumb}1..3` do `idle_light-loop`, quadro 1 (são constantes). Sem isso os dedos atravessam o cabo.
 No Godot: um `AnimationNodeBlend2` a 1, com o filtro nesses 15 ossos, depois de tudo o resto; no Unity, uma camada `Override` com máscara dos dedos da mão direita.
 
-**Folgas** (corpo cheio, sem kits de peças). Nos dois golpes, por cima dos três ciclos, a mão passa a 118 mm ou mais do corpo e a varinha a 144 mm. Manga e terço contra a saia: vistos a olho, sem se atravessarem.
-Com os kits 0 a 6 estes golpes ainda não foram medidos.
+**Folgas.** Medidas na guarda e nos dois golpes, parado, a andar e a correr (4 fases do passo), com os kits 0 a 6, o 1b, o Da Cova e o Manto de Finados na versão leve; o 0, o Da Cova e o Manto também na cheia.
+Varinha, braço direito e manga esquerda nunca atravessam o corpo nem as peças. Menor folga em mm:
+
+| | Varinha | Braço direito | Manga esquerda à saia | Manga esquerda às peças |
+|---|---|---|---|---|
+| Kits 0 a 6 e 1b | mais de 60 | 16 (peito do 3, `wand_2`) | 14, a correr | 40 |
+| Da Cova | mais de 60 | mais de 60 | 14, a correr | 10, no `run_light-loop` |
+| Manto de Finados | mais de 60 | mais de 60 | 14, a correr | 2, `wand_2` a correr |
+
+Para isto o braço esquerdo abre 20° nos dois golpes (`MANGA`, em `golpes_varinha.py`), e no `run_light-loop` o terço balança mais para a frente (`solta_terco`).
+O terço ainda entra na saia em 1 a 2 quadros da mistura, a entrar e a sair de um golpe a correr, com qualquer kit; e toca no Manto em 2 quadros do `run_light-loop` e em 1 da `wand_2`. No jogo, uma mola no `sec_rosario_1` com colisão na saia resolve.
 
 **O que fica**
-- **Mindinho:** é curto e o cabo é fino na ponta; fecha, mas fica a uns 2 mm dela.
 - **Mozeta:** com o braço no ar, o canto direito dela sobe. É do peso da malha: esse canto segue o braço a 79%, e nem `sec_capa_*` nem `sec_ombro_*` lhe pegam.
 - **`death` com a Varinha:** a mão desta `death` fica 7 cm no ar, como se ainda segurasse o cajado; a varinha não fica deitada. Para a deitar é preciso uma `death` de arma curta.
 - **De frente**, a varinha aponta para a câmera e quase não se vê no tiro: o que se lê é o braço e o rasto.

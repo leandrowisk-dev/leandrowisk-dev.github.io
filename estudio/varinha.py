@@ -336,9 +336,16 @@ def golpe(base, pega, chaves, n, seco, calcanhar=()):
         x = 1 - float(suave(0, 3, q)) + float(suave(n - 6, n, q))       # nas pontas, o joelho exatamente como no parado
         if x > 0:
             R = {o: p.R[o] for o in p.R if "Foot" in o or "Toe" in o}
+            onde = {l: p.p[l + "Foot"].copy() for l in ("Left", "Right")}
             for l in ("Left", "Right"):
                 for o in (l + "UpLeg", l + "Leg"):
                     p.poe(o, p.R[c.pai[o]] @ p.L(o) @ Ro.from_rotvec(J[o] * x).as_matrix())
+                q, j_, a, t = l + "UpLeg", l + "Leg", l + "Foot", onde[l]     # e o pé de volta ao sítio: dobra o joelho o que faltar e roda a perna da anca
+                for _ in range(3):
+                    e, v = unit(p.p[a] - p.p[q]), p.p[a] - p.p[j_]
+                    m = unit(np.cross(p.p[j_] - p.p[q], v))
+                    p.gira(j_, giro(m, math.degrees((np.linalg.norm(t - p.p[q]) - np.linalg.norm(p.p[a] - p.p[q])) / (np.cross(m, v) @ e))))
+                p.gira(q, entre(p.p[a] - p.p[q], t - p.p[q]))
                 for o in (l + "Foot", l + "ToeBase"):
                     p.poe(o, R[o])
         return p

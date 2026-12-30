@@ -1948,7 +1948,7 @@ def main():
     if any(n in VARINHA_V2 for n in nomes):          # a pega de punho fechado e os golpes: o braço direito dos ciclos e as duas ações inteiras
         import golpes_varinha
         if VARINHA_V2 <= {x["name"] for x in ler_glb(a.saida)[0]["animations"]}:
-            golpes_varinha.grava(golpes_varinha.acoes(a.saida), a.saida, a.saida)
+            golpes_varinha.grava(golpes_varinha.acoes(a.saida, "run_light-loop" in nomes), a.saida, a.saida)
 
 
 if __name__ == "__main__":

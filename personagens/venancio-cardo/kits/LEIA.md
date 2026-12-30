@@ -544,7 +544,7 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 | compridas, nas outras ações (fora `*_light` e `wand_*`) | só a `run-loop`, quadros 10 a 13: `t0` 4 quadros, `t6` 3, `t2` 6, `t1` e `t3` 1. A `drink_run` herda-o se começar ou acabar aí | só o manto, `t0`, `t2` e `t6`, em quadros com corte a 30 por segundo: `order` 13 a 16 de 35; `scythe_spin` 9 a 11 de 35; `attack_3` 9 a 11 de 37; `snuff` 7 a 8 de 33; `attack_2` 4 a 7 de 30; `staff_bolt` 5 a 6 de 31; `shovel_smash` 5 de 39; `ult_tenebrae` 4 a 5 de 45; `attack_blade` 2 a 3 de 31; `attack` 2 de 37; `dash` 2 de 27, só a `t6`. Livre nas outras, entre elas `walk-loop`, `cast` e `attack_1`. As abas não foram medidas de novo |
 | só o castiçal (`arma_t2`) | também um quadro de `attack_blade` (q 5) e dois de `dash` (q 5 e 6) | igual às outras |
 | Foice, nas ações em que vale | toca em 2 quadros da `run-loop` (q 11 e 12) | corta a beira direita em `scythe_spin` (13 de 35 quadros) e `attack_blade` (2 de 31) |
-| Varinha, nas ações em que vale | por medir com a varinha nova | por medir com a varinha nova (a antiga: nunca) |
+| Varinha, na guarda, `wand_1` e `wand_2`, parado, a andar e a correr | não toca (mais de 60 mm) | livre (mais de 60 mm); a manga esquerda passa a 2 mm dele na `wand_2` a correr, e o terço toca-lhe em 3 quadros a correr (`animacao.md`, "Varinha") |
 | Grimório | na `run_light-loop` o livro toca na boca do capuz (10 de 20 quadros); com a `run_book-loop`, que é a dele, não | livre nos três ciclos `*_light` |
 
 Os números do capuz são do capuz novo (leve, a 30 por segundo). Para fugir às hastes, a beira direita do manto recuou 45 mm face à prancha. Abaixo de 1,05 m, a primeira prega dessa beira está achatada
@@ -585,7 +585,7 @@ na saia em todas as ações; o arreio não segue a cabeça e quase não segue os
 **Outras linhas.** Vistas com `t1`, `t3`, `t6`, `t1b` e `manto_t1`, nos dois sentidos, em `idle-loop`, `scythe_spin` e `ult_tenebrae`: assentam. Com o `cabeca_manto_t1`, uma ponta
 da tira aparece dentro da boca do capuz na `ult_tenebrae`.
 
-**Folgas das armas** (leve, a cada 0,05 s; a Varinha é a antiga, a nova está por medir): castiçal, Foice e Varinha não tocam no capuz, no arreio nem nas tampas, salvo o castiçal no capuz no primeiro instante da `drink_run`.
+**Folgas das armas** (leve, a cada 0,05 s; a Varinha nova na guarda, na `wand_1` e na `wand_2`, onde passa a mais de 60 mm): castiçal, Foice e Varinha não tocam no capuz, no arreio nem nas tampas, salvo o castiçal no capuz no primeiro instante da `drink_run`.
 O mais perto é a haste do castiçal na `run-loop`, a cerca de 15 mm do arreio.
 
 **O que se nota de perto:** com o braço esquerdo erguido (`attack`, `snuff`, `ult_tenebrae`) a mozeta dobra-se e tapa parte da meada; na `dash` (0,60 a 0,70 s) e na `death` a tampa
