@@ -26,8 +26,9 @@
     },
     "modelador": {
       "inicio": "2026-12-30T17:27:59+00:00",
-      "estado": "em_andamento",
-      "nota": "Versão leve para as hordas do jogo"
+      "estado": "concluido",
+      "nota": "Versão de horda pronta: 1.555 a 1.688 triângulos (era perto de 4.000), igual na câmera do jogo",
+      "fim": "2026-12-30T19:22:22+00:00"
     },
     "materiais": {
       "inicio": "2026-12-23T00:21:21+00:00",
@@ -54,6 +55,6 @@
       "nota": "Pronto, com versão cheia e leve"
     }
   },
-  "atualizado": "2026-12-30T17:27:59+00:00",
+  "atualizado": "2026-12-30T19:22:22+00:00",
   "rodada": 5
 }

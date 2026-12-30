@@ -50,6 +50,31 @@ A menor folga de cada malha nas ações em pé (todas menos `spawn` e `death`), 
 - No `elite` cheio, o queixo passa a 4,9 da asa no `attack_2` 8. Não toca.
 - `spawn`: do quadro 47 ao 51 ele ainda sai da terra e a capa encosta no crânio e no braço, igual à `comum`. Na `elite` leve, a arma passa a 11,5 da capa no 74.
 
+## Versão de horda
+![leve e horda, à câmera do jogo](horda.jpg)
+
+`lacaio-do-ermo_variantes_horda.glb` (1,3 MB) e `.fbx` (7,1 MB): os mesmos nomes de malhas, ossos e ações da leve. **Troque só o arquivo.** As curvas são
+as mesmas, byte a byte (diferença 0). Para muitos lacaios à câmera do jogo; de perto, use a leve.
+
+Medido em 11 ações, um quadro em cada nove, quatro direções por quadro, à câmera do jogo (42 graus, lente 32, 14 m, 1080 linhas; 1 px = 7 mm):
+
+| Malha | Triângulos, horda / leve | Contorno: maior desvio | Desvio em 95% das vistas até | Forro onde a leve mostra palha, pior vista | Ponto mais baixo, leve / horda |
+|---|---|---|---|---|---|
+| `comum` | 1 555 / 3 968 | 5,9 px (`death` 37) | 4,3 px | 4 px de área | -1,5 / -1,6 mm |
+| `rala` | 1 601 / 3 995 | 5,9 px (`death` 37) | 4,2 px | 11 px | -1,5 / -1,6 mm |
+| `remendada` | 1 688 / 3 991 | 5,9 px (`death` 37) | 4,3 px | 4 px | -1,5 / -1,6 mm |
+| `elite` | 1 641 / 3 995 | 5,9 px (`death_elite` 37) | 4,6 px | 10 px | -62,7 / -62,7 mm (`death_elite`, igual à leve) |
+
+Altura no descanso: 1618 mm (leve 1617). Nenhuma aresta estica mais do que na leve. O inspetor dá `problemas: []` em cada variante, com teto de 1700.
+
+- **Onde ficou o triângulo:** crânio, lâmina, pontas da palha, joelhos. **De onde saiu:** relevo de cada feixe (vem do normal map), avesso da capa
+  (forro grosso), forro do linho, dedos das mãos (dois blocos e o polegar), dedos dos pés (três faces cada), vértebras (um bloco por osso) e o que a câmera não vê.
+- **Faces que faltam:** as que não se veem de 34 a 54 graus de altura foram tiradas. De baixo ou rente ao chão há buracos.
+- O atlas tem o mesmo tamanho (512) e pesa menos. Só mudou a área dos ossos e do crânio; capa, linho e ferramenta leem os mesmos pontos.
+  Não misture: a malha da horda precisa das imagens do arquivo dela.
+- Ao dobro do tamanho de jogo notam-se: mãos sem dedos separados, pé mais cheio, coluna lisa e palha menos ondulada.
+- Não foi testada numa engine. O `variantes.py medir` (folgas em mm) não foi refeito para ela.
+
 ## O que ainda está aberto
 1. **`rala` a 64 px:** distingue-se pelo contorno roído e pela palha mais escura, mas é a mais discreta das três.
 
@@ -59,6 +84,7 @@ python3 variantes.py glb       # os dois .glb
 python3 variantes.py fbx       # os dois .fbx, a partir dos .glb
 python3 variantes.py medir     # a tabela inteira: dez ações nas quatro malhas e a death_elite, duas versões
 python3 variantes.py imagem    # variantes.png
+python3 horda.py tudo          # a versão de horda: .glb, .fbx, medidas, inspetor e horda.jpg (perto de uma hora)
 ```
 `capa_variantes.py` faz as capas, `atlas_variantes.py` os três ladrilhos novos (pano com costura, miolo do pano e beira da asa) em blocos vazios do atlas; o resto da imagem não muda um pixel.
 Os arquivos aprovados são só lidos. O `inspecionar_glb.py` acusa neste arquivo "4 malhas" e a soma dos triângulos das quatro; é o esperado.
