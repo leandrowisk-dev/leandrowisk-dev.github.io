@@ -6,10 +6,9 @@
       "nota": "Estúdio reaberto: primeiro a leveza e a árvore, depois o visual novo no vale"
     },
     "designer": {
-      "inicio": "2026-12-30T14:19:32+00:00",
-      "estado": "concluido",
-      "nota": "Árvore de 84 escolhas com as contas fechadas",
-      "fim": "2026-12-30T16:41:01+00:00"
+      "inicio": "2026-12-30T20:12:04+00:00",
+      "estado": "em_andamento",
+      "nota": "Livro de combate da Bruxa do Fogo: varinha, orbe, livro e cajado"
     },
     "programador": {
       "inicio": "2026-12-30T17:27:11+00:00",
@@ -29,10 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-26T21:00:04+00:00",
-      "estado": "concluido",
-      "nota": "592 testes sem falha na versão que está no ar",
-      "fim": "2026-12-26T21:39:57+00:00"
+      "inicio": "2026-12-30T20:12:04+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando o vale novo e o lacaio leve"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -42,8 +40,9 @@
     },
     "arte": {
       "inicio": "2026-12-30T17:27:11+00:00",
-      "estado": "em_andamento",
-      "nota": "Levando o visual novo das Covas para o resto do vale"
+      "estado": "concluido",
+      "nota": "Visual novo em todo o vale",
+      "fim": "2026-12-30T20:12:04+00:00"
     },
     "interface": {
       "inicio": "2026-12-27T04:00:20+00:00",
@@ -52,5 +51,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-30T17:27:11+00:00"
+  "atualizado": "2026-12-30T20:12:04+00:00"
 }

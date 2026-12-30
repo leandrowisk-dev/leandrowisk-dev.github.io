@@ -198,7 +198,7 @@
   },
   "lacaio-do-ermo": {
     "nome": "Lacaio do Ermo",
-    "cena": "res://elenco/lacaio-do-ermo/lacaio-do-ermo_variantes_leve.glb",
+    "cena": "res://elenco/lacaio-do-ermo/lacaio-do-ermo_variantes_horda.glb",
     "impactos": {
       "attack": 0.63,
       "attack_2": 0.4,
@@ -209,12 +209,12 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "f6faa4c80e197bb1bd6561e9a7907a9fe396430b",
+      "commit": "06f345948a3c9385c72a287c5a32938eb84574ff",
       "enxuto": true,
       "sem": [
         "carry-loop"
       ],
-      "modelo": "lacaio-do-ermo_variantes_leve"
+      "modelo": "lacaio-do-ermo_variantes_horda"
     }
   },
   "estevao-gil": {

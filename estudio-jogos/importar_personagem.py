@@ -25,7 +25,8 @@ fora do git e são refeitos daqui sempre que o personagem mudar.
 O jogo `sala-de-teste` é o projeto-base do estúdio.
 
 Kits: usa kits/glb_leve/ quando existe (`--cheia` força kits/glb/). Nível pedido que a leve não tem fica de fora do
-elenco, e o jogo veste no lugar o maior nível abaixo dele (`Ator.equipar`).
+elenco, e o jogo veste no lugar o maior nível abaixo dele (`Ator.equipar`). A peça que existir também em kits/glb_jogo/ (mesmo
+nome, menos triângulos, mesmos ossos) vem de lá.
 
 Linhas: a segunda família é um .glb por peça (`<encaixe>_t1b.glb`, que já é o nível 1) e, para cada nível acima, duas
 imagens em niveis/ (`<encaixe>_t3b_cor.jpg` e `_orm.jpg`). Entram na ficha em `linhas.b.<encaixe>` = {malha, niveis, luz};
@@ -461,7 +462,11 @@ def preparar(slug: str, opcoes: dict, ja: dict | None = None) -> tuple[dict, lis
     faltou += [] if "attack" in {**ficha["impactos"], **(ja or {}).get("impactos", {})} else ["tempo do golpe"]
     for f in [] if opcoes.get("parado") else faltou:
         print(f"[elenco] AVISO {slug}: não achei {f} no animacao.md; preencha em dados/elenco.json")
-    return ficha, [(pasta, nome, no_jogo(nome), {**opcoes, "_corpo": origem, "_pinturas": pinturas}) for nome in copias]
+
+    def mais_leve(nome: str) -> str:
+        jogo = f"kits/glb_jogo/{pathlib.PurePosixPath(nome).name}"
+        return jogo if dos_kits == "kits/glb_leve" and nome.startswith(dos_kits + "/") and nome not in pinturas and jogo in pasta else nome
+    return ficha, [(pasta, mais_leve(nome), no_jogo(nome), {**opcoes, "_corpo": mais_leve(origem), "_pinturas": pinturas}) for nome in copias]
 
 
 def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
