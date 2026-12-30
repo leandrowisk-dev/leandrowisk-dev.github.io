@@ -98,3 +98,4 @@
 - 2026-12-27 — Capuz novo pronto, cheio e leve (`conceitos/manto_capuz_final.jpg`), aprovado pelo Diretor e entregue. Retoques de animação guardados, sem data, porque não se veem na câmera do jogo: `run-loop` (o báculo entra 35 a 55 mm no capuz, quadros 9 a 14), `death` e `death_book` (a beira do capuz entra 66 a 68 mm no chão), `attack_blade`, `dash` e `run_light-loop` (toques breves).
 - 2026-12-30 — O usuário: a Varinha "não parece uma varinha de verdade, não segura como uma varinha de verdade". A aprovação da Varinha fica sem efeito; refazer forma e pega, conceito primeiro, depois de acertar a pega na da Bruxa do Fogo.
 - 2026-12-30 — O usuário pediu: refazer a Varinha. Conceito novo em curso, duas opções, com a pega da varinha da Bruxa do Fogo.
+- 2026-12-30 — Varinha refeita em desenho (`conceitos/varinha_3.jpg`), A osso fino ou B madeira negra; o Diretor recomenda a B. **Espera a escolha do usuário.**
