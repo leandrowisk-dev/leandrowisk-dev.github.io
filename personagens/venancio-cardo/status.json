@@ -44,16 +44,16 @@
     },
     "animador": {
       "inicio": "2026-12-30T15:30:43+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo a pega e os tiros da varinha"
+      "estado": "concluido",
+      "nota": "Varinha nova com pega e tiros refeitos",
+      "fim": "2026-12-30T16:00:44+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-22T18:13:26+00:00",
-      "estado": "aprovado",
-      "nota": "Tudo o que era essencial está aprovado",
-      "fim": "2026-12-26T05:41:16+00:00"
+      "inicio": "2026-12-30T16:00:44+00:00",
+      "estado": "em_andamento",
+      "nota": "Esperando você ver a varinha nova"
     }
   },
-  "atualizado": "2026-12-30T15:30:43+00:00",
+  "atualizado": "2026-12-30T16:00:44+00:00",
   "rodada": 20
 }

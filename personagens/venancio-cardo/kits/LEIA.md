@@ -292,7 +292,7 @@ python3 kits/varinha.py --saida <pasta>     # num rascunho
 
 A leve é a mesma forma com menos anéis e as mesmas imagens reduzidas. Os entalhes são relevo na textura, não malha.
 
-**Falta o Animador.** A pega nova (dedos, punho e desvio) ainda não está em `wand_1`, `wand_2` nem nos três `*_light-loop`: até lá os dedos fecham para o cabo grosso antigo, e
+**O Animador já refez a pega e os tiros (`animacao.md`).** A pega nova (dedos, punho e desvio) ainda não está em `wand_1`, `wand_2` nem nos três `*_light-loop`: até lá os dedos fecham para o cabo grosso antigo, e
 não encostam neste. Está tudo pronto a usar em `conceitos/varinha_3.md`. As folgas às peças dos kits medem-se de novo depois disso; as que aqui estavam eram da varinha antiga.
 
 **Dedos.** Em `hit`, `dash`, `death` e `turn_*` a mão fecha como no cajado: toque por cima os dedos da direita do `idle_light-loop` (`animacao.md`, "Varinha").
