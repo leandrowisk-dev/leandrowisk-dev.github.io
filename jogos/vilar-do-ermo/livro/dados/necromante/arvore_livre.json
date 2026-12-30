@@ -41,11 +41,12 @@
   "escudo": "vale_o_maior",
   "area": {
    "cheia_ate": 4,
-   "resto_vezes": 0.2,
+   "resto_vezes": 0.1,
    "vale_em": [
     "estalar",
     "sopro",
     "oficio_de_trevas",
+    "cova_longe",
     "vela_que_cai",
     "vela_acende",
     "despedida"
@@ -249,12 +250,12 @@
    "graus": {
     "golpe_dano_pct": [
      0,
-     8,
-     16,
+     6,
+     12,
+     18,
      24,
-     32,
-     40,
-     48
+     30,
+     36
     ]
    },
    "ramos": {
@@ -268,10 +269,10 @@
        "mana"
       ],
       "muda": {
-       "mana_golpe_pct": 28
+       "mana_golpe_pct": 30
       },
       "conta": {
-       "mana_golpe": 0.28
+       "mana_golpe": 0.3
       },
       "novo": true
      },
@@ -284,10 +285,10 @@
        "um alvo"
       ],
       "muda": {
-       "golpe_dano_pct": 11
+       "golpe_dano_pct": 10
       },
       "conta": {
-       "golpe": 0.11
+       "golpe": 0.1
       },
       "novo": true
      }
@@ -411,13 +412,13 @@
    "gratis": true,
    "graus": {
     "dano_vezes": [
-     1.4,
-     1.48,
-     1.56,
-     1.64,
-     1.72,
-     1.8,
-     1.88
+     1.3,
+     1.37,
+     1.44,
+     1.51,
+     1.58,
+     1.65,
+     1.72
     ]
    },
    "ramos": {
@@ -432,10 +433,10 @@
        "grupo"
       ],
       "muda": {
-       "volta_dano_vezes": 0.13
+       "volta_dano_vezes": 0.12
       },
       "conta": {
-       "h:estilhaco": 0.12
+       "h:estilhaco": 0.11
       },
       "novo": false
      },
@@ -448,7 +449,7 @@
        "grupo"
       ],
       "muda": {
-       "largura_vezes": 1.4,
+       "largura_vezes": 1.35,
        "atravessa_mais": 1
       },
       "conta": {},
@@ -503,7 +504,7 @@
       "muda": {
        "lascas": 3,
        "leque_graus": 40,
-       "dano_vezes": 0.53,
+       "dano_vezes": 0.52,
        "atravessa": 3
       },
       "conta": {
@@ -571,13 +572,13 @@
    "gratis": false,
    "graus": {
     "dano_vezes": [
-     1.4,
-     1.48,
+     1.35,
+     1.42,
+     1.49,
      1.56,
-     1.64,
-     1.72,
-     1.8,
-     1.88
+     1.63,
+     1.7,
+     1.77
     ]
    },
    "ramos": {
@@ -716,7 +717,7 @@
     "alcance": 6.0,
     "salto_m": 4.0,
     "saltos": 3,
-    "perde_por_salto": 0.2,
+    "perde_por_salto": 0.25,
     "elemento": "raio",
     "principal": true,
     "animacao": "cast",
@@ -726,7 +727,7 @@
     "efeito_anim_s": 0.42,
     "livre_anim_s": 0.7
    },
-   "diz": "Um raio em quem está à frente, que salta para mais 3: {dano_vezes} vezes o seu dano, e perde 20% a cada salto"
+   "diz": "Um raio em quem está à frente, que salta para mais 3: {dano_vezes} vezes o seu dano, e cada salto perde um quarto"
   },
   "erguer": {
    "nome": "Os mortos se erguem",
@@ -880,12 +881,12 @@
       "muda": {
        "elemento": "fogo",
        "sem_preco": true,
-       "queimadura_vezes": 0.6
+       "queimadura_vezes": 0.55
       },
       "conta": {
        "el": "fogo",
        "sempreco": 1,
-       "brasa": 0.6
+       "brasa": 0.55
       },
       "novo": true,
       "produz": [
@@ -902,11 +903,11 @@
        "um alvo"
       ],
       "muda": {
-       "lacaio_ritmo_pct": 35,
+       "lacaio_ritmo_pct": 38,
        "lacaio_vida_menos_pct": 25
       },
       "conta": {
-       "lac": 0.28,
+       "lac": 0.295,
        "mortos@1": -0.07,
        "mortos@g": -0.12,
        "evita": -1.2
@@ -939,13 +940,13 @@
      6.4
     ],
     "dano_pct": [
-     112,
-     122,
-     132,
-     142,
-     152,
-     162,
-     172
+     110,
+     117,
+     124,
+     131,
+     138,
+     145,
+     152
     ],
     "velocidade_vezes": [
      1.4,
@@ -1286,13 +1287,13 @@
    "gratis": false,
    "graus": {
     "dano": [
-     12.5,
-     13.5,
-     14.5,
-     15.5,
-     16.5,
-     17.5,
-     18.5
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18
     ],
     "raio": [
      3,
@@ -1309,7 +1310,7 @@
      {
       "id": "estouro_largo",
       "nome": "Alcança mais longe",
-      "texto": "O estouro é {raio_vezes:+%} mais largo, e mais {cheia_mais} pessoa leva o dano todo",
+      "texto": "O estouro fica {raio_vezes:=%} mais largo, e mais {cheia_mais} pessoa leva o dano todo",
       "simbolo": "circulo",
       "etiquetas": [
        "grupo"
@@ -1544,16 +1545,22 @@
      {
       "id": "cova_longe",
       "nome": "Puxa de mais longe",
-      "texto": "Puxa de {puxa_mais} m mais longe",
+      "texto": "Puxa quem está {puxa_mais} m mais longe, e fere cada um que puxa: {dano_ao_puxar} de dano",
       "simbolo": "circulo",
       "etiquetas": [
        "junta",
        "grupo"
       ],
       "muda": {
-       "puxa_mais": 1.5
+       "puxa_mais": 1.5,
+       "dano_ao_puxar": 4
       },
-      "conta": {},
+      "conta": {
+       "extra_hab@1": 1.0,
+       "extra_hab@14": 4.7,
+       "extra_hab@24": 5.1,
+       "extra_hab@40": 5.5
+      },
       "novo": true
      }
     ],
@@ -1561,7 +1568,7 @@
      {
       "id": "cova_de_dois",
       "nome": "Puxa duas vezes",
-      "texto": "{outra_em_s} s depois puxa outra vez e deixa mais um corpo; a recarga sobe {recarga_vezes:+%}",
+      "texto": "{outra_em_s} s depois puxa outra vez e deixa mais um corpo; a recarga sobe {recarga_vezes:=%}",
       "simbolo": "grupo",
       "etiquetas": [
        "junta",
@@ -1864,7 +1871,7 @@
      {
       "id": "vela_acende",
       "nome": "Queima ao cravar",
-      "texto": "Ao cravar, {ao_cravar_vezes} vezes o dano dela em todos a até {ao_cravar_m} m",
+      "texto": "Ao cravar, fere uma vez todos a até {ao_cravar_m} m",
       "simbolo": "fogo",
       "etiquetas": [
        "grupo"
@@ -2058,12 +2065,12 @@
        "mana"
       ],
       "muda": {
-       "mana_por_pessoa": 16,
-       "mana_devolvida_maximo": 60
+       "mana_por_pessoa": 20,
+       "mana_devolvida_maximo": 70
       },
       "conta": {
-       "mana_s@g": 1.8,
-       "mana_s@1": 0.7
+       "mana_s@g": 2.4,
+       "mana_s@1": 1.05
       },
       "novo": true
      },
@@ -2287,8 +2294,8 @@
        "grupo"
       ],
       "muda": {
-       "ultima_por_queda_pct": 13,
-       "teto_pct": 104
+       "ultima_por_queda_pct": 14,
+       "teto_pct": 126
       },
       "conta": {},
       "novo": false
@@ -2327,14 +2334,14 @@
    "custa": "O seu golpe fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
    "muda": {
     "ergue_a_cada_s": 1.0,
-    "lacaio_dano_pct": 15,
+    "lacaio_dano_pct": 12,
     "mana_por_queda_deles": 5,
     "golpe_menos_pct": 15,
     "mana_menos_pct": 15
    },
    "conta": {
     "golpe": -0.15,
-    "lac": 0.31,
+    "lac": 0.275,
     "mana_golpe": -0.15,
     "evita": 1.5,
     "mana_s@1": 0.1,
@@ -2382,7 +2389,7 @@
     "mana_menos_pct": 15
    },
    "conta": {
-    "golpe@g": 0.05,
+    "golpe@g": 0.02,
     "golpe@1": -0.06,
     "mana_golpe": -0.15,
     "evita": 3

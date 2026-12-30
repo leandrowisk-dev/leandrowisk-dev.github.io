@@ -130,7 +130,7 @@ def conta(b, nivel, cen):
         for p in cam: S.poe(LIVRE[p], 1, base=True)
         for h in ("golpe", "erguer"):
             for e in esc(b, h): S.poe(e["conta"])
-        S.poe({"golpe": .08 * (g["golpe"] - 1)}, 1, base=True); S.poe({"arv_lac": 6 * (g["erguer"] - 1), "mortos": .015 * (g["erguer"] - 1), "evita": .5 * (g["erguer"] - 1)})
+        S.poe({"golpe": .06 * (g["golpe"] - 1)}, 1, base=True); S.poe({"arv_lac": 6 * (g["erguer"] - 1), "mortos": .015 * (g["erguer"] - 1), "evita": .5 * (g["erguer"] - 1)})
     for n, k in g.items():
         if livre: break
         a = ARV[n]

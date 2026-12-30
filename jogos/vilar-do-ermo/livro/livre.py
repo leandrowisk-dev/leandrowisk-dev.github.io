@@ -21,8 +21,8 @@ def escreve(texto, campos, resta=()):
         nome, _, f = m[1].partition(":"); v = campos
         if nome in resta: return m[0]
         for p in nome.split("."): v = v[p]
-        return {"": num, "%": lambda v: num(v * 100) + "%", "+%": lambda v: "+" + num((v - 1) * 100) + "%", "-%": lambda v: num((1 - v) * 100) + "%", "-": lambda v: num(abs(v))}[f](v)
-    return re.sub(r"\{([\w.]+(?::[-+%]+)?)\}", troca, texto)
+        return {"": num, "%": lambda v: num(v * 100) + "%", "+%": lambda v: "+" + num((v - 1) * 100) + "%", "=%": lambda v: num((v - 1) * 100) + "%", "-%": lambda v: num((1 - v) * 100) + "%", "-": lambda v: num(abs(v))}[f](v)
+    return re.sub(r"\{([\w.]+(?::[-+=%]+)?)\}", troca, texto)
 def abre(h, ramo=None): x = ITENS[h]; return x.get("abre", 1 if x["gratis"] else GRUPOS[x["grupo"]]["abre"]) if ramo is None else max(GRUPOS[x["grupo"]][ramo], abre(h))
 def pontos_no(nivel): return nivel - 1 + sum(nivel >= n for n in A["regras"]["pontos"]["um_a_mais_nos_niveis"])
 def para_o_jogo():
@@ -61,7 +61,7 @@ if __name__ == "__main__" or "livre_mede" in sys.modules: import simular as s
 import horda_no_papel as H
 QUANTOS = (14, 24, 40); SITUACOES = ("1", "14", "24", "40")
 VIVOS_ = H.VIVOS
-elo = lambda k: (1 - .8 ** k) / .2      # a Corrente perde 20% a cada salto
+elo = lambda k: (1 - .75 ** k) / .25      # a Corrente perde um quarto a cada salto
 CENA = {n: dict(n=n, junto=j, corpos=c, quedas=q, apanha=a, apaga=p) for n, j, c, q, a, p in ((14, 3, .5, .8, .42, 4), (24, 4, .7, 1.1, .50, 5.5), (40, 5, .9, 1.4, .67, 7))}
 CONTA = {}
 def prepara():
@@ -81,9 +81,9 @@ def prepara():
         p("sopro_alcance", "h:sopro", t["sopro_longe"] / t["sopro"] - 1); p("sopro_de_perto", "h:sopro", .35 * min(1, t["sopro_perto"] / t["sopro"])); p("sopro_longo", "h:sopro", 1.3 * t["sopro_faixa"] / t["sopro"] - 1)
         p("vela_acende", "h:vela_posta", t["vela_volta"] / 13.5); p("vela_que_cai", "h:vela_posta", 14 / 9 * t["vela_tomba"] / 13.5)
         p("trevas_largas", "ult", (98 * t["trevas_largas"] + 35 * t["trevas_fim"]) / (98 * t["trevas"] + 35 * t["trevas_fim"]) - 1)
-        peso = 98 * t["trevas"] + 35 * t["trevas_fim"]; p("trevas_lentas", "ult", (140 * t["trevas"] + 35 * t["trevas_fim"]) / peso - 1); p("trevas_por_ele", "ult", min(1.04, .13 * 7 * c["quedas"]) * 35 * t["trevas_fim"] / peso)
+        peso = 98 * t["trevas"] + 35 * t["trevas_fim"]; p("trevas_lentas", "ult", (140 * t["trevas"] + 35 * t["trevas_fim"]) / peso - 1); p("trevas_por_ele", "ult", min(1.26, .14 * 7 * c["quedas"]) * 35 * t["trevas_fim"] / peso)
         junta = lambda a: .25 * .5 * ((t[a] / t["estalar"] - 1) + (t["estilhaco_puxado"] / t["estilhaco"] - 1)); b = c["cova"] = junta("estalar_puxado"); m = junta("estalar_puxado5") - b
-        for id, v in (("cova_longe", m), ("cova_de_dois", b * .6)): p(id, "hab", v); p(id, "golpe", v * .5)
+        for id, v in (("cova_longe", m), ("cova_de_dois", b * .4)): p(id, "hab", v); p(id, "golpe", v * .5)
     s.LIVRE = {k: e["conta"] for k, e in ESP.items()}
     v = lambda h, k, f=1: [ITENS[h]["graus"][k][i] * f for i in (0, 2, 4)]
     for h, k, f in (("estalar", "dano", 1), ("sopro", "dano", 1), ("estilhaco", "dano_vezes", s.GOLPE), ("corrente", "dano_vezes", s.GOLPE)): s.GOLPES_H[h] = (v(h, k, f), *s.GOLPES_H[h][1:])
@@ -212,7 +212,7 @@ BUSCA = {"1": "Num só", "14": "Em 14", "24": "Em 24", "40": "Em 40", "aguenta":
 FUNDO = int(os.environ.get("FUNDO", 6))
 def mede(niveis=NIVEIS, fundo=FUNDO):
     ped = [(nv, "pior", c, k) for nv in niveis for c in BUSCA for k in range(fundo)] + [(nv, "atento", c, k) for nv in niveis for c in BUSCA for k in range(36)] + [(nv, "atento", "mistura", k) for nv in niveis for k in range(28)] + [(nv, "acaso", "mistura", k) for nv in niveis for k in range(40)]
-    with Pool(3) as p: return p.map(_uma, ped, 3)
+    with Pool(2) as p: return p.map(_uma, ped, 3)
 def tabelas(R, niveis=NIVEIS):
     de = lambda nv, modo, c: [(b, x) for a, b, x in R if a[:3] == (nv, modo, c)]; ruim = []; M = s.COMB["metas"]
     t1 = ["| Pior combinação, contra o meio | " + " | ".join(f"Nível {n}" for n in niveis) + " |", "|---|" + "---|" * len(niveis)]; t2 = ["| Nível | O que procurou | Contra o meio | A combinação |", "|---|---|---|---|"]
@@ -252,7 +252,7 @@ def _troca(a):
         for i in range(len(es)): o[i].append([v[i + 1][j] / v[0][j] for j in range(5)])
     return h, q, [[100 * (st.mean(x[j] for x in l) - 1) for j in range(5)] for l in o]
 def troca(nv=20, n=48):
-    with Pool(3) as p: R = p.map(_troca, [(h, q, nv, n) for h in ITENS for q in RAMOS], 1)
+    with Pool(2) as p: R = p.map(_troca, [(h, q, nv, n) for h in ITENS for q in RAMOS], 1)
     o = ["| Habilidade | Escolha | Num só | Em 14 | Em 24 | Em 40 | Aguenta | Ganha em |", "|---|---|---|---|---|---|---|---|"]; ruim = []
     for h, q, V in R:
         for i, v in enumerate(V):
@@ -272,7 +272,7 @@ def _espec(a):
         c = json.loads(json.dumps(b)); c["pedras"] = list(p); pontua(c); x = resumo(c); o[p] = [x[z] for z in (*SITUACOES, "aguenta")]
     return o
 def especs(nv=20, n=120):
-    with Pool(3) as p: R = p.map(_espec, [(nv, k) for k in range(n)], 4)
+    with Pool(2) as p: R = p.map(_espec, [(nv, k) for k in range(n)], 4)
     o = ["| Especialização | Num só | Em 14 | Em 24 | Em 40 | Aguenta |", "|---|---|---|---|---|---|"]
     for p in R[0]: o.append(f"| {' e '.join(ESP[x]['nome'] for x in p) or 'Nenhuma'} | " + " | ".join(f"{100*st.mean(x[p][j]/x[()][j] for x in R):.0f}%" for j in range(5)) + " |")
     return "\n".join(o)
@@ -290,7 +290,7 @@ def _piloto(a):
 def pilotos():
     "as quatro árvores dos pilotos contra o meio: provam que são diferentes, e não que são as melhores"
     P = ler.le(PILOTOS)["itens"]; NV = (10, 20); o = ["| Árvore de piloto | Nível | Num só | Em 14 | Em 24 | Em 40 | Aguenta |", "|---|---|---|---|---|---|---|"]; cs = (*SITUACOES, "aguenta")
-    with Pool(3) as p: R = p.map(_piloto, [(k, nv, n) for k in P for nv in NV for n in range(16)], 2); M = p.map(_uma, [(nv, "atento", "mistura", k) for nv in NV for k in range(60)], 2)
+    with Pool(2) as p: R = p.map(_piloto, [(k, nv, n) for k in P for nv in NV for n in range(16)], 2); M = p.map(_uma, [(nv, "atento", "mistura", k) for nv in NV for k in range(60)], 2)
     for k in P:
         for nv in NV: o.append(f"| {k.capitalize()} | {nv} | " + " | ".join(f"{100 * st.median(x[c] for q, w, x in R if (q, w) == (k, nv)) / st.median(x[c] for a, _, x in M if a[0] == nv):.0f}%" for c in cs) + " |")
     return "\n".join(o), [f"{k}: {r}" for k, b in P.items() for r in anda(b)[2]]
