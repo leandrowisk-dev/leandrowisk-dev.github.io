@@ -1520,8 +1520,8 @@ NOVAS = {
     # `de` = (ação, raízes): estes ossos são os dela, iguais; `sobre` = o ciclo que vai nos ossos fora da máscara
     "drink_run": dict(fn=beber_a_correr, mascara=BEBE + ("RightShoulder",), de=("drink", BEBE), sobre="run-loop", efeito=0.25, ponto="boca", cancela=0.40, pano={}),
     "staff_bolt": dict(fn=raio, cabeca=0.6, efeito=0.30, ponto="cabeca_do_cajado", cancela=0.50, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80)), terco=dict(k=260.0, c=30.0)),
-    "wand_1": dict(fn=varinha_1, mascara=VARINHA, sobre="idle_light-loop", efeito=0.12, ponto="ponta_da_varinha", cancela=0.35, pano={}, terco=dict(k=260.0, c=30.0)),
-    "wand_2": dict(fn=varinha_2, mascara=VARINHA, sobre="idle_light-loop", efeito=0.12, ponto="ponta_da_varinha", cancela=0.35, fim=0.75, pano={}, terco=dict(k=260.0, c=30.0)),
+    "wand_1": dict(fn=varinha_1, mascara=VARINHA, sobre="idle_light-loop", efeito=0.16, ponto="ponta_da_varinha", cancela=0.35, pano={}, terco=dict(k=260.0, c=30.0)),
+    "wand_2": dict(fn=varinha_2, mascara=VARINHA, sobre="idle_light-loop", efeito=0.14, ponto="ponta_da_varinha", cancela=0.35, fim=0.75, pano={}, terco=dict(k=260.0, c=30.0)),
 }
 
 
@@ -1864,6 +1864,9 @@ def medir_juntas(ator, act, efeito=None):
     return res, lin
 
 
+VARINHA_V2 = {"idle_light-loop", "walk_light-loop", "run_light-loop", "wand_1", "wand_2"}      # quem as acaba é golpes_varinha.py
+
+
 def exportar(nomes, saida):
     """Grava as ações em `saida`, sobre o esqueleto do kits/glb/corpo.glb. As outras ações novas do arquivo continuam lá."""
     import bpy
@@ -1942,6 +1945,10 @@ def main():
         for ac in acoes:
             print("[medida]", json.dumps({ac.name: anim.medir_acao(arm, ator.esq, ac, vistas=False)}, ensure_ascii=False))
     print("[acoes]", exportar(nomes, a.saida), a.saida, f"{time.time() - t0:.0f} s")
+    if any(n in VARINHA_V2 for n in nomes):          # a pega de punho fechado e os golpes: o braço direito dos ciclos e as duas ações inteiras
+        import golpes_varinha
+        if VARINHA_V2 <= {x["name"] for x in ler_glb(a.saida)[0]["animations"]}:
+            golpes_varinha.grava(golpes_varinha.acoes(a.saida), a.saida, a.saida)
 
 
 if __name__ == "__main__":

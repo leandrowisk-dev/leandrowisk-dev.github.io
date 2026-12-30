@@ -7,6 +7,7 @@ Depois: `animar.py juntar`.
 
 As oito ações de `animar.py` não mudam. Aqui os ciclos partem dos canais das de lá e trocam o que a arma pede; a pega está em `armas_mao.py`."""
 import argparse
+import functools
 import hashlib
 import json
 import math
@@ -18,7 +19,7 @@ import sys
 
 sys.dont_write_bytecode = True
 AQUI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI))
+sys.path[:0] = [str(AQUI), str(AQUI.parents[1] / "estudio")]
 
 import numpy as np  # noqa: E402
 from scipy.spatial.transform import Rotation  # noqa: E402
@@ -27,6 +28,7 @@ import animar as B  # noqa: E402
 import armas_mao as M  # noqa: E402
 import mexer as X  # noqa: E402
 import solto  # noqa: E402
+import varinha as V  # noqa: E402
 from animar import mist  # noqa: E402
 from armas_mao import AcaoArma, dedos_de  # noqa: E402
 from mexer import A, MAO, Curva, giro, unit  # noqa: E402
@@ -39,7 +41,7 @@ def _guardada(n, faz):
     pasta = os.environ.get("BRUXA_CACHE")
     if not pasta:
         return faz()
-    src = "".join((AQUI / f).read_text() for f in ("mexer.py", "solto.py", "armas_mao.py", "armas.json")) + (AQUI / "animar.py").read_text().split("EFEITOS =")[0]
+    src = "".join((AQUI / f).read_text() for f in ("mexer.py", "solto.py", "armas_mao.py", "armas.json", "varinha_pega.json", "../../estudio/varinha.py")) + (AQUI / "animar.py").read_text().split("EFEITOS =")[0]
     if n not in B.FAZ:
         eu = pathlib.Path(__file__).read_text().split("\nFAZ = {")[0]
         src += "".join(b for b in eu.split("\n\n\n") if not re.search(r"^def (\w+)\(", b, re.M) or re.search(r"^def (\w+)\(", b, re.M)[1] in (faz.__name__, *USA(n)))
@@ -57,7 +59,7 @@ def USA(n):
     if "2h" in n or n == "staff_1":
         g += ["idle_2h", "_corpo_c", "_ondas", "_no_peito", "_troca", "_cajado_no_peito", "_queda", "_lugar_na_queda", "_malha_arma", "_ombros"]
     if n.startswith("wand"):
-        g += ["idle_wand"]
+        g += ["idle_wand", "walk_wand", "_vara", "_para_vara", "_de_vara", "_ciclo_da_vara", "_golpe_da_vara"]
     if n.startswith("orb"):
         g += ["_orbe", "_na_palma", "_lugar_do_orbe"]
     if "book" in n:
@@ -130,83 +132,71 @@ def acaba(a, entra=2.5, sai=9, solto_sai=9):
 
 
 # ================================================================ VARINHA
-VARA = dedos_de("varinha")
-GUARDA_V = dict(punho=(-.335, -.345, 1.135), cot=(-.55, .48, -.68), rumo=(-.26, -.82, .50), palma=(.93, -.10, -.30))
+GUARDA_V = dict(punho=(-.300, -.345, 1.225), polo=(-.55, .45, -.70), vara=(.02, -.82, .56), dorso=(-.80, .12, .58))
+ARMAR_V, CRUZA_V = (-.345, -.03, 1.585), (.030, -.345, 1.245)
+
+
+@functools.lru_cache(None)
+def _vara():
+    """(esqueleto, pega) para `estudio/varinha.py`."""
+    o = X.oss()
+    return V.Corpo(o.nomes, o.pai, o.h, o.B), V.Pega(json.loads((AQUI / "varinha_pega.json").read_text()))
+
+
+def _para_vara(p):
+    return V.Pose(_vara()[0], p.R, p.p)
+
+
+def _de_vara(p, r):
+    for n in p.o.nomes:
+        p.L[n] = r.L(n)
+    p.bacia = r.p["Hips"].copy()
+    p.faz()
+
+
+def _ciclo_da_vara(nome, base, mais=(0, 0, 0), balanco=None):
+    """Um ciclo dela com a varinha: muda o braço direito, do ombro à mão, e os dedos. A ponta fica quieta; o que se mexe é o corpo."""
+    a = deriva(nome, base).feita()
+    P = [_para_vara(p) for p in a.P]
+    g = dict(GUARDA_V, punho=A(*GUARDA_V["punho"]) - acao("idle-loop").P[0].p["RightArm"] + A(*mais))
+    f0 = V.fase_do_passo(P)
+    onda = lambda f, d=0.: math.cos(2 * math.pi * (f - f0 - .05 - d))  # noqa: E731
+    for p, r in zip(a.P, V.ciclo(P, _vara()[1], g, balanco and (lambda f: balanco(onda, f)))):
+        _de_vara(p, r)
+    return solto.balanca(a)
 
 
 def idle_wand():
-    """O parado dela, com a varinha à frente: a ponta desenha um oito pequeno, sem parar. A mão esquerda fica na anca."""
-    a = deriva("idle_wand-loop", "idle-loop")
-    a.poe(dedos_D=VARA)
-    K = []
-    for q in (1, 17, 33, 49, 65, 81):
-        f = 2 * math.pi * (q - 1) / 96
-        K.append((q, dict(GUARDA_V, punho=A(*GUARDA_V["punho"]) + A(.012 * math.cos(f), .010 * math.sin(f), .012 * math.sin(f - .9)), rumo=A(*GUARDA_V["rumo"]) + A(.13 * math.sin(f), 0, .10 * math.sin(2 * f)))))
-    a.braco("Right", K)
-    return solto.balanca(a.feita())
+    """O parado dela, em guarda: punho fechado à altura do peito, ponta para a frente e para cima, só a respirar. A mão esquerda fica na anca."""
+    return _ciclo_da_vara("idle_wand-loop", "idle-loop")
 
 
 def walk_wand():
-    """O andar dela; a varinha vai à frente, baixa, e corta o ar devagar com o passo."""
-    a = deriva("walk_wand-loop", "walk-loop")
-    a.poe(dedos_D=VARA)
-    c = dict(cot=(-.55, .62, -.55), palma=(.92, -.10, -.35))
-    a.braco("Right", [(2.5, dict(c, punho=(-.395, -.190, 1.020), rumo=(-.42, -.84, .34))), (11.5, dict(c, punho=(-.378, -.245, 1.055), rumo=(-.34, -.86, .38))),
-                      (20.5, dict(c, punho=(-.350, -.305, 1.070), rumo=(-.22, -.86, .46))), (29.5, dict(c, punho=(-.378, -.245, 1.050), rumo=(-.32, -.86, .38)))])
-    return solto.balanca(a.feita())
+    return _ciclo_da_vara("walk_wand-loop", "walk-loop", (0, 0, 0), lambda o, f: ((.006 * o(f), -.020 * o(f), .008 * o(f)), (0, 0, .03 * o(f, .1))))
 
 
 def run_wand():
-    """O correr dela; a varinha vai para trás e para fora, como quem já traz o próximo golpe armado."""
-    a = deriva("run_wand-loop", "run-loop")
-    a.poe(dedos_D=VARA)
-    c = dict(cot=(-.60, .78, -.10), palma=(.90, -.05, -.40))
-    a.braco("Right", [(1.8, dict(c, punho=(-.405, -.095, .985), rumo=(-.62, -.76, .18))), (6.8, dict(c, punho=(-.395, -.215, 1.020), rumo=(-.52, -.82, .24))),
-                      (11.8, dict(c, punho=(-.355, -.365, 1.060), rumo=(-.38, -.86, .34))), (16.8, dict(c, punho=(-.395, -.215, 1.020), rumo=(-.52, -.82, .24)))])
-    return solto.balanca(a.feita())
+    return _ciclo_da_vara("run_wand-loop", "run-loop", (-.01, .02, .015), lambda o, f: ((.010 * o(f), -.040 * o(f), .020 * o(f)), (0, 0, .05 * o(f, .1))))
+
+
+def _golpe_da_vara(nome):
+    """`wand_1` estocada, `wand_2` revés: as poses e os tempos são os de `estudio/varinha.py`, iguais aos do Venâncio; aqui entram as medidas dela e o balanço da saia e da trança."""
+    g, (_, pega) = acao("idle_wand-loop"), _vara()
+    a, _ = golpe(nome, V.N + 1, "idle_wand-loop")
+    base = _para_vara(g.P[0])
+    P, _ = V.faz_golpe(nome, base, pega, V.duelo(base, pega, GUARDA_V, ARMAR_V, CRUZA_V, passo=V.rumo_do_passo(base, [_para_vara(p) for p in acao("walk_wand-loop").P])))
+    a.q, a.P = np.arange(1, V.N + 2, dtype=float), [X.Pose() for _ in P]
+    for p, r in zip(a.P, P):
+        _de_vara(p, r)
+    return solto.balanca(a, g, sai=8)
 
 
 def wand_1():
-    """De baixo para cima (0,12 s): a anca direita empurra, o ombro vem atrás e a mão sobe da coxa num corte curto; a ponta estala no alvo à altura do ombro.
-    A mão esquerda larga a anca e abre-se para trás, de contrapeso."""
-    a, r = golpe("wand_1", 22, "idle_wand-loop")
-    corpo(a, bacia=[(2.6, (-.010, .030, -.030), "p"), (4.6, (-.022, -.045, -.022)), (6.4, (-.026, -.070, -.026), "p"), (10.5, (-.022, -.060, -.024)), (17, (-.004, -.012, -.006))],
-          bgiro=[(2.5, (1, 2, -22), "p"), (4.6, (3, 3, 12)), (6.2, (4, 4, 21), "p"), (10.5, (3, 3, 17)), (17, (1, 1, 4))],
-          coluna=[(2.8, (7, 4, -13), "p"), (4.8, (2, -3, 12)), (6.6, (-1, -5, 20), "p"), (11, (0, -4, 16)), (17.5, (0, -1, 4))],
-          cab=[(3, (-3, 0, 0)), (6.4, (-6, -1, 2)), (11, (-6, 0, 3)), (18, (-7, 1.4, 3))],
-          ombro_D=[(2.8, (-10, -4), "p"), (4.8, (10, 2)), (6.6, (15, 3), "p"), (11, (12, 2)), (17, (2, 0))], ombro_E=[(2.8, (8, 0), "p"), (6.6, (-12, 2), "p"), (12, (-9, 1)), (18, (-1, 0))],
-          dedos_E=[(3, mist("anca", "solta", .8)), (6, mist("aberta", "solta", .3), "p"), (12, mist("aberta", "solta", .5)), (19, MAO["anca"])])
-    bracos(a, Right=[(2.7, dict(punho=(-.375, .020, 1.030), cot=(-.35, .90, -.10), rumo=(-.42, -.62, -.66), palma=(.80, -.30, .30)), "p"),
-                     (3.7, dict(punho=(-.370, -.290, 1.075), cot=(-.50, .75, -.45), rumo=(-.30, -.92, -.24), palma=(.80, -.10, -.10))),
-                     (4.6, dict(punho=(-.265, -.560, 1.225), cot=(-.60, .45, -.65), rumo=(-.02, -.99, .08), palma=(.75, .05, -.55)), "m"),
-                     (6.0, dict(punho=(-.190, -.570, 1.450), cot=(-.75, .20, -.60), rumo=(.08, -.80, .60), palma=(.72, .22, -.55)), "p"),
-                     (9.5, dict(punho=(-.205, -.560, 1.420), cot=(-.75, .22, -.60), rumo=(.05, -.84, .54), palma=(.75, .15, -.55))),
-                     (14.5, dict(punho=(-.310, -.430, 1.170), cot=(-.58, .48, -.66), rumo=(-.18, -.90, .36), palma=(.80, -.10, -.55)))],
-           Left=[(3, dict(B.ANCA_E, punho=(.300, -.090, .140))), (6.4, dict(punho=(.420, .060, 1.060), cot=(.40, .85, -.10), mao=(62, -8, 0)), "p"), (11, dict(punho=(.410, .040, 1.040), cot=(.45, .85, -.10), mao=(62, -4, 0))),
-                 (17, dict(B.ANCA_E, punho=(.295, -.070, .125)))])
-    a.poe(tomba_D=[(1, 0, "p"), (2.8, 0, "p"), (6.2, 20, "p"), (11, 17), (17, 0, "p")])
-    return acaba(a, 1.4, 7, 7)
+    return _golpe_da_vara("wand_1")
 
 
 def wand_2():
-    """Do alto e do outro lado (0,12 s): enrola-se para a esquerda com a mão junto à orelha esquerda e desenrola-se: a anca abre primeiro, o cotovelo passa alto
-    e a varinha chicoteia por cima, para a frente. Acaba aberta, de perfil, com a trança a dar a volta."""
-    a, r = golpe("wand_2", 24, "idle_wand-loop")
-    corpo(a, bacia=[(2.6, (.006, .010, -.040), "p"), (4.6, (-.010, -.050, -.010)), (6.6, (-.018, -.060, .002), "p"), (11, (-.016, -.050, -.002)), (18, (-.002, -.008, -.004))],
-          bgiro=[(2.5, (3, -2, 24), "p"), (4.6, (3, 2, 2)), (6.6, (2, 4, -14), "p"), (11, (2, 3, -11)), (18, (0, 1, -2))],
-          coluna=[(2.8, (4, -6, 22), "p"), (4.8, (6, 3, 8)), (6.9, (4, 6, -8), "p"), (11.5, (3, 5, -6)), (18.5, (0, 1, -1))],
-          cab=[(3, (-3, -1, 0)), (6.6, (-4, 1, 0)), (12, (-5, 1, 1)), (19, (-7, 1.4, 3))],
-          ombro_D=[(2.8, (16, 6), "p"), (4.8, (10, 7)), (6.8, (2, 4), "p"), (12, (2, 3)), (19, (0, 0))], ombro_E=[(2.8, (-10, 2), "p"), (6.8, (10, 2), "p"), (13, (7, 1)), (19, (0, 0))],
-          dedos_E=[(3, mist("anca", "solta", .6)), (6.5, mist("aberta", "solta", .5)), (13, MAO["solta"]), (20, MAO["anca"])])
-    bracos(a, Right=[(2.7, dict(punho=(.020, -.330, 1.400), cot=(-.75, -.45, -.50), rumo=(.72, .10, .68), palma=(-.10, .80, -.30)), "p"),
-                     (3.7, dict(punho=(-.140, -.480, 1.440), cot=(-.85, -.10, -.50), rumo=(.40, -.45, .80), palma=(.45, .70, -.20))),
-                     (4.6, dict(punho=(-.300, -.560, 1.330), cot=(-.80, .20, -.60), rumo=(-.02, -.99, .10), palma=(.75, .0, -.65)), "m"),
-                     (6.2, dict(punho=(-.385, -.430, 1.225), cot=(-.75, .30, -.60), rumo=(-.24, -.96, -.10), palma=(.30, .0, -.95)), "p"),
-                     (10, dict(punho=(-.375, -.420, 1.215), cot=(-.75, .30, -.60), rumo=(-.22, -.96, -.02), palma=(.35, .0, -.93))),
-                     (15.5, dict(punho=(-.360, -.365, 1.160), cot=(-.62, .45, -.65), rumo=(-.30, -.90, .28), palma=(.65, -.20, -.70)))],
-           Left=[(3, dict(punho=(.330, .030, 1.060), cot=(.45, .85, -.10), mao=(62, 0, 0))), (6.6, dict(punho=(.330, -.260, 1.080), cot=(.70, .60, -.35), ded=(-.25, -.92, .15), palma=(-.75, .10, -.60)), "p"),
-                 (11, dict(punho=(.335, -.230, 1.060), cot=(.72, .60, -.30), ded=(-.25, -.92, .05), palma=(-.80, .10, -.50))), (18, dict(B.ANCA_E, punho=(.295, -.075, .125)))])
-    return acaba(a, 1.4, 8, 8)
+    return _golpe_da_vara("wand_2")
 
 
 # ================================================================ CAJADO
@@ -564,7 +554,8 @@ FAZ = {"idle_wand-loop": idle_wand, "walk_wand-loop": walk_wand, "run_wand-loop"
 
 # ---------------------------------------------------------------- efeitos, em segundos
 S = B.S
-T_VARA, T_LUME, T_FOGO = 4.6, 14.5, 14                                 # quadro do tiro da varinha, da bola do cajado e da coluna do livro
+T_VARA = {n: 1 + 30 * t for n, t in V.EFEITO.items()}                  # quadro do tiro da varinha
+T_LUME, T_FOGO = 14.5, 14                                              # da bola do cajado e da coluna do livro
 
 
 def _ponta(n, q, arma):
@@ -576,7 +567,7 @@ def _ponta(n, q, arma):
 
 
 def efeitos(nomes):
-    V = lambda n: dict(t=S(T_VARA), dir=[0, -1, 0], vel=16, em=_ponta(n, T_VARA, "varinha"), tamanho=.13)  # noqa: E731
+    tiro = lambda n: dict(t=V.EFEITO[n], dir=[0, -1, 0], vel=16, em=_ponta(n, T_VARA[n], "varinha"), tamanho=.13)  # noqa: E731
     pes = lambda n: B.EFEITOS[n]["pes"]  # noqa: E731
     so = lambda n, *k: {x: B.EFEITOS[n][x] for x in ("vel", "pes", "passos", "emissao") if x in B.EFEITOS[n]}  # noqa: E731
     apagada = [[0, 0]]
@@ -584,8 +575,8 @@ def efeitos(nomes):
         "idle_wand-loop": lambda: dict(arma=[[0, 1], [.8, .85], [1.6, 1], [2.4, .88], [3.2, 1]], mao=apagada, **so("idle-loop")),
         "walk_wand-loop": lambda: dict(arma=[[0, .9]], mao=apagada, **so("walk-loop")),
         "run_wand-loop": lambda: dict(arma=[[0, .7]], mao=apagada, **so("run-loop")),
-        "wand_1": lambda: dict(arma=[[0, 1], [S(3), 1.6], [S(4.5), 3], [S(4.8), .2], [S(9), .3], [S(17), 1]], mao=apagada, pes=[[0, .45], [S(4), .9], [S(11), .8], [S(19), .45]], tiros=[V("wand_1")], encadeia=[S(11.5), "wand_2"]),
-        "wand_2": lambda: dict(arma=[[0, 1], [S(3), 1.6], [S(4.5), 3], [S(4.8), .2], [S(9), .3], [S(18), 1]], mao=apagada, pes=[[0, .45], [S(4), .9], [S(12), .8], [S(20), .45]], tiros=[V("wand_2")], encadeia=[S(12.5), "wand_1"]),
+        "wand_1": lambda: dict(arma=[[0, 1], [.09, 1.6], [.155, 3], [.17, .2], [.30, .3], [.55, 1]], mao=apagada, pes=[[0, .45], [S(4), .9], [S(11), .8], [S(19), .45]], tiros=[tiro("wand_1")], encadeia=[V.CANCELA, "wand_2"]),
+        "wand_2": lambda: dict(arma=[[0, 1], [.08, 1.6], [.135, 3], [.15, .2], [.28, .3], [.55, 1]], mao=apagada, pes=[[0, .45], [S(4), .9], [S(12), .8], [S(20), .45]], tiros=[tiro("wand_2")], encadeia=[V.CANCELA, "wand_1"]),
         "orb_1": lambda: dict(arma=[[0, 1], [S(5), .8], [S(9), 1.3], [S(ORBE_BATE), 1.6], [S(18), .9], [S(30), .9], [S(34), 1]], mao=apagada, pes=[[0, .45], [S(6), .8], [S(9), 1.2], [S(20), .8], [S(34), .45]],
                               orbe=dict(solta=S(ORBE_VAI), impacto=S(ORBE_BATE), apanha=S(ORBE_VOLTA), voltas=5, centro=[[S(k + 1), *(round(float(v), 3) for v in c)] for k, c in enumerate(acao("orb_1").orbe)]),
                               aro=[dict(t=S(ORBE_BATE), dura=.45, em=[-.10, -3.0], raio=.9, alto=.35)]),

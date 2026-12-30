@@ -54,8 +54,8 @@ A família de cada arma está em `armas.json`, `conjuntos` (`golpes`, `acoes`). 
 | Ação | Quadros | Segundos | Efeito | Cancela a partir de |
 |---|---|---|---|---|
 | `idle_`, `walk_`, `run_` com `wand`, `book` ou `2h` e `-loop` | 97, 37, 21 | 3,20; 1,20; 0,667 | | |
-| `wand_1`: da anca para cima, a anca direita empurra | 22 | 0,70 | tiro 0,12 | 0,35, para `wand_2` |
-| `wand_2`: enrola-se à esquerda e chicoteia por cima, para fora | 24 | 0,767 | tiro 0,12 | 0,383, para `wand_1` |
+| `wand_1`, estocada: arma ao lado da têmpora, a anca e o ombro direitos entram e o braço vai em linha reta | 22 | 0,70 | tiro 0,16 | 0,35, para `wand_2` |
+| `wand_2`, revés: arma cruzada diante do peito, corta para fora e trava no alvo | 22 | 0,70 | tiro 0,14 | 0,35, para `wand_1` |
 | `orb_1`: puxa o orbe para o lado e empurra-o | 40 | 1,30 | larga 0,267; impacto 0,50, a 3 m; apanha 0,967 | 1,00 |
 | `book_1`: varre as páginas e ergue a palma | 40 | 1,30 | coluna de fogo 0,433, a 2,5 m | 0,80 |
 | `staff_1`: volta larga, passo à frente | 46 | 1,50 | bola 0,45 | 0,95 |
@@ -63,16 +63,19 @@ A família de cada arma está em `armas.json`, `conjuntos` (`golpes`, `acoes`). 
 | `death_2h` | 91 | 3,00 | larga o cajado 0,067; `apaga` 1,93 | |
 
 - **Orbe**: parado, andar, correr, `hit`, `dash` e `death` são os de sem arma. Na `orb_1` o centro do orbe é dado quadro a quadro em `orbe.centro` ([segundo, x, y, z], a contar da raiz); o princípio e o fim são a palma mais `flutua`. No `dash`, `flutua` ao alto mete o orbe na mão, que vai virada para trás: aí, prendê-lo a 0,20 m na direção da palma.
-- **Varinha e livro em `hit`, `dash` e `death`**: tocar a ação sem arma com os ossos de `por_cima` na pose do quadro 1 do parado da arma. Varinha: os 15 dos dedos da direita. Livro: o braço esquerdo inteiro, do `LeftShoulder` aos dedos (só os dedos não chega: a mão esquerda vai à anca e à barriga). Soltar a arma da mão aos 0,13 s da `death`; a queda dela é do jogo.
-- **Tiros em andamento**: `wand_1` e `wand_2` não mexem os pés; com uma máscara de `Spine` para cima (com braços e trança) tocam sobre `walk_wand-loop` e `run_wand-loop`, com menos anca. Não provado num motor.
+- **Varinha e livro em `hit`, `dash` e `death`**: tocar a ação sem arma com os ossos de `por_cima` na pose do quadro 1 do parado da arma. Varinha: os 15 dos dedos da direita, do quadro 1 de `idle_wand-loop`, do primeiro ao último quadro; a pega de punho fechado vale em todas as ações com ela, e sem isto os dedos atravessam o cabo. Livro: o braço esquerdo inteiro, do `LeftShoulder` aos dedos (só os dedos não chega: a mão esquerda vai à anca e à barriga). Soltar a arma da mão aos 0,13 s da `death`; a queda dela é do jogo.
+- **Varinha na mão**: punho fechado, a varinha na diagonal da palma e o polegar deitado ao comprido. A pega está em `varinha_pega.json` (de `estudio/pega_varinha.py`), as poses e os tempos dos golpes em `estudio/varinha.py`, iguais aos do Venâncio.
+- **Golpes da varinha**: o braço chega no quadro 4, leva um coice de 4° e fica parado no alvo até ao 9 ou 10. Em cadeia, cada tiro corta o anterior aos 0,35 s, com mistura de 0,07 s; abaixo de 0,30 s a paragem perde-se.
+- **Tiros em andamento**: parada, toque-os inteiros (a anca empurra e o calcanhar de trás sobe; a bola do pé mexe 8 mm no pior quadro, ao armar a `wand_2`). A andar e a correr, com uma máscara de `Spine` para cima (com braços e trança). No tiro a varinha aponta a 5° para cima e 0° para os lados, parada; o balanço da anca dela leva-a até 11° para os lados a andar e 12° a correr, com 4 a 8° para baixo: mande a bola para o alvo, não pelo eixo da varinha. Não provado num motor.
 - **`death_2h`**: até 0,067 o cajado segue a mão; daí em diante segue `larga.curva` ([segundo, x, y, z, quaternião]), solto do osso. Cai de ponta à frente dela e fica no chão, 2 m à frente. Posição nos eixos deste ficheiro (frente -Y, z para cima); quaternião x, y, z, w já nos eixos do glTF (Y para cima), giro no mundo quando ela olha para +Z.
 - **Efeitos novos** em `acoes/bruxa_efeitos.json`: `arma` (força da chama da arma, 1 = a dela em `armas.json`), `tiros` (segundo, `em` de onde sai, `dir`, `vel`, `tamanho`), `coluna`, `orbe`, `larga`, `encadeia`. A chama da mão está a 0 com varinha, orbe e cajado; na `death_2h` volta aos 0,63, quando ela tenta reacendê-la.
 
-Medido, na versão leve: ciclos fecham a 0,00° e as outras a 0,05°; pés como nas ações de origem, 5,4 mm num quadro da `staff_1`, ao levantar. Mão esquerda na haste a 0,0 mm, 3,5 mm no pior quadro do `walk_2h-loop`. Chama do cajado nunca a menos de 0,60 m da cara. Punho até 28° com varinha e cajado, 30° no `dash_2h`. O cajado não toca no corpo; passa a 4 mm da saia no `hit_2h`.
+Medido, na versão leve: ciclos fecham a 0,00° e as outras a 0,05°; pés como nas ações de origem, 5,4 mm num quadro da `staff_1`, ao levantar. Mão esquerda na haste a 0,0 mm, 3,5 mm no pior quadro do `walk_2h-loop`. Chama do cajado nunca a menos de 0,60 m da cara. Punho até 33° com a varinha, 28° com o cajado, 30° no `dash_2h`. O cajado não toca no corpo; passa a 4 mm da saia no `hit_2h`.
 
 Limites:
 - Orbe e livro: a mão direita de palma para cima dobra 41° no parado, como na ação sem arma, e até 50° no correr e no `orb_1`; a esquerda, sob o livro, até 33° no correr.
-- O fim da varinha e a beira do livro encostam ao pulso em todas as ações: vem do encaixe.
+- A beira do livro encosta ao pulso em todas as ações: vem do encaixe.
+- `armas_golpes.gif` e `guardas_armas_folha.jpg` ainda mostram a varinha com a pega antiga; valem `varinha_golpes_v2.gif`, `wand_1.gif`, `wand_2.gif` e `idle_wand-loop.gif`.
 - `dash` com livro: ele entra no joelho direito de 0,13 a 0,40. Esconder ou fechar o livro nesse tempo.
 - `staff_1` e `dash_2h`: a coxa passa pela frente da saia até 61 e 73 mm, como no `dash`.
 - `death_2h`: herda os limites da `death`.

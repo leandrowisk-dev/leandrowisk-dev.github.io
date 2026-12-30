@@ -28,9 +28,9 @@ sd, L = T.suave_degrau, T.lin_hex
 VERDE = "#3DFFC4"
 FORCA = 1.0                                                                  # a imagem de luz já traz a cor
 # no osso da mão direita, em metros: o meio do punho e os três eixos da varinha (o terceiro é o rumo da ponta)
-MEIO = (-0.0322, 0.1045, 0.0097)
-EIXOS = ((-0.759959, -0.414170, 0.500925), (0.642599, -0.363016, 0.674749), (-0.097617, 0.834675, 0.542022))
-NA_PALMA = 57.0                                                              # graus do polegar para os dedos; mais 6 para dentro da palma
+MEIO = (-0.02322, 0.09035, 0.01451)
+EIXOS = ((-0.754924, -0.580040, 0.306013), (0.653059, -0.707609, 0.269821), (0.060031, 0.403539, 0.912991))
+NA_PALMA = 23.8                                                              # graus do polegar para os dedos; mais 3 para fora da palma. A pega de punho fechado: varinha_pega.json
 FUNDO, PONTA = -71.5, 292.0
 TIRO = (0.0, 0.0, PONTA)
 

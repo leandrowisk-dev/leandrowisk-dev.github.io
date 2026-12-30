@@ -43,15 +43,16 @@
     },
     "animador": {
       "inicio": "2026-12-30T20:25:02+00:00",
-      "estado": "em_andamento",
-      "nota": "Pegada da varinha aprovada; fazendo os dois golpes em movimento"
+      "estado": "concluido",
+      "nota": "Golpes da varinha refeitos: mão fechada, corpo de lado e parada firme",
+      "fim": "2026-12-30T21:19:28+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-30T16:00:44+00:00",
+      "inicio": "2026-12-30T21:19:28+00:00",
       "estado": "em_andamento",
-      "nota": "Esperando você ver a varinha nova"
+      "nota": "Esperando você ver os golpes novos da varinha"
     }
   },
-  "atualizado": "2026-12-30T20:25:02+00:00",
+  "atualizado": "2026-12-30T21:19:28+00:00",
   "rodada": 21
 }

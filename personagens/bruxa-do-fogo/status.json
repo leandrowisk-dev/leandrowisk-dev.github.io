@@ -25,9 +25,9 @@
       "fim": "2026-12-29T05:14:34+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-30T17:11:32+00:00",
+      "inicio": "2026-12-30T21:19:28+00:00",
       "estado": "em_andamento",
-      "nota": "Esperando você ver os ataques das armas"
+      "nota": "Esperando você ver os golpes novos da varinha"
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
@@ -37,8 +37,9 @@
     },
     "animador": {
       "inicio": "2026-12-30T20:25:02+00:00",
-      "estado": "em_andamento",
-      "nota": "Pegada da varinha aprovada; fazendo os dois golpes em movimento"
+      "estado": "concluido",
+      "nota": "Golpes da varinha refeitos: mão fechada, corpo de lado e parada firme",
+      "fim": "2026-12-30T21:19:28+00:00"
     },
     "props": {
       "inicio": "2026-12-30T14:32:26+00:00",
@@ -47,6 +48,6 @@
       "fim": "2026-12-30T15:31:52+00:00"
     }
   },
-  "atualizado": "2026-12-30T20:25:02+00:00",
+  "atualizado": "2026-12-30T21:19:28+00:00",
   "rodada": 6
 }

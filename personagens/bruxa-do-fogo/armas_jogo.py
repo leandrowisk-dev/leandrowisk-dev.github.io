@@ -770,6 +770,14 @@ def regista_encaixes():
             del a["encaixe"]["rotacao"]
         else:
             a["encaixe"] = _local(l + "Hand", np.linalg.inv(mats[l + "Hand"]) @ G)
+        if n == "varinha":                                             # a pega de punho fechado, medida por estudio/pega_varinha.py
+            import mexer
+            sys.path.insert(0, str(AQUI.parents[1] / "estudio"))
+            import varinha as V
+            o = mexer.oss()
+            t, R = V.Pega(json.loads((AQUI / "varinha_pega.json").read_text())).encaixe(o.B["RightHand"])
+            a["encaixe"] = dict(osso="mixamorig:RightHand", posicao=[round(float(x), 4) for x in t], rotacao=[round(float(x), 6) for x in V.Ro.from_matrix(R).as_quat()])
+            a["dedos"] = "os de varinha_pega.json; no jogo, os do quadro 1 de idle_wand-loop"
         if n == "cajado":
             q = np.linalg.inv(mats["LeftHand"]) @ np.r_[t - R[:, 2] * .43, 1]       # o ponto da haste que a palma esquerda agarra
             a["encaixe_da_mao_esquerda"] = {k: v for k, v in _local("LeftHand", h4(t=q[:3])).items() if k != "rotacao"}
