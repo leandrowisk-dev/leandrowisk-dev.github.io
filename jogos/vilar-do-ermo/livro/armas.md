@@ -4,7 +4,7 @@
 
 ## Decidido
 1. **Três degraus.** *Classe de arma* é o que se reconhece de longe: Cajado, Varinha, Foice, Grimório. *Tipo* é o golpe: Cajado, Pá e Tenebrário são três cajados. *Família* é a arma que cai: um nome, um visual e uma linha fixa. O Poder só muda o número.
-2. **Cada classe usa só as suas quatro classes de arma,** fechadas pelo usuário em 2026-12-25. O que é de outra classe não cai para ele.
+2. **Cada classe usa só as suas quatro classes de arma,** fechadas pelo usuário em 2026-12-25; as da Bruxa do Fogo, em 2026-12-30. O que é de outra classe não cai para ele.
 3. **O tipo muda o golpe;** a família, o Poder e o elemento, não.
 4. **Nome que se entende à primeira:** quem nunca jogou tem de saber o que é só de ler.
 5. Arma de duas mãos: linha fixa de 12% a cada 10 de Poder. De uma mão: 8%, e a outra leva um objeto. Quem dá duas coisas reparte: o Livro Proibido, 6 e 6.
@@ -15,6 +15,8 @@
 10. **Cada classe tem um golpe-assinatura.** O do Necromante é o do Tenebrário: apagar as sete velas.
 11. **Três distâncias, e só três:** *perto* até 3 m, *média* até 5 m, *longe* 7 m. Mais longe sai da tela do celular. Quem bate de perto tem a [Guarda](atributos.md).
 12. **Um visual por arma.** Desenho primeiro, aprovado pelo usuário, e só depois modelo: [conceitos](conceitos.md).
+
+13. **A Bruxa do Fogo e o Necromante** têm ambos cajado, varinha e livro. Os dele ferem no impacto. Os dela **acendem:** cada acerto põe Queimadura, e o resto do dano vem depois. Na outra mão ela leva a chama, e não um objeto.
 
 ### As armas de cada classe
 <!-- CLASSES -->
@@ -32,10 +34,10 @@
 |  | **Chicote** | Apanhar de longe e em volta | Chicote de água, Corrente da âncora | A desenhar: uma forma e um nome por arma |
 |  | **Adagas** | Golpes curtos em quem já está Molhado | Adagas, Adagas de gelo | A desenhar: uma forma e um nome por arma |
 |  | **Orbe** | Magia: a água anda com o rio | Orbe da cheia, Orbe da tempestade | A desenhar: uma forma e um nome por arma |
-| **Bruxa do Fogo** | **Mangual em chamas** | Rodar a bola acesa em volta dela | Mangual em chamas, Mangual de duas bolas | A desenhar: uma forma e um nome por arma |
-|  | **Tocha** | Acender um a um e soprar o fumo | Tocha, Tocha de duas pontas | A desenhar: uma forma e um nome por arma |
-|  | **Frascos explosivos** | Atirar de longe e semear nuvens | Frasco de fogo, Frasco de fumo | A desenhar: uma forma e um nome por arma |
-|  | **Bastão de brasas** | Lançar brasas e trazer gente para o fumo | Bastão de brasas, Gancho em brasa | A desenhar: uma forma e um nome por arma |
+| **Bruxa do Fogo** | **Varinha** | Acender um a um, depressa, sem parar de andar | Varinha | Uma forma, a aprovada em 2026-12-30 |
+|  | **Orbe** | Ferir uma linha duas vezes, à ida e à volta | Orbe | Uma forma, a aprovada em 2026-12-30 |
+|  | **Livro** | Pôr fogo no chão e segurar um lugar | Livro | Uma forma, a aprovada em 2026-12-30 |
+|  | **Cajado** | Abrir um grupo grande, de longe e devagar | Cajado | Uma forma, a aprovada em 2026-12-30 |
 | **Clérigo Sombrio** | **Cetro** | Bater em quem já está assentado | Cetro, Cetro de raios | A desenhar: uma forma e um nome por arma |
 |  | **Livro de maldições** | Marcar de longe, sem tocar | Livro de maldições, Livro de ferro | A desenhar: uma forma e um nome por arma |
 |  | **Martelo** | Pancada que passa de um para outro | Martelo, Martelo de guerra | A desenhar: uma forma e um nome por arma |
@@ -121,14 +123,14 @@ Três golpes encadeados e um forte, ou o que a tabela diz. Passar um golpe de um
 <!-- PEGAS -->
 | Pega | Base | Quem usa |
 |---|---|---|
-| **Comprida numa mão** | existe (cajado, mão direita) | Necromante: Cajado, Pá, Tenebrário, Foice, Foice de corrente; Cavaleiro da Morte: Lança; Bruxa das Águas: Tridente, Arpão; Bruxa do Fogo: Tocha de duas pontas, Bastão de brasas, Gancho em brasa |
-| **Comprida em duas mãos** | nova | Cavaleiro da Morte: Machado de guerra, Machado do carrasco, Alabarda; Bruxa das Águas: Corrente da âncora; Bruxa do Fogo: Mangual de duas bolas; Clérigo Sombrio: Martelo de guerra |
-| **Curta** | nova | Cavaleiro da Morte: Maça, Maça de espinhos; Bruxa das Águas: Chicote de água; Bruxa do Fogo: Mangual em chamas, Tocha; Clérigo Sombrio: Cetro, Cetro de raios, Livro de ferro, Martelo |
+| **Comprida numa mão** | existe (cajado, mão direita) | Necromante: Cajado, Pá, Tenebrário, Foice, Foice de corrente; Cavaleiro da Morte: Lança; Bruxa das Águas: Tridente, Arpão |
+| **Comprida em duas mãos** | nova | Cavaleiro da Morte: Machado de guerra, Machado do carrasco, Alabarda; Bruxa das Águas: Corrente da âncora; Bruxa do Fogo: Cajado; Clérigo Sombrio: Martelo de guerra |
+| **Curta** | nova | Cavaleiro da Morte: Maça, Maça de espinhos; Bruxa das Águas: Chicote de água; Clérigo Sombrio: Cetro, Cetro de raios, Livro de ferro, Martelo |
 | **Curta com escudo** | nova | Cavaleiro da Morte: Espada e escudo, Escudo de espinhos |
 | **Arco e besta** | nova | Clérigo Sombrio: Besta, Besta de três virotes; Caçador Sombrio: Arco, Arco longo, Besta de mão |
-| **Livro, orbe ou varinha** | parado, andar e correr já existem (idle_light, walk_light, run_light; com livro muda o braço esquerdo). Golpes: 2 da varinha e 3 do livro | Necromante: Varinha, Varinha de três pontas, Grimório, Grimório dos gritos; Bruxa das Águas: Orbe da cheia, Orbe da tempestade; Clérigo Sombrio: Livro de maldições |
+| **Livro, orbe ou varinha** | parado, andar e correr já existem (idle_light, walk_light, run_light; com livro muda o braço esquerdo). Golpes: 2 da varinha e 3 do livro | Necromante: Varinha, Varinha de três pontas, Grimório, Grimório dos gritos; Bruxa das Águas: Orbe da cheia, Orbe da tempestade; Bruxa do Fogo: Varinha, Orbe, Livro; Clérigo Sombrio: Livro de maldições |
 | **Uma em cada mão** | nova | Bruxa das Águas: Adagas; Caçador Sombrio: Adagas duplas, Duas bestas de mão |
-| **Atirar com a mão** | nova | Bruxa das Águas: Adagas de gelo; Bruxa do Fogo: Frasco de fogo, Frasco de fumo; Caçador Sombrio: Facas de arremesso, Armadilha de dentes, Armadilha de espinhos |
+| **Atirar com a mão** | nova | Bruxa das Águas: Adagas de gelo; Caçador Sombrio: Facas de arremesso, Armadilha de dentes, Armadilha de espinhos |
 <!-- FIM PEGAS -->
 
 ## O que não faz

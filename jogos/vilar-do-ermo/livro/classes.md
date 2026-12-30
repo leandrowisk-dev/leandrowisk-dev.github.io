@@ -18,11 +18,11 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 <!-- QUADRO -->
 | Tem / mínimo | Necromante | Cavaleiro da Morte | Bruxa das Águas | Bruxa do Fogo | Clérigo Sombrio | Caçador Sombrio |
 |---|---|---|---|---|---|---|
-| **Habilidades** | 24 / 20 | 12 / 20 | 5 / 20 | 5 / 20 | 5 / 20 | 10 / 20 |
+| **Habilidades** | 24 / 20 | 12 / 20 | 5 / 20 | 8 / 20 | 5 / 20 | 10 / 20 |
 | **Ultimates** | 6 / 4 | 3 / 4 | 2 / 4 | 2 / 4 | 2 / 4 | 3 / 4 |
 | **Nós da árvore** | 158 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 |
 | **Classes de arma** | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
-| **Tipos de arma** | 9 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
+| **Tipos de arma** | 9 / 8 | 8 / 8 | 8 / 8 | 4 / 8 | 8 / 8 | 8 / 8 |
 | **Armaduras** | 8 / 6 | 3 / 6 | 2 / 6 | 2 / 6 | 2 / 6 | 3 / 6 |
 | **Famílias de peça** | 20 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
 | **Poderes lendários (com os comuns)** | 63 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 |
@@ -83,26 +83,27 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | Armadura | **Pele de enguia**: Na vazante, anda 15% mais depressa; **Escama**: Na cheia, não tropeça |
 
 ## Bruxa do Fogo
-**Os mortos só andam dentro do fumo dela.** Brites Louredo, 52 anos. Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro.
+**Acende um a um, e o fumo de quem cai levanta os mortos.** Brites Louredo, 52 anos. Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro.
 |  |  |
 |---|---|
-| Recurso | **Brasa, de 0 a 100.** Ganha: cada golpe que acerta. acima de 80, tudo o que é dela bate mais forte. Gasta: as habilidades. parar apaga: sem bater, a brasa desce. o fumo é um efeito no chão, e não um recurso |
-| Quem o serve | Todos os corpos dentro da nuvem levantam-se; fora dela, caem |
+| Recurso | **Mana, de 0 a 100.** Ganha: cada golpe que acerta, e um pouco sozinha, como a do necromante. Gasta: as habilidades. o fumo e o lume são efeitos no chão, e não um recurso |
+| Quem o serve | Quem cai a arder larga fumo, e dele sai um Fechado. Também saem da nuvem. Fora do fumo, deitam-se |
 | Como toma a cidade | O fumo entra pelas frestas: os defensores saem porque já não veem, e os mortos dela desmancham a barricada por dentro |
 | Quer da vila | Fechar a vila inteira, uma porta de cada vez: quem escapou de uma casa mora lá e pode contar |
 | A vilania | A porta fechada pagava melhor. Diz que cumpria ordens. Ninguém lhas deu |
 | O que a Rezadeira diz | "A porta está aberta." |
 | Atributo e elementos | Vitalidade; fogo, osso |
 | No grupo | O terreno: decide onde se luta |
-| Corpo e silhueta | feminino; saia presa à cinta, máscara de pano (nunca de bico), mangual em chamas na mão |
-| Zimbro | **Nuvem de zimbro**: Larga uma nuvem de 4 m por 12 s. Dentro dela todo corpo se levanta sozinho; fora, volta a cair. Os vivos lá dentro ficam com Fuligem: perdem vida devagar, e não passa de pessoa a pessoa; **Cheiro de casa**: Quem respira julga que é o fumo do seu lume, e anda para dentro da nuvem por 4 s |
-| Vento | **Fole**: Sopra todas as nuvens 6 m para onde aponta, com os mortos dentro; **Ar parado**: As nuvens param de se gastar enquanto ela não sair do lugar |
-| Lume | **Pegar fogo**: A nuvem mirada arde de uma vez, e acaba |
-| Ultimates | **Dia sem sol** (toma o chão): O fumo cobre a tela inteira por 8 s: todo corpo anda, e os vivos só veem a 2 m. *O céu amarela, e só se ouve o fole*; **O último fole** (contagem que explode): Fecha o grupo num círculo de fumo por 4 s; no quinto sopro, o fumo acende por cima. *Quatro sopros de fole, cada um mais fundo, e o clarão* |
-| Arma: Mangual em chamas | Rodar a bola acesa em volta dela. **Mangual em chamas** (golpe-assinatura): Roda na corrente em volta dela; quanto mais tempo roda, mais longe chega e mais fumo deixa; **Mangual de duas bolas**: Duas bolas acesas batem à frente, uma a seguir à outra: a segunda acende quem a primeira feriu |
-| Arma: Tocha | Acender um a um e soprar o fumo. **Tocha**: Cada golpe acende; dentro da nuvem, acende o fumo num sopro; **Tocha de duas pontas**: Gira a vara acesa dos dois lados; o 3º golpe deixa um círculo de lume no chão por 3 s |
-| Arma: Frascos explosivos | Atirar de longe e semear nuvens. **Frasco de fogo**: Atira um frasco que rebenta em 2 m e deixa lume no chão por 2 s; **Frasco de fumo**: Atira um frasco que parte sem lume e deixa uma nuvem pequena por 4 s |
-| Arma: Bastão de brasas | Lançar brasas e trazer gente para o fumo. **Bastão de brasas**: Sacode a grelha: três brasas voam em leque, a até 5 m; dentro da nuvem, cada uma acende o fumo; **Gancho em brasa**: Engancha e puxa a pessoa 1 m para dentro da nuvem |
+| Corpo e silhueta | feminino, já modelado; saia presa à cinta, trança grisalha, pano de defumar descido no pescoço, cara à vista, chama na mão direita. as pegadas de lume são só enfeite |
+| Especializações | Porta Fechada: o fumo dura 25% mais, e cabem mais 2 fechados. Preço: o fogo fora do fumo fere 8% menos; Oito Lumes: ardem até 8 pessoas ao mesmo tempo, e não 6. Preço: cada queimadura fere 10% menos; Mão na Brasa: o golpe da arma põe 2 queimaduras, e não uma. Preço: o golpe fere 12% menos e enche 12% menos mana |
+| Fumo | **Nuvem de zimbro**: Uma nuvem de 3,5 m por 8 s. Saem logo 2 Fechados, e os corpos lá dentro levantam-se. Os vivos ficam com Fuligem; **Fole**: Um sopro de 6 m: 10 de dano, empurra 3 m, põe 1 Queimadura, e leva fumo e lume para onde aponta |
+| Lume | **Língua de fogo**: Um sopro de fogo em leque, a 4,5 m, em até 5 pessoas: 0,95 vezes o seu dano e 2 Queimaduras; **Punhado de brasas**: Atira brasas a até 7 m: 0,65 vezes o seu dano, e lume no chão de 1,8 m por 4 s; **Pegar fogo**: A nuvem mirada arde de uma vez, e acaba: 36 de dano e 2 Queimaduras. Sem nuvem, um aro de fogo a 3 m de você, com 80% da força; **Cerca de lume**: Um risco de lume de 6 m, por 5 s. Os pequenos não o passam; quem lhe toca leva 14 de dano e 2 Queimaduras |
+| Cinza | **Cheiro de casa**: Quem está a 5 m do ponto julga que é o fumo do seu lume: larga a luta e anda para lá por 2,6 s. Fica um fumo pequeno; **Capa de cinza**: Cinza quente à volta de você por 4 s: 25% menos dano, e quem bater de perto fica com Queimadura |
+| Ultimates | **Dia sem sol** (toma o chão): O fumo cobre tudo por 8 s: 10 de dano por segundo, saem 4 Fechados, e eles só veem quem está a 2 m. *O céu amarela, e só se ouve o fole. Ela diz: respirem fundo*; **O último fole** (contagem que explode): Um círculo de fumo de 6 m à sua frente, com 4 sopros: cada um puxa todos e põe Queimadura. No último, tudo arde: 112 de dano. *Os sopros de fole, cada um mais fundo, e o clarão* |
+| Arma: Varinha | Acender um a um, depressa, sem parar de andar. **Varinha**: Tiros curtos, numa pessoa só, a andar ou parada. Quem já tem cinco Queimaduras solta uma faísca, que fere (0,2) e acende até 2 vizinhos a 2,5 m |
+| Arma: Orbe | Ferir uma linha duas vezes, à ida e à volta. **Orbe** (golpe-assinatura): O orbe vai em linha até 5 m e volta à mão. Fere à ida e à volta, 0,76 de cada vez, até 4 pessoas. Volta para onde ela está agora |
+| Arma: Livro | Pôr fogo no chão e segurar um lugar. **Livro**: Uma coluna de fogo sai do chão, a até 5 m, com 1,2 m de raio, e fica lume ali por 3 s. No máximo duas colunas |
+| Arma: Cajado | Abrir um grupo grande, de longe e devagar. **Cajado**: Uma bola pesada rola até 7 m: passa pelos pequenos, 0,32 a cada um até 5, e rebenta no fim, 0,79 em 1,8 m. Um grande ou uma parede fazem-na rebentar logo |
 | Armadura | **Linho encerado**: Dentro da nuvem os estados duram metade; **Capa de ervas**: A nuvem anda com ela |
 
 ## Clérigo Sombrio
@@ -173,10 +174,10 @@ Uma classe só está pronta com tudo isto. `conferir.py <classe>` diz o que falt
 <!-- PRODUCAO -->
 | Classe | Golpes de pega nova | Animações só dela | Corpo | Armas novas | Peças de armadura | Peso, estimado |
 |---|---|---|---|---|---|---|
-| **Necromante** | 5 (livro, orbe ou varinha) | 11; 6 já chegaram | já existe; falta o gigante do Ossário | 6 (3 armas e 3 de mão esquerda), e a Foice já em modelo | 5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md | 8 MB |
+| **Necromante** | 5 (livro, orbe ou varinha) | 11; 6 já chegaram | já existe; falta a Besta do Ossário | 6 (3 armas e 3 de mão esquerda), e a Foice já em modelo | 5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md | 8 MB |
 | **Cavaleiro da Morte** | 12 (comprida em duas mãos, curta, curta com escudo) | 22 | masculino | 8 | 41 | 14 MB |
 | **Bruxa das Águas** | 7 (uma em cada mão, atirar com a mão) | 24 | feminino | 8 | 41 | 13 MB |
-| **Bruxa do Fogo** | 0 (nenhuma nova) | 22 | feminino | 8 | 41 | 11 MB |
+| **Bruxa do Fogo** | 0 (nenhuma nova) | 20 | feminino, já modelado | 0 | 41 | 8 MB |
 | **Clérigo Sombrio** | 4 (arco e besta) | 22 | masculino | 8 | 41 | 12 MB |
 | **Caçador Sombrio** | 0 (nenhuma nova) | 21 | masculino | 8 | 41 | 11 MB |
 <!-- FIM PRODUCAO -->
@@ -186,7 +187,7 @@ Uma classe só está pronta com tudo isto. `conferir.py <classe>` diz o que falt
 Só se carrega a classe escolhida e o que está vestido. O peso soma corpo, armas novas, uma linha de peças, animações e sons, pelos arquivos da **versão leve, antes de encolher para a página**: corpo 2,4 MB, medido; peça e arma 0,3 MB, meio da faixa; cada animação 0,2 MB, medido no pacote de 16. O que mais pesa numa classe nova são as animações.
 
 ## Cuidados que não se negociam
-**Bruxa do Fogo:** não envenena, não espalha doença, não queima gente. O estado dela é a **Fuligem**, que vem só da nuvem e não passa de pessoa a pessoa. Máscara de pano, nunca de bico. As portas fechadas contam-se, não se mostram. Os frascos levam lume ou fumo, e mais nada.
+**Bruxa do Fogo:** não envenena, não espalha doença, não queima gente. O estado dela é a **Fuligem**, que vem só da nuvem e não passa de pessoa a pessoa. Cara à vista, com o pano descido no pescoço; nunca bico. As portas fechadas contam-se, não se mostram. O lume é contra os vivos que lutam: os mortos dela saem inteiros do fumo, de olhos fechados, e nunca ardem.
 **Clérigo Sombrio:** clérigo do cabido, com rol, dízimo, tulha e jeira. Homem direito, de feições comuns e cara barbeada, sem amarelo nem chapéu pontudo.
 Estes dois evitam repetir calúnias da época contra os judeus.
 **Caçador Sombrio:** quem se perdeu na mata era gente do vale com fome, e não gente de fora nem marcada. Ele não junta troféus de pessoas nem solta cães. As armadilhas prendem, sem ferida à vista. Nenhum boato do jogo culpa um povo ou um doente. `conferir.py` acusa as palavras proibidas nos textos e nos identificadores.

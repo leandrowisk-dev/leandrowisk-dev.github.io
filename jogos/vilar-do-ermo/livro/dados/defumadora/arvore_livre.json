@@ -1,0 +1,1937 @@
+{
+ "_leia": "A árvore livre da Bruxa do Fogo, no molde da do Necromante: 12 itens, 2 + 2 + 3 escolhas cada. base e graus = os números da habilidade; muda segue a regra de Frade._variar (x_vezes multiplica, x_mais soma, nome igual troca). livro/livre_fogo.py lê estes mesmos números para medir: não há conta à parte. novo = o jogo ainda não sabe fazer. abre: o do grupo.",
+ "regras": {
+  "nivel_maximo": 30,
+  "pontos": {
+   "por_nivel_desde_o_2": 1,
+   "um_a_mais_nos_niveis": [
+    4,
+    8,
+    12
+   ]
+  },
+  "graus_comprados": 5,
+  "graus_de_peca": 1,
+  "escolhas_por_ramo": 1,
+  "trocar_custa": 0,
+  "trocar_em": "fora_da_luta",
+  "espacos": [
+   {
+    "nivel": 1,
+    "habilidades": 3
+   },
+   {
+    "nivel": 5,
+    "habilidades": 4
+   }
+  ],
+  "principal_mais_cara": {
+   "com_quantas_de_ferir": 3,
+   "mana_vezes": 1.15
+  },
+  "especializacoes": {
+   "niveis": [
+    5,
+    10
+   ],
+   "uma_por_familia": true,
+   "custa_pontos": 0
+  },
+  "mana_do_golpe_minima_pct": 50,
+  "escudo": "vale_o_maior",
+  "area": {
+   "cheia_ate": 4,
+   "resto_vezes": 0.1,
+   "vale_em": [
+    "def_punhado",
+    "def_pegar_fogo",
+    "def_cerca",
+    "def_dia_sem_sol",
+    "def_ultimo_fole",
+    "fogo_cajado",
+    "todo estouro no fim"
+   ]
+  },
+  "queimadura": {
+   "_leia": "Só nela. Cada acerto de fogo põe uma; junta até junta_ate; um acerto novo renova o tempo de todas. Cada uma tira por segundo por_s_vezes do dano base, com o nível e as peças, sem crítico. nas_cinco_leva_mais_pct = quem tem cinco leva isto a mais de tudo o que é dela, na soma do 2º parêntese. lumes = quantas pessoas ardem ao mesmo tempo: a seguinte apaga a que tem menos.",
+   "junta_ate": 5,
+   "dura_s": 4.0,
+   "por_s_vezes": 0.23,
+   "lumes": 6,
+   "nas_cinco_leva_mais_pct": 35
+  },
+  "lume_no_chao": {
+   "_leia": "Fere quem está em cima uma vez por segundo e põe uma Queimadura. Mais do que ao_todo: apaga-se o mais velho. As pegadas dela não ferem.",
+   "por_s_vezes": 0.16,
+   "ao_todo": 4
+  },
+  "fumo": {
+   "_leia": "Fuligem por segundo em quem está dentro. Fogo em quem tem Fuligem solta um fogo-fátuo: 0,18 do seu dano base em 2,5 m, no máximo um por segundo ao todo.",
+   "fuligem_por_s_vezes": 0.05,
+   "fogo_fatuo_vezes": 0.18,
+   "fogo_fatuo_raio_m": 2.5,
+   "fogo_fatuo_por_s": 1,
+   "fumo_pequeno_raio_m": 2.0
+  },
+  "vulneravel_no_chefe": {
+   "_leia": "O chefe fica Vulnerável no máximo este tempo de cada 10 s, venha de onde vier.",
+   "em_cada_10_s": 5
+  }
+ },
+ "grupos": {
+  "basica": {
+   "nome": "Básica",
+   "o_que_e": "Acender e encher a mana",
+   "simbolo": "espada",
+   "abre": 1,
+   "ajuste_1": 2,
+   "ajuste_2": 4,
+   "transformacao": 7
+  },
+  "principal": {
+   "nome": "Principal",
+   "o_que_e": "Gastar a mana em fogo",
+   "simbolo": "fogo",
+   "abre": 1,
+   "ajuste_1": 2,
+   "ajuste_2": 3,
+   "transformacao": 5
+  },
+  "fumo": {
+   "nome": "Fumo",
+   "o_que_e": "Os mortos e o fumo onde eles andam",
+   "simbolo": "cranio",
+   "abre": 2,
+   "ajuste_1": 3,
+   "ajuste_2": 5,
+   "transformacao": 7
+  },
+  "lume": {
+   "nome": "Lume",
+   "o_que_e": "Queimar de uma vez, e fechar caminhos",
+   "simbolo": "circulo",
+   "abre": 3,
+   "ajuste_1": 4,
+   "ajuste_2": 6,
+   "transformacao": 8
+  },
+  "cinza": {
+   "nome": "Cinza",
+   "o_que_e": "Enganar e aguentar",
+   "simbolo": "defesa",
+   "abre": 4,
+   "ajuste_1": 5,
+   "ajuste_2": 7,
+   "transformacao": 9
+  },
+  "suprema": {
+   "nome": "Suprema",
+   "o_que_e": "O botão que decide",
+   "simbolo": "suprema",
+   "abre": 6,
+   "ajuste_1": 8,
+   "ajuste_2": 10,
+   "transformacao": 11
+  }
+ },
+ "funcoes": {
+  "enche": "Enche a mana",
+  "limpa": "Limpa grupo",
+  "junta": "Junta gente",
+  "defende": "Defende",
+  "comanda": "Comanda",
+  "decide": "Decide"
+ },
+ "etiquetas": [
+  "um alvo",
+  "grupo",
+  "junta",
+  "defesa",
+  "mana",
+  "exército",
+  "fogo"
+ ],
+ "desenhos_por_fazer": [
+  "ic_fechados",
+  "ic_lingua",
+  "ic_punhado",
+  "ic_nuvem",
+  "ic_fole",
+  "ic_cerca",
+  "ic_cheiro",
+  "ic_capa",
+  "ic_dia",
+  "ic_ultimo_fole"
+ ],
+ "sugestoes_iguais_as_de": "necromante",
+ "itens": {
+  "golpe_de_fogo": {
+   "nome": "Golpe da arma",
+   "grupo": "basica",
+   "tipo": "molde",
+   "simbolo": "ic_atacar",
+   "etiquetas": [
+    "um alvo",
+    "mana"
+   ],
+   "funcoes": [
+    "enche"
+   ],
+   "gratis": true,
+   "base": {
+    "mana_pct": 0,
+    "critico_pct": 0,
+    "brasas_mais": 0
+   },
+   "graus": {
+    "dano_pct": [
+     0,
+     6,
+     12,
+     18,
+     24,
+     30
+    ]
+   },
+   "diz": "Cada acerto da arma põe Queimadura. O jeito de bater é o da arma",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "golpe_acende",
+      "nome": "Pega à primeira",
+      "texto": "O golpe põe mais {brasas_na_primeira} Queimadura em quem ainda não ardia",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "brasas_na_primeira": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_do_lume",
+      "nome": "Quem arde dá mana",
+      "texto": "Golpe em quem já arde dá {mana_pct}% mais mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_pct": 28
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "golpe_que_cansa",
+      "nome": "Quem arde bate fraco",
+      "texto": "Quem arde fere você {menos_dano_pct}% menos",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "menos_dano_pct": 7
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_certeiro",
+      "nome": "Mais críticos",
+      "texto": "+{critico_pct}% de chance de crítico, em tudo o que é seu",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "critico_pct": 5
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "golpe_a_andar",
+      "nome": "Bate a andar",
+      "texto": "Atirar já não atrasa o passo. Depois de {anda_s} s a andar, o golpe seguinte fere {andar_dano_pct}% mais",
+      "simbolo": "troca",
+      "etiquetas": [
+       "um alvo",
+       "defesa"
+      ],
+      "muda": {
+       "anda_s": 1.5,
+       "andar_dano_pct": 35,
+       "menos_dano_pct": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_que_rebenta",
+      "nome": "Rebenta aos cinco",
+      "texto": "Golpe em quem tem {pede} Queimaduras gasta-as e rebenta em {raio_m} m: {rebenta_vezes} vezes o seu dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "pede": 5,
+       "raio_m": 2,
+       "rebenta_vezes": 0.62
+      },
+      "novo": true
+     },
+     {
+      "id": "golpe_que_semeia",
+      "nome": "Deixa lume",
+      "texto": "A cada {a_cada} golpes que acertam, fica lume no chão: {lume_raio_m} m por {lume_s} s",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "a_cada": 4,
+       "lume_raio_m": 1.5,
+       "lume_s": 4
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "fechados": {
+   "nome": "Os Fechados",
+   "grupo": "fumo",
+   "tipo": "molde",
+   "simbolo": "ic_fechados",
+   "etiquetas": [
+    "exército"
+   ],
+   "funcoes": [
+    "comanda"
+   ],
+   "gratis": true,
+   "base": {
+    "limite": 4,
+    "dura_s": 8,
+    "nasce_a_cada_s": 4,
+    "fora_s": 0,
+    "na_mesma_pessoa": 2
+   },
+   "graus": {
+    "golpe_dano": [
+     4.2,
+     4.55,
+     4.9,
+     5.25,
+     5.6,
+     5.95
+    ]
+   },
+   "diz": "Quem cai a arder larga fumo, e dele sai um Fechado: {golpe_dano} de dano por golpe. Fora do fumo, deita-se",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "fechados_a_mais",
+      "nome": "Sai mais gente",
+      "texto": "Mais {limite_mais} Fechados de pé ao mesmo tempo, e nascem mais depressa",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército"
+      ],
+      "muda": {
+       "limite_mais": 2,
+       "nasce_a_cada_s": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "fechados_fortes",
+      "nome": "Empurram com força",
+      "texto": "Os Fechados ferem {golpe_dano_vezes:=%} mais",
+      "simbolo": "espada",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "golpe_dano_vezes": 1.2
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "fechados_a_frente",
+      "nome": "Ficam à frente",
+      "texto": "Quem está ao pé de um Fechado fere você {menos_dano_pct}% menos",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa",
+       "exército"
+      ],
+      "muda": {
+       "menos_dano_pct": 7
+      },
+      "novo": true
+     },
+     {
+      "id": "fechados_de_brasa",
+      "nome": "Mãos quentes",
+      "texto": "O golpe deles põe Queimadura",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "exército"
+      ],
+      "muda": {
+       "brasa_deles": 1
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "fechados_que_saem",
+      "nome": "Acharam a porta",
+      "texto": "Andam até {fora_s} s fora do fumo antes de se deitarem",
+      "simbolo": "troca",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "fora_s": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "fechados_em_cinza",
+      "nome": "Desfazem-se em cinza",
+      "texto": "Ao deitar-se, cada um estoura em {fim_raio_m} m: {fim_dano} de dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "fim_raio_m": 2,
+       "fim_dano": 4
+      },
+      "novo": true
+     },
+     {
+      "id": "fechados_que_tapam",
+      "nome": "Tapam a passagem",
+      "texto": "Por cada Fechado de pé, você leva {por_um_menos_pct}% menos dano, até {ate_pct}%",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa",
+       "exército"
+      ],
+      "muda": {
+       "por_um_menos_pct": 3,
+       "ate_pct": 9
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_lingua": {
+   "nome": "Língua de fogo",
+   "grupo": "principal",
+   "tipo": "habilidade",
+   "simbolo": "ic_lingua",
+   "etiquetas": [
+    "grupo",
+    "fogo"
+   ],
+   "funcoes": [
+    "limpa"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 25,
+    "longe_m": 4.5,
+    "graus_abre": 70,
+    "alvos": 5,
+    "brasas": 2,
+    "gesto_s": 0.45
+   },
+   "graus": {
+    "dano_vezes": [
+     0.95,
+     1.02,
+     1.09,
+     1.16,
+     1.23,
+     1.3
+    ]
+   },
+   "diz": "Um sopro de fogo em leque, a {longe_m} m, em até {alvos} pessoas: {dano_vezes} vezes o seu dano e {brasas} Queimaduras",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "lingua_larga",
+      "nome": "Mais larga",
+      "texto": "O leque abre mais {graus_abre_mais} graus e pega mais {alvos_mais} pessoas",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "graus_abre_mais": 40,
+       "alvos_mais": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "lingua_comprida",
+      "nome": "Mais comprida",
+      "texto": "Chega {longe_m_mais} m mais longe, e fere {dano_vezes_vezes:=%} mais",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "longe_m_mais": 2,
+       "dano_vezes_vezes": 1.12
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "lingua_barata",
+      "nome": "Custa menos",
+      "texto": "Custa {mana_mais:-} de mana a menos",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_mais": -3
+      },
+      "novo": true
+     },
+     {
+      "id": "lingua_que_acende",
+      "nome": "Acende mais",
+      "texto": "Põe mais {brasas_mais} Queimadura em cada um",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "brasas_mais": 1
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "lingua_em_roda",
+      "nome": "À volta toda",
+      "texto": "O fogo sai a toda a volta, a {em_roda_m} m, em até {alvos} pessoas, com {dano_vezes_vezes:-%} menos dano",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo",
+       "defesa"
+      ],
+      "muda": {
+       "em_roda_m": 3.2,
+       "alvos": 8,
+       "dano_vezes_vezes": 0.92,
+       "menos_dano_pct": 5
+      },
+      "novo": true
+     },
+     {
+      "id": "lingua_que_fica",
+      "nome": "O chão arde",
+      "texto": "Deixa lume no chão, de {lume_raio_m} m, por {lume_s} s",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "lume_raio_m": 1.5,
+       "lume_s": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "lingua_azul",
+      "nome": "Chama azul",
+      "texto": "Só pega na primeira pessoa: {num_so_vezes:=%} mais dano, e mais {por_brasa_pct}% por Queimadura que ela tenha",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "alvos": 1,
+       "num_so_vezes": 1.22,
+       "por_brasa_pct": 5
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_punhado": {
+   "nome": "Punhado de brasas",
+   "grupo": "principal",
+   "tipo": "habilidade",
+   "simbolo": "ic_punhado",
+   "etiquetas": [
+    "grupo",
+    "fogo"
+   ],
+   "funcoes": [
+    "limpa"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 27,
+    "longe_m": 7,
+    "raio_m": 1.8,
+    "lume_s": 4,
+    "lume_vezes": 0.16,
+    "brasas": 1,
+    "gesto_s": 0.45
+   },
+   "graus": {
+    "dano_vezes": [
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9
+    ]
+   },
+   "diz": "Atira brasas a até {longe_m} m: {dano_vezes} vezes o seu dano, e lume no chão de {raio_m} m por {lume_s} s",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "punhado_largo",
+      "nome": "Mais largo",
+      "texto": "O lume fica {raio_m_vezes:=%} mais largo, e mais {cheia_mais} pessoa leva o dano todo",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_m_vezes": 1.45,
+       "cheia_mais": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "punhado_que_dura",
+      "nome": "Arde mais tempo",
+      "texto": "O lume dura mais {lume_s_mais} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "grupo",
+       "um alvo"
+      ],
+      "muda": {
+       "lume_s_mais": 1
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "punhado_barato",
+      "nome": "Custa menos",
+      "texto": "Custa {mana_mais:-} de mana a menos",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_mais": -3
+      },
+      "novo": true
+     },
+     {
+      "id": "punhado_forte",
+      "nome": "Bate ao cair",
+      "texto": "A queda das brasas fere {dano_vezes_vezes:=%} mais",
+      "simbolo": "espada",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "dano_vezes_vezes": 1.25
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "punhado_em_tres",
+      "nome": "Três punhados",
+      "texto": "Três lumes pequenos, de {raio_m} m, cada um com {parte_vezes:%} da força",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_m": 1.2,
+       "parte_vezes": 0.7,
+       "quantos": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "punhado_que_salta",
+      "nome": "Rebenta no fim",
+      "texto": "Quando o lume acaba, rebenta: {fim_vezes} vezes o seu dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo",
+       "um alvo"
+      ],
+      "muda": {
+       "fim_vezes": 0.72
+      },
+      "novo": true
+     },
+     {
+      "id": "punhado_que_segue",
+      "nome": "Vai atrás",
+      "texto": "O lume anda atrás da pessoa mais forte, e ela leva {lume_vezes_vezes:=%} mais dele",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "segue": 1,
+       "lume_vezes_vezes": 2.1
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_nuvem": {
+   "nome": "Nuvem de zimbro",
+   "grupo": "fumo",
+   "tipo": "habilidade",
+   "simbolo": "ic_nuvem",
+   "etiquetas": [
+    "exército",
+    "grupo"
+   ],
+   "funcoes": [
+    "comanda",
+    "junta"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 32,
+    "recarga_s": 18,
+    "longe_m": 7,
+    "saem": 2,
+    "limite_na_nuvem": 2,
+    "gesto_s": 0.6
+   },
+   "graus": {
+    "raio_m": [
+     3.5,
+     3.65,
+     3.8,
+     3.95,
+     4.1,
+     4.25
+    ],
+    "dura_s": [
+     8.0,
+     8.4,
+     8.8,
+     9.2,
+     9.6,
+     10.0
+    ]
+   },
+   "diz": "Uma nuvem de {raio_m} m por {dura_s} s. Saem logo {saem} Fechados, e os corpos lá dentro levantam-se. Os vivos ficam com Fuligem",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "nuvem_larga",
+      "nome": "Mais larga",
+      "texto": "A nuvem fica {raio_m_vezes:=%} mais larga",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_m_vezes": 1.7
+      },
+      "novo": true
+     },
+     {
+      "id": "nuvem_que_dura",
+      "nome": "Dura mais",
+      "texto": "Dura mais {dura_s_mais} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "dura_s_mais": 1.5
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "nuvem_que_cega",
+      "nome": "Ninguém vê",
+      "texto": "Quem está na nuvem fere você {menos_dano_pct}% menos",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "menos_dano_pct": 16
+      },
+      "novo": true
+     },
+     {
+      "id": "nuvem_cheia",
+      "nome": "Mais gente lá dentro",
+      "texto": "Saem mais {saem_mais} Fechados, e mais {limite_na_nuvem_mais} cabem na nuvem",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército"
+      ],
+      "muda": {
+       "saem_mais": 1,
+       "limite_na_nuvem_mais": 2
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "nuvem_quente",
+      "nome": "Fumo quente",
+      "texto": "A nuvem põe uma Queimadura a cada {brasa_a_cada_s} s",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "brasa_a_cada_s": 0.8
+      },
+      "novo": true
+     },
+     {
+      "id": "nuvem_pesada",
+      "nome": "Fumo pesado",
+      "texto": "Quem está na nuvem anda {lento_pct}% mais devagar. Os grandes e os chefes ficam Vulneráveis",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo",
+       "defesa"
+      ],
+      "muda": {
+       "lento_pct": 30,
+       "vulneravel": 1,
+       "menos_dano_pct": 5
+      },
+      "novo": true
+     },
+     {
+      "id": "nuvem_que_segue",
+      "nome": "Vai com você",
+      "texto": "A nuvem anda com você, {raio_m_vezes:-%} mais estreita. Dentro dela, você leva {menos_dano_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa",
+       "exército"
+      ],
+      "muda": {
+       "segue": 1,
+       "raio_m_vezes": 0.75,
+       "menos_dano_pct": 15
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_fole": {
+   "nome": "Fole",
+   "grupo": "fumo",
+   "tipo": "habilidade",
+   "simbolo": "ic_fole",
+   "etiquetas": [
+    "junta",
+    "fogo"
+   ],
+   "funcoes": [
+    "junta"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 15,
+    "recarga_s": 8,
+    "longe_m": 6,
+    "graus_abre": 60,
+    "empurra_m": 3,
+    "brasas": 1,
+    "gesto_s": 0.45
+   },
+   "graus": {
+    "dano": [
+     10.0,
+     11.2,
+     12.4,
+     13.6,
+     14.8,
+     16.0
+    ]
+   },
+   "diz": "Um sopro de {longe_m} m: {dano} de dano, empurra {empurra_m} m, põe {brasas} Queimadura, e leva fumo e lume para onde aponta",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "fole_fundo",
+      "nome": "Sopra mais longe",
+      "texto": "Empurra mais {empurra_m_mais} m e chega {longe_m_mais} m mais longe",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "junta",
+       "grupo"
+      ],
+      "muda": {
+       "empurra_m_mais": 2.5,
+       "longe_m_mais": 1.5
+      },
+      "novo": true
+     },
+     {
+      "id": "fole_depressa",
+      "nome": "Volta depressa",
+      "texto": "Recarga {recarga_s_mais:-} s menor",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "junta",
+       "fogo"
+      ],
+      "muda": {
+       "recarga_s_mais": -3
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "fole_que_atica",
+      "nome": "Atiça",
+      "texto": "Põe mais {brasas_mais} Queimadura em quem já arde",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo"
+      ],
+      "muda": {
+       "brasas_mais": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "fole_que_enche",
+      "nome": "Enche os pulmões",
+      "texto": "Pegar {pegou} ou mais dá {mana_volta} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana",
+       "grupo"
+      ],
+      "muda": {
+       "pegou": 3,
+       "mana_volta": 23
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "fole_ao_contrario",
+      "nome": "Puxa",
+      "texto": "Puxa para si em vez de empurrar, e quem vem fica junto por mais {junta_s} s",
+      "simbolo": "troca",
+      "etiquetas": [
+       "junta",
+       "grupo"
+      ],
+      "muda": {
+       "puxa": 1,
+       "junta_s": 2
+      },
+      "novo": true
+     },
+     {
+      "id": "fole_de_forja",
+      "nome": "Sopro de forja",
+      "texto": "Quem tem {pede} Queimaduras leva {com_cinco_vezes:=%} mais do Fole",
+      "simbolo": "espada",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "com_cinco_vezes": 2.2,
+       "pede": 5
+      },
+      "novo": true
+     },
+     {
+      "id": "fole_para_tras",
+      "nome": "Salta para trás",
+      "texto": "O sopro atira você {salta_m} m para trás, e por {por_s} s você leva {menos_dano_no_salto_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "salta_m": 4,
+       "por_s": 3,
+       "menos_dano_no_salto_pct": 30
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_pegar_fogo": {
+   "nome": "Pegar fogo",
+   "grupo": "lume",
+   "tipo": "habilidade",
+   "simbolo": "ic_fogo",
+   "etiquetas": [
+    "grupo",
+    "fogo"
+   ],
+   "funcoes": [
+    "limpa"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 20,
+    "recarga_s": 11,
+    "sem_nuvem_m": 3,
+    "sem_nuvem_vezes": 0.8,
+    "brasas": 2,
+    "gesto_s": 0.95
+   },
+   "graus": {
+    "dano": [
+     36,
+     40,
+     44,
+     48,
+     52,
+     56
+    ]
+   },
+   "diz": "A nuvem mirada arde de uma vez, e acaba: {dano} de dano e {brasas} Queimaduras. Sem nuvem, um aro de fogo a {sem_nuvem_m} m de você, com {sem_nuvem_vezes:%} da força",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "pegar_largo",
+      "nome": "Aro maior",
+      "texto": "O fogo chega {largo_vezes:=%} mais longe, e mais {cheia_mais} pessoa leva o dano todo",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "largo_vezes": 1.35,
+       "cheia_mais": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "pegar_fundo",
+      "nome": "Mais forte",
+      "texto": "Fere {dano_vezes:=%} mais",
+      "simbolo": "espada",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "dano_vezes": 1.35
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "pegar_e_guardar",
+      "nome": "O fumo fica",
+      "texto": "A nuvem não acaba: fica com {resta_vezes:%} da largura",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército",
+       "grupo"
+      ],
+      "muda": {
+       "resta_vezes": 0.35
+      },
+      "novo": true
+     },
+     {
+      "id": "pegar_que_enche",
+      "nome": "Grupo dá mana",
+      "texto": "Pegar {pegou} ou mais dá {mana_volta} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana",
+       "grupo"
+      ],
+      "muda": {
+       "pegou": 3,
+       "mana_volta": 26
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "pegar_duas_vezes",
+      "nome": "Arde duas vezes",
+      "texto": "{segundo_em_s} s depois, arde outra vez com {segundo_vezes:%} da força",
+      "simbolo": "troca",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "segundo_em_s": 1,
+       "segundo_vezes": 0.6
+      },
+      "novo": true
+     },
+     {
+      "id": "pegar_braseiro",
+      "nome": "Vira braseiro",
+      "texto": "Fica lume no chão, de {lume_raio_m} m, por {lume_s} s",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "lume_raio_m": 2,
+       "lume_s": 4
+      },
+      "novo": true
+     },
+     {
+      "id": "pegar_e_atordoar",
+      "nome": "Clarão",
+      "texto": "O clarão dá Atordoamento por {prende_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa",
+       "grupo"
+      ],
+      "muda": {
+       "prende_s": 1.5,
+       "menos_dano_pct": 6
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_cerca": {
+   "nome": "Cerca de lume",
+   "grupo": "lume",
+   "tipo": "habilidade",
+   "simbolo": "ic_cerca",
+   "etiquetas": [
+    "junta",
+    "defesa"
+   ],
+   "funcoes": [
+    "defende",
+    "junta"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 22,
+    "recarga_s": 13,
+    "longe_m": 6,
+    "comprida_m": 6,
+    "brasas": 2,
+    "gesto_s": 0.6
+   },
+   "graus": {
+    "dano": [
+     14.0,
+     15.5,
+     17.0,
+     18.5,
+     20.0,
+     21.5
+    ],
+    "dura_s": [
+     5.0,
+     5.4,
+     5.8,
+     6.2,
+     6.6,
+     7.0
+    ]
+   },
+   "diz": "Um risco de lume de {comprida_m} m, por {dura_s} s. Os pequenos não o passam; quem lhe toca leva {dano} de dano e {brasas} Queimaduras",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "cerca_comprida",
+      "nome": "Mais comprida",
+      "texto": "Mais {comprida_m_mais} m de comprido",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo",
+       "junta"
+      ],
+      "muda": {
+       "comprida_m_mais": 4
+      },
+      "novo": true
+     },
+     {
+      "id": "cerca_que_dura",
+      "nome": "Dura mais",
+      "texto": "Dura mais {dura_s_mais} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "dura_s_mais": 2.5
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "cerca_de_atirar",
+      "nome": "Atirar por cima",
+      "texto": "O que você atira através dela fere {atraves_pct}% mais",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "atraves_pct": 20
+      },
+      "novo": true
+     },
+     {
+      "id": "cerca_quente",
+      "nome": "Mais quente",
+      "texto": "Põe mais {brasas_mais} Queimadura, e fere {dano_vezes:=%} mais",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "brasas_mais": 1,
+       "dano_vezes": 1.8
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "cerca_em_roda",
+      "nome": "Fecha em roda",
+      "texto": "A cerca faz uma roda de {roda_m} m à sua volta",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "roda_m": 3,
+       "menos_dano_pct": 14
+      },
+      "novo": true
+     },
+     {
+      "id": "cerca_que_anda",
+      "nome": "Anda para a frente",
+      "texto": "A cerca avança {avanca_m} m e varre quem apanha",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo",
+       "junta"
+      ],
+      "muda": {
+       "avanca_m": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "cerca_dupla",
+      "nome": "Entre dois fogos",
+      "texto": "São duas, frente a frente, de {comprida_m} m cada. Quem fica no meio leva {meio_dano} de dano por segundo",
+      "simbolo": "troca",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "comprida_m": 4,
+       "meio_dano": 3
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_cheiro_de_casa": {
+   "nome": "Cheiro de casa",
+   "grupo": "cinza",
+   "tipo": "habilidade",
+   "simbolo": "ic_cheiro",
+   "etiquetas": [
+    "junta",
+    "defesa"
+   ],
+   "funcoes": [
+    "junta",
+    "defende"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 24,
+    "recarga_s": 19,
+    "longe_m": 7,
+    "chama_m": 5,
+    "fumo_raio_m": 2,
+    "fumo_s": 4,
+    "gesto_s": 0.6
+   },
+   "graus": {
+    "dura_s": [
+     2.6,
+     2.85,
+     3.1,
+     3.35,
+     3.6,
+     3.85
+    ]
+   },
+   "diz": "Quem está a {chama_m} m do ponto julga que é o fumo do seu lume: larga a luta e anda para lá por {dura_s} s. Fica um fumo pequeno",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "cheiro_longe",
+      "nome": "Sente-se de longe",
+      "texto": "Chama quem está {chama_m_mais} m mais longe",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "junta"
+      ],
+      "muda": {
+       "chama_m_mais": 2
+      },
+      "novo": true
+     },
+     {
+      "id": "cheiro_que_demora",
+      "nome": "Ficam mais tempo",
+      "texto": "O engano dura mais {dura_s_mais} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "defesa",
+       "junta"
+      ],
+      "muda": {
+       "dura_s_mais": 1
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "cheiro_que_amolece",
+      "nome": "Chegam moles",
+      "texto": "Quem chega fica com Fraqueza por {fraqueza_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "fraqueza_s": 5
+      },
+      "novo": true
+     },
+     {
+      "id": "cheiro_de_brasa",
+      "nome": "Lareira acesa",
+      "texto": "Quem chega fica com {brasas} Queimaduras",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "brasas": 2
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "cheiro_que_arde",
+      "nome": "Rebenta no fim",
+      "texto": "No fim, o fumo pequeno rebenta em {fim_raio_m} m: {fim_dano} de dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "fim_raio_m": 3,
+       "fim_dano": 14
+      },
+      "novo": true
+     },
+     {
+      "id": "cheiro_curto",
+      "nome": "Mais vezes",
+      "texto": "Recarga {recarga_s_vezes:-%} menor, mas dura {dura_s_vezes:-%} menos",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "defesa",
+       "junta"
+      ],
+      "muda": {
+       "recarga_s_vezes": 0.6,
+       "dura_s_vezes": 0.75
+      },
+      "novo": true
+     },
+     {
+      "id": "cheiro_de_perto",
+      "nome": "Baixam a guarda",
+      "texto": "Quem o respira fica Vulnerável por {vulneravel_s} s. No chefe também vale",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "vulneravel_s": 6
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_capa_de_cinza": {
+   "nome": "Capa de cinza",
+   "grupo": "cinza",
+   "tipo": "habilidade",
+   "simbolo": "ic_capa",
+   "etiquetas": [
+    "defesa"
+   ],
+   "funcoes": [
+    "defende"
+   ],
+   "gratis": false,
+   "base": {
+    "mana": 15,
+    "recarga_s": 13,
+    "brasas": 1,
+    "perto_m": 2.5,
+    "gesto_s": 0.4
+   },
+   "graus": {
+    "menos_dano_pct": [
+     25,
+     28,
+     31,
+     34,
+     37,
+     40
+    ],
+    "dura_s": [
+     4.0,
+     4.25,
+     4.5,
+     4.75,
+     5.0,
+     5.25
+    ]
+   },
+   "diz": "Cinza quente à volta de você por {dura_s} s: {menos_dano_pct}% menos dano, e quem bater de perto fica com Queimadura",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "capa_que_devolve",
+      "nome": "Devolve",
+      "texto": "Quem bater de perto leva {volta_dano} de dano e {brasas} Queimaduras",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "um alvo"
+      ],
+      "muda": {
+       "volta_dano": 14,
+       "brasas": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "capa_grossa",
+      "nome": "Mais grossa",
+      "texto": "Mais {menos_dano_pct_mais}% de dano a menos",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "menos_dano_pct_mais": 10
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "capa_que_limpa",
+      "nome": "Sacode-se",
+      "texto": "Ao pôr, tira os estados e dá escudo de {escudo_pct}% da vida por {escudo_s} s",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "escudo_pct": 7,
+       "escudo_s": 4
+      },
+      "novo": true
+     },
+     {
+      "id": "capa_que_queima",
+      "nome": "Queima quem chega",
+      "texto": "A cada {a_cada_s} s, põe Queimadura em quem está a {perto_m} m",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "a_cada_s": 1,
+       "perto_m": 2.5
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "capa_que_rebenta",
+      "nome": "Rebenta no fim",
+      "texto": "Ao acabar, rebenta em {fim_raio_m} m: {fim_dano} de dano",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "fim_raio_m": 3,
+       "fim_dano": 14
+      },
+      "novo": true
+     },
+     {
+      "id": "capa_de_brasa",
+      "nome": "Brasa viva",
+      "texto": "Com a capa, tudo o que é seu fere {fere_mais_pct}% mais",
+      "simbolo": "espada",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "fere_mais_pct": 16
+      },
+      "novo": true
+     },
+     {
+      "id": "capa_leve",
+      "nome": "Pés leves",
+      "texto": "Com a capa, você anda {anda_pct}% mais depressa e a esquiva volta logo",
+      "simbolo": "troca",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "anda_pct": 20,
+       "menos_dano_na_capa_pct": 25
+      },
+      "novo": true
+     }
+    ]
+   }
+  },
+  "def_dia_sem_sol": {
+   "nome": "Dia sem sol",
+   "grupo": "suprema",
+   "tipo": "suprema",
+   "simbolo": "ic_dia",
+   "etiquetas": [
+    "exército",
+    "defesa"
+   ],
+   "funcoes": [
+    "decide",
+    "comanda"
+   ],
+   "gratis": false,
+   "base": {
+    "dura_s": 8,
+    "recarga_s": 60,
+    "saem": 4,
+    "ve_a_m": 2,
+    "chega_m": 9,
+    "menos_dano_pct": 30
+   },
+   "graus": {
+    "dano": [
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   },
+   "diz": "O fumo cobre tudo por {dura_s} s: {dano} de dano por segundo, saem {saem} Fechados, e eles só veem quem está a {ve_a_m} m",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "dia_comprido",
+      "nome": "Mais comprido",
+      "texto": "Dura mais {dura_s_mais} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército",
+       "um alvo"
+      ],
+      "muda": {
+       "dura_s_mais": 2
+      },
+      "novo": true
+     },
+     {
+      "id": "dia_escuro",
+      "nome": "Mais escuro",
+      "texto": "No fumo, eles ferem você {menos_dano_pct_mais}% menos ainda",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "menos_dano_pct_mais": 30
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "dia_que_enche",
+      "nome": "Respira fundo",
+      "texto": "Enquanto dura, dá {mana_por_s} de mana por segundo",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_por_s": 10
+      },
+      "novo": true
+     },
+     {
+      "id": "dia_dos_fechados",
+      "nome": "Todas as portas",
+      "texto": "Saem mais {saem_mais} Fechados, e ferem {ferem_vezes:=%} mais",
+      "simbolo": "cranio",
+      "etiquetas": [
+       "exército"
+      ],
+      "muda": {
+       "saem_mais": 2,
+       "ferem_vezes": 1.35
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "dia_que_arde",
+      "nome": "Acaba em fogo",
+      "texto": "No fim, o fumo arde: {fim_dano} de dano a {fim_raio_m} m",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "fim_dano": 60,
+       "fim_raio_m": 6
+      },
+      "novo": true
+     },
+     {
+      "id": "dia_dos_lumes",
+      "nome": "Todos os lumes",
+      "texto": "Enquanto dura, ardem até {lumes} pessoas, e o fumo põe uma Queimadura por segundo",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "fogo",
+       "grupo"
+      ],
+      "muda": {
+       "lumes": 10,
+       "brasa_a_cada_s": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "dia_sem_guarda",
+      "nome": "Sem guarda",
+      "texto": "Quem está no fumo fica Vulnerável, e por mais {depois_s} s. No chefe também vale",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "vulneravel": 1,
+       "depois_s": 6
+      },
+      "novo": true
+     }
+    ]
+   },
+   "momento": "toma o chão",
+   "graus_de_peca": 0
+  },
+  "def_ultimo_fole": {
+   "nome": "O último fole",
+   "grupo": "suprema",
+   "tipo": "suprema",
+   "simbolo": "ic_ultimo_fole",
+   "etiquetas": [
+    "grupo",
+    "fogo"
+   ],
+   "funcoes": [
+    "decide",
+    "limpa"
+   ],
+   "gratis": false,
+   "base": {
+    "dura_s": 5,
+    "recarga_s": 60,
+    "sopros": 4,
+    "raio_m": 6,
+    "puxa_m": 1,
+    "brasas_por_sopro": 1
+   },
+   "graus": {
+    "ultimo_dano": [
+     112,
+     124,
+     136,
+     148,
+     160
+    ]
+   },
+   "diz": "Um círculo de fumo de {raio_m} m à sua frente, com {sopros} sopros: cada um puxa todos e põe Queimadura. No último, tudo arde: {ultimo_dano} de dano",
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "ultimo_largo",
+      "nome": "Círculo maior",
+      "texto": "O círculo cresce {raio_m_mais} m, e mais {cheia_mais} pessoa leva o dano todo",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_m_mais": 1.5,
+       "cheia_mais": 1
+      },
+      "novo": true
+     },
+     {
+      "id": "ultimo_guarda",
+      "nome": "A contagem protege",
+      "texto": "Enquanto conta, você leva {menos_dano_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "menos_dano_pct": 30
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "ultimo_fundo",
+      "nome": "Último mais forte",
+      "texto": "O último fere {ultimo_dano_vezes:=%} mais",
+      "simbolo": "espada",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "ultimo_dano_vezes": 1.28
+      },
+      "novo": true
+     },
+     {
+      "id": "ultimo_que_enche",
+      "nome": "Cada sopro enche",
+      "texto": "Cada sopro dá {mana_por_sopro} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana_por_sopro": 20
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "ultimo_que_demora",
+      "nome": "Seis sopros",
+      "texto": "Mais {sopros_mais} sopros, e cada sopro fere {sopro_dano}",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "sopros_mais": 2,
+       "dura_s_mais": 2,
+       "sopro_dano": 12
+      },
+      "novo": true
+     },
+     {
+      "id": "ultimo_braseiro",
+      "nome": "Fica o braseiro",
+      "texto": "Fica lume no chão, de {lume_raio_m} m, por {lume_s} s, com o triplo da força",
+      "simbolo": "fogo",
+      "etiquetas": [
+       "grupo",
+       "fogo"
+      ],
+      "muda": {
+       "lume_raio_m": 3,
+       "lume_s": 12,
+       "lume_forca": 3
+      },
+      "novo": true
+     },
+     {
+      "id": "ultimo_que_cobra",
+      "nome": "Cobra as brasas",
+      "texto": "O último fere mais {por_brasa_pct}% por Queimadura que a pessoa tenha",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo",
+       "grupo"
+      ],
+      "muda": {
+       "por_brasa_pct": 14
+      },
+      "novo": true
+     }
+    ]
+   },
+   "momento": "contagem que explode",
+   "graus_de_peca": 0
+  }
+ },
+ "especializacoes": {
+  "voto_porta_fechada": {
+   "nome": "Porta Fechada",
+   "familia": "fumo",
+   "simbolo": "cranio",
+   "etiquetas": [
+    "exército",
+    "defesa"
+   ],
+   "texto": "O fumo dura {fumo_dura_pct}% mais, e cabem mais {limite_mais} Fechados",
+   "custa": "O fogo fora do fumo fere {fora_menos_pct}% menos",
+   "muda": {
+    "fumo_dura_pct": 25,
+    "limite_mais": 2,
+    "fora_menos_pct": 8
+   },
+   "pede": null
+  },
+  "voto_oito_lumes": {
+   "nome": "Oito Lumes",
+   "familia": "lume",
+   "simbolo": "fogo",
+   "etiquetas": [
+    "grupo",
+    "fogo"
+   ],
+   "texto": "Ardem até {lumes} pessoas ao mesmo tempo, e não {lumes_antes}",
+   "custa": "Cada Queimadura fere {queimadura_menos_pct}% menos",
+   "muda": {
+    "lumes": 8,
+    "lumes_antes": 6,
+    "queimadura_menos_pct": 10
+   },
+   "pede": null
+  },
+  "voto_mao_na_brasa": {
+   "nome": "Mão na Brasa",
+   "familia": "mao",
+   "simbolo": "espada",
+   "etiquetas": [
+    "um alvo",
+    "fogo"
+   ],
+   "texto": "O golpe da arma põe {brasas_do_golpe} Queimaduras, e não uma",
+   "custa": "O golpe fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
+   "muda": {
+    "brasas_do_golpe": 2,
+    "golpe_menos_pct": 12,
+    "mana_menos_pct": 12
+   },
+   "pede": null
+  }
+ }
+}

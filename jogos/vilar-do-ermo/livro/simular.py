@@ -650,7 +650,7 @@ def entre_classes():
         else:
             hs = ler.catalogo(c, "habilidades"); e = f["esboco"]; comp = e["companheiros"]
             h = {"g": sum(d * n / (hs[k]["recarga_s"] + 2) for k, (d, n) in e["habilidades"].items()), "1": sum(d / (hs[k]["recarga_s"] + 2) for k, (d, n) in e["habilidades"].items())}
-        o[c] = {cen: st.mean(g(x, cen) for x in t.values()) + h[cen] + comp for cen in "g1"}
+        o[c] = {cen: st.mean(g(x, cen) for x in t.values()) + h[cen] + comp + f.get("esboco", {}).get("queimaduras", {}).get(cen, 0) for cen in "g1"}
     return o
 def armas_iguais(nivel=30):
     """Cada arma nas mesmas builds: troca-se só ela, com um poder comum e sem peça única na mão. O que sobra é a arma."""
@@ -684,7 +684,7 @@ def md_nuas():
         t = [x for x in ler.catalogo(c, "armas").values() if x["o_que"] == "tipo"]; g = lambda x, cen: GOLPE * st.mean(x["golpe"]["combo"]) / x["golpe"]["ciclo_s"] * BATE[x["golpe"]["faixa"]] * (x["cobre_em_5"] * 1.05 if cen == "g" else 1.15)
         z = {cen: st.mean(g(x, cen) for x in t) for cen in "g1"}
         for i, x in enumerate(t): o.append(f"| {'**' + ler.ficha(c)['nome'] + '**' if not i else ''} | {x['nome']} | {g(x, '1'):.1f} | {g(x, 'g'):.1f} | {(g(x, '1') / z['1'] + g(x, 'g') / z['g']) * 50:.0f}% | {x['golpe']['alcance_m']:g} m |")
-    return "\n".join(o)
+    return "\n".join(o + ["", "Só vê o acerto. Na Bruxa do Fogo faltam a Queimadura, o lume do Livro e a bola do Cajado, que passa e rebenta: as armas dela comparam-se na [árvore dela](../revisao/arvore-bruxa-do-fogo.md)."])
 def md_classes():
     o = entre_classes(); b = o["necromante"]
     return "| Classe | Num só | Em cinco |\n|---|---|---|\n" + "\n".join(f"| {ler.ficha(c)['nome']} | {x['1']/b['1']*100:.0f}% | {x['g']/b['g']*100:.0f}% |" for c, x in o.items())

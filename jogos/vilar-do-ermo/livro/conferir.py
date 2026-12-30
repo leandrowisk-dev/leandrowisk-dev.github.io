@@ -52,7 +52,7 @@ def classe(c):
                         (len([1 for x in R.values() if x["o_que"] == "familia"]), m["familias_de_peca"], "famílias de peça"), (len(P), m["poderes"], "poderes"), (len(U), m["unicos"], "peças únicas"), (len(B), m["builds"], "builds"), (len({H[h]["escola"] for h in hs}), m["escolas"], "escolas")): minimo(n, q, o)
     else:
         seg = f["profundidade"] == "bem definida"
-        minimo(len(hs), g["habilidades_da_segunda"] if seg else g["habilidades_das_outras"], "habilidades"); minimo(len(ults), g["ultimates_da_segunda"] if seg else g["ultimates_das_outras"], "Ultimates"); minimo(len(tipos), g["tipos_de_arma_das_outras"], "tipos de arma")
+        minimo(len(hs), g["habilidades_da_segunda"] if seg else g["habilidades_das_outras"], "habilidades"); minimo(len(ults), g["ultimates_da_segunda"] if seg else g["ultimates_das_outras"], "Ultimates"); minimo(len(tipos), g["tipos_de_arma_por_classe"].get(c, g["tipos_de_arma_das_outras"]), "tipos de arma")
     # --- habilidades
     for k, h in H.items():
         o = f"{c}/{k}"
@@ -194,7 +194,7 @@ PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não 
 VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|[Cc]alor|[Cc]olher|[Cc]olhe|[Rr]ubricas?|Scriptorium|Transbordo|Tinta|Simples|Marcad[oa]|Lavrad[oa]|Relíquia|[Ii]nvernos?|Vigílias|Necrológio|Dobre|Chão frio|[Ee]mprestados?|[Ss]elos?|Saber|Vigor)\b"
 TROCADOS = r"(Meia-lua de São Miguel|Do sineiro|de centeio|de caixão|Candeia de adro|Crina Preta|Relicário de prata|Quarenta e Um Nós|Coveiro Velho|Quarenta e uma vozes|último dos quarenta|uma geração depois)"
 # nomes que o usuário tirou ou trocou em 2026-12-25; ficam só no glossário, no campo era, e no quem_poe velho dos estados
-SAIU = r"(?<!\w)(Matracas?|Raspadeiras?|Gadanhas?|Capitão sem Paga|Barqueira|Defumadora|Dizimeiro|Braseiro de corrente|Vara do cabido|Medidas de grão)(?!\w)"
+SAIU = r"(?<!\w)(Matracas?|Raspadeiras?|Gadanhas?|Capitão sem Paga|Barqueira|Defumadora|Dizimeiro|Braseiro de corrente|Vara do cabido|Medidas de grão|Mangual em chamas|Mangual de duas bolas|Tocha de duas pontas|Frascos? (?:de fogo|de fumo|explosivos)|Bastão de brasas|Gancho em brasa)(?!\w)"
 # história conferida: o que estas duas classes nunca dizem, nem nos textos nem nos identificadores
 SEM = {"defumadora": r"casa toda|contag(?!em\b)|contamin|\btoss|podr|apodrec|veneno|envenen|\bpeste\b|queima\w* (?:\w+ ){0,3}corpo|\b(?:ervas|palha) e corpos|\bpoco\b|turibulo|forcado|cheiro doce|pancadas do lado",
        "dizimeiro": r"divida|\bdev(?:e|em|er|ia|iam|edor\w*)\b|endivid|\bjuros?\b|penhor|fiador|moeda|balanca|\bbolsas?\b|cobra|cobro|\barcas?\b|\busur|\bouro\b|\brendas?\b|\bchaves?\b|\bpag(?:a|ar|am|ou)\b|riscar? um nome",
@@ -299,7 +299,7 @@ if __name__ == "__main__":
         try: classe(c)
         except KeyError as x: ver(False, c + ":", "id citado que não existe:", x)
     if quais == classes() and not erros:
-        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2(); arvore_livre()
+        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2(); arvore_livre(); import livre_fogo; livre_fogo.confere(ver)
         if not erros: em_dia()
     for a in avisos: print("aviso:", a)
     if erros: print("\n".join(dict.fromkeys(erros))); sys.exit(f"{len(set(erros))} erros")

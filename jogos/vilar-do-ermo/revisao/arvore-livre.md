@@ -656,7 +656,7 @@ O esqueleto é de todas: grupos, níveis, 5 graus, 2 + 2 + 3, duas especializaç
 | Necromante | Arma | Osso | Exército, Corpos, Frio e brasa | Os mortos |
 | Cavaleiro da Morte | Arma | Ferro | Formação, Tambor, Soldo | Os quatro soldados |
 | Bruxa das Águas | Arma | A definir | Cheia, Vazante, Barca | Os afogados |
-| Bruxa do Fogo | Arma | A definir | Zimbro, Vento, Lume | Os mortos do fumo |
+| Bruxa do Fogo | Arma | Fogo | Fumo, Lume, Cinza ([a dela](arvore-bruxa-do-fogo.md)) | Os Fechados |
 | Clérigo Sombrio | Arma | A definir | Rol, Tulha | Quem cai assentado |
 | Caçador Sombrio | Arma | Tiro | Sombra, Trilho, Armadilha | Os perdidos |
 

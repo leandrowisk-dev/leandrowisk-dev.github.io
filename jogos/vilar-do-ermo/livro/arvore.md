@@ -85,7 +85,7 @@
 9. **Uma equipada,** em botão próprio e maior que os outros.
 10. **Recarga longa, em toda classe:** 60 s, fechados na etapa 2. Não custa mana. A recarga corre sempre, também entre lutas, menos enquanto ela dura; "menos recarga" das peças não a encurta.
 11. Cada uma é um momento diferente, tem 3 variações, e está em pelo menos uma build. Em mais da metade das builds ela é o centro.
-12. **Entra primeiro:** Ofício de trevas, com a animação dele, `ult_tenebrae`, que já chegou. O gigante do Ossário é modelo novo: um arco de ossos que anda, com vão por onde se passa. Até lá, um lacaio aumentado com costelas nas costas.
+12. **Entra primeiro:** Ofício de trevas, com a animação dele, `ult_tenebrae`, que já chegou. A Besta do Ossário é modelo novo: quatro apoios, crânio de touro, 3,62 m, sem vão. Até lá, um lacaio aumentado com costelas nas costas.
 
 <!-- ULTIMATES -->
 | Ultimate | O momento | O que faz | O que se vê e se ouve | Gesto | Custo na tela | Leva |

@@ -3,43 +3,52 @@
  "pessoa": "Brites Louredo",
  "idade": 52,
  "quem": "Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro",
- "frase": "Os mortos só andam dentro do fumo dela",
+ "frase": "Acende um a um, e o fumo de quem cai levanta os mortos",
  "quer": "Fechar a vila inteira, uma porta de cada vez: quem escapou de uma casa mora lá e pode contar",
  "vilania": "A porta fechada pagava melhor. Diz que cumpria ordens. Ninguém lhas deu",
  "rezadeira": "A porta está aberta",
  "recurso": {
-  "nome": "Brasa, de 0 a 100",
-  "ganha": "Cada golpe que acerta. Acima de 80, tudo o que é dela bate mais forte",
-  "gasta": "As habilidades. Parar apaga: sem bater, a Brasa desce. O fumo é um efeito no chão, e não um recurso"
+  "nome": "Mana, de 0 a 100",
+  "ganha": "Cada golpe que acerta, e um pouco sozinha, como a do Necromante",
+  "gasta": "As habilidades. O fumo e o lume são efeitos no chão, e não um recurso"
  },
  "conquista": "O fumo entra pelas frestas: os defensores saem porque já não veem, e os mortos dela desmancham a barricada por dentro",
- "como_ergue": "Todos os corpos dentro da nuvem levantam-se; fora dela, caem",
+ "como_ergue": "Quem cai a arder larga fumo, e dele sai um Fechado. Também saem da nuvem. Fora do fumo, deitam-se",
  "atributo": "vigor",
  "elementos": [
   "fogo",
   "osso"
  ],
  "escolas": {
-  "zimbro": "Zimbro",
-  "vento": "Vento",
-  "lume": "Lume"
+  "fumo": "Fumo",
+  "lume": "Lume",
+  "cinza": "Cinza"
  },
  "coop": "O terreno: decide onde se luta",
- "corpo": "feminino",
+ "corpo": "feminino, já modelado",
  "saia_comprida": true,
- "silhueta": "Saia presa à cinta, máscara de pano (nunca de bico), mangual em chamas na mão",
+ "silhueta": "Saia presa à cinta, trança grisalha, pano de defumar descido no pescoço, cara à vista, chama na mão direita. As pegadas de lume são só enfeite",
  "profundidade": "uma página",
  "estado": "ideia",
- "caminhos": [],
+ "caminhos": [
+  "Porta Fechada: o fumo dura 25% mais, e cabem mais 2 fechados. Preço: o fogo fora do fumo fere 8% menos",
+  "Oito Lumes: ardem até 8 pessoas ao mesmo tempo, e não 6. Preço: cada queimadura fere 10% menos",
+  "Mão na Brasa: o golpe da arma põe 2 queimaduras, e não uma. Preço: o golpe fere 12% menos e enche 12% menos mana"
+ ],
  "esboco": {
-  "companheiros": 7.5,
+  "_leia": "só para simular.py. companheiros = os Fechados; queimaduras = o que as Queimaduras tiram por segundo, num só (1) e em cinco (g)",
+  "companheiros": 2,
+  "queimaduras": {
+   "1": 13,
+   "g": 22
+  },
   "habilidades": {
    "def_pegar_fogo": [
-    34,
+    36,
     2.8
    ],
-   "def_nuvem": [
-    18,
+   "def_fole": [
+    10,
     2.6
    ]
   }

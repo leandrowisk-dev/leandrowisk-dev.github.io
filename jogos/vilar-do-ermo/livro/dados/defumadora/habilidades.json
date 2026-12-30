@@ -1,12 +1,267 @@
 {
-"_leia": "O que cada habilidade faz. Nível, custo e pedidos estão em arvore.json. elemento = o de nascença. papel = para que serve, e o filtro da tela. letras = as 3 variações. numeros_em = os números já vivem no jogo; muda_no_rpg = o que muda lá. A reserva da animação está em ../comum/jogo/animacoes.json. conta = só para simular.py, nunca vai para o jogo.",
-"itens": {
-  "def_nuvem": {"nome": "Nuvem de zimbro", "escola": "zimbro", "leva": "C3", "estado": "ideia", "elemento": "osso", "papel": ["ergue"], "texto": "Larga uma nuvem de 4 m por 12 s. Dentro dela todo corpo se levanta sozinho; fora, volta a cair. Os vivos lá dentro ficam com Fuligem: perdem vida devagar, e não passa de pessoa a pessoa", "na_mao": "Pôr a nuvem é pôr o exército", "produz": ["fuligem", "lacaio"], "aproveita": ["corpo"], "custo": ["efeito", "animacao"], "recarga_s": 6.0},
-  "def_fole": {"nome": "Fole", "escola": "vento", "leva": "C3", "estado": "ideia", "elemento": "osso", "papel": ["manda", "anda"], "texto": "Sopra todas as nuvens 6 m para onde aponta, com os mortos dentro", "na_mao": "Empurrar o exército como quem empurra fumo", "produz": [], "aproveita": ["lacaio"], "custo": ["efeito", "animacao"], "recarga_s": 5.0},
-  "def_pegar_fogo": {"nome": "Pegar fogo", "escola": "lume", "leva": "C3", "estado": "ideia", "elemento": "fogo", "papel": ["fere"], "texto": "A nuvem mirada arde de uma vez, e acaba", "na_mao": "Decidir que nuvem vale mais acesa", "produz": ["queimadura"], "aproveita": ["fuligem"], "custo": ["efeito", "animacao"], "recarga_s": 9.0},
-  "def_cheiro_de_casa": {"nome": "Cheiro de casa", "escola": "zimbro", "leva": "C3", "estado": "ideia", "elemento": "osso", "papel": ["junta"], "texto": "Quem respira julga que é o fumo do seu lume, e anda para dentro da nuvem por 4 s", "na_mao": "Trazer gente em vez de ir buscá-la", "produz": ["fraqueza"], "aproveita": [], "custo": ["efeito", "animacao"], "recarga_s": 14.0},
-  "def_ar_parado": {"nome": "Ar parado", "escola": "vento", "leva": "C3", "estado": "ideia", "elemento": "osso", "papel": ["protege"], "texto": "As nuvens param de se gastar enquanto ela não sair do lugar", "na_mao": "Escolher um lugar e não arredar", "produz": ["fuligem"], "aproveita": [], "custo": ["efeito", "animacao"], "recarga_s": 18.0},
-  "def_dia_sem_sol": {"nome": "Dia sem sol", "escola": "vento", "leva": "C3", "estado": "ideia", "elemento": "osso", "papel": ["prende", "ergue"], "ultimate": true, "momento": "toma o chão", "texto": "O fumo cobre a tela inteira por 8 s: todo corpo anda, e os vivos só veem a 2 m", "ve_e_ouve": "O céu amarela, e só se ouve o fole", "na_mao": "O fumo cobre a tela inteira por 8 s", "produz": ["fuligem", "fraqueza"], "aproveita": ["corpo"], "custo": ["efeito", "animacao", "som"]},
-  "def_ultimo_fole": {"nome": "O último fole", "escola": "lume", "leva": "C3", "estado": "ideia", "elemento": "fogo", "papel": ["fere"], "ultimate": true, "momento": "contagem que explode", "texto": "Fecha o grupo num círculo de fumo por 4 s; no quinto sopro, o fumo acende por cima", "ve_e_ouve": "Quatro sopros de fole, cada um mais fundo, e o clarão", "na_mao": "Juntar o grupo antes do quinto sopro", "produz": ["queimadura"], "aproveita": ["fuligem"], "custo": ["efeito", "animacao", "som"]}
-}
+ "_leia": "Escrito a partir de arvore_livre.json, que é quem manda nos números: aqui está o grau 1. animacao = a ação que já chegou e serve de reserva, e o que falta pedir.",
+ "itens": {
+  "def_lingua": {
+   "nome": "Língua de fogo",
+   "escola": "lume",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "fere"
+   ],
+   "texto": "Um sopro de fogo em leque, a 4,5 m, em até 5 pessoas: 0,95 vezes o seu dano e 2 Queimaduras",
+   "na_mao": "Chegar perto e varrer quem vem de frente",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "fuligem"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "attack_1; falta um gesto de sopro",
+   "mana": 25,
+   "principal": true
+  },
+  "def_punhado": {
+   "nome": "Punhado de brasas",
+   "escola": "lume",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "fere"
+   ],
+   "texto": "Atira brasas a até 7 m: 0,65 vezes o seu dano, e lume no chão de 1,8 m por 4 s",
+   "na_mao": "Deixar fogo onde eles vão passar",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "lentidao"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "cast",
+   "mana": 27,
+   "principal": true
+  },
+  "def_nuvem": {
+   "nome": "Nuvem de zimbro",
+   "escola": "fumo",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "osso",
+   "papel": [
+    "ergue"
+   ],
+   "texto": "Uma nuvem de 3,5 m por 8 s. Saem logo 2 Fechados, e os corpos lá dentro levantam-se. Os vivos ficam com Fuligem",
+   "na_mao": "Pôr a nuvem é pôr o exército",
+   "produz": [
+    "fuligem",
+    "lacaio"
+   ],
+   "aproveita": [
+    "corpo"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "cast; falta um gesto de largar o fumo",
+   "mana": 32,
+   "recarga_s": 18
+  },
+  "def_fole": {
+   "nome": "Fole",
+   "escola": "fumo",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "manda",
+    "fere"
+   ],
+   "texto": "Um sopro de 6 m: 10 de dano, empurra 3 m, põe 1 Queimadura, e leva fumo e lume para onde aponta",
+   "na_mao": "Empurrar gente, fumo e lume para o mesmo lado",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "lacaio",
+    "fuligem"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "attack_1; falta um gesto de sopro",
+   "mana": 15,
+   "recarga_s": 8
+  },
+  "def_pegar_fogo": {
+   "nome": "Pegar fogo",
+   "escola": "lume",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "fere"
+   ],
+   "texto": "A nuvem mirada arde de uma vez, e acaba: 36 de dano e 2 Queimaduras. Sem nuvem, um aro de fogo a 3 m de você, com 80% da força",
+   "na_mao": "Gastar a nuvem na hora certa: o grupo dentro, ela fora",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "fuligem"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "cast: o aro de fogo é aos 0,55 s",
+   "mana": 20,
+   "recarga_s": 11
+  },
+  "def_cerca": {
+   "nome": "Cerca de lume",
+   "escola": "lume",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "protege",
+    "fere"
+   ],
+   "texto": "Um risco de lume de 6 m, por 5 s. Os pequenos não o passam; quem lhe toca leva 14 de dano e 2 Queimaduras",
+   "na_mao": "Fechar um lado, para só ter de olhar para o outro",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "fuligem"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "cast",
+   "mana": 22,
+   "recarga_s": 13
+  },
+  "def_cheiro_de_casa": {
+   "nome": "Cheiro de casa",
+   "escola": "cinza",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "osso",
+   "papel": [
+    "manda"
+   ],
+   "texto": "Quem está a 5 m do ponto julga que é o fumo do seu lume: larga a luta e anda para lá por 2,6 s. Fica um fumo pequeno",
+   "na_mao": "Escolher onde o grupo se junta",
+   "produz": [
+    "fuligem"
+   ],
+   "aproveita": [
+    "queimadura"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "cast",
+   "mana": 24,
+   "recarga_s": 19
+  },
+  "def_capa_de_cinza": {
+   "nome": "Capa de cinza",
+   "escola": "cinza",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "protege"
+   ],
+   "texto": "Cinza quente à volta de você por 4 s: 25% menos dano, e quem bater de perto fica com Queimadura",
+   "na_mao": "Ficar mais uns segundos onde não devia",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "queimadura"
+   ],
+   "custo": [
+    "efeito",
+    "animacao"
+   ],
+   "animacao": "cast",
+   "mana": 15,
+   "recarga_s": 13
+  },
+  "def_dia_sem_sol": {
+   "nome": "Dia sem sol",
+   "escola": "fumo",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "osso",
+   "papel": [
+    "ergue",
+    "protege"
+   ],
+   "texto": "O fumo cobre tudo por 8 s: 10 de dano por segundo, saem 4 Fechados, e eles só veem quem está a 2 m",
+   "na_mao": "Virar uma luta perdida: durante uns segundos, ninguém a encontra",
+   "produz": [
+    "fuligem",
+    "lacaio"
+   ],
+   "aproveita": [
+    "corpo"
+   ],
+   "custo": [
+    "efeito",
+    "animacao",
+    "som"
+   ],
+   "animacao": "cast; falta a dela",
+   "recarga_s": 60,
+   "ultimate": true,
+   "momento": "toma o chão",
+   "ve_e_ouve": "O céu amarela, e só se ouve o fole. Ela diz: respirem fundo"
+  },
+  "def_ultimo_fole": {
+   "nome": "O último fole",
+   "escola": "lume",
+   "leva": "C3",
+   "estado": "ideia",
+   "elemento": "fogo",
+   "papel": [
+    "fere"
+   ],
+   "texto": "Um círculo de fumo de 6 m à sua frente, com 4 sopros: cada um puxa todos e põe Queimadura. No último, tudo arde: 112 de dano",
+   "na_mao": "Juntar o grupo antes do último sopro",
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "fuligem"
+   ],
+   "custo": [
+    "efeito",
+    "animacao",
+    "som"
+   ],
+   "animacao": "cast; falta a dela",
+   "recarga_s": 60,
+   "ultimate": true,
+   "momento": "contagem que explode",
+   "ve_e_ouve": "Os sopros de fole, cada um mais fundo, e o clarão"
+  }
+ }
 }
