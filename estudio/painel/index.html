@@ -298,8 +298,8 @@ async function mount(st){
   const ctl = new OrbitControls(cam, canvas);
   ctl.enableDamping = true;
   let raf = 0;
-  let tick = () => false;
-  const draw = () => { raf = 0; if (!canvas.isConnected) return; const ch = ctl.update(); const anim = tick(); renderer.render(scene, cam); if (ch || anim) req(); };
+  let tick = () => false, viaja = null;
+  const draw = () => { raf = 0; if (!canvas.isConnected) return; viaja?.(); const ch = ctl.update(); const anim = tick(); renderer.render(scene, cam); if (ch || anim) req(); };
   const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
   ctl.addEventListener('change', req);
   const size = () => { const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); req(); };
@@ -330,6 +330,21 @@ async function mount(st){
         ctl.target.y += quer ? 0.25 : -0.25; cam.position.copy(ctl.target).add(d); req();
       };
     }
+    // golpe que vai longe (orbe, coluna de fogo): a câmera afasta-se, vê de lado e volta; com o cajado recua um pouco
+    if (st.fogo && st.armas) {
+      chao.scale.setScalar(2.5); let onde = '', guardada = null;
+      st.vista = nome => {
+        const quer = /^((orb|book)_1|death_2h)$/.test(nome) ? 'lado' : /2h|staff/.test(nome) ? 'cajado' : ''; if (quer === onde) return;
+        const agora = { p: cam.position.clone(), a: ctl.target.clone() }; if (!onde) guardada = agora;
+        const b = guardada, d = b.p.clone().sub(b.a);
+        const vai = quer === 'lado' ? { a: new THREE.Vector3(0.1, 0.65, 1.45), p: new THREE.Vector3(1.15, 1.6, 1.75).setLength(dist * 1.8).add(new THREE.Vector3(0.1, 0.65, 1.45)) }
+          : quer ? { a: b.a.clone().add(new THREE.Vector3(-0.1, 0.22, 0)), p: b.a.clone().add(d.multiplyScalar(1.38)).add(new THREE.Vector3(-0.1, 0.22, 0)) } : b;
+        const t0 = performance.now(), dura = quer === 'lado' ? 220 : 380; onde = quer;
+        viaja = () => { const f = Math.min((performance.now() - t0) / dura, 1), k = f * f * (3 - 2 * f); cam.position.lerpVectors(agora.p, vai.p, k); ctl.target.lerpVectors(agora.a, vai.a, k); if (f === 1) viaja = null; req(); };
+        req();
+      };
+      canvas.addEventListener('pointerdown', () => { viaja = null; });
+    }
     hint.textContent = 'Arraste para girar';
     size(); req();
   } catch (e) {
@@ -352,18 +367,63 @@ async function armas(gltf, st, req){
   let presas = [], vez = 0;
   const poe = async i => {
     const v = ++vez, novas = await Promise.all((st.armas[i]?.armas || []).map(async a => {
-      const g = new THREE.Group(); g.position.fromArray(a.posicao); g.quaternion.fromArray(a.rotacao); g.add((await abrir(a.glb)).scene); return [osso(a.osso), g]; }));
+      const g = new THREE.Group(); g.position.fromArray(a.posicao); if (a.rotacao) g.quaternion.fromArray(a.rotacao); g.add((await abrir(a.glb)).scene); return { a, g, o: osso(a.osso), p: g.position.clone(), q: g.quaternion.clone() }; }));
     if (v !== vez) return;
-    st.conj = st.armas[i] || st.armas[0]; st.guarda?.();
-    presas.forEach(g => g.removeFromParent()); presas = novas.map(([o, g]) => { o?.add(g); return g; });
+    st.conj = st.armas[i] || (st.fogo ? { golpes: ['attack_1', 'cast'] } : st.armas[0]);
+    presas.forEach(x => x.g.removeFromParent()); st.presas = presas = novas; presas.forEach(x => (x.a.flutua ? gltf.scene : x.o)?.add(x.g)); st.guarda?.();
     box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.arma === i))); req();
   };
   const fora = document.createElement('div'); fora.className = 'kits';
   const h = document.createElement('h3'); h.textContent = 'Arma';
   const box = document.createElement('div'); box.className = 'views'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Arma');
-  [...st.armas.map((c, i) => [i, c.nome]), [-1, 'Mãos vazias']].forEach(([i, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.arma = i; b.textContent = n; b.onclick = () => poe(i); box.append(b); });
+  [...st.armas.map((c, i) => [i, c.nome]), [-1, st.fogo ? 'Só a chama' : 'Mãos vazias']].forEach(([i, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.arma = i; b.textContent = n; b.onclick = () => poe(i); box.append(b); });
   fora.append(h, box); st.parentElement.querySelector('.kits')?.remove(); st.parentElement.append(fora);
   await poe(0);
+}
+// o que a arma faz além de seguir o osso: o orbe flutua e vai ao alvo; na morte a arma cai; hit, dash e death sem versão própria guardam a pega
+function anda(gltf, st){
+  const V = new THREE.Vector3(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), CIMA = new THREE.Vector3(0, 1, 0), pega = new Map();
+  const curva = (c, t, g) => {
+    let i = 0; while (i < c.length - 2 && c[i + 1][0] <= t) i++; const a = c[i], b = c[i + 1], f = THREE.MathUtils.clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+    g.position.set(a[1], a[3], -a[2]).lerp(V.set(b[1], b[3], -b[2]), f);
+    if (a.length > 4) g.quaternion.fromArray(a, 4).slerp(Q.fromArray(b, 4), f);
+  };
+  const segue = c => {
+    if (!pega.has(c)) { const k = gltf.animations.find(x => x.name === c.de); pega.set(c, c.ossos.map(n => { const s = THREE.PropertyBinding.sanitizeNodeName(n), f = k?.tracks.find(x => x.name === s + '.quaternion'); return f && [gltf.scene.getObjectByName(s), new THREE.Quaternion().fromArray(f.values)]; }).filter(Boolean)); }
+    return pega.get(c);
+  };
+  return (acao, dt) => {
+    const nome = acao?.getClip().name || '', t = acao?.time || 0, e = st.fogo?.[nome], c = st.conj || {}, solta = nome === 'death' && c.larga_na_morte != null ? t - c.larga_na_morte : -1;
+    if (c.por_cima && /^(hit|dash|death)$/.test(nome)) { const k = 1 - THREE.MathUtils.clamp(solta / 0.2, 0, 1); if (k) for (const [o, q] of segue(c.por_cima)) o.quaternion.slerp(q, k); }
+    for (const x of st.presas || []) {
+      if (!x.a.flutua && !e?.larga && solta < 0 && x.g.parent === x.o) continue;
+      gltf.scene.updateMatrixWorld(true);
+      const larga = e?.larga && t >= e.larga.curva[0][0], voa = larga || solta >= 0;
+      if (!voa && !x.a.flutua) { if (x.g.parent !== x.o) { x.o.add(x.g); x.g.position.copy(x.p); x.g.quaternion.copy(x.q); } x.cai = null; continue; }
+      if (voa && !x.a.flutua && x.g.parent !== gltf.scene) gltf.scene.attach(x.g);
+      if (larga) { curva(e.larga.curva, t, x.g); continue; }
+      if (x.a.flutua) {
+        if (solta < 0) {
+          x.cai = null;
+          if (e?.orbe) curva(e.orbe.centro, t, x.g);
+          else {
+            x.o.localToWorld(P.fromArray(x.a.posicao)); V.fromArray(x.a.flutua.acima);
+            if (nome === 'dash') { const k = Math.min(t / 0.1, (acao.getClip().duration - t) / 0.2, 1); V.lerp(x.o.getWorldPosition(new THREE.Vector3()).negate().add(x.o.localToWorld(new THREE.Vector3(-1, 0, 0))).normalize().multiplyScalar(0.2), Math.max(k, 0)); }
+            x.g.position.copy(P).add(V);
+          }
+          x.g.traverse(o => { const v = { arma_orbe_aro_1: 1.6, arma_orbe_aro_2: -1.1, arma_orbe_lascas: 0.7 }[o.name]; if (v) o.rotateY(v * dt); });
+          continue;
+        }
+      }
+      if (!x.cai) {                                                    // cai de onde estava e fica deitada
+        const q = x.g.quaternion.clone(), eixo = new THREE.Vector3(0, +(x.a.chama?.eixo !== '+Z'), +(x.a.chama?.eixo === '+Z')).applyQuaternion(q);
+        const alvo = x.a.chama?.eixo === '+Z' ? eixo.clone().setY(0).normalize() : CIMA;
+        x.cai = { p: x.g.position.clone(), q, fim: Q.setFromUnitVectors(eixo, alvo).clone().multiply(q), alto: x.a.flutua ? 0.075 : x.a.chama?.eixo === '+Z' ? 0.012 : 0.03 };
+      }
+      const f = x.cai, queda = Math.sqrt(Math.max(f.p.y - f.alto, 0) / 4.9), s = Math.min(solta, queda);
+      x.g.position.set(f.p.x, f.p.y - 4.9 * s * s, f.p.z + 0.7 * s); x.g.quaternion.copy(f.q).slerp(f.fim, s / queda);
+    }
+  };
 }
 // equipamento: cada peça é uma malha solta que passa a seguir os ossos do corpo
 async function kits(gltf, st, req, diz){
@@ -432,7 +492,7 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','spear_1':'Estocada alta','spear_2':'Estocada baixa','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','stomp-loop':'Socos','ult_ossuary':'Suprema: Erguer a Besta','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','book_page':'Golpe do livro','book_command':'Ordem do livro','book_cast':'Magia do livro','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','spear_1':'Estocada alta','spear_2':'Estocada baixa','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','stomp-loop':'Socos','ult_ossuary':'Suprema: Erguer a Besta','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','orb_1':'Lançar o orbe','book_1':'Coluna de fogo','staff_1':'Golpe do cajado','book_page':'Golpe do livro','book_command':'Ordem do livro','book_cast':'Magia do livro','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 // chamas da mão, dos pés, das pegadas e dos golpes: os tempos vêm do ficheiro de efeitos das ações
 const CHAMA = { vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `
   varying vec2 v; uniform float t, k, n;
@@ -457,7 +517,7 @@ function fogo(gltf, st, scene, cam){
     m.position.set(x, y, z); m.scale.set(larg, alto, 1); m.rotation.set(0, Math.atan2(cam.position.x - x, cam.position.z - z), deita);
     m.material.uniforms.t.value = relogio; m.material.uniforms.k.value = k;
   };
-  const mao = nova(), pes = [nova(), nova()], bolas = [nova(), nova(), nova()], aro = Array.from({ length: 14 }, nova);
+  const mao = nova(), naArma = nova(), pes = [nova(), nova()], bolas = [nova(), nova(), nova()], aro = Array.from({ length: 14 }, nova);
   const luz = new THREE.PointLight(0xff9a3c, 0, 2.2, 1.6); scene.add(luz);
   const marcas = Array.from({ length: 8 }, () => {
     const s = new THREE.Mesh(chao, new THREE.MeshBasicMaterial({ color: 0x0b0807, transparent: true, depthWrite: false }));
@@ -475,9 +535,11 @@ function fogo(gltf, st, scene, cam){
     t = !ciclo && acao.paused && !outra ? t + dt : acao.time;        // a brasa continua a morrer depois de o corpo parar
     antes = acao;
     const passou = q => t >= t0 ? q > t0 && q <= t : q > t0 || q <= t;
-    const km = curva(e.mao, t);
+    const x = st.presas?.[0]?.a.chama && st.presas[0], ka = x ? curva(e.arma || e.mao, t) : 0, km = x && !e.arma && x.a.id !== 'livro' ? 0 : curva(e.mao, t);
+    if (x) { const c = x.a.chama; x.g.updateWorldMatrix(true, false); x.g.localToWorld(c.eixo === '+Z' ? B.set(c.x || 0, c.y || 0, c.metros) : B.set(0, c.metros, 0)); }
+    poe(naArma, B.x, B.y - 0.02, B.z, x ? x.a.chama.largura * 2.2 : 0, x ? x.a.chama.altura * 1.35 * ka : 0, x ? Math.min(ka, 1) : 0);
     osso.RightHand.localToWorld(A.set(-0.045, 0.095, 0)); poe(mao, A.x, A.y - 0.05, A.z, 0.34 * (0.55 + 0.45 * km), 0.6 * km, km);
-    luz.position.copy(A); luz.position.y += 0.2; luz.intensity = 1.6 * km;
+    luz.position.copy(km || !x ? A : B); luz.position.y += 0.2; luz.intensity = 1.6 * (km || (x ? x.a.chama.forca * ka : 0));
     ['Left', 'Right'].forEach((l, i) => {
       const k = curva(e.pes, t); osso[l + 'Foot'].getWorldPosition(A); osso[l + 'ToeBase'].getWorldPosition(B);
       B.sub(A).setY(0).normalize(); poe(pes[i], A.x - B.x * 0.07, Math.max(A.y - 0.1, 0.0), A.z - B.z * 0.07, 0.38, 0.34 * k, k);
@@ -493,9 +555,9 @@ function fogo(gltf, st, scene, cam){
       for (const [o, y, a, b, c] of [[m.s, 0.004, 0.17, 0.35, 0.75], [m.b, 0.006, 0.085, 0.24, 0.8]]) { o.position.set(m.x, y, m.z); o.rotation.y = m.roda || 0; o.scale.set(a, 1, b); o.material.opacity = c * v * Math.min((2.4 - m.idade) / 0.8, 1); }
       poe(m.f, m.x, 0, m.z, 0.4, 0.36 * f, v ? f * v : 0);
     });
-    bolas.forEach((b, i) => { const g = e.bolas?.[0], q = g ? t - g.t - i * 0.018 : -1; if (q < 0 || q > 0.3) { b.visible = false; return; } if (i === 0 && q - dt <= 0) { osso.RightHand.getWorldPosition(A); bolas.o = A.clone(); } const o = bolas.o || A; poe(b, o.x, o.y - 0.12, o.z + g.vel * q * 0.6, 0.34 - i * 0.07, 0.42 - i * 0.08, 1 - q / 0.3); });
-    const g = e.aro?.[0], q = g ? (t - g.t) / g.dura : -1;
-    aro.forEach((m, i) => { if (q < 0 || q > 1) { m.visible = false; return; } const r = g.raio * Math.min(0.3 + q * 2.2, 1), w = i / aro.length * Math.PI * 2; poe(m, g.em[0] + Math.sin(w) * r, -0.07, -g.em[1] + Math.cos(w) * r, 0.42, g.alto * (1 - q * q) * 1.15, 1 - q * q); });
+    bolas.forEach((b, i) => { const g = e.bolas?.[0] || e.tiros?.[0], q = g ? t - g.t - i * 0.018 : -1; if (q < 0 || q > 0.3) { b.visible = false; return; } const T = g.tamanho ? g.tamanho * 3 : 1; if (i === 0 && q - dt <= 0) { if (g.em) A.set(g.em[0], g.em[2], -g.em[1]); else osso.RightHand.getWorldPosition(A); bolas.o = A.clone(); } const o = bolas.o || A; poe(b, o.x, o.y - 0.12 * T, o.z + g.vel * q * 0.6, (0.34 - i * 0.07) * T, (0.42 - i * 0.08) * T, 1 - q / 0.3); });
+    const g = e.aro?.[0] || e.coluna?.[0], q = g ? (t - g.t) / g.dura : -1;
+    aro.forEach((m, i) => { if (q < 0 || q > 1) { m.visible = false; return; } const w = i / aro.length * Math.PI * 2, r = g.raio * (e.coluna ? (i % 3) / 3 : Math.min(0.3 + q * 2.2, 1)); if (e.coluna) { const k = Math.min(q / 0.12, 1) * Math.min((1 - q) * 2.5, 1); poe(m, g.em[0] + Math.sin(w) * r, -0.05, -g.em[1] + Math.cos(w) * r, g.raio * 1.3, g.alto * k * (i % 3 ? 0.7 : 1.15), k); return; } poe(m, g.em[0] + Math.sin(w) * r, -0.07, -g.em[1] + Math.cos(w) * r, 0.42, g.alto * (1 - q * q) * 1.15, 1 - q * q); });
     if (e.emissao) { const k = curva(e.emissao, t); luzes.forEach((v, m) => { m.emissiveIntensity = v * k; }); }
   };
 }
@@ -523,7 +585,7 @@ function animacoes(gltf, st, req, chamas){
     const n = atual ? atual.getClip().name : '', bebe = n.startsWith('drink') && atual.time > 0.06 && atual.time < 0.51, livro = n.endsWith('_book');
     if (frasco) frasco.visible = bebe && !livro; if (frascoD) frascoD.visible = bebe && livro;   // com o livro na esquerda, bebe com a direita
   };
-  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const mixer = new THREE.AnimationMixer(gltf.scene), leva = st.armas ? anda(gltf, st) : null;
   const clock = new THREE.Clock();
   const inicial = [];
   gltf.scene.traverse(o => inicial.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]));
@@ -533,7 +595,7 @@ function animacoes(gltf, st, req, chamas){
   const box = document.createElement('div');
   box.className = 'views anims'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Animações');
   const ordem = n => { const i = Object.keys(NOMES).indexOf(n); return i < 0 ? 99 : i; };
-  const itens = [['', 'Pose'], ...gltf.animations.filter(c => !/_light-loop$|_(book|2h)(-loop)?$/.test(c.name) && !SOMADAS[st.dataset.slug]?.includes(c.name)).map(c => [c.name, nomeAcao(st, c.name) || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
+  const itens = [['', 'Pose'], ...gltf.animations.filter(c => !/_(light|wand)-loop$|_(book|2h)(-loop)?$/.test(c.name) && !SOMADAS[st.dataset.slug]?.includes(c.name)).map(c => [c.name, nomeAcao(st, c.name) || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
   box.innerHTML = itens.map(([n, l]) => `<button type="button" data-clip="${esc(n)}" aria-pressed="${n === ''}">${esc(l)}</button>`).join('');
   st.parentElement.querySelector('.anims')?.remove();
   st.parentElement.append(box);
@@ -545,10 +607,11 @@ function animacoes(gltf, st, req, chamas){
   let tocado = '';
   const toca = (n, passa) => {
     const botao = n; tocado = modo();
-    if (tocado) n = n.replace(/^(idle|walk|run)-loop$/, `$1_${tocado}-loop`);
+    const com = n.replace(/^(idle|walk|run)-loop$/, `$1_${tocado}-loop`); if (tocado && acao(com)) n = com;
     if (/book|2h/.test(tocado) && acao(`${n}_${tocado}`)) n += '_' + tocado;
+    st.vista?.(n);
     const nova = acao(n); marca(nova ? botao : '');
-    if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); chamas?.(null, 0, luzes); segura(); req(); return; }
+    if (!nova) { mixer.stopAllAction(); atual = null; repor(); leva?.(null, 0); brilho(); chamas?.(null, 0, luzes); segura(); req(); return; }
     const ciclo = n.endsWith('-loop'), antes = atual;
     if (antes === nova && ciclo) return;
     nova.reset(); nova.setLoop(ciclo ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); nova.clampWhenFinished = true;
@@ -565,13 +628,13 @@ function animacoes(gltf, st, req, chamas){
   st.guarda = () => {
     colhe();
     const m = modo();
-    if (acao('wand_1')) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = n.startsWith('wand') ? m !== 'light' : n.startsWith('book') ? m !== 'book' : !!m && LONGAS.test(n) || m === 'book' && /^(turn|walk_back)/.test(n); });
-    if (st.conj?.golpes) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = /^(attack|spear)/.test(n) ? !st.conj.golpes.includes(n) : !n && !!m; });
+    if (st.kits && acao('wand_1')) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = n.startsWith('wand') ? m !== 'light' : n.startsWith('book') ? m !== 'book' : !!m && LONGAS.test(n) || m === 'book' && /^(turn|walk_back)/.test(n); });
+    if (st.conj?.golpes) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = (st.fogo ? /^(attack|cast|wand|orb|book|staff)/ : /^(attack|spear)/).test(n) ? !st.conj.golpes.includes(n) : !n && !!m; });
     if (atual && tocado !== m) toca('idle-loop', 0.2);
   };
   st.guarda();
-  mixer.update(0);
-  return () => { if (!atual) return false; const dt = Math.min(clock.getDelta(), 0.1); mixer.update(dt); brilho(); chamas?.(atual, dt, luzes); segura(); return true; };
+  mixer.update(0); leva?.(atual, 0);
+  return () => { if (!atual) return false; const dt = Math.min(clock.getDelta(), 0.1); mixer.update(dt); leva?.(atual, dt); brilho(); chamas?.(atual, dt, luzes); segura(); return true; };
 }
 window.estudio3d = mount;
 for (const st of document.querySelectorAll('.stage[data-want3d]')) {
