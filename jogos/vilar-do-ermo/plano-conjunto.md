@@ -316,3 +316,7 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
   - Ponto do tiro: (−0,061; 0,348; 0,168) no `mixamorig:RightHand`. Tempos iguais: 0,12 s, cancelamento 0,35 s.
   - Com a varinha, tocar por cima os dedos da direita do `idle_light-loop` em `hit`, `dash`, `death` e `turn_*`.
   - É fina: a ponta acesa e o rasto verde no tiro são indispensáveis para se ver.
+
+## Versões leves para a luta cheia (2026-12-30)
+- **Lacaio de horda PRONTO lá (commit `06f3459`), por importar:** `lacaio-do-ermo_variantes_horda.glb`, 1.555 a 1.688 triângulos (antes 3.968 a 3.995), mesmos nós, ossos e ações. Usa as imagens do próprio arquivo. Tem buracos visto de baixo ou rente ao chão: conferir a sombra. Entra em `elenco.json` (`cena`, `commit`, `opcoes.modelo`) e em `horda/cozer.py` e `horda/projeto/horda/vitrine.gd`, que têm o nome antigo; depois assar a multidão de novo. Fazer quando a Arte ou o Programador entregar, para não disputar a máquina.
+- **Venâncio leve, ordem pedida:** `corpo`, `arma_t0`, `peito_t1`; parar aí e medir. Sem buracos de 0 a 54 graus em volta toda, porque a tela de equipamento o mostra de frente e o jogador o roda.
