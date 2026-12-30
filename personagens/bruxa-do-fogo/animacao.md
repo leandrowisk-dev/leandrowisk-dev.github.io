@@ -1,6 +1,6 @@
 # Bruxa do Fogo: ações
 
-`acoes/bruxa_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 8 clipes; as mesmas ações estão dentro de `bruxa-do-fogo` e `bruxa-do-fogo_leve`, `.glb` e `.fbx`. 30 fps, no lugar, sem arma. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) e `folha_geral.jpg`. O fogo das imagens é um substituto simples.
+`acoes/bruxa_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 25 clipes: os 8 desta tabela, sem arma, e 17 com arma (secção "Com arma"); as mesmas ações estão dentro de `bruxa-do-fogo` e `bruxa-do-fogo_leve`, `.glb` e `.fbx`. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) e `folha_geral.jpg`. O fogo das imagens é um substituto simples.
 
 | Ação | Quadros | Segundos | Ciclo | Raiz | Efeito | Cancela a partir de |
 |---|---|---|---|---|---|---|
@@ -48,6 +48,36 @@ As pegadas do andar, do correr e da investida são obrigatórias; as dos golpes 
 
 Acaba deitada sobre a anca e o ombro direitos, um joelho em cima do outro, a saia sobre as coxas e a barra no chão, rosto para a câmera do jogo, a mão que ardia aberta, à vista. A anca fica 0,40 m à direita da raiz e a cabeça cerca de 0,9 m.
 
+## Com arma
+A família de cada arma está em `armas.json`, `conjuntos` (`golpes`, `acoes`). As de ciclo têm os quadros, os passos e a velocidade do ciclo sem arma. Os golpes nascem do quadro 1 do parado da sua família e voltam a ele.
+
+| Ação | Quadros | Segundos | Efeito | Cancela a partir de |
+|---|---|---|---|---|
+| `idle_`, `walk_`, `run_` com `wand`, `book` ou `2h` e `-loop` | 97, 37, 21 | 3,20; 1,20; 0,667 | | |
+| `wand_1`: da anca para cima, a anca direita empurra | 22 | 0,70 | tiro 0,12 | 0,35, para `wand_2` |
+| `wand_2`: enrola-se à esquerda e chicoteia por cima, para fora | 24 | 0,767 | tiro 0,12 | 0,383, para `wand_1` |
+| `orb_1`: puxa o orbe para o lado e empurra-o | 40 | 1,30 | larga 0,267; impacto 0,50, a 3 m; apanha 0,967 | 1,00 |
+| `book_1`: varre as páginas e ergue a palma | 40 | 1,30 | coluna de fogo 0,433, a 2,5 m | 0,80 |
+| `staff_1`: volta larga, passo à frente | 46 | 1,50 | bola 0,45 | 0,95 |
+| `hit_2h`, `dash_2h` | 16, 25 | 0,50; 0,80 | como `hit` e `dash` | |
+| `death_2h` | 91 | 3,00 | larga o cajado 0,067; `apaga` 1,93 | |
+
+- **Orbe**: parado, andar, correr, `hit`, `dash` e `death` são os de sem arma. Na `orb_1` o centro do orbe é dado quadro a quadro em `orbe.centro` ([segundo, x, y, z], a contar da raiz); o princípio e o fim são a palma mais `flutua`. No `dash`, `flutua` ao alto mete o orbe na mão, que vai virada para trás: aí, prendê-lo a 0,20 m na direção da palma.
+- **Varinha e livro em `hit`, `dash` e `death`**: tocar a ação sem arma com os ossos de `por_cima` na pose do quadro 1 do parado da arma. Varinha: os 15 dos dedos da direita. Livro: o braço esquerdo inteiro, do `LeftShoulder` aos dedos (só os dedos não chega: a mão esquerda vai à anca e à barriga). Soltar a arma da mão aos 0,13 s da `death`; a queda dela é do jogo.
+- **Tiros em andamento**: `wand_1` e `wand_2` não mexem os pés; com uma máscara de `Spine` para cima (com braços e trança) tocam sobre `walk_wand-loop` e `run_wand-loop`, com menos anca. Não provado num motor.
+- **`death_2h`**: até 0,067 o cajado segue a mão; daí em diante segue `larga.curva` ([segundo, x, y, z, quaternião]), solto do osso. Cai de ponta à frente dela e fica no chão, 2 m à frente. Posição nos eixos deste ficheiro (frente -Y, z para cima); quaternião x, y, z, w já nos eixos do glTF (Y para cima), giro no mundo quando ela olha para +Z.
+- **Efeitos novos** em `acoes/bruxa_efeitos.json`: `arma` (força da chama da arma, 1 = a dela em `armas.json`), `tiros` (segundo, `em` de onde sai, `dir`, `vel`, `tamanho`), `coluna`, `orbe`, `larga`, `encadeia`. A chama da mão está a 0 com varinha, orbe e cajado; na `death_2h` volta aos 0,63, quando ela tenta reacendê-la.
+
+Medido, na versão leve: ciclos fecham a 0,00° e as outras a 0,05°; pés como nas ações de origem, 5,4 mm num quadro da `staff_1`, ao levantar. Mão esquerda na haste a 0,0 mm, 3,5 mm no pior quadro do `walk_2h-loop`. Chama do cajado nunca a menos de 0,60 m da cara. Punho até 28° com varinha e cajado, 30° no `dash_2h`. O cajado não toca no corpo; passa a 4 mm da saia no `hit_2h`.
+
+Limites:
+- Orbe e livro: a mão direita de palma para cima dobra 41° no parado, como na ação sem arma, e até 50° no correr e no `orb_1`; a esquerda, sob o livro, até 33° no correr.
+- O fim da varinha e a beira do livro encostam ao pulso em todas as ações: vem do encaixe.
+- `dash` com livro: ele entra no joelho direito de 0,13 a 0,40. Esconder ou fechar o livro nesse tempo.
+- `staff_1` e `dash_2h`: a coxa passa pela frente da saia até 61 e 73 mm, como no `dash`.
+- `death_2h`: herda os limites da `death`.
+- Correr com o livro: a ponta da chama das páginas chega a 14 cm da cara, se não for deitada pelo vento.
+
 ## Ossos soltos
 Gravados com atraso; o jogo não precisa de física. Quatro panos da saia, filhos de `Hips`: `sec_saia_FD1` com `_FD2`, `_FE1/2`, `_TD1/2`, `_TE1/2`. Trança, filha de `Head`: `sec_tranca_1` a `_3`. Ombreira: `sec_ombro_E`, 40% do braço. Limites: os do `design.md`, secção 5, com duas exceções pedidas pela gravidade: no `cast`, de 0,5 a 1,0, a trança cai para o lado direito do pescoço (50° e 20° de lado, 30° para dentro); deitada, na `death`, os panos do lado de baixo fecham-se até 28° de lado, apertados pelo peso dela. Para física só na trança, tocar os clipes sem as faixas `sec_tranca_*` (a saia precisa da gravada, por causa das coxas):
 
@@ -60,7 +90,7 @@ Cápsulas: coxa 0,116 a 0,078, canela 0,088 a 0,066, costas 0,14. São pontos de
 
 ## Usar
 - **Godot**: importar o .glb das ações como `AnimationLibrary` e pô-la no `AnimationPlayer` do modelo. O sufixo `-loop` liga o ciclo.
-- **Unity**: um clipe por ação, 30 fps; ligar *Loop Time* nos três `-loop`. Humanoid só move os 52 ossos Mixamo; para os `sec_*`, Generic ou uma máscara que os inclua. Relido no Blender; não provado no Unity.
+- **Unity**: um clipe por ação, 30 fps; ligar *Loop Time* nos `-loop`. Humanoid só move os 52 ossos Mixamo; para os `sec_*`, Generic ou uma máscara que os inclua. Relido no Blender; não provado no Unity.
 - **three.js**: `new AnimationMixer(modelo).clipAction(clipe)`; as que não são ciclo com `LoopOnce`, e a `death` também com `clampWhenFinished`.
 - **Mixamo**: descarta os 12 `sec_*`.
 
@@ -68,8 +98,9 @@ Cápsulas: coxa 0,116 a 0,078, canela 0,088 a 0,066, costas 0,14. São pontos de
 python3 personagens/bruxa-do-fogo/animar.py exportar            # refaz acoes/
 python3 personagens/bruxa-do-fogo/animar.py medir --pesado      # chão, pés, punhos, malha contra malha (--cheia para a outra)
 python3 personagens/bruxa-do-fogo/animar.py juntar              # mete as ações nos .glb e .fbx, cheio e leve
+python3 personagens/bruxa-do-fogo/animar_armas.py exportar [ação ...]   # as com arma; as outras ficam como estão
 ```
-`juntar` corre depois de cada nova exportação da pintura. Código: `animar.py` (ações), `mexer.py` (motor), `solto.py` (saia, trança, ombreira), `deitada.json` (pose final, com a dobra da saia), `medir_acoes.py`, `para_fbx.py`, `animacoes/previa.js`.
+As de arma nascem dos ciclos de `animar.py`: mudando um deles, exportar primeiro esse e depois as de arma. `juntar` corre depois de cada nova exportação da pintura. Código: `animar.py` (ações), `mexer.py` (motor), `solto.py` (saia, trança, ombreira), `deitada.json` (pose final, com a dobra da saia), `animar_armas.py` e `armas_mao.py` (com arma), `medir_acoes.py`, `para_fbx.py`, `animacoes/previa.js`.
 
 ## Medido
 - Ciclos fecham a 0,00°; início e fim das outras a 0,05° do parado, no máximo.

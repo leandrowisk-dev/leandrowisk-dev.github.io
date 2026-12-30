@@ -4,7 +4,7 @@
 //   ... node previa.js gif <corpo.glb> <acoes.glb> <saida.gif> [opções]
 // opções: cenas=attack_1:1,4,8.5;death:20 (uma linha por vista e ação; quadros podem ser fracionários)   vistas=0/42,45/10 (azimute/altura; 0 = de frente,
 //         90 = da esquerda dela)  lado=300x320  col=8  alvo=x,y,z (Blender) ou osso (Head, RightForeArm...)  alt=2.7 (metros de alto; lente do jogo: 32 graus a 14 m)
-//         passo=1 (gif)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  fogo=nao  nota=nao  plano=1 (todas as vistas de seguida, `col` por linha)  efeitos=<outro .json>
+//         passo=1 (gif)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  arma=varinha|orbe|livro|cajado (a de cada ação sai do nome; com `hit`, `dash` ou `death` diz-se aqui)  fogo=nao  nota=nao  plano=1 (todas as vistas de seguida, `col` por linha)  efeitos=<outro .json>
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const HTML = `<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
@@ -41,7 +41,7 @@ void main(){ vec2 u = u0; float y = u.y; float f = t * 1.7;
  }\`;
 const fogo = new THREE.Group(); s.add(fogo); const luzes = [new THREE.PointLight(0xff9a3c, 0, 2.4, 1.6), new THREE.PointLight(0xff9a3c, 0, 1.3, 1.6)]; luzes.forEach(l => s.add(l));
 const lab = (K, t) => { if (!K || !K.length) return 1; if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (t - K[i - 1][0]) / Math.max(1e-6, K[i][0] - K[i - 1][0]); return K[K.length - 1][1]; };
-function chama(p, alto, larg, k, tempo, sem, cam, tomba = 0) { if (k <= .02 || alto <= .01) return;
+function chama(p, alto, larg, k, tempo, sem, cam, tomba = 0) { if (k <= .02 || larg <= .001 || alto <= .01) return;
   const m = new THREE.ShaderMaterial({vertexShader: FV, fragmentShader: FF, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: {t: {value: tempo}, k: {value: Math.min(1, k)}, sem: {value: sem}, tomba: {value: tomba}}});
   const g = new THREE.PlaneGeometry(larg, alto); g.translate(0, alto * .46, 0); const o = new THREE.Mesh(g, m); o.position.copy(p); o.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); o.scale.y = 1; o.renderOrder = 5; fogo.add(o); }
 function marca(p, rumo, vida) { const m = new THREE.MeshBasicMaterial({color: new THREE.Color(0x6e1504).multiplyScalar(.2 + .8 * vida), transparent: true, opacity: .6 * Math.min(1, vida * 2), depthWrite: false}); const g = new THREE.CircleGeometry(.5, 20); g.scale(.09, .26, 1);
@@ -50,6 +50,16 @@ window.abre = async fx => { const L = new GLTFLoader(), g = await L.loadAsync('/
   cena.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; mats.push(x.material); x.material.userData.e0 = x.material.emissiveIntensity; } if (x.isBone) osso[x.name.replace('mixamorig', '')] = x; });
   for (const a of (await L.loadAsync('/a.glb')).animations) clips[a.name] = a; mx = new THREE.AnimationMixer(cena);
   return Object.values(clips).map(a => [a.name, a.duration, a.tracks.length]); };
+// a arma: filha do osso, com o encaixe de armas.json; o orbe anda no mundo, pela palma ou pela curva da ação
+const armas = {}; let AJ = null; window.arma = async (nome, aj) => { AJ = aj; const g = (await new GLTFLoader().loadAsync('/arma/' + nome + '.glb')).scene; g.traverse(x => { if (x.isMesh) { x.castShadow = true; x.frustumCulled = false; mats.push(x.material); x.material.userData.e0 = x.material.emissiveIntensity; } }); g.visible = false; s.add(g); armas[nome] = g; };
+const qual = v => v.arma || (/2h|staff/.test(v.acao) ? 'cajado' : /book/.test(v.acao) ? 'livro' : /orb/.test(v.acao) ? 'orbe' : /wand/.test(v.acao) ? 'varinha' : '');
+const curva = (K, t) => { let i = 1; while (i < K.length - 1 && K[i][0] < t) i++; const a = K[i - 1], b = K[i], f = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))); const p = new THREE.Vector3(a[1], a[3], -a[2]).lerp(new THREE.Vector3(b[1], b[3], -b[2]), f); const q = a.length > 4 ? new THREE.Quaternion(...a.slice(4)).slerp(new THREE.Quaternion(...b.slice(4)), f) : null; return [p, q]; };
+function poeArma(v) { for (const g of Object.values(armas)) g.visible = false; const n = qual(v), g = armas[n]; if (!g) return null; const e = AJ.armas[n].encaixe, F = (FX || {})[v.acao] || {}, o = osso[e.osso.replace('mixamorig:', '')], p = o.localToWorld(new THREE.Vector3(...e.posicao)); g.visible = true;
+  const L = F.larga && F.larga[n] ? F.larga[n] : F.larga && F.larga.curva ? F.larga : null;
+  if (n === 'orbe') { g.position.copy(F.orbe ? curva(F.orbe.centro, v.t)[0] : p.add(new THREE.Vector3(...e.flutua.acima))); g.rotation.set(0, v.t * 2, 0); }
+  else if (L && v.t >= L.curva[0][0]) { const [a, q] = curva(L.curva, v.t); g.position.copy(a); g.quaternion.copy(q); }
+  else { g.position.copy(p); g.quaternion.copy(o.getWorldQuaternion(new THREE.Quaternion())).multiply(new THREE.Quaternion(...e.rotacao)); }
+  g.updateMatrixWorld(true); const c = AJ.armas[n].chama; return { n, c, p: g.localToWorld(c.eixo === '+Z' ? new THREE.Vector3(c.x || 0, c.y || 0, c.metros) : new THREE.Vector3(0, c.metros, 0)) }; }
 const poe = (n, t) => { mx.stopAllAction(); const a = mx.clipAction(clips[n]); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); mx.setTime(Math.max(0, Math.min(t, clips[n].duration))); cena.updateMatrixWorld(true); };
 const local = (o, x, y, z) => osso[o].localToWorld(new THREE.Vector3(x, y, z));
 function acende(v, cam) {
@@ -58,12 +68,15 @@ function acende(v, cam) {
   for (const [te, l] of F.passos || []) for (let c = 0; c < (ciclo ? 4 : 1); c++) { const idade = t - te + c * dur; if (idade < 0 || idade > 2.4) continue; poe(v.acao, te); const o = l === 'E' ? 'LeftFoot' : 'RightFoot', p = local(o, 0, 0, 0), q = local(l === 'E' ? 'LeftToeBase' : 'RightToeBase', 0, 0, 0); const d = q.clone().sub(p); d.y = 0; d.normalize(); const m = p.clone().addScaledVector(d, .055); m.z -= vel * idade; marcas.push([m, Math.atan2(-d.x, -d.z), idade, te * 7 + c]); }
   poe(v.acao, t);
   for (const [m, r, i, se] of marcas) { marca(m, r, Math.max(0, 1 - i / 2.4)); const a = .20 * Math.max(0, 1 - i / 1.6); m.y = .004; chama(m, a * 1.7, .30, a * 9, T, se, cam); }
-  const km = lab(F.mao, t); if (km > 0) { const p = local('RightHand', -.045, .095, 0); chama(p, .62 * km, .34 * Math.min(1.15, .45 + .55 * km), Math.min(1, km * 2.5), T, 3, cam); luzes[0].position.copy(p).y += .15; luzes[0].intensity = 1.6 * km; }
+  const W = poeArma(v); if (W) { const k = lab(F.arma, t); if (k > 0) { chama(W.p, W.c.altura * 1.5 * k, W.c.largura * 2.2, Math.min(1, k * 2.5), T, 5, cam); if (W.n !== 'varinha') { luzes[0].position.copy(W.p).y += .1; luzes[0].intensity = 2 * W.c.forca * k; } } }
+  const km = W && !F.mao && /varinha|cajado|orbe/.test(W.n) ? 0 : lab(F.mao, t); if (km > 0) { const p = local('RightHand', -.045, .095, 0); chama(p, .62 * km, .34 * Math.min(1.15, .45 + .55 * km), Math.min(1, km * 2.5), T, 3, cam); luzes[0].position.copy(p).y += .15; luzes[0].intensity = 1.6 * km; }
   const kp = lab(F.pes, t); if (kp > 0) for (const l of ['Left', 'Right']) { const p = local(l + 'Foot', 0, 0, 0), q = local(l + 'ToeBase', 0, 0, 0), d = p.clone().sub(q).setY(0).normalize(); const alto = p.y > .125 ? .27 : .17; p.addScaledVector(d, .06); p.y = Math.max(.004, p.y - .09); chama(p, alto * 1.5 * kp, .27, 1, T, l === 'Left' ? 11 : 17, cam); const p2 = p.clone().addScaledVector(d, .07); chama(p2, alto * 1.1 * kp, .24, .9, T, l === 'Left' ? 23 : 29, cam); luzes[1].position.copy(p).y = .2; luzes[1].intensity = .5 * kp; }
   for (const b of F.bolas || []) { const i = t - b.t; if (i < 0 || i > .5) continue; poe(v.acao, b.t); const p = local('RightHand', -.045, .12, 0); poe(v.acao, t); p.addScaledVector(new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), i * b.vel); for (let j = 0; j < 4; j++) { const q = p.clone().addScaledVector(new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), -.11 * j); q.y -= .13; chama(q, .52 - .07 * j, .50 - .06 * j, 1 - .2 * j, T, j * 5, cam); } }
+  for (const b of F.tiros || []) { const i = t - b.t; if (i < 0 || i > .5) continue; const p = new THREE.Vector3(b.em[0], b.em[2], -b.em[1]), d = new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), e = b.tamanho || .3; p.addScaledVector(d, i * b.vel); for (let j = 0; j < 4; j++) { const q = p.clone().addScaledVector(d, -.22 * e * j); q.y -= .3 * e; chama(q, e * (1.2 - .15 * j), e * (1.1 - .13 * j), 1 - .2 * j, T, j * 5, cam); } }
+  for (const a of F.coluna || []) { const i = t - a.t; if (i < 0 || i > a.dura) continue; const f = i / a.dura, k = Math.min(1, i / .1) * Math.min(1, (1 - f) * 2.5); for (let j = 0; j < 7; j++) { const g = j / 7 * 6.283, r = j ? a.raio * .6 : 0; chama(new THREE.Vector3(a.em[0] + r * Math.cos(g), 0, -a.em[1] + r * Math.sin(g)), a.alto * 1.2 * k * (j ? .75 : 1), a.raio * 1.5, k, T, j * 3.1, cam); } }
   for (const a of F.aro || []) { const i = t - a.t; if (i < 0 || i > a.dura) continue; const f = i / a.dura, r = a.raio * (1 - Math.pow(1 - Math.min(1, f * 2.2), 3)), k = Math.min(1, f * 12) * Math.min(1, (1 - f) * 2.2); for (let j = 0; j < 18; j++) { const g = j / 18 * 6.283 + .2 * (j % 3); chama(new THREE.Vector3(a.em[0] + r * Math.cos(g), 0, -a.em[1] + r * Math.sin(g)), a.alto * 1.25 * k * (.75 + .25 * Math.sin(j * 2.4)), .55, k, T, j * 3.1, cam); } luzes[1].position.set(a.em[0], .3, -a.em[1]); luzes[1].distance = 4; luzes[1].intensity = 3 * k; } }
 window.foto = v => {
-  poe(v.acao, v.t); const F = (FX || {})[v.acao] || {}; tx.offset.y = (F.vel || 0) * v.t;                  // 20 m = 20 voltas
+  poe(v.acao, v.t); poeArma(v); const F = (FX || {})[v.acao] || {}; tx.offset.y = (F.vel || 0) * v.t;                  // 20 m = 20 voltas
   const c = typeof v.alvo === 'string' ? osso[v.alvo].getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]), A = v.az * Math.PI / 180, B = v.el * Math.PI / 180; V.set(Math.sin(A) * Math.cos(B), Math.sin(B), Math.cos(A) * Math.cos(B));
   luz.rotation.y = A; const cam = new THREE.PerspectiveCamera(32, v.W / v.H, .5, 60); cam.zoom = 28 * Math.tan(Math.PI * 16 / 180) / v.alt; cam.updateProjectionMatrix();
   cam.position.copy(c).addScaledVector(V, 14); cam.lookAt(c); acende(v, cam); r.setSize(v.W, v.H); r.render(s, cam); };
@@ -73,17 +86,19 @@ window.folha = (vs, col, W, H) => {
   return f.toDataURL('image/png'); };
 document.title = 'ok';
 </script>`;
+const EU = __dirname, aj = JSON.parse(fs.readFileSync(path.join(EU, '..', 'armas.json')));
 async function sessao(glb, acoes, fx, faz) {
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
     if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(HTML); }
-    const f = u === '/m.glb' ? glb : u === '/a.glb' ? acoes : u.startsWith('/three/') ? path.join(process.env.THREE_DIR, u.slice(7)) : null;
+    const f = u === '/m.glb' ? glb : u === '/a.glb' ? acoes : u.startsWith('/arma/') ? path.join(EU, '..', 'pecas_leve', 'arma_' + path.basename(u)) : u.startsWith('/three/') ? path.join(process.env.THREE_DIR, u.slice(7)) : null;
     if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise(k => srv.listen(0, '127.0.0.1', k));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try { const p = await b.newPage(); p.on('console', m => m.type() === 'error' && console.log('ERRO', m.text().slice(0, 900))); p.on('pageerror', e => console.log('ERRO', e.message));
     await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 });
-    return await faz(p, await p.evaluate(a => window.abre(a), fx));
+    const ac = await p.evaluate(a => window.abre(a), fx); for (const n of Object.keys(aj.armas)) await p.evaluate(a => window.arma(...a), [n, aj]);
+    return await faz(p, ac);
   } finally { await b.close(); srv.close(); }
 }
 const PY = `import sys
@@ -107,7 +122,7 @@ else:
   await sessao(path.resolve(glb), path.resolve(acoes), fx, async (p, ac) => {
     if (modo === 'lista') return console.log(JSON.stringify(ac));
     const vistas = (o.vistas || '45/42').split(',').map(x => x.split('/').map(Number)), linhas = [], tempos = [];
-    const v = (a, q, [az, el]) => ({ acao: a, t: (q - 1) / 30, az, el, alvo, alt: +(o.alt || 2.7), nota: o.nota === 'nao' ? '' : `${a} ${q}` });
+    const v = (a, q, [az, el]) => ({ acao: a, arma: o.arma || '', t: (q - 1) / 30, az, el, alvo, alt: +(o.alt || 2.7), nota: o.nota === 'nao' ? '' : `${a} ${q}` });
     if (modo === 'folha') { const col = +(o.col || 8); for (const c of o.cenas.split(';')) for (const vi of vistas) { const [a, qs] = c.split(':'), l = qs.split(',').map(q => v(a, +q, vi)); for (let i = 0; i < l.length; i += col) linhas.push([l.slice(i, i + col), col]); }
       if (o.plano) { const l = linhas.flatMap(x => x[0]); linhas.length = 0; for (let i = 0; i < l.length; i += col) linhas.push([l.slice(i, i + col), col]); } }
     else { const d = +(o.passo || 1), Q = []; for (const c of [...o.cenas.split(';'), ...(o.depois ? [o.depois] : [])]) { const [a, x] = c.split(':'), [de, ate] = x.includes('-') ? x.split('-').map(Number) : [2, +x]; for (let q = de; q <= ate; q += d) Q.push([a, q]); }

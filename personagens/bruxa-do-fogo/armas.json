@@ -1,5 +1,5 @@
 {
- "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF, e servem às duas versões. No ficheiro: varinha e cajado com a origem na pega da direita e +Z ao comprido, para o lado do polegar; orbe com a origem no centro da bola e livro no lombo, os dois com +Y para cima. pega_*, ponta e fim: metros ao longo de +Z. orbe: posicao é a palma; o centro vai a palma + flutua.acima, em metros no mundo (não roda com a mão). chama: eixo e metros a contar da origem; forca 1 = a do cajado; largura e altura da chama em metros. dedos: graus das três falanges de cada dedo e do polegar (oposição, abertura, 2.ª, 3.ª), como em conceitos/armas_2.py. conjuntos: modo = família de ações a usar; golpes por definir.",
+ "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF, e servem às duas versões. No ficheiro: varinha e cajado com a origem na pega da direita e +Z ao comprido, para o lado do polegar; orbe com a origem no centro da bola e livro no lombo, os dois com +Y para cima. pega_*, ponta e fim: metros ao longo de +Z. orbe: posicao é a palma; o centro vai a palma + flutua.acima, em metros no mundo (não roda com a mão). chama: eixo e metros a contar da origem; forca 1 = a do cajado; largura e altura da chama em metros. dedos: graus das três falanges de cada dedo e do polegar (oposição, abertura, 2.ª, 3.ª), como em conceitos/armas_2.py. conjuntos: modo = família de ações a usar; acoes = as ações dessa família em acoes/bruxa_acoes.glb; por_cima = ossos que tomam a pose de outra ação enquanto toca hit, dash ou death; larga_na_morte = segundo em que a arma se solta da mão (na do cajado a curva está em acoes/bruxa_efeitos.json).",
  "armas": {
   "varinha": {
    "mao": "direita",
@@ -162,28 +162,77 @@
    "armas": [
     "varinha"
    ],
-   "modo": "wand"
+   "modo": "wand",
+   "golpes": ["wand_1", "wand_2"],
+   "acoes": {
+    "parado": "idle_wand-loop",
+    "andar": "walk_wand-loop",
+    "correr": "run_wand-loop",
+    "hit": "hit",
+    "dash": "dash",
+    "death": "death",
+    "por_cima": {
+     "ossos": ["mixamorig:RightHandThumb1", "mixamorig:RightHandThumb2", "mixamorig:RightHandThumb3", "mixamorig:RightHandIndex1", "mixamorig:RightHandIndex2", "mixamorig:RightHandIndex3", "mixamorig:RightHandMiddle1", "mixamorig:RightHandMiddle2", "mixamorig:RightHandMiddle3", "mixamorig:RightHandRing1", "mixamorig:RightHandRing2", "mixamorig:RightHandRing3", "mixamorig:RightHandPinky1", "mixamorig:RightHandPinky2", "mixamorig:RightHandPinky3"],
+     "de": "idle_wand-loop",
+     "quadro": 1
+    },
+    "larga_na_morte": 0.13
+   }
   },
   {
    "nome": "Orbe",
    "armas": [
     "orbe"
    ],
-   "modo": "orb"
+   "modo": "orb",
+   "golpes": ["orb_1"],
+   "acoes": {
+    "parado": "idle-loop",
+    "andar": "walk-loop",
+    "correr": "run-loop",
+    "hit": "hit",
+    "dash": "dash",
+    "death": "death",
+    "larga_na_morte": 0.13
+   }
   },
   {
    "nome": "Livro",
    "armas": [
     "livro"
    ],
-   "modo": "book"
+   "modo": "book",
+   "golpes": ["book_1"],
+   "acoes": {
+    "parado": "idle_book-loop",
+    "andar": "walk_book-loop",
+    "correr": "run_book-loop",
+    "hit": "hit",
+    "dash": "dash",
+    "death": "death",
+    "por_cima": {
+     "ossos": ["mixamorig:LeftShoulder", "mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:LeftHand", "mixamorig:LeftHandThumb1", "mixamorig:LeftHandThumb2", "mixamorig:LeftHandThumb3", "mixamorig:LeftHandIndex1", "mixamorig:LeftHandIndex2", "mixamorig:LeftHandIndex3", "mixamorig:LeftHandMiddle1", "mixamorig:LeftHandMiddle2", "mixamorig:LeftHandMiddle3", "mixamorig:LeftHandRing1", "mixamorig:LeftHandRing2", "mixamorig:LeftHandRing3", "mixamorig:LeftHandPinky1", "mixamorig:LeftHandPinky2", "mixamorig:LeftHandPinky3"],
+     "de": "idle_book-loop",
+     "quadro": 1
+    },
+    "larga_na_morte": 0.13
+   }
   },
   {
    "nome": "Cajado",
    "armas": [
     "cajado"
    ],
-   "modo": "2h"
+   "modo": "2h",
+   "golpes": ["staff_1"],
+   "acoes": {
+    "parado": "idle_2h-loop",
+    "andar": "walk_2h-loop",
+    "correr": "run_2h-loop",
+    "hit": "hit_2h",
+    "dash": "dash_2h",
+    "death": "death_2h"
+   }
   }
  ]
 }

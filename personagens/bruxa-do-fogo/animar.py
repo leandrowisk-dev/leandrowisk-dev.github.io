@@ -414,7 +414,7 @@ def main():
         efeitos(pathlib.Path(a.nomes[0]).with_suffix(".json"))
     elif a.que == "exportar":
         SAIDA.parent.mkdir(exist_ok=True)
-        grava(SAIDA, ordem)
+        X.Glb(X.GLBS / "bruxa-do-fogo_leve.glb").so_esqueleto().com_acoes(_clipes(ordem) + [c for c in clipes_de(SAIDA) if c[0] not in ordem]).grava(SAIDA)   # as com arma são de animar_armas.py
         efeitos(SAIDA.with_name("bruxa_efeitos.json"))
         import para_fbx
         para_fbx.grava(AQUI / "bruxa-do-fogo_leve.fbx", SAIDA.with_suffix(".fbx"), SAIDA, malha=False)
@@ -423,7 +423,8 @@ def main():
 
 
 def efeitos(arq):
-    arq.write_text(json.dumps(dict(unidade="segundos desde o início da ação; força de 0 a 1; pontos em metros, frente = -Y, z para cima", acoes={n: EFEITOS[n] for n in ORDEM if n in EFEITOS}), ensure_ascii=False, indent=1) + "\n")
+    outras = {n: e for n, e in json.loads(arq.read_text())["acoes"].items() if n not in ORDEM} if arq.exists() else {}
+    arq.write_text(json.dumps(dict(unidade="segundos desde o início da ação; força de 0 a 1; pontos em metros, frente = -Y, z para cima", acoes={n: EFEITOS[n] for n in ORDEM if n in EFEITOS} | outras), ensure_ascii=False, indent=1) + "\n")
 
 
 def _clipes(nomes):
@@ -435,9 +436,10 @@ def grava(arq, nomes):
     X.Glb(X.GLBS / "bruxa-do-fogo_leve.glb").so_esqueleto().com_acoes(_clipes(nomes)).grava(arq)
 
 
-def juntar(ficheiros, de=SAIDA):
-    """Copia as ações do ficheiro separado para dentro de .glb com o mesmo esqueleto, e do .fbx do mesmo nome ao lado. Malha, pesos e imagens ficam como estavam;
-    correr outra vez troca as ações antigas."""
+def clipes_de(de):
+    """As ações de um .glb, no formato de `Glb.com_acoes`."""
+    if not pathlib.Path(de).exists():
+        return []
     g = X.Glb(de)
     nos = [x["name"] for x in g.j["nodes"]]
     C = []
@@ -453,6 +455,13 @@ def juntar(ficheiros, de=SAIDA):
                 if len(v) == 2:
                     D[k] = np.repeat(v[:1], len(t), 0)
         C.append((an["name"], t, T, R))
+    return C
+
+
+def juntar(ficheiros, de=SAIDA):
+    """Copia as ações do ficheiro separado para dentro de .glb com o mesmo esqueleto, e do .fbx do mesmo nome ao lado. Malha, pesos e imagens ficam como estavam;
+    correr outra vez troca as ações antigas."""
+    C = clipes_de(de)
     import para_fbx
     for f in map(pathlib.Path, ficheiros):
         X.Glb(f).com_acoes(C).grava(f)
