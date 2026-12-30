@@ -1,6 +1,7 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.5, "chamar": "dar_niveis", "com": [4]},
+  {"chamar": "levar", "com": [["estilhaco", "avancar", "estalar", "cortejo"], []]},
   {"t": 0.6, "chamar": "prova", "com": ["trecho", 0, -7.5]},
   {"espera": 0.8, "foto": "1-rua-apagada"},
   {"espera": 0.1, "chamar": "prova", "com": ["trecho", 0, -0.3]},
