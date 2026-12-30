@@ -284,3 +284,29 @@ Em cada um, ombreiras, coluna e arma primeiro.
    igreja, porque Venâncio não quer juiz olhando. Ele volta ao cajado no nível 3.
 
 As referências estão em `referencias.md`. Nenhuma peça foi copiada de jogo ou de outro personagem.
+
+## 10. Versão para a câmera do jogo (`kits/glb_jogo/`)
+Mesmos nomes de ficheiro, ossos, amarração, material e ações (diferença 0) que `glb_leve/`; troca-se um pelo outro. O que não está aqui usa-se da leve.
+
+| Peça | Leve, triângulos | Jogo, triângulos | Vértices | KB |
+|---|---|---|---|---|
+| `corpo` | 16 250 | **8 777** | 13 544 → 8 390 | 2 389 → 2 163 |
+| `arma_t0` | 3 890 | **2 780** | 4 391 → 3 545 | 453 → 414 |
+| `peito_t1` | 4 866 | **2 723** | 5 541 → 3 814 | 490 → 430 |
+
+- **Porque não desceu mais:** ele também aparece de corpo inteiro no ecrã de equipamento. Com 7 851 no corpo, os olhos, a lombada do livro e o pano sob as correias
+  estragavam-se; com 1 828 no cajado, a caveira perdia a cara. O rosto e o livro ficaram com a malha da leve; os olhos, quase (67 de 79).
+- **Forma:** pontos escolhidos entre os da leve, com os pesos deles; o pano recolhe até 4 mm onde a face larga furaria a peça de cima. Forro refeito como cópia da folha
+  de fora. Texturas lidas outra vez da cheia, com o mesmo tamanho de antes (é por isso que os KB descem pouco).
+- **Contorno na câmera do jogo**, 10 ações do `corpo.glb` e as aprovadas: pior 3 px (`cast`), 95% das vistas até 2 px. Sem buracos no pano de 0 a 54 graus, a toda a volta, em seis poses;
+  o que muda são riscas na beira das pregas.
+- **Encaixe:** medido com os kits `t0`, `t1`, `t1b`, `t2`, Manto e Da Cova. O corpo passa a ver-se por cima da peça em 1 px de média e 10 no pior (`t1b`, `scythe_spin`); no `t1`, com o peito também novo, 8 e 19.
+- **Nota-se de perto:** contas do terço facetadas, manga e bainhas com cantos, corda da cintura menos torcida.
+- **Por medir:** kits `t3` a `t6`; numa engine, nada.
+
+```
+python3 kits/jogo.py corpo      # 5 min
+python3 kits/jogo.py pecas      # arma_t0 e peito_t1, 5 min
+python3 kits/jogo.py medir      # mais de 1 h; ou só: medir ossos | jogo | perto | encaixe
+python3 kits/jogo.py imagem     # provas/jogo.jpg, 8 min
+```

@@ -20,8 +20,9 @@
     },
     "modelador": {
       "inicio": "2026-12-30T19:22:35+00:00",
-      "estado": "em_andamento",
-      "nota": "Versão mais leve para a câmera do jogo: corpo, peito e cajado"
+      "estado": "concluido",
+      "nota": "Versão leve para o jogo pronta: corpo, peito e cajado",
+      "fim": "2026-12-30T21:32:20+00:00"
     },
     "revisor": {
       "inicio": "2026-12-26T05:33:01+00:00",
@@ -53,6 +54,6 @@
       "fim": "2026-12-30T21:31:24+00:00"
     }
   },
-  "atualizado": "2026-12-30T21:31:24+00:00",
+  "atualizado": "2026-12-30T21:32:20+00:00",
   "rodada": 21
 }
