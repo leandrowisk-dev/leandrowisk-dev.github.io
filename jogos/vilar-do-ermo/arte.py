@@ -76,52 +76,6 @@ def palha() -> None:
     gravar("palha", (0.45 + 0.75 * fio) * (0.62 + 0.42 * camada))
 
 
-def recorte() -> None:
-    """Quatro quadros com fundo vazado: ramo de castanheiro, capim, folhas caídas, moita seca."""
-    m = 4
-    im = Image.new("RGBA", (N * 2 * m, N * 2 * m), (120, 120, 120, 0))
-    d = ImageDraw.Draw(im)
-    q = N * m
-
-    def folha(cx, cy, comp, larg, ang, tom):
-        t = np.linspace(0, np.pi, 9)
-        px = np.concatenate([np.cos(t), np.cos(t[::-1])]) * comp / 2
-        py = np.concatenate([np.sin(t), -np.sin(t[::-1])]) * larg / 2
-        c, s = np.cos(ang), np.sin(ang)
-        d.polygon([(cx + a * c - b * s, cy + a * s + b * c) for a, b in zip(px, py)], fill=(tom, tom, tom, 255))
-        d.line([(cx - comp / 2 * c, cy - comp / 2 * s), (cx + comp / 2 * c, cy + comp / 2 * s)],
-               fill=(int(tom * 0.72),) * 3 + (255,), width=m * 2)
-
-    for _ in range(105):  # ramo: folhas compridas saindo do meio
-        r, a = q * 0.36 * acaso.uniform(0, 1) ** 0.6, acaso.uniform(0, 2 * np.pi)
-        folha(q / 2 + r * np.cos(a), q / 2 + r * np.sin(a), q * acaso.uniform(0.15, 0.24), q * 0.062,
-              a + acaso.normal(0, 0.6), int(acaso.uniform(130, 250)))
-    for _ in range(70):  # capim
-        x0 = q + q * acaso.uniform(0.2, 0.8)
-        alto, dobra = q * acaso.uniform(0.4, 0.92), q * acaso.normal(0, 0.13)
-        tom = int(acaso.uniform(140, 250))
-        b = q * 0.013
-        d.polygon([(x0 - b, q), (x0 + dobra * 0.4 - b * 0.7, q - alto * 0.6), (x0 + dobra, q - alto),
-                   (x0 + dobra * 0.4 + b * 0.7, q - alto * 0.6), (x0 + b, q)], fill=(tom, tom, tom, 255))
-    for _ in range(11):  # folhas caídas, soltas
-        folha(q * acaso.uniform(0.15, 0.85), q + q * acaso.uniform(0.15, 0.85), q * acaso.uniform(0.14, 0.2),
-              q * 0.06, acaso.uniform(0, 6.3), int(acaso.uniform(150, 250)))
-    for _ in range(46):  # moita seca
-        a, r = acaso.uniform(-2.9, -0.25), q * acaso.uniform(0.3, 0.75)
-        x0, y0 = q * 1.5, q * 2 - 2
-        tom = int(acaso.uniform(110, 210))
-        d.line([(x0, y0), (x0 + r * 0.62 * np.cos(a), y0 + r * np.sin(a))], fill=(tom, tom, tom, 255), width=m * 2)
-        folha(x0 + r * 0.62 * np.cos(a), y0 + r * np.sin(a), q * 0.11, q * 0.05, a, min(tom + 40, 255))
-    im = im.resize((N * 2, N * 2), Image.LANCZOS)
-    # cor das folhas também na parte vazia, para não aparecer contorno escuro
-    a = np.asarray(im).astype(float)
-    cor = Image.fromarray((a[..., :3] * (a[..., 3:] > 128)).astype("uint8")).filter(ImageFilter.GaussianBlur(5))
-    peso = Image.fromarray(((a[..., 3] > 128) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(5))
-    cheio = np.asarray(cor) / np.maximum(np.asarray(peso)[..., None] / 255.0, 0.04)
-    a[..., :3] = np.where(a[..., 3:] > 128, a[..., :3], np.clip(cheio, 90, 230))
-    Image.fromarray(a.astype("uint8")).save(PASTA / "recorte.png")
-
-
 if __name__ == "__main__":
     PASTA.mkdir(parents=True, exist_ok=True)
     terra()
@@ -129,5 +83,4 @@ if __name__ == "__main__":
     pedras("muro", 64, 1.7, 0.2, 0.46)
     madeira()
     palha()
-    recorte()
     print("[arte] texturas em", PASTA)

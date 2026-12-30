@@ -516,6 +516,73 @@ def mato() -> None:
     folha.save(PASTA / "mato.png")
 
 
+def recorte() -> None:
+    """Folhas de copa e de moita (2 x 2), quase cinzentas para a peça lhes dar cor: ramo cerrado, capim, folhas caídas, urze."""
+    q, S = 256, 4
+    T = q * S
+    im = Image.new("RGBA", (T * 2, T * 2), (110, 110, 110, 0))
+    d = ImageDraw.Draw(im)
+
+    def tinta(claro, quente):  # quente: puxa a ferrugem; senão, a verde
+        return tuple(int(np.clip(claro * f, 0, 255)) for f in ((1.1, 0.96, 0.82) if quente > 0.6 else (0.98, 1.03, 0.9) if quente < 0.25 else (1.03, 1.0, 0.9))) + (255,)
+
+    def folha(cx, cy, comp, larg, g, claro, quente):
+        borda = []
+        for k in range(22):
+            a = k / 22 * 2 * np.pi
+            u, v = np.cos(a), np.sin(a) * (1 - 0.35 * np.cos(a)) * (1 + 0.13 * (k % 2))
+            x, y = u * comp / 2, v * larg / 2
+            borda.append((cx + x * np.cos(g) - y * np.sin(g), cy + x * np.sin(g) + y * np.cos(g)))
+        d.polygon(borda, fill=tinta(claro, quente))
+        d.polygon(borda[11:] + borda[:1], fill=tinta(claro * 0.76, quente))
+
+    # ramo: raminhos que saem do meio, com folhas miúdas; as de baixo escuras, as de cima claras
+    for camada, claro in enumerate((60, 105, 165, 225)):
+        for k in range(17):
+            a = acaso.uniform(0, 2 * np.pi)
+            fim = acaso.uniform(0.2, 0.46 - 0.035 * camada)
+            for t in np.linspace(0.15, 1, 7):
+                r = T * fim * t
+                cx, cy = T / 2 + r * np.cos(a), T / 2 + r * np.sin(a)
+                folha(cx + acaso.normal(0, T * 0.012), cy + acaso.normal(0, T * 0.012), T * acaso.uniform(0.06, 0.098), T * acaso.uniform(0.028, 0.042), a + acaso.choice([-0.9, 0.9, 0.1]) + acaso.normal(0, 0.3), claro * acaso.uniform(0.75, 1.12), acaso.uniform(0, 1))
+    # capim: fio fino, pé escuro
+    for i in range(120):
+        x0 = T + T * (0.5 + 0.3 * acaso.uniform(-1, 1))
+        alto, cai, b, c = T * acaso.uniform(0.35, 0.94), T * acaso.normal(0, 0.13), T * 0.0085, acaso.uniform(0.6, 1.0)
+        antes = None
+        for t in np.linspace(0, 1, 8):
+            x, y, l = x0 + cai * t * t, T - alto * t, b * (1 - t) ** 0.7
+            if antes:
+                d.polygon([(antes[0] - antes[2], antes[1]), (antes[0] + antes[2], antes[1]), (x + l, y), (x - l, y)], fill=tinta(245 * c * (0.3 + 0.7 * t), 0.4))
+            antes = (x, y, l)
+        if i % 5 == 0:  # espiga
+            folha(x0 + cai, T - alto, T * 0.07, T * 0.018, -np.pi / 2 + 0.4, 235, 0.8)
+    for i in range(20):  # folhas caídas
+        folha(T * acaso.uniform(0.1, 0.9), T + T * acaso.uniform(0.1, 0.9), T * acaso.uniform(0.07, 0.12), T * 0.045, acaso.uniform(0, 6.3), acaso.uniform(120, 235), acaso.uniform(0, 1))
+    for i in range(64):  # urze: hastes em leque, com flor miúda em cima
+        g, comp = np.pi / 2 + acaso.normal(0, 0.5), T * acaso.uniform(0.4, 0.88)
+        claro = acaso.uniform(0.55, 1.0)
+        x0 = T * 1.5 + acaso.normal(0, T * 0.04)
+        d.line([x0, T * 2, x0 + np.cos(g) * comp, T * 2 - np.sin(g) * comp], fill=tinta(105 * claro, 0.8), width=int(T * 0.006))
+        for t in np.linspace(0.35, 1, 17):
+            r = T * 0.012 * (1.25 - 0.5 * t)
+            x, y = x0 + np.cos(g) * comp * t + acaso.normal(0, T * 0.009), T * 2 - np.sin(g) * comp * t
+            d.ellipse([x - r, y - r, x + r, y + r], fill=tinta(claro * (95 + 150 * t) * acaso.uniform(0.75, 1.05), 0.7 if t > 0.6 else 0.1))
+    im = im.resize((q * 2, q * 2), Image.LANCZOS)
+    # a cor alastra por baixo do vazio, para a beira não ficar clara nem preta
+    a = np.asarray(im).astype(float)
+    cheio, peso = a[..., :3] * a[..., 3:], a[..., 3:]
+    for r in (3, 9, 27):
+        f = np.exp(-2 * (np.pi * r) ** 2 * (np.fft.fftfreq(q * 2)[:, None] ** 2 + np.fft.fftfreq(q * 2)[None] ** 2))
+        b = lambda v: np.fft.ifft2(np.fft.fft2(v) * f).real
+        p = b(peso[..., 0])[..., None]
+        c = np.stack([b(cheio[..., k]) for k in range(3)], -1) / np.maximum(p, 1e-3)
+        a[..., :3] = np.where((a[..., 3:] < 128) & (p > 0.5) & (peso < 1), c, a[..., :3])
+        peso = np.where(p > 0.5, 255.0, peso)
+        cheio = a[..., :3] * peso
+    Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(PASTA.parents[1] / "arte/texturas/recorte.png")
+
+
 if __name__ == "__main__":
     PASTA.mkdir(parents=True, exist_ok=True)
     pedidas = sys.argv[1:]
@@ -523,7 +590,7 @@ if __name__ == "__main__":
         if not pedidas or f.__name__ in pedidas:
             f()
             print(f.__name__)
-    for i, f in enumerate((calcada, laje, cantaria, sulcos, telha, lousa, colmo, cal, pano)):  # cada uma com o seu acaso: refaz-se só ela
+    for i, f in enumerate((calcada, laje, cantaria, sulcos, telha, lousa, colmo, cal, pano, recorte)):  # cada uma com o seu acaso: refaz-se só ela
         if pedidas and f.__name__ not in pedidas:
             continue
         acaso = np.random.default_rng(700 + i)

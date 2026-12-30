@@ -574,7 +574,6 @@ func _molde_centeio(p: PedreiroMundo, v: int) -> void:
 func _molde_tronco_caido(p: PedreiroMundo, _v: int) -> void:
 	p.tronco("casca", Vector3(-1.7, 0.24, 0), Vector3(1.5, 0.2, 0.2), 0.3, 0.22, Color(0.24, 0.2, 0.17), 8, Color(0.42, 0.34, 0.24))
 	p.tronco("casca", Vector3(0.4, 0.3, 0.1), Vector3(0.9, 0.75, 0.7), 0.1, 0.05, Color(0.24, 0.2, 0.17), 5)
-	p.caixa("terra", Transform3D(Basis(), Vector3(-0.4, 0.5, 0.02)), Vector3(1.3, 0.05, 0.3), Color(0.29, 0.33, 0.18))
 
 
 func _molde_mata(p: PedreiroMundo, v: int) -> void:

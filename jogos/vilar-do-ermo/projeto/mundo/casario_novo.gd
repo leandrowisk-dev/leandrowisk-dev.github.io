@@ -842,8 +842,16 @@ func _novo_degrau(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 		var cor := p.variar(PEDRA * 0.86, 0.1)
 		var o := _em(t, x, 0, p.sorte.randf_range(-0.2, 0.2) * m.y, p.sorte.randf_range(-0.16, 0.16))
 		var meia := Vector2(m.x / n + 0.14, m.y)
-		_chapa(p, "r_rocha", o * Transform3D(deitada, Vector3(0, alto * 0.3 - 0.05, 0)), _disco(p, meia * 1.06, 7, 4.0), alto * 0.3 + 0.05, 0.1, cor * 0.92)
-		_chapa(p, "r_rocha", o * Transform3D(Basis(Vector3.UP, p.sorte.randf_range(-0.2, 0.2)) * deitada, Vector3(p.sorte.randf_range(-0.12, 0.12), alto * 0.8, -0.08)), _disco(p, meia * 0.96, 7, 3.4), alto * 0.22, 0.09, cor, false)
+		_chapa(p, "r_rocha", o * Transform3D(deitada, Vector3(0, alto * 0.3 - 0.05, 0)), _lasca_larga(p, meia * 1.08), alto * 0.3 + 0.05, 0.1, cor * 0.92)
+		_chapa(p, "r_rocha", o * Transform3D(Basis(Vector3.UP, p.sorte.randf_range(-0.2, 0.2)) * deitada, Vector3(p.sorte.randf_range(-0.12, 0.12), alto * 0.8, -0.08)), _lasca_larga(p, meia * 0.98), alto * 0.22, 0.09, cor, false)
+
+
+## Contorno de pedra partida: recortes desiguais, cantos vivos.
+func _lasca_larga(p: PedreiroMundo, meia: Vector2) -> PackedVector2Array:
+	var c := _disco(p, meia, 9, 3.2)
+	for i in c.size():
+		c[i] = c[i].rotated(p.sorte.randf_range(-0.11, 0.11)) * p.sorte.randf_range(0.82, 1.06)
+	return c
 
 
 func _novo_bloco(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:

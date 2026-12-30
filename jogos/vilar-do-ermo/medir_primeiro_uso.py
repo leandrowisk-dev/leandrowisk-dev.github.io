@@ -29,7 +29,7 @@ PASTA = comum.SAIDA / AQUI.name / "primeiro-uso"
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nome", default="agora")
 p.add_argument("--projeto", type=pathlib.Path, default=AQUI / "projeto")
-p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,builds,novas,oficio,pecas,telas,defesas,cidades,paisagens,lugares,avisos,eventos,elites,sons,memoria; placa (quantos desenhos chegam à placa); covas (o lugar com cenário novo); retratos (fotos de perto e com cada nitidez, para comparar duas páginas); ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
+p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,builds,novas,oficio,pecas,telas,defesas,cidades,paisagens,lugares,avisos,eventos,elites,sons,memoria; placa (quantos desenhos chegam à placa); covas (o lugar mais cheio); vale (cada lugar e povoação com 40 vivos); retratos (fotos de perto e com cada nitidez, para comparar duas páginas); ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
 p.add_argument("--uma-vez", action="store_true", help="mostra também o que só se mede uma vez (eventos)")
 p.add_argument("--limite", type=int, default=560)
 p.add_argument("--sem-exportar", action="store_true", help="usa a página já exportada com este nome")
@@ -83,7 +83,7 @@ def tabela(nome):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f} {v[2]['quadro']:>7.0f}  {v[1]['soma']['programas']:>4} {v[2]['soma']['programas']:>4}")
         elif 1 in v and (v[1]["soma"]["programas"] or a.uma_vez):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f}       -  {v[1]['soma']['programas']:>4}")
-    if {"placa", "covas"} & set(a.so.split(",")):
+    if {"placa", "covas", "vale"} & set(a.so.split(",")):
         for m in r["medidas"]:
             print(f"{m['o_que']:<40} {m['js']['desenhos']:>4} desenhos na placa, {m['js']['triangulos']:>7} triângulos, mais {m['js']['ossos']} malhas com ossos dobradas")
     print(f"programas montados durante o jogo: {sum(m['js']['soma']['programas'] for m in r['medidas'])}")

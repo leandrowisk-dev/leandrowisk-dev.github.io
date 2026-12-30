@@ -13,8 +13,8 @@ const FOTO := Vector2i(64, 64)
 ## Longe do Venâncio, lacaio atrás de casa não a derruba: senão a vila inteira viveria baixada.
 const VIGIA_A := 4.0
 const SOLTA_S := 0.25
-## Os materiais que sabem da corrupção, do evento e da cor do sítio.
-const DO_MUNDO: Array[String] = ["casario", "chao", "folhagem", "ar"]
+## Os materiais que sabem da corrupção, do evento e da cor do sítio (cada um lê só o que tem).
+const DO_MUNDO: Array[String] = ["casario", "chao", "folhagem", "ar", "agua"]
 
 enum Fase { PECAS, CHAO, PELE, RENTE, MALHAS }
 
@@ -320,7 +320,7 @@ func _lamina(m: PedreiroMundo.Massa, x0: float, x1: float, meia: float, y: float
 		m.normais.append(Vector3.UP)
 		m.cores.append(Color(1, 1, 1, forca))
 		m.uv.append(v)
-		m.uv2.append(Vector2.ZERO)
+		m.uv2.append(Vector2(v.y - (regiao.rio_em(v.x) - meia), meia * 2.0))  # até à margem de cá, e a largura toda
 
 
 # --- tranqueiras ---
