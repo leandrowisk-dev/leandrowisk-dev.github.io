@@ -31,10 +31,9 @@
       "fim": "2026-12-26T05:41:16+00:00"
     },
     "props": {
-      "inicio": "2026-12-26T01:59:05+00:00",
-      "estado": "concluido",
-      "nota": "Da Cova modelada, igual à prancha",
-      "fim": "2026-12-26T03:44:07+00:00"
+      "inicio": "2026-12-30T14:16:21+00:00",
+      "estado": "em_andamento",
+      "nota": "Redesenhando a varinha"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -55,6 +54,6 @@
       "fim": "2026-12-26T05:41:16+00:00"
     }
   },
-  "atualizado": "2026-12-27T15:13:40+00:00",
+  "atualizado": "2026-12-30T14:16:21+00:00",
   "rodada": 20
 }

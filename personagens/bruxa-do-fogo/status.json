@@ -25,9 +25,9 @@
       "fim": "2026-12-29T05:14:34+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-29T23:51:21+00:00",
+      "inicio": "2026-12-30T14:16:21+00:00",
       "estado": "em_andamento",
-      "nota": "Esperando você ver as animações e as armas"
+      "nota": "Esperando você escolher as armas"
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
@@ -43,10 +43,11 @@
     },
     "props": {
       "inicio": "2026-12-30T12:08:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Desenhando varinha, orbe, livro e cajado"
+      "estado": "concluido",
+      "nota": "Varinha, orbe, livro e cajado desenhados",
+      "fim": "2026-12-30T14:16:21+00:00"
     }
   },
-  "atualizado": "2026-12-30T12:08:04+00:00",
+  "atualizado": "2026-12-30T14:16:21+00:00",
   "rodada": 5
 }
