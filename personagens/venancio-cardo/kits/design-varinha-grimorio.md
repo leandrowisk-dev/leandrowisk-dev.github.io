@@ -1,9 +1,11 @@
 # Venâncio Cardo: Varinha e Grimório
 
 Duas armas, duas formas cada uma (A e B), para a prancha de conceito. Para máquina: [`design-varinha-grimorio.json`](design-varinha-grimorio.json).
-Convenções de `design-armas-novas.md`: frente = -Y, esquerda dele = +X, medidas em mm, posições no corpo em m. **Números de papel**, menos os da Varinha A, que está modelada (`LEIA.md`, "Varinha").
+Convenções de `design-armas-novas.md`: frente = -Y, esquerda dele = +X, medidas em mm, posições no corpo em m. **Números de papel**, e os da Varinha são os da antiga, já trocada (`LEIA.md`, "Varinha").
 
 > **Decidido em 2026-12-25 pelo dono do projeto: Varinha A, "Osso torcido", e Grimório B, "O livro proibido". Cada arma tem um visual só:** os seis níveis abaixo já não se fazem. As propostas ficam como registo.
+>
+> **Varinha trocada em 2026-12-30:** o usuário não gostou da "Osso torcido" (não parecia varinha nem se segurava como uma) e escolheu a "Osso fino", A de `conceitos/varinha_3.jpg`. É essa que está modelada; o que este documento diz da Varinha fica como registo da antiga. Medidas e encaixe: `LEIA.md`, "Varinha".
 
 | | A | B | Escolha |
 |---|---|---|---|

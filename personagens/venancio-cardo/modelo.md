@@ -388,10 +388,10 @@ e as seis voltas de corda são uma manga lisa com o relevo na textura. A lâmina
 ### Varinha (arma nova, `arma_varinha_t1`)
 | Peça | Objeto | Técnica | Ossos |
 |---|---|---|---|
-| Varinha | `arma_varinha_t1` | dois ossos em anéis ao longo de uma espiral, com o corte solto da torção para a malha não enrugar; conta e espigão de torno; pega de couro do cajado; rígida | `RightHand` |
+| Varinha | `arma_varinha_t1` | um tubo de anéis com contorno em função da volta e da altura; topo em cabeça de osso, ponta romba; rígida | `RightHand` |
 
-Forma A, "Osso torcido", com a linha de `conceitos/varinha_grimorio.py`. Um visual só. Números, folgas e ponto do tiro: `kits/LEIA.md`, "Varinha".
-Simplificações: poros, veios, fendas, o reflexo do ferro e a luz da conta nos ossos são pintados; o miolo da pega é aberto, porque o couro o tapa; na leve, a tira de couro é uma manga lisa.
+"Osso fino", opção A de `conceitos/varinha_3.jpg`. Um visual só. Números, encaixe e ponto do tiro: `kits/LEIA.md`, "Varinha".
+Simplificações: traços, cordões, linha acesa, poros e fendas são relevo e pintura na textura; a leve usa as mesmas imagens, reduzidas.
 
 ### Grimório (arma nova, `arma_grimorio_t1`)
 | Peça | Objeto | Técnica | Ossos |

@@ -1,6 +1,6 @@
 # Varinha do Venâncio, refeita: conceito
 
-Desenho para o usuário escolher; não é o modelo de jogo. Imagem: `varinha_3.jpg`. Código: `varinha_3.py`. O pedido: uma varinha que pareça uma varinha de verdade e se segure como tal. Nada mudou no modelo, nas ações nem na varinha que está no jogo.
+**Escolhida a A, já modelada** (ver "O modelo do jogo"). Desenho: `varinha_3.jpg`. Código: `varinha_3.py`. O pedido: uma varinha que pareça uma varinha de verdade e se segure como tal. As ações ainda são as antigas.
 
 | | A. Osso fino | B. Madeira negra |
 |---|---|---|
@@ -46,18 +46,23 @@ Sozinha, mal: a 64 px ficam a ponta acesa e o risco verde, como na da Bruxa. For
 - **A:** o maior risco é passar por madeira velha. No modelo, manter os poros e o cinzento, sem amarelo.
 - **B:** o maior risco é a haste sumir em chão escuro. Quem a salva são o anel claro e a linha acesa.
 
-## Recomendação
-**B, Madeira negra.** É a que mais parece uma varinha de bruxo à primeira vista, e o anel de osso liga-a ao cajado. A é mais dele na ideia, mas de perto confunde-se mais com um galho.
+## Decisão
+**O usuário escolheu a A, Osso fino.** (A minha recomendação tinha sido a B; fica só como registo.)
+
+## O modelo do jogo
+`kits/glb/arma_varinha_t1.glb` (2 832 triângulos, 1024) e `kits/glb_leve/arma_varinha_t1.glb` (816, 512), de `kits/varinha.py`. Prova ao lado do desenho: `varinha_3_modelo.jpg`.
+Mudou de propósito em relação ao desenho: haste mais clara no meio, para se ler como osso; punho e ranhuras escuros; topo com dois lombos e um rego, como a cabeça de um osso, na mesma largura.
+As barbas da linha acesa ficaram mais discretas do que no desenho. O `.glb` já leva o encaixe novo: o Animador só mexe na mão e no braço.
 
 ## O que muda em `wand_1` e `wand_2`
 - **Tempos:** nada. O tiro continua a 0,12 s, a máscara, a mistura e a cadeia 1-2-1-2 são as mesmas.
-- **Varinha na palma:** `NA_PALMA` passa de 42 para 57 graus, em `acoes_novas.py` e em `kits/varinha.py`, com mais 6 graus para dentro da palma. No osso `mixamorig:RightHand` o rumo é (-0,098; 0,835; 0,542) e o meio do punho fica em (-0,032; 0,104; 0,010) m.
+- **Varinha na palma:** `NA_PALMA` passa de 42 para 57 graus, com mais 6 graus para dentro da palma. No `.glb` está feito; falta em `acoes_novas.py`. No osso `mixamorig:RightHand` o rumo é (-0,098; 0,835; 0,542) e o meio do punho fica em (-0,032; 0,104; 0,010) m.
 - **`DESVIO`:** de 18 para 12 graus. O punho dobra 22 em vez de 30.
-- **Dedos:** os da tabela acima, nas duas ações e nos três `*_light-loop`. Em `hit`, `dash`, `death` e `turn_*` tocam-se por cima, como hoje.
+- **Dedos:** os da tabela acima (`PEGA` em `varinha_3.py`; quem os aplica é `Q.empunha`), nas duas ações e nos três `*_light-loop`. Em `hit`, `dash`, `death` e `turn_*` tocam-se por cima, como hoje.
 - **Ponto do tiro:** de (-0,034; 0,403; 0,361) para (-0,061; 0,348; 0,168) m no mesmo osso.
 - **`wand_1`:** a pose de lançar da folha é a dela, no braço aberto. Basta refazer punho e mão.
 - **`wand_2`:** mesma estocada; não a testei nesta folha. Rever a mão no recuo, porque a ponta passa mais perto do peito.
 - **Guarda:** a mão desce cerca de 13 cm e o cotovelo abre de 120 para 90 graus. Se o animador preferir a guarda atual, a pega serve na mesma.
 - **Conferir de novo:** folgas às peças de todos os kits, e a morte: sem os ganchos, a varinha pousa direita no chão.
 
-O risco verde e as poses da folha são só de prova. Tudo gerado por código do estúdio, CC0; nenhuma imagem baixada. O corpo é o `.glb` do próprio estúdio.
+O rasto verde e as poses da folha são só de prova. Tudo gerado por código do estúdio, CC0; nenhuma imagem baixada. O corpo é o `.glb` do próprio estúdio.

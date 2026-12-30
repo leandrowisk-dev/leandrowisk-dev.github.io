@@ -1,7 +1,7 @@
 {
   "nome": "venancio-cardo",
   "documento": "varinha e grimorio, conceito",
-  "estado": "escolhido pelo dono do projeto em 2026-12-25: Varinha A e Grimorio B, um visual so cada; Varinha modelada (kits/varinha.py), Grimorio por modelar",
+  "estado": "escolhido pelo dono do projeto em 2026-12-25: Varinha A e Grimorio B, um visual so cada; Varinha trocada em 2026-12-30 pela Osso fino (ver 'modelada'), kits/varinha.py",
   "convencoes": "as do design-armas-novas.json: frente -Y, esquerda dele +X, mm, campos _m em metros; varinha com z 0 no meio da pega; livro com origem no meio da palma, x para o lado, z para cima, contorno de um lado (o outro e espelho)",
   "arquivos": {"varinha": "arma_varinha_t<n>", "grimorio": "arma_grimorio_t<n>"},
   "visual_unico": true, "nota_niveis": "os seis niveis ficam so como registo; nao se fazem",
@@ -17,6 +17,13 @@
   "armas": [
     {
       "id": "arma_varinha", "nome": "Varinha", "encaixe": "arma", "maos": 1, "osso": "mixamorig:RightHand",
+      "modelada": {
+        "nome": "Osso fino", "desenho": "conceitos/varinha_3.jpg, A", "escolhida_em": "2026-12-30", "nota": "substitui a forma A, Osso torcido; os campos abaixo, menos encaixe, maos e osso, sao o registo da antiga",
+        "comprimento_m": 0.365, "punho": {"diametro": 22, "z": [-60, 44]}, "topo": {"diametro": 25, "z": -71.5}, "haste_diametro": [16, 3], "ponta_z": 292,
+        "na_palma_graus": 57, "para_dentro_da_palma_graus": 6, "meio_do_punho_no_osso_m": [-0.032, 0.104, 0.010], "rumo_no_osso": [-0.098, 0.835, 0.542],
+        "ponto_do_tiro_no_osso_m": [-0.061, 0.348, 0.168], "luz": {"hex": "#3DFFC4", "forca": 1.0, "onde": "ponta e uma linha com barbas de cada lado"},
+        "triangulos": {"cheia": 2832, "leve": 816}
+      },
       "distingue": "haste clara e curta que se abre numa cabeca vazada com luz dentro",
       "forma_proposta": "B", "forma_escolhida": "A",
       "pega": {"diametro": 37, "z": [-60, 60], "material": "tira de couro"},

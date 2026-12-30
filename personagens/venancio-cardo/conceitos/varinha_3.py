@@ -313,7 +313,7 @@ def tira_risco():
 def solo(qual, trab, k, am):
     Z.limpar()
     materiais()
-    R = giro((0, 1, 0), 17) @ giro((0, 0, 1), {"A": -72, "B": -112}[qual])         # um entalhe virado para quem vê
+    R = giro((0, 1, 0), 17) @ giro((0, 0, 1), {"B": -112}.get(qual, -72))         # um entalhe virado para quem vê
     c = varinha(qual)
     c.monta(R)
     lume(R @ (c.lume / 1000))

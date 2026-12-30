@@ -32,8 +32,9 @@
     },
     "props": {
       "inicio": "2026-12-30T15:08:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Modelando a varinha de osso fino"
+      "estado": "concluido",
+      "nota": "Varinha de osso fino pronta",
+      "fim": "2026-12-30T15:30:43+00:00"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -42,10 +43,9 @@
       "fim": "2026-12-22T17:07:01+00:00"
     },
     "animador": {
-      "inicio": "2026-12-26T04:11:29+00:00",
-      "estado": "concluido",
-      "nota": "Golpe fraco do livro corrigido",
-      "fim": "2026-12-26T05:33:01+00:00"
+      "inicio": "2026-12-30T15:30:43+00:00",
+      "estado": "em_andamento",
+      "nota": "Refazendo a pega e os tiros da varinha"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -54,6 +54,6 @@
       "fim": "2026-12-26T05:41:16+00:00"
     }
   },
-  "atualizado": "2026-12-30T15:08:04+00:00",
+  "atualizado": "2026-12-30T15:30:43+00:00",
   "rodada": 20
 }

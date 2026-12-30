@@ -275,47 +275,36 @@ o sol e a luz do céu. Num golpe, a chapa clara pode dar um clarão de um quadro
 falha, por pouco, o lado direito sem ambiente, em que a lâmina está quase de perfil.
 
 ## Varinha (`arma_varinha_t1`)
-Varinha "Osso torcido", no encaixe `arma`: dois ossos em espiral, um claro e um escuro, abertos em volta de uma conta acesa. **Uma arma, um visual só:** não há níveis nem
-imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. **Vai rodada 42° na palma**, do polegar para os dedos, em volta do meio da pega:
-aponta para (0; 0,669; 0,743) no osso, e não para +Z como as outras armas. O ângulo fica em `extras.na_palma` da malha. Contorno e cores: os de `conceitos/varinha_1_formas.png` (A), a prancha
-aprovada. Osso marfim com veios, osso de ferro escuro polido, conta com redemoinho, punho de couro avermelhado.
+Varinha "Osso fino", no encaixe `arma`: um só osso, de 0,365 m, com punho de traços curtos, haste que afina e ponta acesa. **Uma arma, um visual só:** não há níveis nem
+imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. Desenho: `conceitos/varinha_3.jpg` (A). Prova: `conceitos/varinha_3_modelo.jpg`. Trocou a "Osso torcido" com os mesmos
+ficheiros, nós, nomes e material. **Vai rodada 57° na palma**, do polegar para os dedos (`extras.na_palma` da malha), e mais 6° para dentro da palma:
+no osso aponta para (-0,098; 0,835; 0,542), com o meio do punho em (-0,032; 0,104; 0,010) m.
 
 ```
-python3 kits/varinha.py --base <base.blend> --campos <campos>          # cheia
-python3 kits/varinha.py --leve --campos <campos> --receitas <receitas> # leve
-python3 kits/varinha.py --rodar                                        # só o ângulo na palma (NA_PALMA) dos dois .glb prontos
+python3 kits/varinha.py                     # as duas versões, malha e pintura, em menos de um minuto; não abre o Blender
+python3 kits/varinha.py --saida <pasta>     # num rascunho
 ```
 
 | | Triângulos | Teto | Textura | Peso |
 |---|---|---|---|---|
-| cheia, `glb/arma_varinha_t1.glb` | 3 364 | 3 400 | 1024 | 994 KB |
-| leve, `glb_leve/arma_varinha_t1.glb` | 986 | 1 000 | 512 | 241 KB |
+| cheia, `glb/arma_varinha_t1.glb` | 2 832 | 3 400 | 1024 | 861 KB |
+| leve, `glb_leve/arma_varinha_t1.glb` | 816 | 1 000 | 512 | 275 KB |
 
-A leve é feita de novo com menos anéis (33 por osso), não reduzida, para a espiral não ganhar quinas.
+A leve é a mesma forma com menos anéis e as mesmas imagens reduzidas. Os entalhes são relevo na textura, não malha.
 
-**Vale com** `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `dash`, `hit` e `death`. Não toca no corpo nem em peça nenhuma, com a base, os kits 1 a 6 e a linha Do
-Claustro (leve quadro a quadro, cheia de três em três):
+**Falta o Animador.** A pega nova (dedos, punho e desvio) ainda não está em `wand_1`, `wand_2` nem nos três `*_light-loop`: até lá os dedos fecham para o cabo grosso antigo, e
+não encostam neste. Está tudo pronto a usar em `conceitos/varinha_3.md`. As folgas às peças dos kits medem-se de novo depois disso; as que aqui estavam eram da varinha antiga.
 
-| Ação | Folga ao corpo e às peças | Folga ao antebraço e ao braço direitos (cheia / leve) | Ao chão |
-|---|---|---|---|
-| `idle_light-loop` | 129 mm | 22 / 25 mm | 1243 mm |
-| `walk_light-loop` | 118 mm | 21 / 24 mm | 1173 mm |
-| `run_light-loop` | 142 mm | 21 / 23 mm | 1147 mm |
-| `dash` | 128 mm | 25 / 28 mm | 865 mm |
-| `hit` | 88 mm | 26 / 28 mm | 1071 mm |
-| `death` | 12 mm | 19 / 19 mm | pousa; um gancho entra 12 mm |
+**Dedos.** Em `hit`, `dash`, `death` e `turn_*` a mão fecha como no cajado: toque por cima os dedos da direita do `idle_light-loop` (`animacao.md`, "Varinha").
 
-**Dedos.** Fecham no cabo em `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `wand_1` e `wand_2`. Em `hit`, `dash`, `death` e `turn_*` a mão fecha como no cajado: toque por
-cima os dedos da direita do `idle_light-loop` (`animacao.md`, "Varinha").
+**De onde sai o tiro:** da ponta. No osso `mixamorig:RightHand`, em metros, (-0,061; 0,348; 0,168).
 
-**De onde sai o tiro:** no osso `mixamorig:RightHand`, em metros, (-0,034; 0,403; 0,361). O centro da conta fica em (-0,034; 0,313; 0,261).
+**Luz.** A imagem de luz já vem no `.glb`, **acesa e com a cor**, na ponta e na linha com barbas de cada lado: cor do material branca, força **1,0**, como as outras armas dele. Não
+multiplicar pela `#3DFFC4` nem subir muito a força: bem acima de 1,0 rebenta em branco.
 
-**Luz.** A imagem de luz já vem no `.glb`, **acesa e com a cor** (é ela que mostra o redemoinho): cor do material branca, força **1,0**. Não multiplicar pela `#3DFFC4` nem subir
-muito a força: a 1,0 o mais claro da conta fica verde-água; bem acima disso rebenta em branco. Acende também, muito pouco, o lado de dentro dos ossos.
+**Sem metal.** Osso opaco em tudo, mais liso só onde a mão pega. A máscara (`glb/mascaras/arma_varinha_t1.png`) continua toda preta: não há metal, pano nem tinta de nível.
 
-**Metal só em parte.** O ferro tem 0,35 de metal e o reflexo vai pintado na cor: sem mapa de ambiente continua a ler-se como metal escuro, e não preto.
-
-**Com a câmera atrás e à esquerda dele** (135°), o capuz tapa a mão e a cabeça da varinha aparece por cima dele. É da pose; só outra posição do braço o muda.
+**Em pequeno** fora da mão vê-se pouco mais que a ponta e o risco verde. O rasto no ar é efeito do jogo e não vem no modelo.
 
 ## Grimório (`arma_grimorio_t1`)
 "Livro proibido", aberto, no encaixe `arma`, mas preso na mão **esquerda** (`mixamorig:LeftHand`); a direita vai vazia. **Uma arma, um visual só.** Rígido, sem osso novo.
@@ -556,7 +545,7 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 | compridas, nas outras ações (fora `*_light` e `wand_*`) | só a `run-loop`, quadros 10 a 13: `t0` 4 quadros, `t6` 3, `t2` 6, `t1` e `t3` 1. A `drink_run` herda-o se começar ou acabar aí | só o manto, `t0`, `t2` e `t6`, em quadros com corte a 30 por segundo: `order` 13 a 16 de 35; `scythe_spin` 9 a 11 de 35; `attack_3` 9 a 11 de 37; `snuff` 7 a 8 de 33; `attack_2` 4 a 7 de 30; `staff_bolt` 5 a 6 de 31; `shovel_smash` 5 de 39; `ult_tenebrae` 4 a 5 de 45; `attack_blade` 2 a 3 de 31; `attack` 2 de 37; `dash` 2 de 27, só a `t6`. Livre nas outras, entre elas `walk-loop`, `cast` e `attack_1`. As abas não foram medidas de novo |
 | só o castiçal (`arma_t2`) | também um quadro de `attack_blade` (q 5) e dois de `dash` (q 5 e 6) | igual às outras |
 | Foice, nas ações em que vale | toca em 2 quadros da `run-loop` (q 11 e 12) | corta a beira direita em `scythe_spin` (13 de 35 quadros) e `attack_blade` (2 de 31) |
-| Varinha, nas ações em que vale | nunca | nunca, 13 mm ou mais |
+| Varinha, nas ações em que vale | por medir com a varinha nova | por medir com a varinha nova (a antiga: nunca) |
 | Grimório | na `run_light-loop` o livro toca na boca do capuz (10 de 20 quadros); com a `run_book-loop`, que é a dele, não | livre nos três ciclos `*_light` |
 
 Os números do capuz são do capuz novo (leve, a 30 por segundo). Para fugir às hastes, a beira direita do manto recuou 45 mm face à prancha. Abaixo de 1,05 m, a primeira prega dessa beira está achatada
@@ -597,7 +586,7 @@ na saia em todas as ações; o arreio não segue a cabeça e quase não segue os
 **Outras linhas.** Vistas com `t1`, `t3`, `t6`, `t1b` e `manto_t1`, nos dois sentidos, em `idle-loop`, `scythe_spin` e `ult_tenebrae`: assentam. Com o `cabeca_manto_t1`, uma ponta
 da tira aparece dentro da boca do capuz na `ult_tenebrae`.
 
-**Folgas das armas** (leve, a cada 0,05 s): castiçal, Foice e Varinha não tocam no capuz, no arreio nem nas tampas, salvo o castiçal no capuz no primeiro instante da `drink_run`.
+**Folgas das armas** (leve, a cada 0,05 s; a Varinha é a antiga, a nova está por medir): castiçal, Foice e Varinha não tocam no capuz, no arreio nem nas tampas, salvo o castiçal no capuz no primeiro instante da `drink_run`.
 O mais perto é a haste do castiçal na `run-loop`, a cerca de 15 mm do arreio.
 
 **O que se nota de perto:** com o braço esquerdo erguido (`attack`, `snuff`, `ult_tenebrae`) a mozeta dobra-se e tapa parte da meada; na `dash` (0,60 a 0,70 s) e na `death` a tampa
