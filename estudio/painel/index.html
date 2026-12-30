@@ -421,7 +421,7 @@ function anda(gltf, st){
         x.cai = { p: x.g.position.clone(), q, fim: Q.setFromUnitVectors(eixo, alvo).clone().multiply(q), alto: x.a.flutua ? 0.075 : x.a.chama?.eixo === '+Z' ? 0.012 : 0.03 };
       }
       const f = x.cai, queda = Math.sqrt(Math.max(f.p.y - f.alto, 0) / 4.9), s = Math.min(solta, queda);
-      x.g.position.set(f.p.x, f.p.y - 4.9 * s * s, f.p.z + 0.7 * s); x.g.quaternion.copy(f.q).slerp(f.fim, s / queda);
+      x.g.position.set(f.p.x, f.p.y - 4.9 * s * s, f.p.z + (x.a.chama?.eixo === '+Z' ? 0.7 : 2) * s); x.g.quaternion.copy(f.q).slerp(f.fim, s / queda);
     }
   };
 }
