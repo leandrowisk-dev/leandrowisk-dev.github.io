@@ -45,3 +45,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-29 — Magia e fim da morte acertados; oito animações aceites pelo Diretor e postas no painel com o fogo.
 - 2026-12-30 — O usuário viu as quatro armas e prefere outras: varinha fina de bruxo, orbe, livro e cajado. Props desenha as novas; as antigas não serão modeladas por agora.
 - 2026-12-30 — Folha da varinha, orbe, livro e cajado aceite pelo Diretor e mostrada ao usuário. **Espera a escolha dele.**
+- 2026-12-30 — **O usuário aprovou as armas novas: varinha, orbe, livro e cajado ("Sim").** Vão a modelo de jogo.
