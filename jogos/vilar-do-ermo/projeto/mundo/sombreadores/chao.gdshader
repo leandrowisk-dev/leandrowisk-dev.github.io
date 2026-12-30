@@ -56,8 +56,10 @@ void fragment() {
 	float k = (w[b] - terceira) / max(w[a] + w[b] - 2.0 * terceira, 0.001);
 	k = smoothstep(0.34, 0.66, k + (sb.g - sa.g) * 0.55);  // a que está mais alta passa por cima
 	const float TINTA[5] = float[](0.62, 1.0, 0.45, 0.5, 0.35);  // quanto cada uma aceita a cor da zona
-	vec3 ca = mix(FUNDO[a], CIMA[a], sa.g * sa.g * 0.55 + sa.g * 0.45) * mix(vec3(1.0), cor, TINTA[a]);
-	vec3 cb = mix(FUNDO[b], CIMA[b], sb.g * sb.g * 0.55 + sb.g * 0.45) * mix(vec3(1.0), cor, TINTA[b]);
+	// a laje quer mais luz do que a calçada: as praças é que têm multidão em cima
+	float da_laje = camada > 8.5 && camada < 9.5 ? 1.35 : 1.0;
+	vec3 ca = mix(FUNDO[a], CIMA[a], sa.g * sa.g * 0.55 + sa.g * 0.45) * mix(vec3(1.0), cor, TINTA[a]) * (a == 4 ? da_laje : 1.0);
+	vec3 cb = mix(FUNDO[b], CIMA[b], sb.g * sb.g * 0.55 + sb.g * 0.45) * mix(vec3(1.0), cor, TINTA[b]) * (b == 4 ? da_laje : 1.0);
 	vec3 c = mix(ca, cb, k);
 	float alto = mix(sa.g, sb.g, k);
 	vec2 n = (mix(sa.rb, sb.rb, k) - 0.5) * 2.0;
@@ -68,7 +70,7 @@ void fragment() {
 	float agua = smoothstep(0.62, 0.76, molhado - (alto - 0.45) * 0.42) * (1.0 - zona2.y);
 	c *= mix(1.0, 0.56, humido) * mix(1.0, 0.45, agua);
 	n *= (1.0 - 0.95 * agua) * (1.0 - 0.35 * pisado);  // o caminho está calcado: menos relevo debaixo da luta
-	c *= mix(vec3(0.3, 0.32, 0.38), vec3(1.0), pele.r);
+	c *= mix(vec3(0.42, 0.44, 0.49), vec3(1.0), pele.r);
 	agua = max(agua, humido * 0.09 * smoothstep(0.3, 0.6, alto)) * (0.3 + 0.7 * pele.r);
 	float fino = r.b;
 	c = no_tom(c, onde);

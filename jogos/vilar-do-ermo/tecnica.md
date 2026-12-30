@@ -568,18 +568,20 @@ O piloto faz os sete lugares no caminho de cada cidade, com enganos de gente (es
 Diferenças de uma ou duas mortes em 16 jornadas são acaso; só a do iniciante é grande. Nenhum prêmio foi mexido. Ermida: o iniciante morre 9 vezes em 20 (o Cepo da porta, sozinho); o mediano, 1 em 32.
 Covas: o iniciante acerta em 8 de 20.
 
-## Cenário novo (hoje só nas Covas dos Roçadores)
-Um lugar do campo passa ao cenário novo quando o tipo dele tem `imagem` em `dados/locais.json`: raio, borda, e as duas luzes (`vivo` e `tomado`).
-- **`mundo/relevo.gd`:** oito superfícies com relevo numa imagem de camadas (384 x 384) e o ruído `misturas`. Desenhadas por `arte_relevo.py`, sem nada de terceiros. `Relevo.lugar_de` diz onde o cenário novo vale.
-- **`mundo/pele_do_chao.gd`:** por bloco, 96 x 96 pontos: luz que chega (o pé das coisas escurece), pisado, água, folha caída. Doze camadas fixas; quem monta o bloco pede uma e quem o larga devolve.
-- **Chão (`chao.gdshader`):** 5 leituras de imagem por ponto, como o de sempre (6 com calçada; 6 no novo dentro de poça). O sol com sombra é uma segunda passada: conte tudo a dobrar. Na faixa de passagem entre os dois chãos (`borda`) pagam-se os dois.
-- **`mundo/casario_novo.gd`:** função `_novo_<oque>` substitui a peça de sempre dentro do lugar. `_chapa` (lápide, degrau), `_calhau` (do seixo ao penedo), `_tubo` (tronco, raiz, osso), `_monte` (terra revolvida). Materiais `r_*`.
-- **`mundo/ar_do_lugar.gd` + `ar.gdshader`:** bruma, folhas, pó, feixes, chamas e clarão das velas num só desenho, por baixo dos avisos. Tudo anda pelo relógio do sombreador.
-- **`mundo/luz_do_lugar.gd`:** entrega a luz ao `Ceu` (camada entre o dia e o evento) e a cor própria aos sombreadores.
-- **Peça nova no lugar** não para o passo se passar pouco do joelho; as que param são as mesmas de antes, por isso caminho e testes não mudaram.
+## Cenário
+- **`mundo/relevo.gd`:** 17 superfícies com relevo numa imagem de camadas (384 x 384) e o ruído `misturas`. A ordem das camadas é a de `CAMADAS`; superfície nova = função em `arte_relevo.py` e nome no fim da lista.
+- **`mundo/pele_do_chao.gd`:** por bloco, 96 x 96 pontos: luz que chega (o pé das coisas escurece), pisado, água, folha caída. Trinta camadas fixas; quem monta o bloco pede uma e quem o larga devolve.
+- **Chão (`chao.gdshader`):** 5 leituras de imagem por ponto, 6 dentro de poça ou evento. O sol com sombra é uma segunda passada: conte tudo a dobrar. O carácter da zona (`ZONAS` em `chao.gd`: erva, folha, cascalho, água) vai por ponto em CUSTOM0 e CUSTOM1. **Em float:** em 8 bits, na Compatibility, só o primeiro dos quatro números chega ao sombreador.
+- **`mundo/casario_novo.gd`:** a função `_novo_<oque>` faz a peça; `_perto` diz se é a versão cheia (lugar do campo) ou a leve. `_chapa` (lápide, degrau), `_calhau` (do seixo ao penedo), `_tubo` (tronco, raiz, osso), `_monte` (terra). Materiais: os nomes de sempre (`DE_SEMPRE` em `pedreiro_mundo.gd`) ou `r_<camada>`. `_da_terra` põe às paredes o que é de cada povoação.
+- **`Locais._vestir`:** o que enfeita cada tipo de lugar. Nada para o passo e tem sorteio próprio: mexer nele não muda caminhos nem lutas.
+- **`mundo/ar_do_lugar.gd` + `ar.gdshader`:** um desenho que anda com o Venâncio (folhas, pó, bruma) e um por bloco com lugar ou lanternas. Por baixo dos avisos.
+- **`mundo/luz_do_lugar.gd`:** escolhe a paleta (`locais.json`, `imagem.paletas`: paisagem, por cima dela lugar ou povoação, por cima a terra tomada) e anda até lá sem saltos; chegado, deixa de mandar. O `Ceu` mistura com o dia e o evento. `clareira` é a claridade à volta do herói.
+- **Rio (`arte/agua.gdshader`):** 2 leituras; a distância à margem vem em UV2.
 - **Aviso de golpe:** chega-se 24 cm à câmera no próprio sombreador, sem mudar de lugar na tela, para passar por cima de terra e seixos.
-- Roteiros `imagem-covas`, `imagem-luta`, `imagem-tomado`; peso: `medir_primeiro_uso.py --so covas`.
+- Roteiros `vale-vivo`, `vale-tomado`, `vale-luta` (e `imagem-*` para as Covas); peso: `medir_primeiro_uso.py --so covas` ou `--so vale` (cada lugar e povoação com 40 vivos).
 - As riscas no capuz do Manto **não são sombra**: ficam iguais com a sombra do sol desligada e com o desvio da sombra no extremo. Suspeita, por provar: a malha ou a textura da peça.
+
+- **Por resolver: descer a nitidez a meio da luta volta a montar sombreadores.** Com a imagem 3D a 100% a Godot faz a curva de tom no material (`APPLY_TONEMAPPING`); abaixo disso, à parte. O aquecimento só monta a primeira variante, e cada material visto depois de a nitidez descer monta outra. A sonda diz quais: linhas `PROGRAMA novo` do `medir_primeiro_uso.py`. Saídas: aquecer as duas (abertura mais longa) ou nunca usar 100% (uma cópia por quadro e mais memória).
 
 ## Peso
 - **O que manda é o que chega à placa:** `medir_primeiro_uso.py --so placa` conta no navegador, por quadro, os desenhos, os triângulos e, à parte, as malhas com ossos que a Godot dobra (chamadas que não pintam nada). O contador da Godot, o das fotos do robô, não mostra a passada de profundidade.

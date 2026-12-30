@@ -1,46 +1,60 @@
 # Arte do mundo: Vilar do Ermo
 
-O cenário novo está hoje só nas **Covas dos Roçadores**. O resto do vale ainda tem o de sempre.
-Fotos: `revisao/imagem/antes-depois.jpg`, `luta-24.jpg`, `luta-24-cinza.jpg`.
+Fotos: `revisao/imagem/vale-antes-depois.jpg`, `luta-casal.jpg`, `luta-vilar.jpg`, `luta-pedralva.jpg`.
 
 ## Tom
-Gótico, sério, bonito e triste. Nada de sangue. O personagem lê primeiro: chão e parede mais escuros e menos saturados que o elenco.
-
-## Paleta das Covas
-| O quê | Vivo | Tomado |
-|---|---|---|
-| Sol | `#FFC98A`, baixo (31 graus) | `#A8CFC8` (36 graus) |
-| Luz da sombra | `#7F92BC` | `#6A8696` |
-| Névoa ao longe | `#232B36` | `#122322` |
-| Céu na poça | `#8E8A86` | `#3F8A74` |
-| Bruma | `#A3AEBF` | `#5C8F82` |
-| Feixe de luz | `#FFC070` | `#6FE0BC` |
-
+Gótico, sério, bonito e triste. Nada de sangue. O personagem lê primeiro: chão e parede mais escuros e menos saturados que o elenco. Prova: a foto de luta a preto e branco.
 Reservados para a leitura da luta, o cenário não os usa em mancha grande: laranja vivo do aviso de golpe e verde-água do anel do Venâncio.
-Os valores moram em `projeto/dados/locais.json`, em `imagem`.
+
+## Paletas
+Moram em `projeto/dados/locais.json`, em `imagem.paletas`. A do lugar cobre a da paisagem quando ele chega.
+
+| Sítio | Sol (altura) | Luz da sombra | Cara |
+|---|---|---|---|
+| Campo de centeio | `#FFDCAC` (34 graus) | `#8E9CBE` | restolho dourado |
+| Castanhal | `#FFD6AE` (42) | `#8C8298` | folha caída, ferrugem, folhas no ar |
+| Várzea | `#F2F0D8` (46) | `#92AAB6` | erva verde, água escura, bruma |
+| Charneca | `#FFCDB6` (30) | `#8E90B8` | terra arroxeada, urze |
+| Serra | `#F8F6F0` (52) | `#90A4C6` | pedra partida, cascalho, luz branca |
+| Mosteiro | `#E6E3EC` (40) | `#7F8DBC` | laje fria, folhas nos cantos |
+| Casal do Souto | `#FFD6A2` (31) | `#929AB8` | terra e palha, molhos e lenha às paredes |
+| Vilar do Ermo | `#FFDCC4` (43) | `#86A0C0` | calçada húmida, bruma do rio, redes e roupa a secar |
+| Pedralva | `#E8ECF6` (48) | `#7E90BA` | pedra azulada, pendões, sacos |
+| Covas | `#FFC98A` (31) | `#8396C0` | fim de tarde, feixes de sol |
+| Moinho | `#FBE8C2` (40) | `#8CA8B4` | poças, sacos, redes |
+| Carvoaria | `#EACBB0` (32) | `#8890A6` | cinza e fumo, brasas no chão |
+| Pedreira | `#FFF6E4` (55) | `#9CAAC4` | pó claro, meio-dia |
+| Anta | `#D4D0EE` (36) | `#7882B4` | violeta, velas |
+| Ermida | `#FFCCB0` (25) | `#7C86B4` | sol a pôr-se, laje e velas |
+| Arraial | `#EFD0AE` (29) | `#7A88A8` | paliçada, estandartes, lanças |
+| Terra tomada | `#F2B48A` (33) | `#5F929A` | sol de brasa sobre sombra verde-azul; fica entre 20 e 28% da cara do sítio |
 
 ## Luz
-Uma luz só com sombra, o sol, vindo da esquerda da tela. Velas, feixes e clarões são pintados (`ar.gdshader`), não são luzes. O pé de tudo o que toca o chão escurece na cor do vértice e na pele do chão.
+Uma luz só com sombra, o sol, vindo da esquerda da tela; muda de cor e de altura com o sítio. Velas, feixes, lanternas e clarões são pintados (`ar.gdshader`), não são luzes. O pé de tudo o que toca o chão escurece na cor do vértice e na pele do chão. Num raio de 7,5 m à volta do Venâncio o mundo clareia até 40%, para ele se ler ao sol.
 
-## Peças (triângulos por peça, contados ao montar o mundo)
-| Peça | Antes | Agora |
+## Peças (triângulos por peça, contados ao montar o vale inteiro)
+Dentro de um lugar do campo sai a versão cheia; no resto do vale, a leve.
+
+| Peça | No lugar | No resto do vale |
 |---|---|---|
-| Campa com lápide ou cruz (7) | 24 a 36 | 378 a 583 |
-| Cruzeiro com degraus e velas | 48 | 767 |
-| Troço de muro de pedra solta (7) | 32 | 376 a 474 |
-| Árvore seca com raízes | 112 | 1490 |
-| Lápide velha (9) | não havia | 110 a 129 |
-| Ossada (3) | não havia | 145 a 147 |
-| Cerca caída (3) | não havia | 80 a 112 |
-| Penedo (7) | 28 a 32 (no vale) | 77 a 85 |
-| Velas de cova (3) | não havia | 140 |
-| Tufos, bruma e folhas no ar | | não contados à parte |
-
-O lugar inteiro, na câmera do jogo, só com o exército: 66 816 antes, 92 283 agora.
+| Casa do Casal, do Vilar, de Pedralva | 119 (moinho) | 176 a 273, 115 a 404, 107 a 397 |
+| Muro de pedra solta | 382 a 454 | 42 a 162 |
+| Árvore seca | 1490 a 1542 | 696 a 758 |
+| Penedo | 73 a 87 | 22 a 68 |
+| Degrau de granito | 82 a 346 | 168 a 354 |
+| Cruzeiro | 755 a 767 | 755 a 769 |
+| Campa | 378 a 661 | |
+| Parede em ruína | 208 a 350 | |
+| Lápide velha, ossada, velas de cova | 109 a 129, 145, 140 | |
+| Tenda, estandarte, lanças | 28, 22, 66 a 90 | |
+| Saco, molho, toco, lasca, rede | 40, 30, 30, 105 a 117, 110 | |
+| Castanheiro, amieiro, salgueiro | | 238, 96 a 136, 182 |
+| Moitas (urze, giesta, feto, junco, silva) | | 10 a 32 |
 
 ## Origem e licença
-Tudo o que é novo foi feito aqui, por código, e não tem nada de terceiros:
-- `projeto/mundo/relevo/*.png`: desenhadas por `arte_relevo.py`. Refazer: `python3 arte_relevo.py`.
-- Peças: `projeto/mundo/casario_novo.gd`. Ar: `ar_do_lugar.gd` e `sombreadores/ar.gdshader`.
+Tudo foi feito aqui, por código, e não tem nada de terceiros:
+- `projeto/mundo/relevo/*.png` e `projeto/arte/texturas/recorte.png`: `python3 arte_relevo.py [nome]`.
+- Restantes `projeto/arte/texturas/*.png`: `python3 arte.py`.
+- Peças: `projeto/mundo/casario*.gd`. Ar: `ar_do_lugar.gd` e `sombreadores/ar.gdshader`. Rio: `projeto/arte/agua.gdshader`.
 
 Personagens e criaturas são do Estúdio de Personagens; o cenário não lhes muda cor nem material.
