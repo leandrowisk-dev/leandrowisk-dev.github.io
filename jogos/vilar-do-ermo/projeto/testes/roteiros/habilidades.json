@@ -2,6 +2,7 @@
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.5, "foto": "0-trancadas"},
   {"t": 0.6, "chamar": "dar_niveis", "com": [4]},
+  {"chamar": "levar", "com": [["estilhaco", "avancar", "estalar", "cortejo"], []]},
   {"t": 0.6, "chamar": "montar_roda", "com": [5, 4]},
   {"t": 3.2, "arrastar": [0.2, 0.7, 0.2, 0.705], "por": 12},
   {"t": 3.3, "segurar": "Atacar", "por": 1.1},

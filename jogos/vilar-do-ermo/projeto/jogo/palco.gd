@@ -330,11 +330,6 @@ func lancar_lamina(_de: Lutador, _regra: Dictionary, _vezes: float, _critico: bo
 	pass
 
 
-## Este herói gastou um corpo, erguendo, colhendo ou estourando.
-func corpo_gasto(_de: Lutador) -> void:
-	pass
-
-
 ## Um lacaio caiu lutando.
 func lacaio_morreu(_l: Lutador) -> void:
 	pass
@@ -363,8 +358,28 @@ func despedir(l: Lacaio) -> void:
 	l.morrer()
 
 
-func quem_arde(_raio: float, _de: Lutador) -> Array[Campones]:
+func quem_arde(_regra: Dictionary, _de: Lutador) -> Array[Campones]:
 	return []
+
+
+## Quem luta a até `raio` de um ponto, menos um.
+func em_volta_de(_onde: Vector3, _raio: float, _menos: Variant = null) -> Array[Campones]:
+	return []
+
+
+## A Corrente tem alguém a quem ir?
+func tem_para_a_corrente(_regra: Dictionary, _de: Lutador) -> bool:
+	return false
+
+
+## Em quem a Corrente pega primeiro.
+func primeiro_da_corrente(_regra: Dictionary, _de: Lutador) -> Campones:
+	return null
+
+
+## Um raio que salta de um para o outro.
+func soltar_corrente(_regra: Dictionary, _de: Lutador, _critico: bool) -> void:
+	pass
 
 
 ## Apaga de uma vez todos os que ardem. Devolve quantos.

@@ -66,8 +66,9 @@ func teste_so_existe_no_nivel_6_e_escrito_na_arvore() -> void:
 	await _so()
 	confere(O in f.habilidades and f.pode_usar(O), "nível 9 e escrito")
 	j.heroi.nivel = 5
+	j.heroi.nos = {}
 	j.heroi.mudou.emit()
-	igual([O in f.habilidades, j.heroi.ultimate()], [false, ""], "nível 5: não existe")
+	igual([O in f.habilidades, j.heroi.ultimate(), j.heroi.falta_para(O)], [false, "", "Abre no nível 6"], "nível 5: não existe")
 	j.heroi.nivel = 6
 	j.heroi.nos = {}
 	j.heroi.pontos = 1
@@ -238,7 +239,7 @@ func teste_as_tres_variacoes() -> void:
 	await _so()
 	c = _a(5.0)
 	_contar()
-	confere(absf(fraca - (100000 - c.vida) * 0.7) <= 1.0, "a última, 30%% menos: %d contra %d" % [fraca, 100000 - c.vida])
+	confere(absf(fraca - (100000 - c.vida)) <= 1.0, "a última, inteira: %d contra %d" % [fraca, 100000 - c.vida])
 	var cheia := 100000 - c.vida
 	await _fora()
 	for quedas: int in [3, 9]:
@@ -249,7 +250,7 @@ func teste_as_tres_variacoes() -> void:
 			_a(-9.0, "restolha", 1).apanhar(5, f, "", "golpe")
 		for i in 422:
 			j._passo_das_trevas(j.meu, 1.0 / 60.0)
-		var quer := 1.0 + minf(quedas * 0.12, 0.72)
+		var quer := 1.0 + minf(quedas * 0.14, 1.26)
 		confere(absf((100000 - c.vida) / float(cheia) - quer) < 0.03, "Uma por irmão, %d quedas: %d contra %d" % [quedas, 100000 - c.vida, cheia])
 		await _fora()
 

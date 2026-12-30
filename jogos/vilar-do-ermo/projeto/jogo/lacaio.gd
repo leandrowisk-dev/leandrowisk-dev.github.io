@@ -25,6 +25,12 @@ var posto := Vector3.INF
 ## Ergueu-se de uma Cova de grau alto: mais vida e mais dano.
 var da_cova_pct := 0.0
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
+var _escolhas: Dictionary = Dados.tabela("combate")["escolhas"]
+## Perto dele guardam-se: mede-se de vez em quando.
+var _junto := false
+var _mede_s := 0.0
+## Erguido pelo Cortejo de grau alto: mais vida.
+var vida_a_mais_pct := 0.0
 var _reve := 0.0
 var _pausa := 0.0
 var _longe := 0.0
@@ -38,8 +44,6 @@ static var _aparencia := RandomNumberGenerator.new()
 var malha := ""
 ## Qual ordem de Carga ele já cumpriu: só o primeiro golpe de cada uma vale mais.
 var _carga := 0
-## Recém-erguido, com Ossos fortes no último grau: leva menos dano por um instante.
-var _protegido := 0.0
 ## O que entra na conta do golpe dele, fora a ordem do momento.
 var _fontes: Array[Dictionary] = []
 
@@ -76,6 +80,8 @@ func aplicar_heroi() -> void:
 	var vidas := h.fontes("lacaio_vida_pct")
 	_fontes = h.fontes("lacaio_dano_pct")
 	_fontes.append(Conta.fonte("bencao", partida.bencao_do_lacaio()))
+	if vida_a_mais_pct > 0.0:
+		vidas.append(Conta.fonte("cova", vida_a_mais_pct))
 	if da_cova_pct > 0.0:
 		vidas.append(Conta.fonte("cova", da_cova_pct))
 		_fontes.append(Conta.fonte("cova", da_cova_pct))
@@ -111,22 +117,19 @@ func _ser_elite(sim: bool) -> void:
 	aplicar_heroi()
 
 
-func proteger(segundos: float) -> void:
-	_protegido = segundos
-
-
 func _medir(quanto: int, _de: Lutador) -> int:
 	if not pronto:  # ainda debaixo da terra: um golpe cortava-lhe o gesto de se erguer, e ele nunca mais se levantava
 		return 0
 	var h := comando.heroi
-	var menos := h.da_passiva("passo_junto", "lacaio_reducao_pct") if h.nos.has("passo_junto") and distancia(dono) <= float(Arvore.item("passo_junto")["efeito"]["perto_m"]) else 0.0
+	var menos := 0.0
 	var abade := h.com_3("ouro_do_abade")
 	if not abade.is_empty() and distancia(dono) <= float(abade["ate_m"]):
 		menos += float(abade["menos_dano_pct"])
-	if comando.avancando():  # Roda
-		menos += float(comando.ordem.get("menos_dano_pct", 0.0))
-	if _protegido > 0.0:
-		menos += float(h.do_ultimo_grau("ossos_fortes").get("pct", 0.0))
+	if comando.avancando():  # A ordem protege, e Roda
+		menos += float(comando.ordem.get("lacaio_reducao_pct", 0.0)) + float(comando.ordem.get("roda_reducao_pct", 0.0))
+	if _junto:
+		menos += float(h.muda("erguer_junto").get("lacaio_reducao_pct", 0.0))
+	menos = minf(menos, float(_escolhas["lacaio_reducao_teto_pct"]))
 	return maxi(roundi(quanto * (1.0 - menos / 100.0)), 1) if menos > 0.0 else quanto
 
 
@@ -209,7 +212,6 @@ func _pensar(delta: float) -> void:
 	_pausa -= delta
 	_reve -= delta
 	dura -= delta
-	_protegido -= delta
 	_elite_s -= delta
 	if _elite_s <= 0.0:
 		_elite_s = INF
@@ -220,6 +222,12 @@ func _pensar(delta: float) -> void:
 	if dura <= 0.0:
 		morrer()
 		return
+	_mede_s -= delta
+	if _mede_s <= 0.0:
+		_mede_s = float(_escolhas["junto_a_cada_s"])
+		var perto := comando.heroi.muda("erguer_junto")
+		_junto = not perto.is_empty() and distancia(dono) <= float(perto["perto_m"])
+	ritmo_ataque = float(_r["ritmo_ataque"]) * (1.0 + float(comando.heroi.muda("mortos_depressa").get("lacaio_ritmo_pct", 0.0)) / 100.0)
 	velocidade = float(_r["velocidade"]) * (float(comando.ordem["velocidade"]) if comando.avancando() else 1.0)
 	if not despede.is_empty() and dura < float(despede["corre_s"]):
 		velocidade *= float(despede["corre_vezes"])
@@ -245,8 +253,8 @@ func _pensar(delta: float) -> void:
 	elif alvo:
 		_brigar()
 	elif comando.avancando():
-		var ali := _lugar_na_roda() if comando.ordem.has("menos_dano_pct") else _ponto_da_ordem()
-		if position.distance_to(ali) > (0.35 if comando.ordem.has("menos_dano_pct") else 1.2):
+		var ali := _lugar_na_roda() if comando.ordem.has("roda") else _ponto_da_ordem()
+		if position.distance_to(ali) > (0.35 if comando.ordem.has("roda") else 1.2):
 			_andar_ate(ali)
 	else:
 		_seguir()
@@ -356,31 +364,65 @@ func _golpe_no_ponto() -> void:
 	var quanto := floori(Conta.fechar(base, f) + partida.sorte.randf())
 	if a:
 		var antes := (a as Campones).antes_do_golpe()
-		if a.apanhar(quanto, self, "", "lacaio"):
-			partida.depois_do_golpe(a, antes, comando, self, "", "carga" if carrega else "lacaio", saiu)
+		var dos_mortos := elemento()
+		if a.apanhar(quanto, self, dos_mortos, "lacaio"):
+			_por_o_elemento(a, dos_mortos, quanto)
+			partida.depois_do_golpe(a, antes, comando, self, dos_mortos, "carga" if carrega else "lacaio", saiu)
 			_pegar_mais(a, quanto)
 			if saiu:
 				Eventos.critico.emit(a)
 			if carrega:
 				(a as Campones).levar_a_carga()
-			if not a.vivo() and comando.heroi.cheio("fio_novo"):
-				_pausa = 0.0
 	elif not _lenha.is_empty() and _ate_a_lenha() <= alcance:
 		partida.ferir_tranqueira(_lenha["id"], quanto)
 
 
-## Lâmina larga e Roçadoura larga: o golpe pega também o mais perto dele, com parte do dano. Não se somam: vale a maior.
+## O elemento do exército: o que a árvore lhe deu. "" = osso.
+func elemento() -> String:
+	return String(comando.heroi.muda("mortos_de_gelo").get("elemento", comando.heroi.muda("mortos_de_brasa").get("elemento", "")))
+
+
+## O gelo deles só atrasa, nunca congela; a brasa deles arde menos.
+func _por_o_elemento(em: Lutador, qual: String, quanto: int) -> void:
+	if qual == "":
+		return
+	if qual == "frio":
+		(em as Campones).por_estado("lentidao", 0, self)
+		comando.valeu("mortos_de_gelo")
+	else:
+		var golpe := roundi(quanto * float(comando.heroi.muda("mortos_de_brasa")["queimadura_vezes"]))
+		if golpe >= (em as Campones).estados.golpe_da_queima():  # a chama de um lacaio não encolhe a que já lá está
+			(em as Campones).por_estado("queimadura", golpe, self)
+		comando.valeu("mortos_de_brasa")
+
+
+## Lâmina larga, Cerco e Pega dois: o golpe pega também os mais perto do alvo, com parte do dano. Não se somam: em cada um vale a maior.
 func _pegar_mais(fora: Lutador, quanto: int) -> void:
-	var parte := comando.heroi.da_passiva("rocadoura_larga", "vizinho_parte")
-	var quantos := 1 if parte > 0.0 else 0
+	var partes: Array[float] = []
+	var larga := comando.heroi.muda("erguer_larga")
+	if not larga.is_empty():
+		partes.append(float(larga["vizinho_parte"]))
+	if comando.avancando() and comando.ordem.has("vizinhos"):
+		_juntar(partes, int(comando.ordem["vizinhos"]), float(comando.ordem["vizinho_parte"]))
 	for p in comando.heroi.registro.valem("alvos_mais"):
 		if p["de"] == "lacaio":
-			parte = maxf(parte, float(p["dano_parte"]))
-			quantos = maxi(quantos, int(p["quantos"]))
-	if quantos == 0:
+			_juntar(partes, int(p["quantos"]), float(p["dano_parte"]))
+	if partes.is_empty():
 		return
-	for outro in alvos_a_frente(alcance, -1.0).filter(func(c: Lutador) -> bool: return c != fora).slice(0, quantos):
-		outro.apanhar(maxi(roundi(quanto * parte), 1), self, "", "lacaio")
+	var perto: Array[Campones] = partida.em_volta_de(fora.global_position, float(_escolhas["larga_m"]), fora)
+	perto.sort_custom(func(a: Campones, b: Campones) -> bool: return a.distancia(fora) < b.distancia(fora))
+	for i in mini(perto.size(), partes.size()):
+		if perto[i].apanhar(maxi(roundi(quanto * partes[i]), 1), self, elemento(), "lacaio"):
+			_por_o_elemento(perto[i], elemento(), roundi(quanto * partes[i]))
+			comando.valeu("erguer_larga" if not larga.is_empty() else "cerco")
+
+
+static func _juntar(partes: Array[float], quantos: int, parte: float) -> void:
+	for i in quantos:
+		if i < partes.size():
+			partes[i] = maxf(partes[i], parte)
+		else:
+			partes.append(parte)
 
 
 func _serve(c: Lutador) -> bool:
@@ -388,12 +430,16 @@ func _serve(c: Lutador) -> bool:
 		return false
 	if comando.avancando():  # mandado avançar, só interessa quem está onde ele apontou
 		return is_instance_valid(c) and c.vivo() and c.na_luta() and c.position.distance_to(_ponto_da_ordem()) <= float(comando.ordem["raio"])
+	if c != null and c == comando.mandado:  # apontado pelo golpe dele: vão lá, mesmo de longe
+		return c.vivo() and c.na_luta() and dono.distancia(c) <= float(_r["coleira"])
 	return is_instance_valid(c) and c.vivo() and c.na_luta() \
 		and distancia(c) <= float(_r["raio_de_busca"]) \
 		and dono.distancia(c) <= float(_r["coleira"])
 
 
 func _escolher() -> Lutador:
+	if not comando.avancando() and comando.mandado != null and _serve(comando.mandado):
+		return comando.mandado
 	var melhor: Lutador = null
 	var nota := INF
 	var e: Dictionary = partida.regras["exercito"]

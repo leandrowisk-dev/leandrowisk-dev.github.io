@@ -40,7 +40,7 @@ func teste_e_de_fogo_e_leva_o_modelo_proprio() -> void:
 	await _so({}, "frio")
 	igual(p.heroi.elemento_da_arma(), "frio", "o elemento da peça manda")
 	await fechar()
-	await _so({"mao_pesada": 1, "voto_mao_fria": 1})
+	await _so({"voto_mao_fria": 1})
 	igual(p.heroi.elemento_da_arma(), "frio", "Mão Fria sem elemento na peça: frio")
 	await fechar()
 
@@ -120,7 +120,7 @@ func teste_trocar_de_arma_ou_cair_apaga_as() -> void:
 
 
 func teste_com_mao_fria_o_sopro_vai_em_frente_ate_6_m() -> void:
-	await _so({"mao_pesada": 1, "voto_mao_fria": 1})
+	await _so({"voto_mao_fria": 1})
 	var a := _gente(Vector3(0, 0, -4.5))
 	var atras := _gente(Vector3(0, 0, 5.2))
 	f.olhar_para(a.global_position)

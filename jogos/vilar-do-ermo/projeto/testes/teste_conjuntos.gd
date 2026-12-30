@@ -211,5 +211,5 @@ func teste_finados_depois_da_esquiva_metade_da_mana_uma_vez_a_cada_10_s() -> voi
 	j.heroi.equipado["pernas"] = Itens.feita("pernas", 10, "manto_de_finados", "comum", {"custo_menor_pct": 10.0})
 	f._finados_s = 3.0
 	f.aplicar_heroi()
-	igual(snappedf(f.regra_de("estilhaco")["mana"], 0.001), snappedf(float(j.heroi.habilidades()["estilhaco"]["por_grau"].get("mana", [0])[0] if j.heroi.habilidades()["estilhaco"]["por_grau"].has("mana") else j.heroi.habilidades()["estilhaco"]["mana"]) * (1.0 - j.heroi.soma("custo_menor_pct") / 100.0) / 2.0, 0.001), "primeiro o Menos custo, depois a metade")
+	igual(snappedf(f.regra_de("estilhaco")["mana"], 0.001), snappedf(float(j.heroi.habilidades()["estilhaco"]["mana"]) * (1.0 - j.heroi.soma("custo_menor_pct") / 100.0) / 2.0, 0.001), "primeiro o Menos custo, depois a metade")
 	await _fechar()

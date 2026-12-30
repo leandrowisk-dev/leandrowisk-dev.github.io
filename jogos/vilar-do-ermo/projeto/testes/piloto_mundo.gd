@@ -13,8 +13,9 @@ var j: Jornada
 var eventos_a := 220.0
 ## Com menos desta vida e sem poção, não se mete num evento nem num chefe: vai antes a um Santuário encher o cinto. 0 = vai a tudo sem olhar.
 var juizo := 0.5
-## A build pronta que ele segue ("" = nenhum Caminho: só as passivas comuns). `so_osso`: nunca pega arma de elemento nem pá.
+## A árvore que ele segue: uma das de arvores_de_piloto.json, "s7" (sorteada, com a semente 7) ou "" (o básico, sem Especialização). `so_osso`: nunca pega arma de elemento nem pá.
 var build := ""
+var _arvore: Dictionary = {}
 var so_osso := false
 ## Vai ao mosteiro gastar depois de cada cidade tomada e quando a bolsa enche.
 var gasta := true
@@ -90,6 +91,10 @@ func _physics_process(delta: float) -> void:
 		mover.call(_direcao.rotated(Vector3.UP, 1.9))
 
 
+## Nível e pontos da última vez que escreveu na árvore: só volta lá quando mudam.
+var _escreveu_com: Array = []
+
+
 func _cuidar() -> void:
 	var h := j.heroi
 	if j.despojos.pendente.has("itens"):
@@ -111,13 +116,17 @@ func _cuidar() -> void:
 	for i in range(h.bolsa.size() - 1, -1, -1) if olhar else []:
 		if _vale_vestir(h.bolsa[i]) > 0.01:
 			h.vestir(i)
-	if h.pontos > 0 and h.ultimate() == "":
-		h.escrever(Classe.atual()["ultimate"]["habilidade"])
-	if build != "" and h.pontos > 0:
-		h.escrever_build(build)
+	if build != "" and _arvore.is_empty():
+		_arvore = ArvoreDePiloto.sorteada(int(build.trim_prefix("s"))) if build.trim_prefix("s").is_valid_int() else ArvoreDePiloto.todas()[build]
+	if not _arvore.is_empty() and [h.nivel, h.pontos] != _escreveu_com:
+		if _arvore.has("resto"):
+			ArvoreDePiloto.seguir_sorteada(h, _arvore)
+		else:
+			ArvoreDePiloto.seguir(h, _arvore)
+		_escreveu_com = [h.nivel, h.pontos]
 	while h.pontos > 0 and build == "":
 		var antes := h.pontos
-		for em: String in ["fio_novo", "ossos_fortes", "mao_pesada"] if h.nivel % 2 == 0 else ["avancar", "ossos_fortes", "estalar", "fio_novo", "mao_pesada", "pano_grosso", "brasa_guardada", "cortejo"]:
+		for em: String in ["avancar", "estalar", "golpe_forte", "oficio_de_trevas", "cortejo", "golpe", "erguer", "estilhaco", "estalar", "avancar"]:
 			if h.escrever(em):
 				break
 		if h.pontos == antes:
@@ -161,10 +170,10 @@ func _vale_vestir(item: Dictionary) -> float:
 
 
 func _serve_a_build(item: Dictionary) -> int:
-	if build == "":
+	if build == "" or (_arvore.get("arma", {}) as Dictionary).is_empty():
 		return 0 if so_osso and (item.has("elemento") or Itens.tipo(item) == "pa") else 1
-	var quer: Dictionary = Arvore.builds()[build]["arma"]
-	return int(String(Itens.familias("arma")[quer["familia"]]["tipo"]) == Itens.tipo(item)) * 2 + int(quer.has("elemento") and item.get("elemento", "") == quer["elemento"])
+	var quer: Dictionary = _arvore["arma"]
+	return int(quer["tipo"] == Itens.tipo(item)) * 2 + int(quer["elemento"] != null and quer["elemento"] == item.get("elemento", null))
 
 
 func _alvo_da_ordem() -> String:

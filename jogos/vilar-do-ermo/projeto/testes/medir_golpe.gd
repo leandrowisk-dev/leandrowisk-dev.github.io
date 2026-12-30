@@ -53,7 +53,7 @@ func _medir(p: Jornada, f: Frade, quem: String, quantos: int) -> void:
 				f.comando.trevas.acesas = 0
 			"estalar":
 				var corpo := Corpo.da_terra(p, f.position + Vector3(0, 0, 2))
-				p._por_no_chao(corpo, f.comando)
+				p._por_no_chao(corpo)
 				de = Time.get_ticks_usec()
 				(f.comando.get("_estouros") as Array).clear()  # o limite por segundo conta no passo, que aqui está parado
 				pegos = p.estalar_corpo(f.regra_de("estalar").merged({"raio": 9.0, "corpo_a_ate_m": 12.0}, true), f)

@@ -7,6 +7,7 @@ enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, 
 ## Nome de lugar atrasado não serve: ele já está noutro.
 const NOME_ESPERA_S := 4.0
 
+const VER_A_ARVORE := "Ver a árvore"
 var partida: Jornada
 var camera := CameraJogo.new()
 var _conta_em := 0.0
@@ -37,8 +38,6 @@ var _lugar := ""
 var _regra_salvar: Dictionary = Dados.tabela("rpg")["salvar"]
 var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
 var _venceu := false
-## O save era de antes da árvore: ao continuar, abre nela uma vez.
-var _pagina_em_branco := false
 ## Com quem ele está a tratar no pátio.
 var _com := ""
 
@@ -89,7 +88,6 @@ func _ready() -> void:
 	_escutar()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
-	_pagina_em_branco = Guardar.situacao == Guardar.Situacao.MIGRADO and partida.heroi.pontos > 0
 	_de_quem = Guardar.atual()
 	_por_estrear = salvo.is_empty()
 	await _aquecer()
@@ -265,7 +263,6 @@ func _jogar(id: String, novo: bool, dificuldade: String) -> void:
 	get_viewport().disable_3d = false
 	var salvo := Guardar.trocar_para(id)
 	if id != _de_quem or novo != _por_estrear:
-		_pagina_em_branco = false
 		_nova_jornada(salvo, dificuldade)
 	elif novo and dificuldade != partida.dificuldade:
 		partida.trocar_dificuldade(dificuldade)
@@ -273,8 +270,17 @@ func _jogar(id: String, novo: bool, dificuldade: String) -> void:
 	_por_estrear = false
 	_tem_salvo = true
 	_comecar()
-	if _pagina_em_branco:
-		_abrir_ficha()
+	if partida.heroi.arvore_nova:
+		_avisar_da_arvore()
+
+
+## Uma vez por herói: a árvore dele é outra, e os pontos estão na mão.
+func _avisar_da_arvore() -> void:
+	partida.heroi.arvore_nova = false
+	_parar(Fase.PAUSA)
+	hud.painel.abrir("A árvore mudou", Estilo.VERDE, ["Os seus pontos voltaram: %s.\nTrocar é grátis." % TextosDaArvore.pontos(partida.heroi.pontos)] as Array[String],
+		[VER_A_ARVORE] as Array[String], ["Continuar"] as Array[String])
+	_guardar()
 
 
 func _pausar() -> void:
@@ -303,8 +309,9 @@ func _escolher(o_que: String) -> void:
 			if fase == Fase.DERROTA:  # ficou como estava: não se pergunta outra vez neste lugar
 				_oferta = []
 			_comecar()
-			if _pagina_em_branco:
-				_abrir_ficha()
+		VER_A_ARVORE:
+			_comecar()
+			abrir_arvore()
 		"Tela de início":
 			_ao_inicio()
 		"Opções":
@@ -493,7 +500,7 @@ func _abrir_ficha() -> void:
 		return
 	_parar(Fase.FICHA, false)
 	get_viewport().disable_3d = true
-	_virar_para("arvore" if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.novas == 0 else "heroi")
+	_virar_para("arvore" if partida.heroi.pontos > 0 and partida.heroi.novas == 0 else "heroi")
 
 
 ## O robô abre-a numa aba certa.
@@ -506,8 +513,6 @@ func abrir_arvore(aba := "") -> void:
 
 
 func _mostrar_a_arvore(aba := "") -> void:
-	hud.arvore.em_branco = _pagina_em_branco
-	_pagina_em_branco = false
 	hud.arvore.abrir(partida.heroi, partida.pode_refazer(), aba)
 
 
@@ -968,13 +973,16 @@ func dar_familia(encaixe: String, familia: String, poder: int) -> void:
 	partida.heroi.vestir(partida.heroi.bolsa.size() - 1)
 
 
-func escrever_build(build: String) -> int:
+## Uma árvore inteira, pela ordem dos pontos (o "+" no fim compra mais um grau), e a barra que ela leva.
+func escrever_arvore(ordem: Array, barra: Array) -> void:
 	if partida.heroi.gastos() > 0:
 		partida.heroi.raspar()
-	var postos := partida.heroi.escrever_build(build)
+	for id: String in ordem:
+		partida.heroi.escrever(id.trim_suffix("+"))
+	for i in barra.size():
+		partida.heroi.levar(barra[i], i)
 	if hud.arvore.visible:
 		hud.arvore.atualizar()
-	return postos
 
 
 ## Um save de versão antiga, dos que os testes guardam, no lugar do de agora; e abre o jogo com ele.
@@ -1019,8 +1027,13 @@ func estalar_ja() -> void:
 	partida.estalar_corpo((partida.frade as Frade).regra_de("estalar"), partida.frade)
 
 
-func caminho() -> String:
-	return partida.heroi.caminho()
+## A Corrente ainda tem saltos por dar.
+func corrente_no_ar() -> bool:
+	return not partida._correntes.is_empty()
+
+
+func caminhos() -> Array[String]:
+	return partida.heroi.caminhos()
 
 
 func grau_de(no_dela: String) -> int:

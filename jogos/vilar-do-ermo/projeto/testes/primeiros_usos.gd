@@ -189,7 +189,7 @@ func _exercito() -> void:
 ## Árvore, Caminhos, armas de elemento, pá, estados e cova.
 func _builds() -> void:
 	_jogo.call("dar_niveis", 4)
-	for aba: String in ["tronco", "mortos", "osso", "cova", "brasa", "frio"]:
+	for aba: String in Arvore.abas().keys():
 		for vez in [1, 2]:
 			await _passo("Árvore: %s" % aba, vez, func() -> void: _jogo.call("abrir_arvore", aba), 0.6)
 			_jogo.call("_fechar_ficha")
@@ -206,7 +206,7 @@ func _builds() -> void:
 			_quem = _por("cepo", 2.0)
 			await _passo("Estado: %s" % e, vez, func() -> void: _quem.por_estado(e, 30, _f), 1.0)
 			await _limpar()
-	_jogo.call("escrever_nos", ["mao_pesada", "mao_pesada", "cinza_fina", "cova_antiga", "voto_mao_fria"])
+	_jogo.call("escrever_nos", ["cova_antiga", "estalar", "voto_mao_fria"])
 	for vez in [1, 2]:
 		_quem = _por("cepo", 3.0)
 		_f.vida = _f.vida_maxima
@@ -241,6 +241,7 @@ func _novas() -> void:
 		await _passo("Estilhaço em leque", vez, func() -> void: _f.pedir("estilhaco"), 1.2)
 		await _passo("Chão em brasa", vez, func() -> void: Eventos.chao_ardeu.emit(_f.position, 2.0, 1.0), 1.3)
 		await _limpar()
+	await _escolhas()
 	for e: String in ["", "frio"]:
 		_jogo.call("dar_familia", "arma", "castical_de_trevas", 20)
 		if e != "":
@@ -252,6 +253,29 @@ func _novas() -> void:
 			_jogo.call("acender_na_arma", 7)
 			await _passo("Tenebrário %s: apaga as sete" % e, vez, func() -> void: _f.pedir("atacar"), 1.8)
 			await _limpar()
+
+
+## Os efeitos da árvore livre: a Corrente, o sopro de brasa, a vela que acende e a de gelo, o exército com elemento, a lasca de gelo e a marca.
+func _escolhas() -> void:
+	_jogo.call("levar", ["corrente", "sopro", "vela_posta", "estilhaco"], ["corrente_longa", "sopro_de_brasa", "vela_acende", "mortos_de_gelo", "estilhaco_de_gelo", "cova_antiga", "cova_longe"])
+	for vez in [1, 2]:
+		_jogo.call("montar_leque", 6, 3.0, 100.0)
+		_jogo.call("repor_tudo")
+		await _passo("Corrente do livro", vez, func() -> void: _f.pedir("corrente"), 1.2)
+		await _passo("Sopro de brasa", vez, func() -> void: _f.pedir("sopro"), 1.5)
+		await _passo("Vela que acende à volta", vez, func() -> void: _f.pedir("vela_posta"), 2.5)
+		_jogo.call("repor_tudo")
+		await _passo("Estilhaço de gelo", vez, func() -> void: _f.pedir("estilhaco"), 1.2)
+		await _passo("Quem ele marca", vez, func() -> void: _p.camponeses[0].marcar(20.0, 0.9), 1.0)
+		await _passo("Cova que puxa", vez, func() -> void: _jogo.call("abrir_cova_a_frente"), 1.2)
+		await _limpar()
+	_jogo.call("escrever_nos", ["vela_de_gelo", "mortos_de_brasa"])
+	for vez in [1, 2]:
+		_jogo.call("montar_leque", 6, 3.0, 100.0)
+		_jogo.call("repor_tudo")
+		await _passo("Vela de gelo", vez, func() -> void: _f.pedir("vela_posta"), 2.5)
+		await _passo("Exército de brasa bate", vez, func() -> void: _p.mandar_avancar(_p.camponeses[0].position, _p.camponeses[0], _f.regra_de("avancar"), _f), 2.0)
+		await _limpar()
 
 
 ## Do toque ao estrondo; o segundo uso é a medida do que custa sempre. E as telas das Lendárias.

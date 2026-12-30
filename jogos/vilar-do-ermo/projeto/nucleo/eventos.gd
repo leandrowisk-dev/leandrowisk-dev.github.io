@@ -59,10 +59,14 @@ signal recarga_comecou(nome: String, segundos: float)
 signal recarga_mudou(nome: String, falta: float)
 ## A recarga acabou na tela.
 signal habilidade_pronta(nome: String)
-signal sopro_saiu(quem: Node3D, alcance: float, cone: float)
+signal sopro_saiu(quem: Node3D, alcance: float, cone: float, elemento: String)
 ## Uma vela cravada (`VelaPosta`): acendeu, atirou uma chama, tombou (raio 0 = só se apagou).
 signal vela_cravada(vela: RefCounted)
-signal vela_atirou(de: Vector3, em: Vector3)
+signal vela_atirou(de: Vector3, em: Vector3, elemento: String)
+## Uma vela cravada queima logo quem está à volta dela.
+signal vela_acendeu(onde: Vector3, raio: float, elemento: String)
+## O raio da Corrente foi de um a outro.
+signal corrente_saltou(de: Vector3, em: Vector3)
 signal vela_tombou(vela: RefCounted, raio: float)
 ## As chamas de várias pessoas saem delas de uma vez.
 signal chamas_apagadas(onde: Array[Vector3], para: Vector3)

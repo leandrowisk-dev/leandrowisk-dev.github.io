@@ -5,6 +5,8 @@ const PASSO := 1.0 / 60.0
 ## O que regras.json traz: o teste que o troca repõe-no ao fechar.
 static var MODO: String = Dados.tabela("regras")["erguer"]["modo"]
 
+## A barra com que se testam as regras: as que a árvore só dá com ponto já estão na mão, no grau 1.
+const BARRA: Array[String] = ["estilhaco", "avancar", "estalar", "cortejo"]
 var p: Partida
 var r: Dictionary = Dados.tabela("regras")
 
@@ -16,6 +18,7 @@ func abrir(com := {}, modo := "botao") -> void:
 	opcoes.merge(com, true)
 	p = Partida.nova(opcoes)
 	add_child(p)
+	(p.frade as Frade).habilidades.assign(BARRA)
 	await passos(2)
 
 

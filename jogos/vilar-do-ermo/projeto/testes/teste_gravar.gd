@@ -88,6 +88,8 @@ func teste_livro_e_poderes_voltam_do_save() -> void:
 	h.livro = {"ferro_preso": 0.5}
 	h.equipado["pernas"] = _com("fila_sem_fim", 0.33, "pernas")
 	h.nivel = 9
+	h.pontos = 1
+	h.escrever(Poderes.de("fila_sem_fim")["muda"])
 	var d: Dictionary = JSON.parse_string(JSON.stringify(h.to_dict()))
 	d["livro"]["coisa_nova"] = 0.2
 	d["bolsa"] = [_com("ferro_preso", 0.1).merged({"poder_lendario": {"id": "coisa_nova", "sorte": 0.2}}, true)]

@@ -150,6 +150,16 @@ func resto_da_queima() -> float:
 	return float(tem["fere"]["por_s"]) * float(tem["fere"]["resta"]) + float(tem["fere"]["sobra"]) if esta("queimadura") else 0.0
 
 
+## O que as feridas abertas ainda lhe iam tirar, parado.
+func resto_das_feridas() -> float:
+	if not esta("sangramento"):
+		return 0.0
+	var soma := float(tem["fere"]["sobra"])
+	for f: Array in tem["fere"]["feridas"]:
+		soma += float(f[0]) * float(f[1])
+	return soma
+
+
 ## O golpe que o pôs a arder.
 func golpe_da_queima() -> int:
 	return int(tem["fere"]["golpe"]) if esta("queimadura") else 0

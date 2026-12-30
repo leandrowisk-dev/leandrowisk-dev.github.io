@@ -9,9 +9,7 @@ const M := 14.0
 var heroi: Heroi
 ## Só no marco se apaga, se troca e se prova.
 var pode_refazer := false
-## A página ficou em branco porque o jogo mudou: diz isso na primeira vez.
-var em_branco := false
-var _grupo := "tronco"
+var _grupo := "principal"
 var _pagina := ""
 var _escolhido := ""
 var _nos: Dictionary = {}
@@ -123,8 +121,6 @@ func abrir(quem: Heroi, em_marco: bool, aba := "") -> void:
 	_certeza = false
 	show()
 	_ir_ao_grupo(aba.to_lower() if Arvore.abas().has(aba.to_lower()) else _grupo)
-	if em_branco:
-		_escolhido = ""
 	atualizar()
 
 
@@ -148,7 +144,6 @@ func _abrir_pagina(p: String) -> void:
 
 func _mudou() -> void:
 	_certeza = false
-	em_branco = false
 	_rolo.ao_alto()
 	Som.tocar("toque", -10.0)
 	atualizar()
@@ -157,7 +152,7 @@ func _mudou() -> void:
 ## Só mostra o que é, e vai à página dele.
 func tocar_no(id: String) -> void:
 	_grupo = Arvore.item(id)["galho"]
-	if Arvore.item(id)["tipo"] in ["habilidade", "ultimate"]:
+	if Arvore.item(id)["tipo"] in ["habilidade", "ultimate", "molde"]:
 		_pagina = id
 	elif not _da_pagina().has(id):
 		_pagina = PaginasDaArvore.de_no(id)
@@ -184,7 +179,13 @@ func _ao_escrever() -> void:
 	atualizar()
 
 
+## O segundo botão: devolve um ponto do que é dele, ou empresta o que ainda não aprendeu.
 func _ao_provar() -> void:
+	if heroi.tem(_escolhido):
+		heroi.tirar_grau(_escolhido, pode_refazer)
+		Som.tocar("ossos", -6.0)
+		atualizar()
+		return
 	heroi.provar("" if heroi.provando == _escolhido else _escolhido)
 	Som.tocar("vestir", -4.0)
 	atualizar()
@@ -238,7 +239,7 @@ func atualizar() -> void:
 	_mais.queue_redraw()
 	_linha.text = TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "Sem ponto"
 	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO_FRACO)
-	_raspar.text = "Apagar mesmo?" if _certeza else "Apagar tudo"
+	_raspar.text = "Certeza?" if _certeza else "Apagar tudo"
 	_raspar.visible = pode_refazer and heroi.gastos() > 0
 	for i in _espacos.size():
 		_espacos[i].visible = i < Arvore.espacos(heroi.nivel)
@@ -257,14 +258,10 @@ func _dizer() -> void:
 	_cabeca.queue_redraw()
 	if _escolhido != "":
 		_dizer_o_no()
-	elif em_branco:
-		_rolo.dentro.add_child(Cartao.meio(Estilo.nome("Você tem %s" % TextosDaArvore.pontos(heroi.pontos), 30, Estilo.VERDE)))
-		_falar("O jogo mudou e tudo o que você gastou voltou. Escolha de novo, ou feche e jogue assim mesmo.", 24)
 	else:
-		var especial := _pagina == "especial"
-		_rolo.dentro.add_child(Cartao.meio(Estilo.nome("Escolha uma" if especial else "Passivas", 30)))
-		_falar("A especialização muda o jeito de jogar. Só uma por vez." if especial else "Valem sempre, sem botão.", 24)
-		_falar("O sinal de mais mostra onde cabe um ponto.", 23, Estilo.TEXTO_FRACO)
+		_rolo.dentro.add_child(Cartao.meio(Estilo.nome("Escolha uma", 30)))
+		_falar("Cada especialização muda uma regra e cobra por isso. Não gasta ponto.", 24)
+		_falar("A primeira abre no nível 5; no 10, outra de outra família.", 23, Estilo.TEXTO_FRACO)
 	Estilo.crescer(_rolo)
 
 
@@ -283,11 +280,15 @@ func _dizer_o_no() -> void:
 		_rolo.dentro.add_child(Cartao.linha("marcador", "Toque num lugar da barra para levá-la.", Estilo.VERDE, 22))
 	_escrever.show()
 	_escrever.disabled = cheio or falta != ""
-	_escrever.text = "Já é sua" if cheio else "Usar 1 ponto"
+	_escrever.text = "Já é sua" if cheio else ("Usar 1 ponto" if heroi.custo(_escolhido) > 0 else "Escolher")
 	Estilo.caber(_escrever)
-	_provar.visible = i["tipo"] == "habilidade" and heroi.grau(_escolhido) == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
+	var tira := heroi.tem(_escolhido)
+	_provar.visible = tira or i["tipo"] == "habilidade" and heroi.grau(_escolhido) == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
 	_provar.disabled = not pode_refazer
-	_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if pode_refazer else "Provar: fora da luta")
+	if tira:
+		_provar.text = ("Tirar 1 ponto" if heroi.custo(_escolhido) > 0 else "Tirar") if pode_refazer else "Tirar: fora da luta"
+	else:
+		_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if pode_refazer else "Provar: fora da luta")
 	Estilo.caber(_provar)
 
 
@@ -300,11 +301,11 @@ func _desenhar_a_cabeca() -> void:
 		return
 	var i := Arvore.item(_escolhido)
 	var meio := Vector2(38, 38)
-	if i["tipo"] in ["habilidade", "ultimate"]:
+	if i["tipo"] in ["habilidade", "ultimate", "molde"]:
 		Caras.por(_cabeca, "%s-%d" % [_escolhido, 1 if heroi.grau(_escolhido) > 0 else 0], Rect2(2, 2, 72, 72))
 	else:
-		Folhas.no_meio(_cabeca, "luta", "suprema" if i["tipo"] != "passiva" else "redondo", meio, 80.0)
-		Folhas.no_meio(_cabeca, "luta", "s_" + PaginasDaArvore.sinal(_escolhido), meio, 34.0, Estilo.VERDE if heroi.grau(_escolhido) > 0 else Estilo.TEXTO)
+		Folhas.no_meio(_cabeca, "luta", "suprema" if i["tipo"] != "ajuste" else "redondo", meio, 80.0)
+		Folhas.no_meio(_cabeca, "luta", "s_" + PaginasDaArvore.sinal(_escolhido), meio, 34.0, Estilo.VERDE if heroi.tem(_escolhido) else Estilo.TEXTO)
 	var larg := _cabeca.size.x - 88.0
 	var nome: String = i["nome"]
 	var tam := Estilo.que_caiba(nome, 30, larg, Estilo.titulo())
@@ -321,10 +322,10 @@ func _desenhar_grupo(b: BotaoToque, g: String, nome: String) -> void:
 	var pode := heroi != null and heroi.pontos > 0 and _nos.keys().any(func(id: String) -> bool: return Arvore.item(id)["galho"] == g and heroi.falta_para(id, pode_refazer) == "")
 	if size.y > size.x:
 		var letra := Estilo.que_caiba(nome, 22, b.size.x - 12.0, Estilo.titulo())
-		Folhas.no_meio(b, "luta", "s_" + String(PaginasDaArvore.SINAL_DO_GRUPO.get(g, "suprema")), Vector2(b.size.x / 2.0, 29), 30.0, cor)
+		Folhas.no_meio(b, "luta", "s_" + PaginasDaArvore.do_grupo_sinal(g), Vector2(b.size.x / 2.0, 29), 30.0, cor)
 		b.draw_string(Estilo.titulo(), Vector2(0, b.size.y - 13.0), nome, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, letra, cor)
 	else:
-		Folhas.no_meio(b, "luta", "s_" + String(PaginasDaArvore.SINAL_DO_GRUPO.get(g, "suprema")), Vector2(30, b.size.y / 2.0), 30.0, cor)
+		Folhas.no_meio(b, "luta", "s_" + PaginasDaArvore.do_grupo_sinal(g), Vector2(30, b.size.y / 2.0), 30.0, cor)
 		b.draw_string(Estilo.titulo(), Vector2(54, b.size.y / 2.0 + 9.0), nome, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 60.0, 24, cor)
 	if pode:
 		var p := Vector2(b.size.x - 15.0, 15.0)
@@ -374,9 +375,9 @@ func _desenhar_o_centro() -> void:
 	var cabe := meio - alto_do_aro / 2.0 - 16.0
 	var tam := Estilo.que_caiba(nome, 32, cabe, Estilo.titulo())
 	_centro.draw_string(Estilo.titulo(), Vector2(0, alto_do_aro * 0.5 + 2.0), nome, HORIZONTAL_ALIGNMENT_LEFT, cabe, tam, Estilo.TEXTO)
-	var h: Dictionary = heroi.habilidades()[id]
+	var h: Dictionary = heroi.habilidades().get(id, {"mana": 0})
 	Folhas.no_meio(_centro, "luta", "s_mana", Vector2(10, alto_do_aro * 0.5 + 25.0), 20.0, Color("7db4ff"))
-	_centro.draw_string(Estilo.texto(), Vector2(26, alto_do_aro * 0.5 + 32.0), "%d de mana" % int(h["mana"]) if int(h["mana"]) > 0 else "Não gasta mana", HORIZONTAL_ALIGNMENT_LEFT, cabe - 26.0, 22, Estilo.TEXTO_FRACO)
+	_centro.draw_string(Estilo.texto(), Vector2(26, alto_do_aro * 0.5 + 32.0), "%d de mana" % int(h["mana"]) if int(h["mana"]) > 0 else ("Não gasta mana" if i["tipo"] != "molde" else "Vale sempre"), HORIZONTAL_ALIGNMENT_LEFT, cabe - 26.0, 22, Estilo.TEXTO_FRACO)
 	var g := int(i["graus"])
 	var x := meio + alto_do_aro / 2.0 + 16.0
 	_centro.draw_string(Estilo.titulo(), Vector2(x, alto_do_aro * 0.5 - 4.0), "Grau %d" % heroi.grau(id) if g > 1 else ("Suprema" if i["tipo"] == "ultimate" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)

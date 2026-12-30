@@ -25,7 +25,7 @@ const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
-	"livro": {}, "livro_ensinado": false, "a_escolher": [], "recarga_da_ultimate": 0}
+	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "habito": "", "forcas": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
@@ -222,6 +222,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_9_para_10(d)
 	if _inteiro(d.get("versao"), 0) == 10 and d.get("herois") is Dictionary:
 		_de_10_para_11(d)
+	if _inteiro(d.get("versao"), 0) == 11 and d.get("herois") is Dictionary:
+		_de_11_para_12(d)
 	return d if _serve(d) else {}
 
 
@@ -365,6 +367,47 @@ static func _de_10_para_11(d: Dictionary) -> void:
 		if h is Dictionary:
 			h["contas_ganhas"] = maxi(_inteiro(h.get("contas_ganhas"), 0), 0) + int(_inteiro(h.get("nivel"), 1) >= 4)
 	d["versao"] = 11
+
+
+const APRENDIDAS_DE_11: Array[String] = ["estilhaco", "avancar", "estalar", "cortejo"]
+
+
+## A árvore livre: os pontos voltam todos, pelo nível (ou o que ele tinha, se era mais). O que estava na barra, e a Suprema se a tinha, volta
+## aprendido no grau 1, um ponto cada, pela ordem da barra; a Especialização volta de graça. O resto fica solto, e o jogo avisa uma vez.
+static func _de_11_para_12(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if not h is Dictionary:
+			continue
+		var tinha := _nos_de_11(h.get("nos"))
+		var nivel := clampi(_inteiro(h.get("nivel"), 1), 1, int(Dados.tabela("rpg")["nivel"]["maximo"]))
+		var gastos := 0
+		for id: String in tinha:  # as três da barra de começo tinham o 1º grau de graça
+			gastos += maxi(int(tinha[id]) - int(id in APRENDIDAS_DE_11), 0)
+		var pontos := maxi(Arvore.pontos_no(nivel), maxi(_inteiro(h.get("pontos"), 0), 0) + gastos)
+		var barra: Array = (h["espacos"] as Array).duplicate() if h.get("espacos") is Array else APRENDIDAS_DE_11.duplicate()
+		var fica: Array = barra.map(func(q: Variant) -> String: return q if q is String and Arvore.existe(q) and nivel >= Arvore.nivel(q) and (tinha.has(q) or q in APRENDIDAS_DE_11) else "")
+		var suprema: String = Classe.atual()["ultimate"]["habilidade"]
+		var nos := {}
+		for q: String in fica + ([suprema] if tinha.has(suprema) else []):
+			if q != "" and not nos.has(q) and Arvore.de_graca(q) == 0 and pontos > 0:
+				nos[q] = 1
+				pontos -= 1
+		for id: String in tinha:
+			if Arvore.existe(id) and Arvore.item(id)["tipo"] == "caminho" and nivel >= Arvore.nivel(id):
+				nos[id] = 1
+		h["nos"] = nos
+		h["pontos"] = pontos
+		h["espacos"] = fica.map(func(q: String) -> String: return q if q != "" and (nos.has(q) or Arvore.de_graca(q) > 0) else "")
+		h["arvore_nova"] = true
+	d["versao"] = 12
+
+
+static func _nos_de_11(nos: Variant) -> Dictionary:
+	var saida := {}
+	for id: Variant in nos if nos is Dictionary else {}:
+		if id is String and _inteiro(nos[id], 0) > 0:
+			saida[id] = _inteiro(nos[id], 0)
+	return saida
 
 
 static func _vencer_de_vez(r: Dictionary) -> void:

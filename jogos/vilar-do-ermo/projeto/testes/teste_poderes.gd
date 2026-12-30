@@ -14,6 +14,8 @@ func _so(id := "", arma := "pa_de_cova", sorte := 1.0) -> void:
 	f = j.frade as Frade
 	f.comando.bebe_sozinho = 0
 	j.heroi.nivel = 9
+	j.heroi.nos = {"avancar": 1, "estalar": 1, "cortejo": 1}
+	j.heroi.espacos = ["estilhaco", "avancar", "estalar", "cortejo"] as Array[String]
 	j.heroi.equipado = {"arma": Itens.feita("arma", 10, arma)}
 	if id != "":
 		_por(id, sorte)
@@ -150,7 +152,7 @@ func teste_poder_dorme_fora_da_barra_e_acorda_com_ela() -> void:
 	j.heroi.espacos[3] = ""
 	j.heroi.mudou.emit()
 	confere(not j.heroi.registro.ligado("poder:fila_sem_fim"), "sem Cortejo: dorme")
-	igual(j.heroi.porque_dorme("fila_sem_fim"), "Dorme: Cortejo não está na barra", "e diz porquê")
+	igual(j.heroi.porque_dorme("fila_sem_fim"), "Dorme sem Cortejo na barra", "e diz porquê")
 	j.heroi.espacos[3] = "cortejo"
 	j.heroi.mudou.emit()
 	confere(j.heroi.registro.ligado("poder:fila_sem_fim"), "voltou à barra")
@@ -231,7 +233,7 @@ func teste_lamina_larga_so_durante_o_avancar() -> void:
 			await _so(id)
 			var l := await _um_lacaio(Vector3(0, 0, 4))
 			var a := _forte(_a(Vector3(0, 0, 5)))
-			var b := _forte(_a(Vector3(1.1, 0, 3.9)))
+			var b := _forte(_a(Vector3(0.9, 0, 4.0)))
 			l.olhar_para(a.global_position)
 			if mandou:
 				j.mandar_avancar(a.position, a, f.regra_de("avancar"), f)

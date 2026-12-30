@@ -3,7 +3,8 @@
   "preco": 0.9, "acertos_do_golpe": 2, "acertos_em_s": 4.0,
   "elementos": {
     "frio": {"nome": "Frio", "cor": "#F2F8FF", "borda": "#8FC1FF", "forma": 1, "poe": "lentidao", "em_lento": "congelamento"},
-    "fogo": {"nome": "Fogo", "cor": "#FFF1C0", "borda": "#FF7A2E", "forma": 0, "poe": "queimadura"}
+    "fogo": {"nome": "Fogo", "cor": "#FFF1C0", "borda": "#FF7A2E", "forma": 0, "poe": "queimadura"},
+    "raio": {"nome": "Raio", "cor": "#FFFFFF", "borda": "#B08CFF", "forma": 2, "poe": ""}
   },
   "materia": {
     "palha": {"fraco": "fogo", "resiste": "raio", "quem": ["restolha", "corredeira", "vara", "caseira", "constanca"]},
@@ -23,8 +24,8 @@
   "chefe": {"barra_segundos": 6.0, "cheia_dura_s": 3.0, "cada_vez_vezes": 1.5, "enfraquece_dura_vezes": 0.5},
   "molhado": {"dura_s": 4.0, "queimadura_vezes": 0.5},
   "derrete": ["lentidao", "congelamento"],
-  "sangra_com": ["estilhaco"], "poe_por_si": ["sopro", "apagar", "brasa_funda"], "sem_preco": ["sopro"],
+  "sangra_com": ["estilhaco"], "poe_por_si": ["sopro", "apagar", "brasa_funda", "lacaio"], "sem_preco": ["sopro", "lacaio"],
   "gelo_parte": {"com": ["estalar", "carga", "pancada"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0},
-  "critico_certo": {"congelamento": ["estalar", "estilhaco", "pancada"], "dano_pct": 50, "a_cada_s": 4.0},
+  "critico_certo": {"congelamento": ["estalar", "estilhaco", "corrente", "pancada"], "dano_pct": 50, "a_cada_s": 4.0},
   "arma": {"chance": 0.33, "um_de": ["fogo", "frio"], "nome": {"fogo": "de brasa", "frio": "de geada"}, "oferta_raridade": "magico", "oferta_familia": "baculo", "parte_de_pa": 0.5}
 }

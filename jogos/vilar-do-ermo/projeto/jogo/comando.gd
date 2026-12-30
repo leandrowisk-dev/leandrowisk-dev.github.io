@@ -28,11 +28,9 @@ var critico := Balde.new(11)
 var critico_dos_lacaios := Balde.new(13)
 ## Os que as Garras do Abismo somam em quem está quase caído.
 var critico_nos_feridos := Balde.new(17)
-## Até quando esperar: o corpo que se ergue sozinho (Procissão), o lacaio que volta (Ossos teimosos), o corpo criado, a linha que o
+## Até quando esperar: o corpo que se ergue sozinho (Procissão), o lacaio que volta (Levantam outra vez), o corpo criado, a linha que o
 ## estouro da Pira abre.
 var esperas := {}
-## Quedas feitas por ele há pouco (Vigília longa): segundos que faltam a cada uma.
-var _quedas: Array[float] = []
 ## O que os efeitos lhe devolvem de mana, e o que as peças lhe devolvem de vida: cada um com o seu teto.
 var mana_devolvida := Torneira.new(float(heroi.da_classe()["recurso"]["devolvida_media_s"]))
 var cura_de_item := Torneira.new(float(Dados.tabela("regras")["vida"]["cura_por_item"]["media_s"]))
@@ -45,6 +43,8 @@ var brasas: Array[Dictionary] = []
 var lumes := 0
 var lume_pct := 0.0
 var lume_s := 0.0
+## E quanto cada lume tira do que ele apanha.
+var lume_guarda_pct := 0.0
 ## Olho de copista: cada crítico soma dano crítico, até tantas vezes: segundos que faltam a cada um.
 var _afiado: Array[float] = []
 var _afia_pct := 0.0
@@ -56,6 +56,33 @@ var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
 var _rendeu := {}
 var _rendeu_s := 0.0
 var _por_golpe: Dictionary = Dados.tabela("combate")["por_golpe"]
+
+
+## O que uma escolha soma aos estados que este golpe põe, enquanto ele fere: {estado: {vezes, mais_s}}.
+var no_estado: Dictionary = {}
+## Em quem ele mandou bater (Golpe que manda): sem ordem de Avançar, os lacaios vão a ele.
+var mandado: Lutador
+var mandado_s := 0.0
+## A cura que as quedas dos lacaios lhe dão, com o teto dela.
+var cura_dos_mortos := Torneira.new(1.0)
+## Quantas vezes cada escolha fez efeito: é o que a bateria dos pilotos conta.
+var valeram: Dictionary = {}
+
+
+func valeu(id: String) -> void:
+	valeram[id] = int(valeram.get(id, 0)) + 1
+
+
+## Alguém caiu enquanto durava a ordem: com a escolha, ela dura mais.
+func caiu_na_ordem() -> void:
+	var q := heroi.muda("avancar_quedas")
+	if q.is_empty() or not avancando():
+		return
+	var cabe := minf(float(q["dura_teto_s"]) - float(ordem.get("ganhou", 0.0)), float(q["dura_por_queda_s"]))
+	if cabe > 0.0:
+		ordem["ganhou"] = float(ordem.get("ganhou", 0.0)) + cabe
+		ordem["resta"] = float(ordem["resta"]) + cabe
+		valeu("avancar_quedas")
 
 
 func novo_golpe() -> int:
@@ -97,7 +124,6 @@ func por_o_alvo(em: Array[Dictionary], alvo: Lutador, saiu_critico: bool, dele :
 		em.append(Conta.fonte("vulneravel", alvo.leva_mais_pct()))
 		if dele:
 			em.append(Conta.fonte("peca", heroi.soma("em_vulneravel_pct")))
-			em.append(Conta.fonte("arvore", heroi.da_passiva("mao_certa", "em_presos_pct")))
 	if saiu_critico:
 		em.append(Conta.fonte("critico", float(Dados.tabela("elementos")["critico_certo"]["dano_pct"]) if alvo and alvo == _certo else dano_de_critico()))
 
@@ -118,6 +144,7 @@ func guardar_lume(quantos: int, regra: Dictionary) -> void:
 	lumes = mini(quantos, int(regra["pilha"]))
 	lume_pct = float(regra["dano_pct"])
 	lume_s = float(regra["por_s"])
+	lume_guarda_pct = float(regra.get("reducao_dano_pct", 0.0))
 
 
 ## O exército bate mais por um tempo. Vale o ânimo maior.
@@ -199,15 +226,6 @@ func pode_estourar() -> bool:
 	return true
 
 
-## Derrubou alguém com as próprias mãos.
-func derrubou() -> void:
-	if heroi.nos.has("vigilia_longa"):
-		var v: Dictionary = Arvore.item("vigilia_longa")["efeito"]
-		_quedas.append(float(v["por_s"]))
-		if _quedas.size() > int(v["pilha"]):
-			_quedas.pop_front()
-
-
 func passo(delta: float) -> void:
 	ordem["resta"] = maxf(float(ordem["resta"]) - delta, 0.0)
 	animo_s = maxf(animo_s - delta, 0.0)
@@ -226,21 +244,8 @@ func passo(delta: float) -> void:
 		_rendeu.clear()
 	mana_devolvida.passo(delta)
 	cura_de_item.passo(delta)
-	_quedas.assign(_quedas.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))
+	cura_dos_mortos.passo(delta)
+	mandado_s -= delta
+	if mandado_s <= 0.0 or not is_instance_valid(mandado) or not mandado.vivo():
+		mandado = null
 	_estouros.assign(_estouros.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))
-
-
-## As passivas que mudam com a luta: quantos lacaios de pé, quantas quedas há pouco, quanta vida resta.
-func sentir(de_pe: int) -> void:
-	if heroi.nos.is_empty():
-		heroi.do_momento.clear()
-		return
-	var pct := de_pe * _dano_de("livro_cheio", "por_lacaio") + _quedas.size() * _dano_de("vigilia_longa", "por_queda_dele")
-	heroi.do_momento["dano_pct"] = pct
-	heroi.do_momento["habilidade_pct"] = pct
-	var fraco := heroi.nos.has("ultimo_calor") and quem and quem.vida < quem.vida_maxima * float(Arvore.item("ultimo_calor")["efeito"]["abaixo_de_pct"]) / 100.0
-	heroi.do_momento["reducao_dano_pct"] = heroi.da_passiva("ultimo_calor", "reducao_dano_pct") if fraco else 0.0
-
-
-func _dano_de(passiva: String, campo: String) -> float:
-	return float(Arvore.item(passiva)["efeito"][campo]["dano_pct"]) * int(heroi.nos.get(passiva, 0))

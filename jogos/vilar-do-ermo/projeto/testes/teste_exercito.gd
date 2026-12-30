@@ -149,7 +149,7 @@ func teste_estalar_gasta_um_corpo_e_nenhum_lacaio_e_fere_em_volta() -> void:
 	p.frade.pedir("estalar")
 	await jogar(0.55)
 	igual([p.lacaios, perto.gasto, outro.gasto], [[longe] as Array[Lutador], true, false], "estoura o corpo que está no meio deles")
-	igual([a.vivo(), b.vida_maxima - b.vida, c.vida_maxima - c.vida], [false, 16, 0], "quem o estouro pega: um fraco cai")
+	igual([a.vivo(), b.vida_maxima - b.vida, c.vida_maxima - c.vida], [true, 12, 0], "quem o estouro pega")
 	igual([p.frade.vida, (p.frade as Frade).mana], [p.frade.vida_maxima, 100.0], "nem vida nem mana")
 	igual((p.frade as Frade).regra_de("estalar")["recarga_s"], 1.5, "recarga")
 	await fechar()

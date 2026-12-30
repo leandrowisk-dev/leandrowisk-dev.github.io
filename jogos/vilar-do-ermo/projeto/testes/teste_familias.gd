@@ -25,6 +25,7 @@ func _sem_a_cura(campos: Array) -> Array:
 
 
 ## Critério 9: os números foram gravados pelo jogo de antes, com os mesmos arquivos.
+## Menos o que vinha das passivas, que saíram com a árvore de antes: 9 pontos nos danos e na vida, e 3 de menos dano.
 func teste_salvo_antigo_abre_com_os_mesmos_numeros() -> void:
 	var antes := _json(ANTES)
 	for arquivo: String in antes:
