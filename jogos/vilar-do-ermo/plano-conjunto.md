@@ -322,3 +322,9 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
 - **Venâncio leve, ordem pedida:** `corpo`, `arma_t0`, `peito_t1`; parar aí e medir. Sem buracos de 0 a 54 graus em volta toda, porque a tela de equipamento o mostra de frente e o jogador o roda.
 - **Varinha: PARADA (2026-12-30, dito pelo outro estúdio).** Não importar a pegada nem `wand_1`/`wand_2` de `2570b73` ou `933bb1c`: a pegada e os dois tiros vão ser refeitos, no Venâncio e na Bruxa do Fogo. O modelo não deve mudar; a posição na mão e o ponto do tiro anotados acima podem mudar. Esperar o aviso de aprovado.
 - **Venâncio leve:** sairá em `kits/glb_jogo/`, com os mesmos nomes; o `importar_personagem.py` ainda só lê `glb_leve/` e `glb/`, precisa de saber da pasta nova.
+- **Varinha: APROVADA pelo usuário, segundo o outro estúdio (2026-12-30, commit `c60f3ab`).** Vale sobre o que está acima. Trocar tudo junto: `kits/glb_leve/arma_varinha_t1.glb` e `acoes/venancio_acoes.glb` (`idle_light`, `walk_light`, `run_light`, `wand_1`, `wand_2`).
+  - Tiro aos 0,16 s (`wand_1`) e 0,14 s (`wand_2`); duração 0,70 s, corta aos 0,35 s. Não atirar mais depressa do que 0,30 s.
+  - Ponto do tiro: (−0,006; 0,208; 0,281) no `mixamorig:RightHand`. Mandar a bola ao alvo, na horizontal, não para onde a ponta aponta.
+  - `wand_*` são parciais, por cima dos três ciclos leves (máscara em `animacao.md`); em `hit`, `dash`, `turn_*` e `death`, dedos por cima.
+  - Com o rasto e a ponta acesa. Faz o Programador, depois da árvore livre.
+  - Bruxa do Fogo: orbe, livro e cajado ainda sem aprovação dele.
