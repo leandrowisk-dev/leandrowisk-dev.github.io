@@ -312,4 +312,7 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
 ## Armas das outras classes, dito pelo Estúdio de Personagens em 2026-12-30
 - **Cavaleiro da Morte** (`e297b85`): espada grande e escudo, machado de guerra, lança e maça, já modeladas. Falta o ok final do usuário no personagem.
 - **Bruxa do Fogo: fechadas.** O pedido dela regista que o usuário aprovou em 2026-12-30 varinha, orbe, livro e cajado (`personagens/bruxa-do-fogo/conceitos/armas_2.jpg`, no ramo do outro estúdio). Saem mangual, tocha, frascos e bastão. O livro de combate dela acerta-se depois da árvore livre. Modelos entregues em `4186d24` (`armas.json`, `pecas_leve/`); o orbe segue a palma sem rodar (`flutua`); faltam os golpes.
-- **Varinha do Venâncio:** forma e pega a refazer. Modelo novo em `6e084b1`, mas **não importar ainda**: mão e tiros estão a ser refeitos. Avisam com o commit.
+- **Varinha do Venâncio:** completa em `2570b73` (`kits/glb/arma_varinha_t1.glb`, leve, e `acoes/venancio_acoes.glb`). **Preparar, mas não dar por final:** o usuário escolheu o desenho e ainda não aprovou os tiros; o outro estúdio avisa.
+  - Ponto do tiro: (−0,061; 0,348; 0,168) no `mixamorig:RightHand`. Tempos iguais: 0,12 s, cancelamento 0,35 s.
+  - Com a varinha, tocar por cima os dedos da direita do `idle_light-loop` em `hit`, `dash`, `death` e `turn_*`.
+  - É fina: a ponta acesa e o rasto verde no tiro são indispensáveis para se ver.
