@@ -311,5 +311,5 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
 
 ## Armas das outras classes, dito pelo Estúdio de Personagens em 2026-12-30
 - **Cavaleiro da Morte** (`e297b85`): espada grande e escudo, machado de guerra, lança e maça, já modeladas. Falta o ok final do usuário no personagem.
-- **Bruxa do Fogo: fechadas.** O pedido dela regista que o usuário aprovou em 2026-12-30 varinha, orbe, livro e cajado (`personagens/bruxa-do-fogo/conceitos/armas_2.jpg`, no ramo do outro estúdio). Saem mangual, tocha, frascos e bastão. O livro de combate dela acerta-se depois da árvore livre; modelos por entregar.
-- **Varinha do Venâncio:** forma e pega a refazer. Avisam com o commit quando ele aprovar.
+- **Bruxa do Fogo: fechadas.** O pedido dela regista que o usuário aprovou em 2026-12-30 varinha, orbe, livro e cajado (`personagens/bruxa-do-fogo/conceitos/armas_2.jpg`, no ramo do outro estúdio). Saem mangual, tocha, frascos e bastão. O livro de combate dela acerta-se depois da árvore livre. Modelos entregues em `4186d24` (`armas.json`, `pecas_leve/`); o orbe segue a palma sem rodar (`flutua`); faltam os golpes.
+- **Varinha do Venâncio:** forma e pega a refazer. Modelo novo em `6e084b1`, mas **não importar ainda**: mão e tiros estão a ser refeitos. Avisam com o commit.
