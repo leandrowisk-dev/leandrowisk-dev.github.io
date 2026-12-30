@@ -51,3 +51,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-30: o usuário aprovou a pegada fechada da varinha e as poses de duelo ("Sim"); o golpe não pode parecer gesto de maestro.
 - 2026-12-30: o usuário aprovou os golpes da varinha ("Sim, aprovo os golpes da varinha").
 - 2026-12-30: o usuário não gostou do ataque do orbe ("nao gostei do ataque do orbe"). O Diretor pede dois rascunhos: o orbe não sai mais da mão dela.
+- 2026-12-30: o usuário escolheu o rascunho A (duas mãos) para o ataque do orbe.
