@@ -1,13 +1,14 @@
 class_name Relevo
 extends RefCounted
-## As imagens do cenário novo: oito superfícies com relevo numa imagem só de camadas, e o ruído que as mistura.
+## As imagens do cenário: as superfícies com relevo numa imagem só de camadas, e o ruído que as mistura.
 ## Saem de `arte_relevo.py`. Vermelho e azul = inclinação, verde = claro e escuro.
 
 const PASTA := "res://mundo/relevo/"
-const CAMADAS: Array[String] = ["terra", "erva", "folhas", "seixo", "rocha", "alvenaria", "madeira", "casca"]
-const LADO := 384
+const CAMADAS: Array[String] = ["terra", "erva", "folhas", "seixo", "rocha", "alvenaria", "madeira", "casca",
+	"calcada", "laje", "cantaria", "sulcos", "telha", "lousa", "colmo", "cal", "pano"]
 
 static var _camadas: WeakRef
+static var _ruido: Image
 
 
 static func camadas() -> Texture2DArray:
@@ -26,11 +27,10 @@ static func camadas() -> Texture2DArray:
 	return t
 
 
-## O lugar (dos que têm `imagem` em locais.json) a que este ponto pertence, com folga, ou vazio. É aqui que o cenário novo começa e acaba:
-## para o vale inteiro, basta devolver sempre um.
-static func lugar_de(regiao: Regiao, c: Vector2, folga := 0.0) -> Dictionary:
-	for l in regiao.locais.lista:
-		var regra: Dictionary = l["regra"]
-		if regra.has("imagem") and c.distance_to(l["c"]) < float(regra["imagem"]["raio"]) + float(regra["imagem"]["borda"]) + folga:
-			return l
-	return {}
+## O mesmo ruído que o sombreador do chão lê neste ponto: diz onde ele pinta erva e onde faz poça.
+static func ruido_em(c: Vector2) -> Color:
+	if _ruido == null:
+		_ruido = (load(PASTA + "misturas.png") as Texture2D).get_image()
+		_ruido.clear_mipmaps()
+	var n := _ruido.get_width()
+	return _ruido.get_pixel(posmod(floori(c.x / 17.0 * n), n), posmod(floori(c.y / 17.0 * n), n))

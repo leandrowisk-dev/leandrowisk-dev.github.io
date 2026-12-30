@@ -82,6 +82,7 @@ func _pedras_soltas(quantas: int, de: float, ate: float) -> void:
 
 ## Sete covas em arco, viradas para um cruzeiro, com muro baixo atrás e uma árvore morta.
 func _cemiterio() -> void:
+	_local["piso"] = ""
 	var r: Dictionary = _local["regra"]
 	var n := int(r["covas"])
 	var arco := deg_to_rad(float(r["arco_graus"]))
@@ -100,11 +101,10 @@ func _cemiterio() -> void:
 		_por("muro_baixo", Vector2.from_angle(a) * 7.9, Vector2(1.75, 0.22), PI / 2.0 - a, _s.randf_range(0.5, 0.85))
 	_por("arvore_seca", Vector2(-6.2, -4.3), Vector2(0.35, 0.35), 0.4, 4.6, true, {"redondo": true})
 	_pedras_soltas(6, 5.5, 7.5)
-	if r.has("imagem"):
-		_cemiterio_vestido(n, arco, raio)
+	_cemiterio_vestido(n, arco, raio)
 
 
-## O que o cenário novo acrescenta às covas. Nada disto para o passo nem passa do joelho: a luta fica como estava.
+## O que veste as covas. Nada disto para o passo nem passa do joelho: a luta fica como estava.
 func _cemiterio_vestido(n: int, arco: float, raio: float) -> void:
 	var volta: Array[Vector2] = []
 	for i in n:

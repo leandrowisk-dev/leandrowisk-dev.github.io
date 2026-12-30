@@ -1,20 +1,24 @@
 class_name PedreiroMundo
 extends Pedreiro
 ## O `Pedreiro` para o mundo aberto: tudo o que é sólido de um bloco vira UMA malha (as texturas são
-## camadas de uma textura só) e toda a folhagem vira outra. Dois desenhos por bloco, mais as sombras.
+## as camadas de `Relevo`) e toda a folhagem vira outra. Dois desenhos por bloco, mais as sombras.
 ##
-## UV2 = (camada da textura, número da peça alta). O número deixa o sombreador baixar a casa que tapa a câmera.
+## UV2 = (camada da textura, de `marca_de`; número da peça alta). O número deixa o sombreador baixar a casa que tapa a câmera.
 
-const CAMADAS: Array[String] = ["terra", "calcada", "muro", "madeira", "palha", "telha", "cal", "lousa", "lavoura", "cantaria", "luz"]
-const DO_MUNDO: Array[String] = ["telha", "cal", "lousa", "lavoura", "cantaria"]
-const METROS_MUNDO := {"terra": 3.2, "calcada": 2.6, "muro": 2.4, "madeira": 0.9, "palha": 1.6, "recorte": 1.0, "luz": 1.0,
+const LUZ := 10
+## Os nomes de material das peças de sempre: a camada de `Relevo` que usam e quanto a cor delas baixa. "r_rocha" vai direto à camada
+## "rocha", e é a peça que traz o escuro do pé.
+const DE_SEMPRE := {"terra": ["rocha", 0.72], "calcada": ["calcada", 0.8], "muro": ["alvenaria", 0.8], "madeira": ["madeira", 0.92], "palha": ["colmo", 0.86],
+	"telha": ["telha", 0.84], "cal": ["cal", 0.74], "lousa": ["lousa", 0.86], "cantaria": ["cantaria", 0.74], "casca": ["casca", 0.8], "pano": ["pano", 0.8]}
+const METROS_MUNDO := {"terra": 1.3, "calcada": 2.7, "muro": 1.9, "madeira": 0.8, "palha": 1.8, "recorte": 1.0, "luz": 1.0,
+	"telha": 2.2, "cal": 3.0, "lousa": 2.1, "cantaria": 2.4, "casca": 1.3, "pano": 1.4,
 	"r_terra": 1.6, "r_erva": 1.6, "r_folhas": 1.6, "r_seixo": 1.6, "r_rocha": 1.15, "r_alvenaria": 1.9, "r_madeira": 0.8, "r_casca": 1.3,
-	"telha": 2.4, "cal": 3.4, "lousa": 2.4, "lavoura": 3.0, "cantaria": 2.6}
+	"r_cantaria": 2.4, "r_telha": 2.2, "r_lousa": 2.1, "r_colmo": 1.8, "r_cal": 3.0, "r_pano": 1.4, "r_laje": 2.7}
 ## Para onde fica a câmera e de onde vem o sol. Face que não olha para nenhum dos dois não é feita.
 const VISTA := Vector3(0.5255, 0.669, 0.5255)
 const SOL := Vector3(-0.42, 0.731, 0.537)
 
-static var _camadas: WeakRef
+static var _marcas: Dictionary = {}
 
 var pedra := Massa.new()
 var folha := Massa.new()
@@ -53,45 +57,35 @@ class Massa:
 		return m
 
 
-## Todas as texturas do mundo numa só, uma por camada.
-static func camadas() -> Texture2DArray:
-	if _camadas != null and _camadas.get_ref() != null:
-		return _camadas.get_ref()
-	var fotos: Array[Image] = []
-	for c in CAMADAS:
-		var img: Image
-		if c == "luz":
-			img = Image.create(256, 256, false, Image.FORMAT_L8)
-			img.fill(Color.WHITE)
+## O número que o sombreador `casario` espera em UV2.x, e quanto baixar a cor.
+static func marca_de(mat: String) -> Vector2:
+	if not _marcas.has(mat):
+		if mat == "luz":
+			_marcas[mat] = Vector2(LUZ, 1.0)
+		elif mat == "recorte":
+			_marcas[mat] = Vector2(0, 1.0)
+		elif mat.begins_with("r_"):
+			_marcas[mat] = Vector2(20 + Relevo.CAMADAS.find(mat.substr(2)), 1.0)
 		else:
-			img = (load(("res://mundo/texturas/" if c in DO_MUNDO else PASTA) + c + ".png") as Texture2D).get_image()
-			img.clear_mipmaps()
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_L8)
-			if img.get_size() != Vector2i(256, 256):
-				img.resize(256, 256)
-		img.generate_mipmaps()
-		fotos.append(img)
-	var t := Texture2DArray.new()
-	t.create_from_images(fotos)
-	_camadas = weakref(t)
-	return t
+			var d: Array = DE_SEMPRE.get(mat, ["rocha", 1.0])
+			_marcas[mat] = Vector2(40 + Relevo.CAMADAS.find(d[0]), d[1])
+	return _marcas[mat]
 
 
 func quadro(mat: String, p: Array[Vector3], uv: Array[Vector2], n: Vector3, cores: Array[Color], normais: Array[Vector3] = []) -> void:
 	var m := folha if mat == "recorte" else pedra
 	if m == pedra and not tudo and n.dot(VISTA) < -0.04 and n.dot(SOL) < 0.02:
 		return
-	# "r_rocha" = a camada "rocha" de `Relevo`, que o sombreador lê a partir da 20
-	var marca := Vector2(20 + Relevo.CAMADAS.find(mat.substr(2)) if mat.begins_with("r_") else maxi(CAMADAS.find(mat), 0), quem)
+	var de := marca_de(mat)
+	var marca := Vector2(de.x, quem)
 	var ordem: Array = [0, 2, 1, 0, 3, 2] if (p[1] - p[0]).cross(p[2] - p[0]).dot(n) > 0.0 else [0, 1, 2, 0, 2, 3]
 	if p[3] == p[2] or p[3] == p[0]:
 		ordem = ordem.slice(0, 3)
 	for i: int in ordem:
 		m.pontos.append(p[i])
 		m.normais.append(normais[i] if not normais.is_empty() else n)
-		m.cores.append(cores[i % cores.size()])
+		var c := cores[i % cores.size()]
+		m.cores.append(Color(c.r * de.y, c.g * de.y, c.b * de.y, c.a))
 		m.uv.append(uv[i])
 		m.uv2.append(marca)
 

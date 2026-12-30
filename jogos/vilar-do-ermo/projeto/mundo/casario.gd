@@ -408,7 +408,7 @@ func _banca(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 		p.caixa("madeira", _em(t, x, 0.9, 0.7), Vector3(0.09, 1.8, 0.09), MADEIRA)
 	for i in 4:  # riscas do toldo
 		var x0 := -1.3 + i * 0.65
-		p.face("cal", t * Vector3(x0, 1.75, 0.95), t * Vector3(x0 + 0.65, 1.75, 0.95), t * Vector3(x0 + 0.65, 2.15, -0.85), t * Vector3(x0, 2.15, -0.85), (t.basis * Vector3(0, 1, 0.2)).normalized(), pano if i % 2 else pano.lerp(CAL, 0.55) * 0.8)
+		p.face("pano", t * Vector3(x0, 1.75, 0.95), t * Vector3(x0 + 0.65, 1.75, 0.95), t * Vector3(x0 + 0.65, 2.15, -0.85), t * Vector3(x0, 2.15, -0.85), (t.basis * Vector3(0, 1, 0.2)).normalized(), pano if i % 2 else pano.lerp(CAL, 0.55) * 0.8)
 	p.caixa("madeira", _em(t, 0, 0.78, 0.1), Vector3(2.2, 0.1, 0.95), MADEIRA * 1.35)
 	for i in 4:
 		p.caixa("palha", _em(t, -0.8 + i * 0.52, 0.94, 0.1, p.sorte.randf_range(-0.3, 0.3)), Vector3(0.36, 0.22, 0.42), [Color(0.45, 0.24, 0.12), Color(0.4, 0.36, 0.2), Color(0.3, 0.33, 0.2)][p.sorte.randi() % 3])

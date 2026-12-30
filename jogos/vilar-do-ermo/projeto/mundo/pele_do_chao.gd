@@ -5,7 +5,8 @@ extends RefCounted
 ## Uma camada por bloco montado, sempre as mesmas: montar e largar blocos não gasta memória nova.
 
 const LADO := 96
-const QUANTAS := 12
+## Quantos blocos podem estar montados ao mesmo tempo (`Blocos.LARGA_A`), com folga.
+const QUANTAS := 30
 const LIVRE := Color8(255, 0, 0, 90)
 
 var textura := Texture2DArray.new()
@@ -46,13 +47,13 @@ func entregar(camada: int) -> void:
 
 ## Tinge à volta de uma caixa girada (ou de um círculo, com `redondo`): inteiro lá dentro, a zero `alem` metros para fora.
 ## Canal 0 escurece; os outros ficam com o maior.
-func tingir(canal: int, c: Vector2, meia: Vector2, giro: float, alem: float, forca: float, redondo := false) -> void:
+func tingir(canal: int, c: Vector2, meia: Vector2, giro: float, alem: float, forca: float, redondo := false, da_linha := 0, ate_linha := LADO - 1) -> void:
 	var passo := float(Chao.LADO) / (LADO - 1)
 	var fora := meia.length() + alem
 	var x0 := maxi(ceili((c.x - fora - _canto.x) / passo), 0)
 	var x1 := mini(floori((c.x + fora - _canto.x) / passo), LADO - 1)
-	var y0 := maxi(ceili((_canto.y - c.y - fora) / passo), 0)
-	var y1 := mini(floori((_canto.y - c.y + fora) / passo), LADO - 1)
+	var y0 := maxi(ceili((_canto.y - c.y - fora) / passo), da_linha)
+	var y1 := mini(floori((_canto.y - c.y + fora) / passo), ate_linha)
 	var cg := cos(giro)
 	var sg := sin(giro)
 	for y in range(y0, y1 + 1):
@@ -82,7 +83,3 @@ func ler(canal: int, c: Vector2) -> float:
 	var y := clampi(roundi((_canto.y - c.y) / Chao.LADO * (LADO - 1)), 0, LADO - 1)
 	return _bytes[(y * LADO + x) * 4 + canal] / 255.0
 
-
-func risco(canal: int, de: Vector2, ate: Vector2, meia: float, alem: float, forca: float) -> void:
-	var v := ate - de
-	tingir(canal, (de + ate) / 2.0, Vector2(v.length() / 2.0, meia), atan2(-v.y, v.x), alem, forca)

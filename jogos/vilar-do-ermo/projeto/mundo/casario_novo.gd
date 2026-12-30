@@ -1,7 +1,8 @@
 class_name CasarioNovo
 extends CasarioDoCampo
 ## As peças do cenário novo: formas irregulares, relevo (`Relevo`) e o escuro do pé das coisas já na cor do vértice.
-## Peça dentro de um lugar com `imagem` (locais.json) e com função `_novo_<oque>` aqui: é esta que se faz. As outras são as de sempre.
+## Peça com função `_novo_<oque>` aqui: é esta que se faz. As outras são as de sempre, com as imagens novas.
+## Dentro de um lugar do campo (`_perto`) sai a versão cheia; no resto do vale, onde há centenas, a leve.
 ## Pedra, madeira, osso e terra caem na mesma malha do bloco, e o mato na das folhas: nenhum desenho a mais.
 
 const PEDRA := Color(0.36, 0.365, 0.37)
@@ -22,9 +23,7 @@ func _init(da_regiao: Regiao) -> void:
 
 func fazer(p: PedreiroMundo, q: Dictionary) -> void:
 	var nova := "_novo_" + String(q["oque"])
-	if not has_method(nova) or Relevo.lugar_de(regiao, q["c"]).is_empty():
-		if q["oque"] in ["lapide_velha", "cerca_caida", "ossada", "velas_de_cova"]:
-			return
+	if not has_method(nova):
 		super(p, q)
 		return
 	p.sorte.seed = int(q["semente"])
@@ -32,6 +31,16 @@ func fazer(p: PedreiroMundo, q: Dictionary) -> void:
 	var c: Vector2 = q["c"]
 	call(nova, p, q, Transform3D(Basis(Vector3.UP, float(q["giro"])), Vector3(c.x, 0, c.y)))
 	p.quem = 0
+
+
+## A peça está num lugar do campo ou no mosteiro?
+func _perto(q: Dictionary) -> bool:
+	if not q.has("c"):
+		return true
+	for l in regiao.locais.lista:
+		if (q["c"] as Vector2).distance_to(l["c"]) < float(l["raio"]) + 3.0:
+			return true
+	return (q["c"] as Vector2).distance_to(regiao.inicio) < 19.0
 
 
 # --- formas ---
@@ -334,13 +343,40 @@ static func _alto_da_vela(i: int) -> float:
 static func velas_de(q: Dictionary) -> Array[Vector3]:
 	var saida: Array[Vector3] = []
 	var pontos: Array = {"marco": [Vector3(0.52, 0.36, 0.5), Vector3(0.36, 0.36, 0.58), Vector3(0.6, 0.36, 0.28), Vector3(0.84, 0.18, 0.74), Vector3(-0.5, 0.36, 0.56), Vector3(0.72, 0.18, 0.86), Vector3(-0.8, 0.18, 0.8)],
-		"velas_de_cova": VELAS_DE_COVA}.get(q["oque"], [])
+		"velas_de_cova": VELAS_DE_COVA, "vela": []}.get(q["oque"], [])
 	var c: Vector2 = q["c"]
 	var t := Transform3D(Basis(Vector3.UP, float(q["giro"])), Vector3(c.x, 0, c.y))
 	for i in pontos.size():
 		if i % 3 != 2:  # uma em cada três já se apagou
 			saida.append(t * (pontos[i] as Vector3) + Vector3(0, _alto_da_vela(i), 0))
 	return saida
+
+
+## Onde esta peça alumia o chão, e até onde (w; 0 = não alumia).
+static func clarao_de(q: Dictionary) -> Vector4:
+	var c: Vector2 = q["c"]
+	match String(q["oque"]):
+		"fogueira":
+			return Vector4(c.x, 0, c.y, 3.6)
+		"forno":
+			return Vector4(c.x + 0.6, 0, c.y + 0.6, float((q["meia"] as Vector2).x) + 1.6)
+		"lanterna":
+			return Vector4(c.x, 0, c.y, 1.7)
+		"casa":
+			if tem_lanterna(q):
+				var o := lanterna_de(q) * Vector3.ZERO
+				return Vector4(o.x, 0, o.z, 1.9)
+	return Vector4.ZERO
+
+
+## Em certas casas há uma lanterna no degrau da porta. Baixa, para não ficar no ar quando a casa baixa.
+static func tem_lanterna(q: Dictionary) -> bool:
+	return int(q["semente"]) % 5 < 2 and _a_vista(Basis(Vector3.UP, float(q["giro"])).z)
+
+
+static func lanterna_de(q: Dictionary) -> Transform3D:
+	var c: Vector2 = q["c"]
+	return Transform3D(Basis(Vector3.UP, float(q["giro"])), Vector3(c.x, 0, c.y)) * Transform3D(Basis(Vector3.UP, 0.3), Vector3(float(q["porta"]) + 0.92, 0.0, float((q["meia"] as Vector2).y) + 0.34))
 
 
 const VELAS_DE_COVA: Array[Vector3] = [Vector3(0, 0.0, 0), Vector3(0.13, 0.0, 0.06), Vector3(-0.09, 0.0, 0.12), Vector3(0.05, 0.0, 0.18), Vector3(-0.17, 0.0, 0.0)]
@@ -399,54 +435,66 @@ func _novo_ossada(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 
 # --- muro, pedra, cerca ---
 
-## Muro de pedra seca: o miolo inclina para dentro, e por cima e nas quebras há pedras postas uma a uma. Numa ponta já caiu.
+## Muro de pedra seca: numa ponta já caiu.
 func _novo_muro_baixo(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	var m: Vector2 = q["meia"]
+	var tt := t
+	if m.y > m.x:  # o comprido é sempre x
+		m = Vector2(m.y, m.x)
+		tt = t * Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3.ZERO)
 	var h: float = q["alto"] + 0.12
-	var cor := p.variar(PEDRA * 0.98, 0.07)
-	const N := 7
-	var cai := -1.0 if p.sorte.randf() < 0.5 else 1.0
+	var cheio := _perto(q)
+	var n := clampi(roundi(m.x * 2.0 / (0.5 if cheio else 1.1)), 2, 7 if cheio else 9)
+	var cai := (-1.0 if p.sorte.randf() < 0.5 else 1.0) * (1.0 if cheio or p.sorte.randf() < 0.4 else 0.0)
 	var perfil := PackedFloat32Array()
-	for i in N + 1:
-		var f := (float(i) / N * 2.0 - 1.0) * cai  # 1 = a ponta caída
+	for i in n + 1:
+		var f := (float(i) / n * 2.0 - 1.0) * cai  # 1 = a ponta caída
 		perfil.append(h * (1.0 - 0.72 * smoothstep(0.25, 1.0, f)) * p.sorte.randf_range(0.9, 1.08))
-	var met: float = PedreiroMundo.METROS_MUNDO["r_alvenaria"]
+	_muro_partido(p, tt, m, perfil, "r_alvenaria", p.variar(PEDRA * 0.98, 0.07), 1.0 if cheio else 0.55, 7 if cheio else 1)
+
+
+## Pano de muro de topo irregular: o miolo inclina para dentro, e por cima há pedras postas uma a uma.
+## `perfil` = altura em cada ponto, de uma ponta à outra; `capa` = quanto do topo leva pedra; `rolou` = quantas estão no chão.
+func _muro_partido(p: PedreiroMundo, t: Transform3D, m: Vector2, perfil: PackedFloat32Array, mat: String, cor: Color, capa: float, rolou: int, abre := 0.1) -> void:
+	var n := perfil.size() - 1
+	var met: float = PedreiroMundo.METROS_MUNDO[mat]
 	var o := Vector2(p.sorte.randf(), p.sorte.randf())
-	var baixo := m.y + 0.1
+	var baixo := m.y + abre
 	var cima := m.y - 0.02
-	for i in N:
-		var x0 := lerpf(-m.x, m.x, float(i) / N)
-		var x1 := lerpf(-m.x, m.x, float(i + 1) / N)
+	for i in n:
+		var x0 := lerpf(-m.x, m.x, float(i) / n)
+		var x1 := lerpf(-m.x, m.x, float(i + 1) / n)
 		for s: float in [1.0, -1.0]:
 			var ps: Array[Vector3] = [t * Vector3(x0, -0.05, baixo * s), t * Vector3(x1, -0.05, baixo * s), t * Vector3(x1, perfil[i + 1], cima * s), t * Vector3(x0, perfil[i], cima * s)]
-			p.quadro("r_alvenaria", ps, [o + Vector2(x0 * s, 0) / met, o + Vector2(x1 * s, 0) / met, o + Vector2(x1 * s, -perfil[i + 1]) / met, o + Vector2(x0 * s, -perfil[i]) / met],
-				(t.basis * Vector3(0, 0.12, s)).normalized(), [cor * 0.4, cor * 0.4, _pe(cor, perfil[i + 1], 0.5), _pe(cor, perfil[i], 0.5)])
-		p.quadro("r_rocha", [t * Vector3(x0, perfil[i] - 0.03, cima), t * Vector3(x1, perfil[i + 1] - 0.03, cima), t * Vector3(x1, perfil[i + 1] - 0.03, -cima), t * Vector3(x0, perfil[i] - 0.03, -cima)],
-			[Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, 0.4), Vector2(x0, 0.4)], Vector3.UP, [cor * 0.35])
+			p.quadro(mat, ps, [o + Vector2(x0 * s, 0) / met, o + Vector2(x1 * s, 0) / met, o + Vector2(x1 * s, -perfil[i + 1]) / met, o + Vector2(x0 * s, -perfil[i]) / met],
+				(t.basis * Vector3(0, 0.12, s)).normalized(), [cor * 0.42, cor * 0.42, _pe(cor, perfil[i + 1], 0.5), _pe(cor, perfil[i], 0.5)])
+		p.quadro("r_rocha", [t * Vector3(x0, perfil[i] - 0.02, cima), t * Vector3(x1, perfil[i + 1] - 0.02, cima), t * Vector3(x1, perfil[i + 1] - 0.02, -cima), t * Vector3(x0, perfil[i] - 0.02, -cima)],
+			[Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, 0.4), Vector2(x0, 0.4)], Vector3.UP, [cor * (0.4 if capa > 0.9 else 0.8)])
 	for s: float in [-1.0, 1.0]:  # as cabeças
-		var y := perfil[0] if s < 0.0 else perfil[N]
-		p.quadro("r_alvenaria", [t * Vector3(m.x * s, -0.05, baixo), t * Vector3(m.x * s, -0.05, -baixo), t * Vector3(m.x * s, y, -cima), t * Vector3(m.x * s, y, cima)],
-			[Vector2(0, 0), Vector2(baixo * 2.0, 0) / met, Vector2(baixo * 2.0, -y) / met, Vector2(0, -y) / met], t.basis.x * s, [cor * 0.4, cor * 0.4, cor * 0.8, cor * 0.8])
+		var y := perfil[0] if s < 0.0 else perfil[n]
+		p.quadro(mat, [t * Vector3(m.x * s, -0.05, baixo), t * Vector3(m.x * s, -0.05, -baixo), t * Vector3(m.x * s, y, -cima), t * Vector3(m.x * s, y, cima)],
+			[Vector2(0, 0), Vector2(baixo * 2.0, 0) / met, Vector2(baixo * 2.0, -y) / met, Vector2(0, -y) / met], t.basis.x * s, [cor * 0.42, cor * 0.42, cor * 0.8, cor * 0.8])
 	var x := -m.x + 0.1
-	while x < m.x - 0.05:  # capeado
-		var larg := p.sorte.randf_range(0.17, 0.3)
-		var i := clampi(floori((x + larg + m.x) / (2.0 * m.x) * N), 0, N - 1)
+	while capa > 0.0 and x < m.x - 0.05:  # capeado
+		var larg := p.sorte.randf_range(0.17, 0.3) * (1.0 if capa > 0.9 else 1.7) * maxf(m.y / 0.22, 1.0)
+		var i := clampi(floori((x + larg + m.x) / (2.0 * m.x) * n), 0, n - 1)
 		var y := lerpf(perfil[i], perfil[i + 1], 0.5)
-		if p.sorte.randf() < 0.9:
-			var inclina := Basis.from_euler(Vector3(p.sorte.randf_range(-0.15, 0.15), p.sorte.randf_range(-0.25, 0.25), atan2(perfil[i + 1] - perfil[i], 2.0 * m.x / N) + p.sorte.randf_range(-0.12, 0.12)))
-			_calhau(p, t * Transform3D(inclina, Vector3(x + larg * 0.8, y - 0.02, p.sorte.randf_range(-0.04, 0.04))), Vector3(larg, p.sorte.randf_range(0.1, 0.16), m.y + p.sorte.randf_range(0.02, 0.09)), p.variar(cor * 1.08, 0.13), 6, "r_rocha", false)
+		if p.sorte.randf() < capa * 0.9:
+			var inclina := Basis.from_euler(Vector3(p.sorte.randf_range(-0.15, 0.15), p.sorte.randf_range(-0.25, 0.25), atan2(perfil[i + 1] - perfil[i], 2.0 * m.x / n) + p.sorte.randf_range(-0.12, 0.12)))
+			_calhau(p, t * Transform3D(inclina, Vector3(x + larg * 0.8, y - 0.02, p.sorte.randf_range(-0.04, 0.04))), Vector3(larg, p.sorte.randf_range(0.1, 0.17), m.y + p.sorte.randf_range(0.02, 0.09)), p.variar(cor * 1.08, 0.13), 6 if capa > 0.9 else 4, "r_rocha", false)
 		x += larg * 1.75
-	for i in 7:  # o que rolou
-		var tam := p.sorte.randf_range(0.08, 0.2)
-		var ao := cai * m.x * p.sorte.randf_range(0.45, 1.12)
-		_calhau(p, _em(t, ao, 0, (1.0 if p.sorte.randf() < 0.65 else -1.0) * p.sorte.randf_range(m.y + 0.12, m.y + 0.6), p.sorte.randf() * TAU), Vector3(tam * 1.3, tam * 0.85, tam), p.variar(cor * 0.95, 0.14), 6)
+	for i in rolou:  # o que rolou
+		var tam := p.sorte.randf_range(0.08, 0.2) * (1.0 if rolou > 1 else 1.4)
+		var ao := (1.0 if perfil[n] < perfil[0] else -1.0) * m.x * p.sorte.randf_range(0.45, 1.12)
+		_calhau(p, _em(t, ao, 0, (1.0 if p.sorte.randf() < 0.65 else -1.0) * p.sorte.randf_range(m.y + 0.12, m.y + 0.6), p.sorte.randf() * TAU), Vector3(tam * 1.3, tam * 0.85, tam), p.variar(cor * 0.95, 0.14), 6 if rolou > 1 else 4)
 
 
 func _novo_pedra(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	var m: Vector2 = q["meia"]
-	var cor := p.variar(PEDRA * 0.95, 0.1)
-	_calhau(p, t * Transform3D(Basis.IDENTITY, Vector3(0, -0.03, 0)), Vector3(m.x * 1.12, float(q["alto"]), m.y * 1.12), cor, 9)
-	for i in 2:
+	var cor: Color = p.variar(q.get("cor", PEDRA * 0.98), 0.1)
+	var perto := _perto(q)
+	_calhau(p, t * Transform3D(Basis.IDENTITY, Vector3(0, -0.03, 0)), Vector3(m.x * 1.12, float(q["alto"]), m.y * 1.12), cor, 9 if perto or m.x > 1.1 else 6)
+	for i in 2 if perto else (1 if m.x > 0.7 else 0):
 		var a := p.sorte.randf() * TAU
 		var tam := p.sorte.randf_range(0.18, 0.34) * m.x
 		_calhau(p, _em(t, cos(a) * m.x * 1.15, 0, sin(a) * m.y * 1.15, a), Vector3(tam * 1.3, tam * 0.8, tam), cor * 0.94, 5)
@@ -485,12 +533,13 @@ func _novo_cerca_caida(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 func _novo_arvore_seca(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	var s := float(q.get("tam", 1.0)) * float(q["alto"]) / 4.6
 	var o := t.scaled_local(Vector3.ONE * s)
+	var cheia: bool = q["oque"] == "arvore_seca" and _perto(q)
 	var pts := PackedVector3Array()
 	for k in 7:
 		var f := k / 6.0
 		pts.append(o * Vector3(0.26 * sin(f * 4.2) + 0.12 * f, -0.12 + 2.9 * f, 0.2 * sin(f * 3.1 + 1.0) - 0.17))
-	_tubo(p, "r_casca", pts, PackedFloat32Array([0.56, 0.41, 0.34, 0.31, 0.29, 0.27, 0.2]), 10, TRONCO, true, 0.1)
-	for i in 7:  # raízes
+	_tubo(p, "r_casca", pts, PackedFloat32Array([0.56, 0.41, 0.34, 0.31, 0.29, 0.27, 0.2]), 10 if cheia else 6, TRONCO, true, 0.1)
+	for i in 7 if cheia else 4:  # raízes
 		var a := TAU * i / 7.0 + p.sorte.randf_range(-0.25, 0.25)
 		var longe := p.sorte.randf_range(1.0, 1.9)
 		var r := PackedVector3Array()
@@ -498,16 +547,16 @@ func _novo_arvore_seca(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 			var f := k / 4.0
 			var aa := a + 0.5 * f * f * (1.0 if i % 2 else -1.0)
 			r.append(o * Vector3(cos(aa) * (0.18 + longe * f), 0.52 * pow(1.0 - f, 2.4) + 0.05 * sin(f * 9.0) * (1.0 - f) - 0.05 * f, sin(aa) * (0.18 + longe * f)))
-		_tubo(p, "r_casca", r, PackedFloat32Array([0.2, 0.14, 0.1, 0.07, 0.025]), 6, TRONCO * 0.95)
+		_tubo(p, "r_casca", r, PackedFloat32Array([0.2, 0.14, 0.1, 0.07, 0.025]), 6 if cheia else 3, TRONCO * 0.95)
 	var topo := o.affine_inverse() * pts[6]
 	for i in 6:
 		var a := TAU * i / 6.0 + p.sorte.randf_range(-0.3, 0.3) + 0.4
 		var de := (o.affine_inverse() * pts[5]).lerp(topo, 0.2 + 0.8 * (i % 3) / 2.0) - Vector3(0, 0.55 if i == 2 else 0.0, 0)
-		_ramo(p, o, de, Vector3(cos(a), p.sorte.randf_range(0.35, 1.1), sin(a)).normalized(), p.sorte.randf_range(1.3, 1.9), 0.15, 0)
+		_ramo(p, o, de, Vector3(cos(a), p.sorte.randf_range(0.35, 1.1), sin(a)).normalized(), p.sorte.randf_range(1.3, 1.9), 0.15, 0, 2 if cheia else 1)
 	p.tronco("r_madeira", o * (topo - Vector3(0, 0.05, 0)), o * (topo + Vector3(0.05, 0.3, 0)), 0.18 * s, 0.03, TABUA, 5)
 
 
-func _ramo(p: PedreiroMundo, o: Transform3D, de: Vector3, rumo: Vector3, comp: float, raio: float, nivel: int) -> void:
+func _ramo(p: PedreiroMundo, o: Transform3D, de: Vector3, rumo: Vector3, comp: float, raio: float, nivel: int, ultimo := 2) -> void:
 	var pts := PackedVector3Array()
 	var rs := PackedFloat32Array()
 	var n: int = [5, 4, 3][nivel]
@@ -519,14 +568,170 @@ func _ramo(p: PedreiroMundo, o: Transform3D, de: Vector3, rumo: Vector3, comp: f
 		v = (v + Vector3(p.sorte.randf_range(-0.42, 0.42), p.sorte.randf_range(-0.28, 0.32), p.sorte.randf_range(-0.42, 0.42))).normalized()
 		x += v * comp / (n - 1)
 	_tubo(p, "r_casca", pts, rs, [7, 4, 3][nivel], TRONCO * [1.0, 1.05, 1.15][nivel], false)
-	if nivel == 2:
+	if nivel == ultimo:
 		return
 	var volta := o.affine_inverse()
 	for i in [4, 3][nivel]:
 		var f: float = (i + 1.0) / [4.0, 3.0][nivel]
 		var ponto := volta * pts[clampi(roundi(f * (n - 1)), 1, n - 1)]
 		var sai := (v + Vector3(p.sorte.randf_range(-1, 1), p.sorte.randf_range(-0.25, 0.8), p.sorte.randf_range(-1, 1)) * 0.95).normalized()
-		_ramo(p, o, ponto, sai, comp * p.sorte.randf_range(0.5, 0.75), raio * (0.45 if nivel == 0 else 0.4), nivel + 1)
+		_ramo(p, o, ponto, sai, comp * p.sorte.randf_range(0.5, 0.75), raio * (0.45 if nivel == 0 else 0.4), nivel + 1, ultimo)
+
+
+# --- casas ---
+
+func _novo_casa(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	_casa(p, q, t)
+	if tem_lanterna(q):
+		p.quem = 0  # fica quando a casa baixa
+		_lanterna(p, q, lanterna_de(q))
+		p.quem = int(q.get("quem", 0))
+	var meia: Vector2 = q["meia"]
+	# pedras de canto, encostadas: quebram a aresta com o chão
+	for s: Array in [[1, 1], [-1, 1], [1, -1]]:
+		if p.sorte.randf() < 0.6:
+			var tam := p.sorte.randf_range(0.16, 0.3)
+			_calhau(p, _em(t, float(s[0]) * (meia.x + 0.1), 0, float(s[1]) * (meia.y + 0.1), p.sorte.randf() * TAU), Vector3(tam * 1.3, tam, tam), p.variar(PEDRA_VELHA, 0.12), 5)
+	# hera a subir pelo lado da sombra
+	if p.sorte.randf() < 0.45 and _a_vista(t.basis.x):
+		var z := p.sorte.randf_range(-0.5, 0.2) * meia.y
+		for k in 3:
+			var o := t * Vector3(meia.x + 0.07, -0.05 + 0.5 * k, z + 0.42 * (k - 1))
+			mato(p, o, atan2(-t.basis.z.z, -t.basis.z.x) + PI, 1.3, 1.5 - 0.2 * k, 3, p.variar(Color(0.62, 0.7, 0.55), 0.14))
+
+
+## Duas águas com a cumeeira cansada: afunda ao meio, a beira ondula, e o colmo faz barriga.
+func _telhado(p: PedreiroMundo, t: Transform3D, meia: Vector2, alto: float, tipo: String, parede: Color, mat: String) -> void:
+	const N := 4
+	var colmo := tipo == "colmo"
+	var sobe: float = {"colmo": 0.96, "telha": 0.56, "lousa": 0.8}[tipo] * meia.y
+	var beira: float = {"colmo": 0.46, "telha": 0.4, "lousa": 0.26}[tipo]
+	var textura: String = {"colmo": "palha", "telha": "telha", "lousa": "lousa"}[tipo]
+	var cor := p.variar({"colmo": COLMO, "telha": TELHA * Color(0.92, 0.95, 1.0), "lousa": LOUSA}[tipo], 0.1)
+	var grosso := 0.26 if colmo else 0.1
+	var l := meia.x + (0.34 if colmo else 0.14)
+	var cume := alto + sobe
+	var met: float = PedreiroMundo.METROS_MUNDO[textura]
+	var testa := "palha" if colmo else "madeira"
+	var cansada := p.sorte.randf_range(0.05, 0.16) * minf(l / 3.0, 1.4)
+	var topo := PackedVector3Array()
+	var bordas: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
+	for i in N + 1:
+		var f := float(i) / N
+		var x := lerpf(-l, l, f)
+		topo.append(Vector3(x, cume + grosso - cansada * sin(f * PI) + p.sorte.randf_range(-0.03, 0.03), p.sorte.randf_range(-0.04, 0.04)))
+		for k in 2:
+			var s := 1.0 if k == 0 else -1.0
+			bordas[k].append(Vector3(x, alto - sobe / meia.y * beira + grosso + p.sorte.randf_range(-0.035, 0.035), (meia.y + beira + p.sorte.randf_range(-0.05, 0.05)) * s))
+	var u0 := p.sorte.randf()
+	for k in 2:
+		var s := 1.0 if k == 0 else -1.0
+		p.quadro(mat, [t * Vector3(s * meia.x, alto, meia.y), t * Vector3(s * meia.x, alto, -meia.y), t * Vector3(s * meia.x, cume, 0), t * Vector3(s * meia.x, cume, 0)],
+			[Vector2(0, 1), Vector2(meia.y, 1), Vector2(meia.y / 2.0, 0), Vector2(meia.y / 2.0, 0)], (t.basis * Vector3(s, 0, 0)).normalized(), [parede])
+		var na := (t.basis * Vector3(0, meia.y, sobe * s)).normalized()
+		var h := Vector3(0, grosso + 0.02, 0)
+		for i in N:
+			var a := bordas[k][i]
+			var b := bordas[k][i + 1]
+			var c := topo[i + 1]
+			var d := topo[i]
+			var ua := u0 + a.x * s / met
+			var ub := u0 + b.x * s / met
+			var v := a.distance_to(d) / met
+			if colmo:
+				var mc := b.lerp(c, 0.55) + Vector3(0, 0.15, 0)
+				var md := a.lerp(d, 0.55) + Vector3(0, 0.15, 0)
+				p.quadro(textura, [t * a, t * b, t * mc, t * md], [Vector2(ua, v), Vector2(ub, v), Vector2(ub, v * 0.45), Vector2(ua, v * 0.45)], na, [cor * 0.8, cor * 0.8, cor, cor])
+				p.quadro(textura, [t * md, t * mc, t * c, t * d], [Vector2(ua, v * 0.45), Vector2(ub, v * 0.45), Vector2(ub, 0), Vector2(ua, 0)], (na + Vector3.UP * 0.3).normalized(), [cor, cor, cor * 1.12, cor * 1.12])
+			else:
+				p.quadro(textura, [t * a, t * b, t * c, t * d], [Vector2(ua, v), Vector2(ub, v), Vector2(ub, 0), Vector2(ua, 0)], na, [cor * 0.86, cor * 0.86, cor * 1.06, cor * 1.06])
+			p.quadro(testa, [t * (a - h), t * (b - h), t * b, t * a], [Vector2(ua, 0.2), Vector2(ub, 0.2), Vector2(ub, 0), Vector2(ua, 0)], (t.basis * Vector3(0, 0, s)).normalized(), [cor * 0.55 if colmo else MADEIRA * 0.8])
+		for ponta: int in [0, N]:  # a grossura do telhado vista de lado
+			var q1 := bordas[k][ponta]
+			var q2 := topo[ponta]
+			p.face(testa, t * (q1 - h), t * (q2 - h), t * q2, t * q1, (t.basis * Vector3(-1.0 if ponta == 0 else 1.0, 0, 0)).normalized(), cor * 0.62 if colmo else MADEIRA * 0.85)
+	var eixo := PackedVector3Array()
+	for v in topo:
+		eixo.append(t * (v + Vector3(0, 0.02, 0)))
+	var r := 0.2 if colmo else 0.13
+	_tubo(p, "r_colmo" if colmo else "r_" + tipo, eixo, PackedFloat32Array([r, r * 0.9, r, r * 0.92, r]), 5, cor * (0.66 if colmo else 0.7), false)
+
+
+# --- ruínas e pedra grande ---
+
+func _novo_parede_ruina(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	var m: Vector2 = q["meia"]
+	var h: float = q["alto"]
+	var n := maxi(roundi(m.x * 2.0 / 0.95), 3)
+	var pende := p.sorte.randf() < 0.5
+	var perfil := PackedFloat32Array()
+	for i in n + 1:
+		var f := float(i) / n
+		perfil.append(h * clampf((lerpf(1.0, 0.4, f) if pende else lerpf(0.45, 1.0, f)) + p.sorte.randf_range(-0.16, 0.12), 0.16, 1.0))
+	_muro_partido(p, t, m, perfil, "r_cantaria", p.variar(PEDRA * 1.05, 0.06), 0.62, 5, 0.06)
+	if h > 4.0:  # fresta de igreja no pano alto
+		var x := -m.x * 0.35 if pende else m.x * 0.35
+		_placa(p, "cantaria", t, Vector2(x - 0.42, 1.45), Vector2(x + 0.42, 3.3), m.y + 0.05, GRANITO * 1.1)
+		_placa(p, "luz", t, Vector2(x - 0.24, 1.6), Vector2(x + 0.24, 3.15), m.y + 0.07, Color(0.015, 0.017, 0.022))
+
+
+func _novo_esteio(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	var m: Vector2 = q["meia"]
+	var h: float = q["alto"]
+	var o := t * Transform3D(Basis.from_euler(Vector3(float(q.get("inclina", 0.13)), 0, p.sorte.randf_range(-0.05, 0.05))), Vector3(0, -0.15, 0))
+	var c := PackedVector2Array([Vector2(-m.x, 0), Vector2(m.x * 1.02, 0), Vector2(m.x * 1.06, h * 0.45), Vector2(m.x * 0.82, h * 0.88), Vector2(m.x * 0.3, h * 1.02), Vector2(-m.x * 0.45, h * 0.97), Vector2(-m.x * 0.94, h * 0.74), Vector2(-m.x * 1.05, h * 0.3)])
+	for i in range(2, 8):
+		c[i] += Vector2(p.sorte.randf_range(-0.05, 0.05), p.sorte.randf_range(-0.06, 0.06))
+	_chapa(p, "r_rocha", o, c, m.y, 0.08, p.variar(PEDRA * 1.08, 0.07))
+
+
+func _novo_chapeu(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	var m: Vector2 = q["meia"]
+	var g: float = q.get("grosso", 0.45)
+	var y: float = q.get("base", q["alto"])
+	var tomba := Vector3.ZERO if y < 0.1 else Vector3(0.05, 0, -0.04)
+	_chapa(p, "r_rocha", t * Transform3D(Basis.from_euler(tomba) * Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, y + g / 2.0, 0)), _disco(p, m, 11, 2.3), g / 2.0 + 0.02, minf(0.16, g * 0.4), p.variar(PEDRA * 1.12, 0.05), y < 0.1)
+
+
+## Degrau de granito da serra: lajes largas, quebradas, umas por cima das outras.
+func _novo_degrau(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	var m: Vector2 = q["meia"]
+	var h: float = q["alto"]
+	var n := maxi(roundi(m.x * 2.0 / 1.9), 1)
+	var deitada := Basis(Vector3.RIGHT, -PI / 2.0)
+	for i in n:
+		var x := (i + 0.5) * m.x * 2.0 / n - m.x
+		var alto := h * p.sorte.randf_range(0.76, 1.1)
+		var cor := p.variar(PEDRA * 1.08, 0.1)
+		var o := _em(t, x, 0, p.sorte.randf_range(-0.2, 0.2) * m.y, p.sorte.randf_range(-0.16, 0.16))
+		var meia := Vector2(m.x / n + 0.14, m.y)
+		_chapa(p, "r_rocha", o * Transform3D(deitada, Vector3(0, alto * 0.3 - 0.05, 0)), _disco(p, meia * 1.06, 7, 4.0), alto * 0.3 + 0.05, 0.1, cor * 0.92)
+		_chapa(p, "r_rocha", o * Transform3D(Basis(Vector3.UP, p.sorte.randf_range(-0.2, 0.2)) * deitada, Vector3(p.sorte.randf_range(-0.12, 0.12), alto * 0.8, -0.08)), _disco(p, meia * 0.96, 7, 3.4), alto * 0.22, 0.09, cor, false)
+
+
+func _novo_bloco(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	var m: Vector2 = q["meia"]
+	var h: float = q["alto"]
+	_chapa(p, "r_rocha", t * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, h / 2.0, 0)), _disco(p, m * 1.02, 8, 9.0), h / 2.0, 0.05, p.variar(PEDRA * 1.3, 0.06))
+
+
+# --- pano ---
+
+func _novo_tenda(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
+	var lona := p.variar(Color(0.47, 0.41, 0.31), 0.1)
+	var topo := PackedVector3Array([Vector3(0, 1.98, 1.6), Vector3(0, 1.84, 0.5), Vector3(0, 1.82, -0.6), Vector3(0, 1.96, -1.6)])
+	for s: float in [-1.0, 1.0]:
+		for i in 3:
+			var a := topo[i]
+			var b := topo[i + 1]
+			var pa := Vector3(s * (1.42 - 0.1 * (i % 2)), 0, a.z)
+			var pb := Vector3(s * (1.42 - 0.1 * ((i + 1) % 2)), 0, b.z)
+			p.quadro("pano", [t * pa, t * pb, t * b, t * a], [Vector2(a.z, 1.7), Vector2(b.z, 1.7), Vector2(b.z, 0), Vector2(a.z, 0)], (t.basis * Vector3(s * 0.82, 0.57, 0)).normalized(), [lona * 0.62, lona * 0.62, lona * 1.08, lona * 1.08])
+		_tubo(p, "r_madeira", [t * Vector3(0, 0, s * 1.62), t * Vector3(0.02, 2.2, s * 1.66)], [0.05, 0.035], 5, TABUA)
+	for z: float in [1.58, -1.58]:
+		p.quadro("pano", [t * Vector3(-1.36, 0, z), t * Vector3(1.36, 0, z), t * Vector3(0, 1.92, z), t * Vector3(0, 1.92, z)], [Vector2(0, 1.5), Vector2(2, 1.5), Vector2(1, 0), Vector2(1, 0)], t.basis.z * signf(z), [lona * 0.5, lona * 0.5, lona * 0.8])
+	p.quadro("luz", [t * Vector3(-0.42, 0, 1.6), t * Vector3(0.42, 0, 1.6), t * Vector3(0.05, 1.5, 1.6), t * Vector3(0.05, 1.5, 1.6)], [Vector2(0, 1), Vector2(1, 1), Vector2(0.5, 0), Vector2(0.5, 0)], t.basis.z, [Color(0.02, 0.016, 0.014)])
+	p.quadro("pano", [t * Vector3(0.42, 0, 1.62), t * Vector3(0.8, 0.02, 1.95), t * Vector3(0.1, 1.45, 1.66), t * Vector3(0.05, 1.5, 1.62)], [Vector2(0, 1), Vector2(0.5, 1), Vector2(0.2, 0), Vector2(0, 0)], (t.basis * Vector3(-0.5, 0.2, 0.8)).normalized(), [lona * 0.8])
 
 
 # --- mato ---
