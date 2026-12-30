@@ -1,19 +1,19 @@
 {
   "etapas": {
     "diretor": {
-      "inicio": "2026-12-26T23:33:36+00:00",
-      "estado": "pendente",
-      "nota": "Estúdio fechado a pedido do usuário. O jogo continua disponível"
+      "inicio": "2026-12-30T14:19:32+00:00",
+      "estado": "em_andamento",
+      "nota": "Estúdio reaberto: primeiro a leveza e a árvore, depois o visual novo no vale"
     },
     "designer": {
-      "inicio": "2026-12-27T17:03:59+00:00",
-      "estado": "pendente",
-      "nota": "Pausado: contas da árvore de habilidades a meio"
+      "inicio": "2026-12-30T14:19:32+00:00",
+      "estado": "em_andamento",
+      "nota": "Fechando as contas da árvore de habilidades"
     },
     "programador": {
-      "inicio": "2026-12-27T18:42:30+00:00",
-      "estado": "pendente",
-      "nota": "Pausado: memória e ajuste da imagem a meio"
+      "inicio": "2026-12-30T14:19:32+00:00",
+      "estado": "em_andamento",
+      "nota": "Aliviando a memória e ajustando a imagem ao celular"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -52,5 +52,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T19:19:58+00:00"
+  "atualizado": "2026-12-30T14:19:32+00:00"
 }

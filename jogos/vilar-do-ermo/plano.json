@@ -99,13 +99,13 @@
   },
   {
    "nome": "Árvore livre",
-   "estado": "pendente",
-   "texto": "Pausado a meio. 77 escolhas para você montar a sua build, e a Varinha."
+   "estado": "em_andamento",
+   "texto": "77 escolhas para você montar a sua build, e a Varinha."
   },
   {
    "nome": "Mundo mais bonito e mais leve",
-   "estado": "pendente",
-   "texto": "Pausado a meio. Chão com relevo, luz nas folhas, folhas ao vento, bruma e cor própria em cada lugar. A imagem se ajusta sozinha ao celular."
+   "estado": "em_andamento",
+   "texto": "Chão com relevo, luz nas folhas, folhas ao vento, bruma e cor própria em cada lugar. A imagem se ajusta sozinha ao celular."
   },
   {
    "nome": "Jogo sem fim",

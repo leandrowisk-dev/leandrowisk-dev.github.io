@@ -1,5 +1,7 @@
 # Estúdio de Jogos fechado em 2026-12-27
 
+**Reaberto pelo usuário em 2026-12-30.** Os dois trabalhos abaixo foram retomados; o resto fica como registo.
+
 O usuário pediu: "Fecha o estúdio de jogos e deixe somente o de personagem até eu pedir pra reabrir". Só ele reabre.
 
 **No ar:** a versão com hordas, elites, equilíbrio e as Covas dos Roçadores com o visual novo. 637 testes, 0 falhas.
