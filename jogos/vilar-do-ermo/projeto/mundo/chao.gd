@@ -32,8 +32,8 @@ const RENTE := {
 	"charneca": [0.6, [Color(0.78, 0.62, 0.72), Color(0.72, 0.68, 0.6), Color(0.66, 0.54, 0.66)], [5, 4, 5]],
 	"serra_de_pedra": [0.24, [Color(0.74, 0.78, 0.72), Color(0.8, 0.78, 0.66)], [4, 0]]}
 ## Quantas tentativas de plantar por bloco, e quantas de cada vez.
-const PLANTA := 520
-const DE_CADA_VEZ := 65
+const PLANTA := 400
+const DE_CADA_VEZ := 50
 
 var regiao: Regiao
 var massa := PedreiroMundo.Massa.new()
@@ -60,6 +60,8 @@ var _vaus: Array[Vector2] = []
 var pele: PeleDoChao
 var camada_da_pele := -1
 var _plantadas := 0
+## Quase todo bloco tem uma só paisagem ("" = tem mais): pergunta-se uma vez, e não por ponto e por moita.
+var _paisagem := ""
 ## Os lugares do campo que chegam a este bloco.
 var _locais: Array[Dictionary] = []
 var _a_tingir: Array[Callable] = []
@@ -90,6 +92,7 @@ func comecar(bloco: Vector2i) -> void:
 	_vaus.clear()
 	_lugar = null
 	var fora := Rect2(_canto - Vector2(0, LADO), Vector2(LADO, LADO)).grow(7.0)
+	_paisagem = regiao.paisagem_unica(fora)
 	_a_tingir.clear()
 	camada_da_pele = pele.pedir() if pele else -1
 	for e in regiao.estradas:
@@ -198,10 +201,15 @@ func _ponto(c: Vector2) -> void:
 	var treme := sin(c.x * 0.71 + c.y * 0.43) * 0.5 + sin(c.y * 0.93 - c.x * 0.37) * 0.5
 	var cor := Color(0, 0, 0)
 	var z := Color(0, 0, 0, 0)  # erva, folha, cascalho, água
-	for d: Vector2 in [Vector2.ZERO, Vector2(6, 0), Vector2(-6, 0), Vector2(0, 6), Vector2(0, -6)]:
-		var q: Dictionary = ZONAS[regiao.paisagem_em(c + d)]
-		cor += (q["cor"] as Color) * 0.2
-		z += Color(q["erva"], q["folha"], q["seixo"], q["agua"]) * 0.2
+	if _paisagem != "":
+		var q: Dictionary = ZONAS[_paisagem]
+		cor = q["cor"]
+		z = Color(q["erva"], q["folha"], q["seixo"], q["agua"])
+	else:
+		for d: Vector2 in [Vector2.ZERO, Vector2(6, 0), Vector2(-6, 0), Vector2(0, 6), Vector2(0, -6)]:
+			var q: Dictionary = ZONAS[regiao.paisagem_em(c + d)]
+			cor += (q["cor"] as Color) * 0.2
+			z += Color(q["erva"], q["folha"], q["seixo"], q["agua"]) * 0.2
 	cor *= 1.0 + 0.07 * treme
 	var calcada := 0.0
 	var laje := 0.0
@@ -323,8 +331,12 @@ func _faixa() -> void:
 			massa.uv.append(_uv_lavoura[v] if camada == LAVOURA else Vector2(p.x, p.z) / float(METROS[camada]))
 			massa.uv2.append(Vector2(camada, camada_da_pele + 1))
 			var z := _zona[v]
-			_custom0.append_array([z.r, z.g, z.b, z.a])
-			_custom1.append_array([_zona2[v].x, _zona2[v].y])
+			_custom0.append(z.r)
+			_custom0.append(z.g)
+			_custom0.append(z.b)
+			_custom0.append(z.a)
+			_custom1.append(_zona2[v].x)
+			_custom1.append(_zona2[v].y)
 
 
 ## A malha do chão: a massa e, por ponto, o carácter da zona.
@@ -385,7 +397,7 @@ func _plantar(p: PedreiroMundo, c: Vector2, i: int) -> void:
 		if dado < 0.05 or folhas and dado < 0.12:
 			_folha(p, c, i)
 		return
-	var paisagem := regiao.paisagem_em(c)
+	var paisagem := _paisagem if _paisagem != "" else regiao.paisagem_em(c)
 	var regra: Array = RENTE[paisagem]
 	if folhas and dado < 0.3:
 		_folha(p, c, i)

@@ -121,6 +121,17 @@ func paisagem_em(p: Vector2) -> String:
 	return "centeio"
 
 
+## A paisagem desta área inteira, ou "" se houver mais do que uma. A fronteira treme no máximo 5,2 m.
+func paisagem_unica(area: Rect2) -> String:
+	var q := Rect2(area.position.x, -area.end.y, area.size.x, area.size.y).grow(5.3)
+	for i in _manchas.size():
+		if _manchas[i].encloses(q):
+			return _biomas[i]
+		if _manchas[i].intersects(q):
+			return ""
+	return "centeio"
+
+
 # --- montagem ---
 
 func _montar(d: Dictionary, a_semente: int) -> void:

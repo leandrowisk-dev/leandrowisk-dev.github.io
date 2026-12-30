@@ -879,6 +879,11 @@ func _novo_tenda(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	p.quadro("pano", [t * Vector3(0.42, 0, 1.62), t * Vector3(0.8, 0.02, 1.95), t * Vector3(0.1, 1.45, 1.66), t * Vector3(0.05, 1.5, 1.62)], [Vector2(0, 1), Vector2(0.5, 1), Vector2(0.2, 0), Vector2(0, 0)], (t.basis * Vector3(-0.5, 0.2, 0.8)).normalized(), [lona * 0.8])
 
 
+static var SEIS_CIMA := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
+static var SEIS_NOVOS := PackedVector2Array([Vector2.RIGHT, Vector2.RIGHT, Vector2.RIGHT, Vector2.RIGHT, Vector2.RIGHT, Vector2.RIGHT])
+
+
+
 # --- mato ---
 
 ## Recorte de `mato.png` em pé: 0 erva alta, 1 rala, 3 hera, 4 graveto, 5 funcho; 2 = folhas, deitado. A raiz é escura e as pontas claras.
@@ -889,15 +894,13 @@ static func mato(p: PedreiroMundo, o: Vector3, giro: float, larg: float, alto: f
 	var ate := de + Vector2(1 / 3.0 - 0.008, 0.5 - 0.012)
 	var pe := Color(cor * (1.0 if deitado else 0.62), 0.0)
 	var cima := Color(cor, 0.0 if deitado else 1.0)  # alfa = quanto o vento leva
-	var pontos: Array[Vector3] = [o - u, o + u, o + u + v, o - u + v]
-	var uvs: Array[Vector2] = [Vector2(de.x, ate.y), Vector2(ate.x, ate.y), ate * Vector2(1, 0) + Vector2(0, de.y), de]
-	var cs: Array[Color] = [pe, pe, cima, cima]
-	for i: int in [0, 2, 1, 0, 3, 2]:
-		p.folha.pontos.append(pontos[i])
-		p.folha.normais.append(Vector3.UP)
-		p.folha.cores.append(cs[i])
-		p.folha.uv.append(uvs[i])
-		p.folha.uv2.append(Vector2(1, 0))
+	# seis pontos de uma vez: há centenas de recortes por bloco, e ponto a ponto pesava ao andar
+	var f := p.folha
+	f.pontos.append_array(PackedVector3Array([o - u, o + u + v, o + u, o - u, o - u + v, o + u + v]))
+	f.normais.append_array(SEIS_CIMA)
+	f.cores.append_array(PackedColorArray([pe, cima, pe, pe, cima, cima]))
+	f.uv.append_array(PackedVector2Array([Vector2(de.x, ate.y), Vector2(ate.x, de.y), ate, Vector2(de.x, ate.y), de, Vector2(ate.x, de.y)]))
+	f.uv2.append_array(SEIS_NOVOS)
 
 
 static func tufo(p: PedreiroMundo, c: Vector2, tam: float, qual: int, cor: Color, planos := 2) -> void:
