@@ -140,3 +140,9 @@ Piloto, ordem Casal, Vilar, Pedralva, sem build. Ele não sente nem se cansa: se
 - **Antes de estender: libertar memória de vídeo.** Com 40 vivos, as Covas vão a 163,5 MB de 165 MB. Primeiro as imagens comprimidas na placa e a resolução que se ajusta (`otimizacao.md`, 1 e 2); só depois o resto do vale.
 - **A corrigir quando se estender:** clarear um pouco as sombras (um celular ao sol perde-as), dar contraste ao lugar tomado, tirar a erva de dentro das poças, esconder a passagem do chão novo para o antigo.
 - **Riscas no capuz do Manto:** não é a sombra do sol. Causa por provar.
+
+## Árvore livre: contas fechadas, aceites pelo Diretor em 2026-12-30
+- 84 escolhas, todas com efeito; pior combinação 149% no nível 30. **É conta, não é jogo jogado.**
+- **Estalar e Estilhaço mais fracos:** aceite para não quebrar o jogo, mas a luta não pode ficar arrastada. A régua é a do equilíbrio já aceite: Normal a cerca de 19 min e 0,7 mortes. Se a bateria sair disso, mexe-se na vida dos inimigos antes de mexer na árvore.
+- **A árvore Aguenta** não pode virar luta sem fim: se o piloto demorar mais de 1,5 vez o normal, corta-se como o documento diz.
+- O Programador faz os passos 1 a 11; a tela (12 e 13) fica para a Interface.

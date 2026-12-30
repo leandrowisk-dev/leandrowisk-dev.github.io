@@ -7,13 +7,14 @@
     },
     "designer": {
       "inicio": "2026-12-30T14:19:32+00:00",
-      "estado": "em_andamento",
-      "nota": "Fechando as contas da árvore de habilidades"
+      "estado": "concluido",
+      "nota": "Árvore de 84 escolhas com as contas fechadas",
+      "fim": "2026-12-30T16:41:01+00:00"
     },
     "programador": {
-      "inicio": "2026-12-30T14:19:32+00:00",
+      "inicio": "2026-12-30T16:41:01+00:00",
       "estado": "em_andamento",
-      "nota": "Aliviando a memória e ajustando a imagem ao celular"
+      "nota": "Construindo a árvore nova e fechando a otimização"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -52,5 +53,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-30T14:19:32+00:00"
+  "atualizado": "2026-12-30T16:41:01+00:00"
 }
