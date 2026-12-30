@@ -57,6 +57,7 @@ func _montar() -> void:
 	ar.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ar.environment.ambient_light_color = Color(0.62, 0.72, 0.78)
 	ar.environment.ambient_light_energy = 0.75
+	ar.environment.adjustment_enabled = true  # como no `Ceu`: os mesmos sombreadores
 	_janela.add_child(ar)
 	var luz := DirectionalLight3D.new()
 	luz.light_color = Color(1.0, 0.93, 0.82)

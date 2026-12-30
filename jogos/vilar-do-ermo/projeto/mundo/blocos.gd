@@ -268,6 +268,14 @@ func tingir(qual: String, valor: Variant) -> void:
 		(_tinta[nome] as ShaderMaterial).set_shader_parameter(qual, valor)
 
 
+## Os que recebem a luz dos efeitos (`LumesNoMundo`).
+func com_luz() -> Array[ShaderMaterial]:
+	var saida: Array[ShaderMaterial] = []
+	for nome: String in ["chao", "casario", "folhagem"]:
+		saida.append(_tinta[nome])
+	return saida
+
+
 func amostra(tinta: String, onde: Vector3) -> Node3D:
 	var m := PedreiroMundo.Massa.new()
 	for v: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:

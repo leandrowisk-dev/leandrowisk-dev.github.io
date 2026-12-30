@@ -124,6 +124,16 @@ func pecas() -> Array[Array]:
 	return saida
 
 
+## O que as velas e o estrondo deitam de luz em volta: [onde, raio, cor, força].
+func luzes(agora: float) -> Array[Array]:
+	var saida: Array[Array] = []
+	if _fim >= 0.0 and _fim < COLUNA_S:
+		saida.append([_onde + Vector3(0, 1.0, 0), _raio_da_ultima * 1.7, PancadasAVista.LUZ[0.0], 2.0 * (1.0 - _fim / COLUNA_S)])
+	if _quantas > 0 and is_instance_valid(_quem) and _quem.is_inside_tree():
+		saida.append([_quem.global_position + Vector3(0, 0.9, 0), 4.2, PancadasAVista.LUZ[0.0], (0.35 + 0.09 * _acesas + 0.5 * _pulso) * (1.0 - 0.8 * _calado) * ElementosAVista.treme(agora, 0.0)])
+	return saida
+
+
 ## Até onde a coroa já correu.
 func _correu(t: float) -> float:
 	return _raio_da_ultima * (1.0 - pow(1.0 - clampf(t / COROA_S, 0.0, 1.0), 2.0))

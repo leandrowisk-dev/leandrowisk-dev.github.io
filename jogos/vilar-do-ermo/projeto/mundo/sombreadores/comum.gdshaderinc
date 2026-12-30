@@ -44,7 +44,24 @@ vec3 cinzas(vec3 cor, vec3 tom, float forca) {
 	return mix(cor, tom * (0.14 + luz * 2.5), forca);
 }
 
+// A luz dos efeitos (`LumesNoMundo`): onde e 1/raio², e a cor vezes a força.
+uniform vec4 lume[4];
+uniform vec4 lume_cor[4];
+
+vec3 dos_lumes(vec2 xz) {
+	vec3 s = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		vec2 d = xz - lume[i].xz;
+		float a = max(1.0 - dot(d, d) * lume[i].w, 0.0);
+		s += lume_cor[i].rgb * a * a;
+	}
+	return s;
+}
+
 vec3 no_tom(vec3 c, vec2 xz) {
 	c *= mix(tom_sombra, tom_luz, smoothstep(0.04, 0.34, dot(c, vec3(0.3, 0.59, 0.11))));
-	return c * (1.0 + clareira.w * smoothstep(clareira.z, 0.8, distance(xz, clareira.xy)));
+	// o granito e a cal ao sol: acima disto a cor sobe a menos de metade, para o cruzeiro não rebentar em branco ao lado das figuras
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	c *= l > 0.3 ? (0.3 + (l - 0.3) * 0.38) / l : 1.0;
+	return c * (1.0 + clareira.w * smoothstep(clareira.z, 0.8, distance(xz, clareira.xy)) + 1.15 * dos_lumes(xz));
 }
