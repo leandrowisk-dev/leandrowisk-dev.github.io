@@ -308,3 +308,8 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
 - **Regra do usuário (2026-12-27), orçamento curto:** no máximo 2 agentes ao mesmo tempo em cada estúdio, em rodízio por demanda e prioridade. Nos jogos: agora o Programador (prêmios e elites); depois o Designer de combate (equilíbrio); depois a árvore livre.
 - **2026-12-27, segundo o estúdio de personagens:** o usuário escolheu a proposta 1 do Cavaleiro da Morte ("O Cavaleiro sem Cavalo", `conceitos/proposta_1b.png`); modelo em curso, com os encaixes do Venâncio; as quatro armas passam antes por desenho. O capuz do Manto de Finados (`cabeca_manto_t1`) vai ser refeito, menor, porque ele o achou grande demais. Ao chegar: reimportar a peça e refazer os ícones que a mostram (o do capuz e o da esquiva). Até lá, não a pôr em destaque em fotos nem no painel.
 - **Capuz novo do Manto de Finados no jogo (2026-12-27, commit aadf457 deles):** peça importada, ícones do capuz e da esquiva refeitos, olhos à vista. Muito de perto, a sombra faz riscas no capuz: ver no passo de imagem (`revisao/d4/visual.md`).
+
+## Armas das outras classes, dito pelo Estúdio de Personagens em 2026-12-30
+- **Cavaleiro da Morte** (`e297b85`): espada grande e escudo, machado de guerra, lança e maça, já modeladas. Falta o ok final do usuário no personagem.
+- **Bruxa do Fogo: por fechar.** Relatam que o usuário quer varinha, orbe, livro e cajado no lugar de mangual, tocha, frascos e bastão. O livro de combate dela não muda até ele escolher.
+- **Varinha do Venâncio:** forma e pega a refazer. Avisam com o commit quando ele aprovar.
