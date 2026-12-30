@@ -1,0 +1,189 @@
+{
+ "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF, e servem às duas versões. No ficheiro: varinha e cajado com a origem na pega da direita e +Z ao comprido, para o lado do polegar; orbe com a origem no centro da bola e livro no lombo, os dois com +Y para cima. pega_*, ponta e fim: metros ao longo de +Z. orbe: posicao é a palma; o centro vai a palma + flutua.acima, em metros no mundo (não roda com a mão). chama: eixo e metros a contar da origem; forca 1 = a do cajado; largura e altura da chama em metros. dedos: graus das três falanges de cada dedo e do polegar (oposição, abertura, 2.ª, 3.ª), como em conceitos/armas_2.py. conjuntos: modo = família de ações a usar; golpes por definir.",
+ "armas": {
+  "varinha": {
+   "mao": "direita",
+   "maos": 1,
+   "pega_direita": 0,
+   "ponta": 0.296,
+   "fim": -0.07,
+   "chama": {
+    "eixo": "+Z",
+    "metros": 0.294,
+    "forca": 0.15,
+    "largura": 0.022,
+    "altura": 0.08,
+    "luz": 1.2
+   },
+   "dedos": {
+    "indicador": [5.0, 8.0, 5.0],
+    "medio": [25.0, 30.0, 48.2],
+    "anelar": [75.0, 86.5, 38.2],
+    "mindinho": [90.0, 41.7, 15.0],
+    "polegar": [18.7, 30.0, 0.0, 0.0]
+   },
+   "cheia": {
+    "ficheiro": "pecas/arma_varinha.glb",
+    "triangulos": 364,
+    "kb": 100
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_varinha.glb",
+    "triangulos": 140,
+    "kb": 33
+   },
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [-0.0305, 0.0853, 0.0022],
+    "rotacao": [-0.214723, 0.436223, 0.824342, 0.289937]
+   }
+  },
+  "orbe": {
+   "mao": "direita, a flutuar",
+   "maos": 1,
+   "chama": {
+    "eixo": "+Y",
+    "metros": 0.062,
+    "forca": 0.7,
+    "largura": 0.12,
+    "altura": 0.27,
+    "luz": 9.0
+   },
+   "dedos": "os da mão com a chama",
+   "nos": {
+    "bola": "arma_orbe_bola",
+    "rodam": {
+     "arma_orbe_aro_1": "à volta do próprio eixo Y",
+     "arma_orbe_aro_2": "à volta do próprio eixo Y, ao contrário",
+     "arma_orbe_lascas": "à volta de Y"
+    }
+   },
+   "cheia": {
+    "ficheiro": "pecas/arma_orbe.glb",
+    "triangulos": 1048,
+    "kb": 648
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_orbe.glb",
+    "triangulos": 386,
+    "kb": 112
+   },
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [-0.045, 0.095, 0.0],
+    "flutua": {
+     "acima": [-0.012, 0.196, 0.01]
+    }
+   }
+  },
+  "livro": {
+   "mao": "esquerda",
+   "maos": 1,
+   "chama": {
+    "eixo": "+Y",
+    "metros": 0.096,
+    "forca": 0.45,
+    "largura": 0.105,
+    "altura": 0.3,
+    "luz": 6.0
+   },
+   "dedos": {
+    "indicador": [6, 14, 10],
+    "medio": [6, 14, 10],
+    "anelar": [6, 14, 10],
+    "mindinho": [6, 14, 10],
+    "polegar": [10, 14, 10, 14],
+    "abre": 10
+   },
+   "cheia": {
+    "ficheiro": "pecas/arma_livro.glb",
+    "triangulos": 1368,
+    "kb": 553
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_livro.glb",
+    "triangulos": 356,
+    "kb": 104
+   },
+   "encaixe": {
+    "osso": "mixamorig:LeftHand",
+    "posicao": [0.054, 0.085, 0.0],
+    "rotacao": [0.5, 0.5, 0.500001, -0.499999]
+   }
+  },
+  "cajado": {
+   "mao": "as duas",
+   "maos": 2,
+   "pega_direita": 0,
+   "pega_esquerda": -0.43,
+   "ponta": 1.127,
+   "fim": -0.94,
+   "chama": {
+    "eixo": "+Z",
+    "metros": 0.817,
+    "x": 0,
+    "y": -0.007,
+    "forca": 1.0,
+    "largura": 0.185,
+    "altura": 0.48,
+    "luz": 13.0
+   },
+   "dedos": {
+    "indicador": [64, 88, 52],
+    "medio": [68, 92, 54],
+    "anelar": [72, 92, 54],
+    "mindinho": [74, 90, 52],
+    "polegar": [40, -8, 34, 36]
+   },
+   "cheia": {
+    "ficheiro": "pecas/arma_cajado.glb",
+    "triangulos": 1608,
+    "kb": 633
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_cajado.glb",
+    "triangulos": 562,
+    "kb": 124
+   },
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [-0.029, 0.08, 0.0],
+    "rotacao": [-0.0, -0.0, 0.408129, 0.912924]
+   },
+   "encaixe_da_mao_esquerda": {
+    "osso": "mixamorig:LeftHand",
+    "posicao": [0.029, 0.08, 0.0]
+   }
+  }
+ },
+ "conjuntos": [
+  {
+   "nome": "Varinha",
+   "armas": [
+    "varinha"
+   ],
+   "modo": "wand"
+  },
+  {
+   "nome": "Orbe",
+   "armas": [
+    "orbe"
+   ],
+   "modo": "orb"
+  },
+  {
+   "nome": "Livro",
+   "armas": [
+    "livro"
+   ],
+   "modo": "book"
+  },
+  {
+   "nome": "Cajado",
+   "armas": [
+    "cajado"
+   ],
+   "modo": "2h"
+  }
+ ]
+}

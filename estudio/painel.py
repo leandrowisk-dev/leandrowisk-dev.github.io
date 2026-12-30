@@ -212,6 +212,8 @@ def _armas(pasta: pathlib.Path, destino: pathlib.Path) -> list | None:
     pecas = dados.get("armas", {})
     conjuntos = []
     for c in dados.get("conjuntos", []):
+        if not c.get("golpes"):
+            continue   # sem ações próprias a mão ainda não pega na arma: não se mostra
         conjuntos.append({"nome": c["nome"], "modo": c.get("modo"), "golpes": c.get("golpes"), "armas": [
             {"glb": _glb_em_json(pasta / pecas[a]["cheia"]["ficheiro"], destino / "armas" / f"{a}.json"), **pecas[a]["encaixe"]}
             for a in c["armas"]]})
