@@ -29,8 +29,9 @@
     },
     "testador": {
       "inicio": "2026-12-30T20:12:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando o vale novo e o lacaio leve"
+      "estado": "concluido",
+      "nota": "Vale novo, lacaio e Venâncio leves: 642 testes, robô sem falhas",
+      "fim": "2026-12-30T22:58:48+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -49,5 +50,5 @@
       "nota": "Direção de arte nova para luta, inventário, árvore e mapa"
     }
   },
-  "atualizado": "2026-12-30T21:51:45+00:00"
+  "atualizado": "2026-12-30T22:58:48+00:00"
 }

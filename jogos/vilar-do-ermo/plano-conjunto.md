@@ -328,3 +328,4 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
   - `wand_*` são parciais, por cima dos três ciclos leves (máscara em `animacao.md`); em `hit`, `dash`, `turn_*` e `death`, dedos por cima.
   - Com o rasto e a ponta acesa. Faz o Programador, depois da árvore livre.
   - Bruxa do Fogo: orbe, livro e cajado ainda sem aprovação dele.
+- **Varinha, versão final: usar o commit `0069308`, não o `c60f3ab`.** Braço esquerdo mais aberto nos golpes; mesmos tempos (0,16 e 0,14 s). Defeito conhecido: a correr, o terço entra na saia 1 a 2 quadros e toca no Manto em 3; experimentar mola em `sec_rosario_1` com colisão na saia. As folgas não foram medidas com o corpo de `kits/glb_jogo/`: ver nas fotos.

@@ -581,9 +581,7 @@ Covas: o iniciante acerta em 8 de 20.
 - Roteiros `vale-vivo`, `vale-tomado`, `vale-luta` (e `imagem-*` para as Covas); peso: `medir_primeiro_uso.py --so covas` ou `--so vale` (cada lugar e povoação com 40 vivos).
 - As riscas no capuz do Manto **não são sombra**: ficam iguais com a sombra do sol desligada e com o desvio da sombra no extremo. Suspeita, por provar: a malha ou a textura da peça.
 
-- **Por resolver: descer a nitidez a meio da luta volta a montar sombreadores.** Com a imagem 3D a 100% a Godot faz a curva de tom no material (`APPLY_TONEMAPPING`); abaixo disso, à parte. O aquecimento só monta a primeira variante, e cada material visto depois de a nitidez descer monta outra. A sonda diz quais: linhas `PROGRAMA novo` do `medir_primeiro_uso.py`. Saídas: aquecer as duas (abertura mais longa) ou nunca usar 100% (uma cópia por quadro e mais memória).
-
-## Peso
+- **Resolvido (2026-12-30): descer a nitidez a meio da luta montava sombreadores outra vez.** Com a imagem 3D a 100% a Godot fazia a curva de tom no material (`APPLY_TONEMAPPING`); abaixo disso, à parte. Agora `Ceu` e `Boneco` têm `adjustment_enabled = true`, com os ajustes a 1: a curva é sempre à parte. Medido em `--so retratos,telas`: de 15 programas montados para 0, imagem igual. Custo: uma passagem de ecrã inteiro por quadro também a 100%; por medir num telefone. `scaling_3d_scale = 1.0001` não serve: a Godot vê o mesmo tamanho e desliga a escala. 
 - **O que manda é o que chega à placa:** `medir_primeiro_uso.py --so placa` conta no navegador, por quadro, os desenhos, os triângulos e, à parte, as malhas com ossos que a Godot dobra (chamadas que não pintam nada). O contador da Godot, o das fotos do robô, não mostra a passada de profundidade.
 - `project.godot`: `driver/depth_prepass/enable=false`. A passada extra desenhava tudo duas vezes. As fotos com e sem são iguais (42 de 84 ao ponto; nas outras só mudam os lacaios, que se sorteiam a cada abertura).
 - `arte/juntos.gd`: sombras simples e anéis dos corpos vão num desenho só por palco. Forma igual e repetida nova? `Juntos.por(...)`.

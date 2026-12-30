@@ -656,10 +656,10 @@ func _retratos() -> void:
 	await _esperar(1.0)
 	get_tree().paused = true
 	for e: float in [1.0, 0.85, 0.7]:
-		get_viewport().scaling_3d_scale = RitmoDaHorda.para_a_janela(e)
+		get_viewport().scaling_3d_scale = e
 		await _passo("retrato: nitidez %.2f" % e, 1, func() -> void: pass, 0.6)
 		await _esperar(5.0)  # a foto é tirada de fora
-	get_viewport().scaling_3d_scale = RitmoDaHorda.INTEIRA
+	get_viewport().scaling_3d_scale = 1.0
 	var perto := Camera3D.new()
 	perto.fov = 34.0
 	add_child(perto)
