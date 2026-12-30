@@ -99,3 +99,4 @@
 - 2026-12-30 — O usuário: a Varinha "não parece uma varinha de verdade, não segura como uma varinha de verdade". A aprovação da Varinha fica sem efeito; refazer forma e pega, conceito primeiro, depois de acertar a pega na da Bruxa do Fogo.
 - 2026-12-30 — O usuário pediu: refazer a Varinha. Conceito novo em curso, duas opções, com a pega da varinha da Bruxa do Fogo.
 - 2026-12-30 — Varinha refeita em desenho (`conceitos/varinha_3.jpg`), A osso fino ou B madeira negra; o Diretor recomenda a B. **Espera a escolha do usuário.**
+- 2026-12-30 — **O usuário escolheu a varinha A, osso fino.** Vai a modelo; depois o Animador refaz a pega em `wand_1` e `wand_2`.

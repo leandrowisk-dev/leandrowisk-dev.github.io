@@ -31,10 +31,9 @@
       "fim": "2026-12-26T05:41:16+00:00"
     },
     "props": {
-      "inicio": "2026-12-30T14:16:21+00:00",
-      "estado": "concluido",
-      "nota": "Varinha nova desenhada, esperando você escolher",
-      "fim": "2026-12-30T15:02:10+00:00"
+      "inicio": "2026-12-30T15:08:04+00:00",
+      "estado": "em_andamento",
+      "nota": "Modelando a varinha de osso fino"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -55,6 +54,6 @@
       "fim": "2026-12-26T05:41:16+00:00"
     }
   },
-  "atualizado": "2026-12-30T15:02:10+00:00",
+  "atualizado": "2026-12-30T15:08:04+00:00",
   "rodada": 20
 }
