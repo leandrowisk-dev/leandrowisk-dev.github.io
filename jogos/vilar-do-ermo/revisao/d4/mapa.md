@@ -146,3 +146,8 @@ Piloto, ordem Casal, Vilar, Pedralva, sem build. Ele não sente nem se cansa: se
 - **Estalar e Estilhaço mais fracos:** aceite para não quebrar o jogo, mas a luta não pode ficar arrastada. A régua é a do equilíbrio já aceite: Normal a cerca de 19 min e 0,7 mortes. Se a bateria sair disso, mexe-se na vida dos inimigos antes de mexer na árvore.
 - **A árvore Aguenta** não pode virar luta sem fim: se o piloto demorar mais de 1,5 vez o normal, corta-se como o documento diz.
 - O Programador faz os passos 1 a 11; a tela (12 e 13) fica para a Interface.
+
+## Leveza aceite pelo Diretor em 2026-12-30
+- Vídeo com 40 vivos nas Covas: 163,5 para 126 MB. **O visual do vale pode gastar até 155 MB;** o teto de 165 fica, com folga para a Besta do Ossário.
+- Triângulos continuam em 230 mil de 250 mil: é agora o limite que aperta. Versões leves do lacaio e do Venâncio pedidas em `encomendas.md`, secção I.
+- "Inimigos longe pensam menos" não ganhou nada e saiu.

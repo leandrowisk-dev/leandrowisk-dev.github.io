@@ -12,9 +12,9 @@
       "fim": "2026-12-30T16:41:01+00:00"
     },
     "programador": {
-      "inicio": "2026-12-30T16:41:01+00:00",
+      "inicio": "2026-12-30T17:27:11+00:00",
       "estado": "em_andamento",
-      "nota": "Construindo a árvore nova e fechando a otimização"
+      "nota": "Construindo a árvore de habilidades nova"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -41,10 +41,9 @@
       "fim": "2026-12-26T06:33:42+00:00"
     },
     "arte": {
-      "inicio": "2026-12-27T17:03:59+00:00",
-      "estado": "concluido",
-      "nota": "Covas dos Roçadores com chão, pedra, luz e bruma novos",
-      "fim": "2026-12-27T18:42:30+00:00"
+      "inicio": "2026-12-30T17:27:11+00:00",
+      "estado": "em_andamento",
+      "nota": "Levando o visual novo das Covas para o resto do vale"
     },
     "interface": {
       "inicio": "2026-12-27T04:00:20+00:00",
@@ -53,5 +52,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-30T16:41:01+00:00"
+  "atualizado": "2026-12-30T17:27:11+00:00"
 }
