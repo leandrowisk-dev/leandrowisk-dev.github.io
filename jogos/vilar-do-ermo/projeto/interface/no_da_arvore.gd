@@ -1,6 +1,6 @@
 class_name NoDaArvore
 extends BotaoToque
-## Um nó da árvore. "pagina" = a habilidade na fila de cima; "ajuste" = passiva em ficha; "transforma" = o cartão que muda a habilidade.
+## Um nó da árvore. "pagina" = a habilidade na fila de cima; "ajuste" = a escolha pequena, em ficha; "transforma" = o cartão que muda a habilidade.
 ## Escrito: laje viva e um visto. Dá para escrever: um mais dourado. Falta algo: apagado. Por graus: um losango por grau.
 
 const PODE := Color("ffd36a")
@@ -18,7 +18,7 @@ static func novo(qual: String) -> NoDaArvore:
 	var n := NoDaArvore.new("")
 	n.id = qual
 	n.graus = int(Arvore.item(qual)["graus"])
-	n.forma = {"habilidade": "pagina", "ultimate": "pagina", "passiva": "ajuste", "ajuste": "ajuste"}.get(Arvore.item(qual)["tipo"], "transforma")
+	n.forma = {"habilidade": "pagina", "ultimate": "pagina", "molde": "pagina", "ajuste": "ajuste"}.get(Arvore.item(qual)["tipo"], "transforma")
 	n.name = "Nó " + String(Arvore.item(qual)["nome"])
 	return n
 

@@ -38,8 +38,6 @@ static var _aparencia := RandomNumberGenerator.new()
 var malha := ""
 ## Qual ordem de Carga ele já cumpriu: só o primeiro golpe de cada uma vale mais.
 var _carga := 0
-## Recém-erguido, com Ossos fortes no último grau: leva menos dano por um instante.
-var _protegido := 0.0
 ## O que entra na conta do golpe dele, fora a ordem do momento.
 var _fontes: Array[Dictionary] = []
 
@@ -111,22 +109,16 @@ func _ser_elite(sim: bool) -> void:
 	aplicar_heroi()
 
 
-func proteger(segundos: float) -> void:
-	_protegido = segundos
-
-
 func _medir(quanto: int, _de: Lutador) -> int:
 	if not pronto:  # ainda debaixo da terra: um golpe cortava-lhe o gesto de se erguer, e ele nunca mais se levantava
 		return 0
 	var h := comando.heroi
-	var menos := h.da_passiva("passo_junto", "lacaio_reducao_pct") if h.nos.has("passo_junto") and distancia(dono) <= float(Arvore.item("passo_junto")["efeito"]["perto_m"]) else 0.0
+	var menos := 0.0
 	var abade := h.com_3("ouro_do_abade")
 	if not abade.is_empty() and distancia(dono) <= float(abade["ate_m"]):
 		menos += float(abade["menos_dano_pct"])
 	if comando.avancando():  # Roda
 		menos += float(comando.ordem.get("menos_dano_pct", 0.0))
-	if _protegido > 0.0:
-		menos += float(h.do_ultimo_grau("ossos_fortes").get("pct", 0.0))
 	return maxi(roundi(quanto * (1.0 - menos / 100.0)), 1) if menos > 0.0 else quanto
 
 
@@ -209,7 +201,6 @@ func _pensar(delta: float) -> void:
 	_pausa -= delta
 	_reve -= delta
 	dura -= delta
-	_protegido -= delta
 	_elite_s -= delta
 	if _elite_s <= 0.0:
 		_elite_s = INF
@@ -363,15 +354,13 @@ func _golpe_no_ponto() -> void:
 				Eventos.critico.emit(a)
 			if carrega:
 				(a as Campones).levar_a_carga()
-			if not a.vivo() and comando.heroi.cheio("fio_novo"):
-				_pausa = 0.0
 	elif not _lenha.is_empty() and _ate_a_lenha() <= alcance:
 		partida.ferir_tranqueira(_lenha["id"], quanto)
 
 
-## Lâmina larga e Roçadoura larga: o golpe pega também o mais perto dele, com parte do dano. Não se somam: vale a maior.
+## Lâmina larga e Pega dois: o golpe pega também o mais perto dele, com parte do dano. Não se somam: vale a maior.
 func _pegar_mais(fora: Lutador, quanto: int) -> void:
-	var parte := comando.heroi.da_passiva("rocadoura_larga", "vizinho_parte")
+	var parte := float(comando.heroi.muda("erguer_larga").get("vizinho_parte", 0.0))
 	var quantos := 1 if parte > 0.0 else 0
 	for p in comando.heroi.registro.valem("alvos_mais"):
 		if p["de"] == "lacaio":

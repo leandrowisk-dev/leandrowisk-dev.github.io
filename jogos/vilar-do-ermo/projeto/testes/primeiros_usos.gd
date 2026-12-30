@@ -189,7 +189,7 @@ func _exercito() -> void:
 ## Árvore, Caminhos, armas de elemento, pá, estados e cova.
 func _builds() -> void:
 	_jogo.call("dar_niveis", 4)
-	for aba: String in ["tronco", "mortos", "osso", "cova", "brasa", "frio"]:
+	for aba: String in Arvore.abas().keys():
 		for vez in [1, 2]:
 			await _passo("Árvore: %s" % aba, vez, func() -> void: _jogo.call("abrir_arvore", aba), 0.6)
 			_jogo.call("_fechar_ficha")
@@ -206,7 +206,7 @@ func _builds() -> void:
 			_quem = _por("cepo", 2.0)
 			await _passo("Estado: %s" % e, vez, func() -> void: _quem.por_estado(e, 30, _f), 1.0)
 			await _limpar()
-	_jogo.call("escrever_nos", ["mao_pesada", "mao_pesada", "cinza_fina", "cova_antiga", "voto_mao_fria"])
+	_jogo.call("escrever_nos", ["cova_antiga", "estalar", "voto_mao_fria"])
 	for vez in [1, 2]:
 		_quem = _por("cepo", 3.0)
 		_f.vida = _f.vida_maxima

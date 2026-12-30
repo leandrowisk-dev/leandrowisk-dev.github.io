@@ -330,11 +330,6 @@ func lancar_lamina(_de: Lutador, _regra: Dictionary, _vezes: float, _critico: bo
 	pass
 
 
-## Este herói gastou um corpo, erguendo, colhendo ou estourando.
-func corpo_gasto(_de: Lutador) -> void:
-	pass
-
-
 ## Um lacaio caiu lutando.
 func lacaio_morreu(_l: Lutador) -> void:
 	pass

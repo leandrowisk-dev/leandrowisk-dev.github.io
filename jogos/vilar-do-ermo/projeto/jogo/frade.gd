@@ -35,11 +35,7 @@ var _batido: Lutador
 var _batidas := 0
 var _desde_batida := 0.0
 var _acertos := 0
-## Mão pesada: o golpe seguinte a uma queda sai mais depressa.
-var _ligeiro := 0.0
-## Pano grosso: o primeiro tropeço de cada luta não o pega.
 var _desde_dano := INF
-var _primeiro_dano := false
 ## Vida a mais (escudo) e quanto ela ainda dura.
 var escudo := 0.0
 var _escudo_s := 0.0
@@ -132,8 +128,8 @@ func _empunhar() -> void:
 	_arma = comando.heroi.arma()
 	_golpe = _arma["golpe"]
 	golpe_de_agora = _golpe
-	var r := comando.heroi.regra_do_caminho()
-	_mao_fria = r.merged(_arma["mao_fria"], true) if r.has("atravessa") else {}
+	var r := comando.heroi.mao_fria()
+	_mao_fria = r.merged(_arma["mao_fria"], true) if not r.is_empty() else {}
 	alcance = float(_golpe["alcance"])
 	cone = float(_golpe["cone"])
 	ritmo_ataque = float(_golpe["ritmo"])
@@ -202,25 +198,27 @@ func chamando() -> bool:
 	return ator.acao == "summon" and preso()
 
 
-## Números da habilidade no grau que ele tem, com a variação e o Caminho escritos.
+## Números da habilidade no grau que ele tem, com as escolhas escritas.
 func regra_de(nome_dela: String) -> Dictionary:
 	var heroi := comando.heroi
 	var h: Dictionary = heroi.habilidades()[nome_dela]
 	var r := h.duplicate()
-	for campo: String in h["por_grau"]:
-		r[campo] = h["por_grau"][campo][clampi(heroi.grau(nome_dela) - 1, 0, 2)]
 	r["id"] = nome_dela
-	var de := heroi.variacao(nome_dela)
-	if de != "":
-		_variar(r, Arvore.item(de)["muda"])
-	if nome_dela == ultimate():  # nenhuma linha nem poder encurta a Ultimate
+	if Arvore.existe(nome_dela):
+		var g := maxi(heroi.grau(nome_dela), 1)
+		for campo: String in Arvore.item(nome_dela)["valores"]:
+			_por_no_campo(r, campo, Arvore.valor(nome_dela, campo, g))
+		for id in heroi.escolhas_de(nome_dela):
+			if id in COM_NOME:
+				r[id] = heroi.muda(id)
+			else:
+				_variar(r, heroi.muda(id))
+		if float(h["mana"]) > 0.0:
+			r["mana"] = maxf(float(r["mana"]), 1.0)
+	if nome_dela == ultimate():  # nenhuma linha nem poder encurta a Suprema
 		return r
-	var c := heroi.regra_do_caminho()
-	if h["faz"] == "estalar_corpo" and c.has("estouro_de_fogo"):  # Pira: o corpo arde
-		r["dano"] = float(r["dano"]) * float(c["estouro_dano_vezes"])
-		r["elemento"] = "fogo"
 	for campo: String in ["raio", "raio_m"]:
-		if h.has(campo) or h["por_grau"].has(campo):
+		if r.has(campo):
 			r[campo] = float(r[campo]) * heroi.vezes("area_pct")
 	if h["faz"] == "por_vela":
 		r["dura_s"] = float(r["dura_s"]) * heroi.vezes("duracao_pct")
@@ -240,21 +238,36 @@ func pela_metade(nome_dela: String) -> bool:
 	return (_finados_s > 0.0 or _meio_custo == nome_dela) and nome_dela != _c["ultimate"]["habilidade"] and not comando.heroi.com_3("manto_de_finados").is_empty()
 
 
+## "ultima.dano" é o campo dano dentro de ultima.
+static func _por_no_campo(r: Dictionary, campo: String, valor: float) -> void:
+	var partes := campo.split(".")
+	if partes.size() == 1:
+		r[campo] = valor
+	else:
+		r[partes[0]] = (r[partes[0]] as Dictionary).merged({partes[1]: valor}, true)
+
+
+## Estas escolhas falam de mana que entra, e não do preço da habilidade: ficam com o nome delas em `regra_de`.
+const COM_NOME: Array[String] = ["estalar_mana", "trevas_mana"]
+## Como o campo se chama em `muda` e como se chama na habilidade.
+const CAMPO := {"recarga": "recarga_s", "dura": "dura_s", "a_cada": "a_cada_s", "puxa": "puxa_m", "salto": "salto_m", "extras": "extras_maximos", "extra_dura": "extra_dura_s"}
+
+
 ## `x_vezes` multiplica o campo x, `x_mais` soma; o resto é regra nova, que o verbo da habilidade lê.
 static func _variar(r: Dictionary, muda: Dictionary) -> void:
-	const CAMPO := {"recarga": "recarga_s", "dura": "dura_s", "a_cada": "a_cada_s"}
 	for m: String in muda:
 		var nome := m.trim_suffix("_vezes").trim_suffix("_mais")
 		var campo: String = CAMPO.get(nome, nome)
-		if r.get(campo) is Dictionary:
+		var numero: bool = r.get(campo) is float or r.get(campo) is int
+		if m == "ultima_dano_vezes":
+			_por_no_campo(r, "ultima.dano", float(r["ultima"]["dano"]) * float(muda[m]))
+		elif m == "mana_vezes" and float(r["mana"]) == 0.0:  # a que não custa mana: é a que ela devolve
 			r[m] = muda[m]
-		elif m.ends_with("_vezes") and r.has(campo):
+		elif m.ends_with("_vezes") and numero:
 			r[campo] = float(r[campo]) * float(muda[m])
-			if nome == "dano" and r.has("resto_vezes"):  # no Apagar, o que faltava arder também é dano
-				r["resto_vezes"] = float(r["resto_vezes"]) * float(muda[m])
-		elif m == "dano_vezes" and r.has(m):  # o Estilhaço conta em vezes o golpe dele
+		elif m == "dano_vezes" and r.has(m):  # as principais contam em vezes o golpe dele
 			r[m] = float(r[m]) * float(muda[m])
-		elif m.ends_with("_mais") and r.has(campo):
+		elif m.ends_with("_mais") and numero:
 			r[campo] = float(r[campo]) + float(muda[m])
 		else:
 			r[m] = muda[m]
@@ -521,8 +534,7 @@ func _golpear() -> void:
 	elif direcao != Vector3.ZERO:
 		olhar_para(global_position + direcao)
 	# depois do acerto já pode andar ou usar outro botão; só o golpe seguinte espera o fim
-	var ritmo := float(regra["ritmo"]) * (1.0 + _ligeiro / 100.0) * comando.heroi.vezes("velocidade_ataque_pct")
-	_ligeiro = 0.0
+	var ritmo := float(regra["ritmo"]) * comando.heroi.vezes("velocidade_ataque_pct")
 	_sopra = _arma.has("velas") and velas_acesas >= int(_arma["velas"]["quantas"])
 	agir("attack", ritmo, float(regra["anda_anim_s"]), {}, _arma["velas"]["gesto"] if _sopra else _gesto_do_golpe())
 	_entre_golpes = float(_arma["velas"]["livre_anim_s"] if _sopra else regra["livre_anim_s"]) / ritmo
@@ -696,10 +708,6 @@ func ferir_com(c: Campones, quanto: int, elemento: String, com: String, critico:
 	partida.depois_do_golpe(c, antes, comando, self, elemento, "pancada" if com == "golpe" and _arma.get("pancada", false) else com, critico)
 	if com not in SEM_A_MAO:
 		comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe" if com_a_arma else com, "alvo": c, "onde": c.global_position, "estava": estava})
-	if not c.vivo():
-		comando.derrubou()
-	if not c.vivo() and com_a_arma:
-		_ligeiro = float(comando.heroi.do_ultimo_grau("mao_pesada").get("pct", 0.0))
 
 
 ## O que só a pancada faz: a segunda na mesma pessoa a deixa no lugar, e de tantas em tantas a terra devolve um corpo.
@@ -796,8 +804,6 @@ func _valer_habilidade() -> void:
 	if qual != ultimate():
 		_certeiro = false
 	comando.heroi.registro.aconteceu("habilidade_valeu", {"com": qual, "habilidade": qual, "onde": global_position, "pegou": pegou, "pegos": pegos})
-	if pegou >= int(Arvore.item("cinza_fina")["efeito"]["no_ultimo"]["se"]["pegou"]) and comando.heroi.cheio("cinza_fina"):
-		devolver_recarga(qual, float(Arvore.item("cinza_fina")["efeito"]["no_ultimo"]["faz"][0]["recarga"]["volta_pct"]))
 
 
 ## Um pouco antes do alvo, para o apanhar logo; sem ninguém, à frente dele. Nunca além do braço, nem dentro da parede.
@@ -929,7 +935,6 @@ func _ao_impacto(acao: String) -> void:
 		_valeu = true
 		var ganho := devolver_mana(partida.mana_de(_corpo, self))
 		_corpo.afundar(float(_colher["corpo_afunda_s"]))
-		partida.corpo_gasto(self)
 		comando.heroi.registro.aconteceu("colheu", {"onde": _corpo.global_position})
 		Eventos.corpo_recolhido.emit(_corpo.global_position, ganho)
 
@@ -993,11 +998,7 @@ func beber() -> void:
 	pocoes -= 1
 	_entre_goles = float(p["entre_goles_s"])
 	var cura := roundi(vida_maxima * float(p["cura_pct"]) / 100.0 * comando.heroi.vezes("cura_da_pocao_pct"))
-	var passa := vida + cura - vida_maxima
-	var guarda := float((comando.heroi.do_ultimo_grau("brasa_guardada", "escudo")).get("teto", 0))
 	mudar_vida(cura)
-	if passa > 0 and guarda > 0.0:
-		ganhar_escudo(passa, guarda, float(Dados.tabela("locais")["tipos"]["carvoaria"]["escudo_dura_s"]))
 	contar_pocoes()
 	var como: Dictionary = _c["beber"]
 	var g: Dictionary = como["a_correr"] if ator.acao == "run" else como["gesto"]
@@ -1158,8 +1159,6 @@ func _passo_da_esquiva(delta: float) -> void:
 func _medir(quanto: int, de: Lutador) -> int:
 	if _imune > 0.0 or protegido or esquivando():
 		return 0
-	if de is Campones and (de as Campones).estados.esta("queimadura"):
-		quanto = maxi(roundi(quanto * (1.0 - comando.heroi.da_passiva("mao_no_lume", "reducao_de_queimados_pct") / 100.0)), 1)
 	quanto = Conta.receber(quanto, comando.heroi.menos_dano(em_guarda()))
 	# golpe pequeno quase não protege do seguinte; pancada grande protege mais: de vida cheia, ninguém o derruba num instante
 	_imune = clampf(float(_r["invulneravel_por_vida_s"]) * quanto / vida_maxima, float(_r["invulneravel_apos_dano_s"]), float(_r["invulneravel_maximo_s"]))
@@ -1167,7 +1166,6 @@ func _medir(quanto: int, de: Lutador) -> int:
 	escudo = maxf(escudo - no_escudo, 0.0)
 	quanto -= no_escudo
 	_ultimo_dano = quanto
-	_primeiro_dano = _desde_dano > float(Dados.tabela("rpg")["exercito"]["ossario"]["sem_combate_s"])
 	_desde_dano = 0.0
 	if de:
 		ultimo_agressor = de.nome
@@ -1176,20 +1174,10 @@ func _medir(quanto: int, de: Lutador) -> int:
 
 func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	var valeu := super(quanto, de, elemento, com)
-	if valeu:
-		_frio_na_mao(de)
 	if valeu and _neste_aparelho():
 		Eventos.venancio_ferido.emit(quanto)
 		Eventos.vida_mudou.emit(vida, vida_maxima, roundi(escudo))
 	return valeu
-
-
-## Quem lhe bate de perto fica lento, de tempos em tempos.
-func _frio_na_mao(de: Lutador) -> void:
-	var g := int(comando.heroi.nos.get("frio_na_mao", 0))
-	if g > 0 and de is Campones and de.vivo() and distancia(de) <= float(_vida["guarda"]["pessoa_ate_m"]) \
-			and comando.pode("frio_na_mao", float((Arvore.item("frio_na_mao")["efeito"]["a_cada_s"] as Array)[g - 1])):
-		(de as Campones).por_estado("lentidao", 0, self)
 
 
 ## Linho do Claustro: conjura a andar. Golpe, esquiva e tropeço continuam a plantá-lo.
@@ -1204,8 +1192,6 @@ func conjurando() -> bool:
 
 func _deve_tropecar() -> bool:
 	if conjurando() and comando.heroi.com_3("couro_do_coveiro").has("conjurar_nao_se_interrompe"):
-		return false
-	if _primeiro_dano and comando.heroi.do_ultimo_grau("pano_grosso").has("valor"):
 		return false
 	# golpe pequeno tira vida, mas não o controle: só tropeça com uma pancada de verdade
 	return _imune_tropeco <= 0.0 and _ultimo_dano >= vida_maxima * float(_r["tropeca_com_parte_da_vida"]) and not (ator.acao in ["summon", "cast"] and _valeu and preso())

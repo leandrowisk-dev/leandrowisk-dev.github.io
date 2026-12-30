@@ -17,8 +17,6 @@ var da_cova := false
 ## Quem se ergue daqui vem com mais isto de vida e de dano (grau da Cova).
 var forca_pct := 0.0
 var resta := 0.0
-## Osso limpo: fica mais tempo.
-var dura_mais := 0.0
 var em_uso := false
 ## Já foi erguido, colhido ou afundou: não serve mais.
 var gasto := false
@@ -62,7 +60,7 @@ static func da_terra(palco: Node3D, onde: Vector3) -> Corpo:
 
 
 func _ready() -> void:
-	resta = float(_regra["dura_s"]) + dura_mais
+	resta = float(_regra["dura_s"])
 	_anel = AnelDoCorpo.criar(elite or tipo == "cepo")
 	add_child(_anel)
 

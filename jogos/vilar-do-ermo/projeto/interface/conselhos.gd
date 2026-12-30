@@ -66,6 +66,8 @@ const NO_BOTAO := {
 	"colher": ["Mana baixa? Segure Corpo para recolher", "Mana baixa? Segure C para recolher"],
 }
 
+## As habilidades que ele levava da última vez.
+var _tinha: Array[String] = []
 var jornada: Jornada
 var vistos: Array = []
 var _fila: Array[String] = []
@@ -145,8 +147,14 @@ func _ready() -> void:
 		if Poderes.da_peca(i) != "":
 			dizer("lendaria"))
 	Eventos.heroi_mudou.connect(func() -> void:
-		if jornada and jornada.heroi.ultimate() != "":
-			dizer("trevas"))
+		if jornada == null:
+			return
+		if jornada.heroi.ultimate() != "":
+			dizer("trevas")
+		for h in jornada.heroi.abertas():  # a que ele acabou de aprender diz para que serve
+			if not _tinha.is_empty() and h not in _tinha:
+				dizer(h)
+		_tinha = jornada.heroi.abertas())
 	Eventos.velas_da_arma.connect(func(_q: Node3D, acesas: int) -> void:
 		if acesas > 0:
 			dizer("tenebrario"))
@@ -154,10 +162,7 @@ func _ready() -> void:
 		if e == "congelamento":
 			dizer("gelo"))
 	Eventos.trevas_estrondo.connect(func(_o: Vector3, _r: float) -> void: _depois_do_estrondo = 1.0)
-	Eventos.nivel_subiu.connect(func(n: int) -> void:
-		for h in Classe.a_mostra(Classe.atual()):
-			if int(_habilidades()[h]["nivel"]) == n:
-				dizer(h)
+	Eventos.nivel_subiu.connect(func(_n: int) -> void:
 		dizer("ponto"))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: dizer("mapa"))
 

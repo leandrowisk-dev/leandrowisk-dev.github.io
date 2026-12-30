@@ -7,13 +7,12 @@ signal mudou
 signal subiu(nivel: int)
 
 const FATIA := 2
-## Campos que a passiva diz sem gaveta (os outros vêm em `arvore` ou `soma`).
-const SOLTOS: Array[String] = ["critico_chance_pct", "critico_dano_pct"]
+const NADA: Dictionary = {}
 
 var nivel := 1
 var xp := 0
 var pontos := 0
-## O que está escrito na árvore: {nó: grau}. O grau que vem de graça com o nível não se escreve, mas conta: {avancar: 2} custou 1.
+## O que está escrito na árvore: {nó: grau comprado}. O 1º grau que vem de graça não se escreve, mas conta: {estilhaco: 2} custou 1.
 var nos: Dictionary = {}
 ## Habilidade emprestada no marco, antes de gastar o ponto. "" = nenhuma.
 var provando := ""
@@ -29,6 +28,8 @@ var ferro := 0
 var livro: Dictionary = {}
 ## O primeiro prêmio de cidade já lhe ensinou os dois poderes recusados. Save de antes da regra não tem a marca: ensina no próximo prêmio.
 var livro_ensinado := false
+## A árvore mudou com ele já feito: o jogo diz-lho uma vez, e abre-lha.
+var arvore_nova := false
 ## Os tipos de arma que já lhe passaram pelas mãos.
 var armas_vistas: Array[String] = []
 ## Cidades que já eram dele antes de haver Lendárias: cada uma ainda lhe deve uma escolha, no Santuário do mosteiro.
@@ -56,7 +57,7 @@ var atributos: Dictionary = {}
 var fome := 0
 ## O melhor que já fez de cada coisa ("nomes" = num Transbordo só).
 var recordes: Dictionary = {}
-## Bônus que vêm da luta e mudam a toda hora: {campo: pontos percentuais}, da parte da árvore. Quem cuida da luta os põe.
+## Bônus que vêm da luta e mudam a toda hora: {campo: pontos percentuais}. Quem cuida da luta os põe.
 var do_momento: Dictionary = {}
 ## Efeitos das peças, da árvore e das joias.
 var registro := Registro.new()
@@ -102,7 +103,7 @@ func arma() -> Dictionary:
 func elemento_da_arma() -> String:
 	var da_peca: String = equipado["arma"].get("elemento", "") if equipado.has("arma") else ""
 	var do_tipo: String = arma()["elemento"]
-	if da_peca == "" and do_tipo != "" and regra_do_caminho().has("atravessa"):  # Mão Fria: até o Tenebrário sopra gelo
+	if da_peca == "" and do_tipo != "" and not mao_fria().is_empty():  # Mão Fria: até o Tenebrário sopra gelo
 		return "frio"
 	return da_peca if da_peca != "" else do_tipo
 
@@ -123,13 +124,8 @@ func _fontes(campo: String) -> Array[Dictionary]:
 	for a: String in atributos:
 		var alem := atributo(a) - int(_atributos["comeca_em"])
 		_por(saida, "atributo", float((_atributos["lista"][a]["ponto"] as Dictionary).get(campo, 0.0)) * alem)
-	for id: String in nos:
-		var i := Arvore.item(id)
-		if i.has("regra"):
-			_do_caminho(saida, campo, i["regra"])
-		var e: Dictionary = i.get("efeito", {})
-		_por(saida, "arvore", (float((e.get("arvore", {}) as Dictionary).get(campo, 0.0)) + float((e.get("soma", {}) as Dictionary).get(campo, 0.0)) + float(e.get(campo, 0.0) if campo in SOLTOS else 0.0)) * int(nos[id]))
-	_por(saida, "arvore", float(do_momento.get(campo, 0.0)))
+	_da_arvore(saida, campo)
+	_por(saida, "poder", float(do_momento.get(campo, 0.0)))
 	_teto_das_passivas(saida, campo)
 	saida.append_array(registro.fontes(campo))
 	return saida
@@ -151,13 +147,19 @@ func _teto_das_passivas(em: Array[Dictionary], campo: String) -> void:
 			resta -= float(f["pct"])
 
 
-## O Caminho muda a base: o golpe da Procissão vale 65%, e assim por diante.
-func _do_caminho(em: Array[Dictionary], campo: String, regra: Dictionary) -> void:
+## Os graus do Golpe e as Especializações mudam a base; os graus de Os mortos se erguem entram na parte da árvore.
+func _da_arvore(em: Array[Dictionary], campo: String) -> void:
 	match campo:
-		"lacaio_dano_pct":
-			_por(em, "caminho", (float(regra.get("lacaio_dano_vezes", 1.0)) - 1.0) * 100.0)
 		"dano_pct":
-			_por(em, "caminho", (float(regra.get("golpe_vezes", 1.0)) - 1.0) * 100.0)
+			_por(em, "caminho", Arvore.valor("golpe", "golpe_dano_pct", grau("golpe")) + float(muda("golpe_forte").get("golpe_dano_pct", 0.0)) - dos_caminhos("golpe_menos_pct"))
+		"lacaio_dano_pct":
+			_por(em, "arvore", Arvore.valor("erguer", campo, grau("erguer")))
+			_por(em, "caminho", dos_caminhos(campo))
+		"lacaio_vida_pct":
+			_por(em, "arvore", Arvore.valor("erguer", campo, grau("erguer")))
+			_por(em, "caminho", -float(muda("mortos_depressa").get("lacaio_vida_menos_pct", 0.0)))
+		"critico_chance_pct":
+			_por(em, "arvore", float(muda("golpe_critico").get(campo, 0.0)))
 
 
 ## O que faz crescer as habilidades: nível e peças como no golpe; na árvore, só o que é delas.
@@ -243,20 +245,13 @@ func tem_guarda() -> bool:
 
 ## Quanta mana o golpe que acerta enche.
 func mana_do_golpe() -> float:
-	return float(arma()["mana"]) * float(regra_do_caminho().get("golpe_gera_vezes", 1.0)) * vezes("geracao_de_mana_pct")
+	var da_arvore := 100.0 + float(muda("golpe_mana").get("mana_golpe_pct", 0.0)) - dos_caminhos("mana_menos_pct")
+	return float(arma()["mana"]) * maxf(da_arvore, float(Arvore.regras()["mana_do_golpe_minima_pct"])) / 100.0 * vezes("geracao_de_mana_pct")
 
 
-## O que ele soma aos estados que põe: linhas de Duração e as passivas de cada um.
-func nos_estados(id: String) -> Dictionary:
-	var fere := id in ["queimadura", "sangramento"]
-	var mais := {"dura_vezes": vezes("duracao_pct")}
-	if fere:
-		mais["vezes"] = 1.0 + da_passiva("lume_que_dura" if id == "queimadura" else "lasca_fina", id + "_pct") / 100.0
-	if id == "sangramento" and cheio("lasca_fina"):
-		mais["pilha"] = int(Arvore.item("lasca_fina")["efeito"]["no_ultimo"]["pilha"])
-	if id == "congelamento":
-		mais["mais_s"] = da_passiva("gelo_grosso", "congelamento_s")
-	return mais
+## O que ele soma aos estados que põe: as linhas de Duração.
+func nos_estados(_id: String) -> Dictionary:
+	return {"dura_vezes": vezes("duracao_pct")}
 
 
 # --- experiência ---
@@ -286,7 +281,7 @@ func ganhar_xp(quanto: float) -> int:
 	while not no_topo() and xp >= xp_para_subir():
 		xp -= xp_para_subir()
 		nivel += 1
-		pontos += int(_r["nivel"]["por_nivel"]["pontos"])
+		pontos += Arvore.pontos_no(nivel) - Arvore.pontos_no(nivel - 1)
 		subiu.emit(nivel)
 	if no_topo():
 		xp = 0
@@ -305,10 +300,9 @@ func perder_xp_da_morte() -> int:
 
 # --- a árvore ---
 
-## Dá para usar: o nível abriu e, se não vem de graça, está escrita (ou emprestada no marco).
+## Dá para usar: está aprendida (com ponto, de graça ou por uma peça), ou emprestada para provar.
 func aberta(habilidade: String) -> bool:
-	var h: Dictionary = habilidades()[habilidade]
-	return int(h["fatia"]) <= FATIA and nivel >= int(h["nivel"]) and (habilidade == provando or not Arvore.existe(habilidade) or grau(habilidade) > 0)
+	return int(habilidades()[habilidade]["fatia"]) <= FATIA and (habilidade == provando or not Arvore.existe(habilidade) or grau(habilidade) > 0)
 
 
 ## As da barra que já se usam, na ordem.
@@ -320,52 +314,83 @@ func abertas() -> Array[String]:
 	return saida
 
 
-## A Ultimate que ele já pode usar. "" = ainda nenhuma.
+## A Suprema que ele já pode usar. "" = ainda nenhuma.
 func ultimate() -> String:
 	var u: String = _c["ultimate"]["habilidade"]
 	return u if u != "" and aberta(u) else ""
 
 
-## O grau de um nó, contando o que vem de graça com o nível.
+## O grau com que ele a usa: o comprado e o que uma peça soma. A peça também abre a que ele não aprendeu, se o nível dela já abriu.
 func grau(id: String) -> int:
-	if nos.has(id):
-		return int(nos[id])
-	return Arvore.de_graca(id) if Arvore.existe(id) and nivel >= Arvore.nivel(id) else 0
+	return comprado(id) + de_peca(id)
 
 
+## O grau que é dele, sem peça: o que os pontos pagaram e o que vem de graça.
+func comprado(id: String) -> int:
+	return int(nos[id]) if nos.has(id) else (Arvore.de_graca(id) if Arvore.existe(id) else 0)
+
+
+## O que as peças vestidas somam a uma habilidade (linha "grau_<habilidade>"), até ao teto dela. A Suprema não tem.
+func de_peca(id: String) -> int:
+	if equipado.is_empty() or not Arvore.existe(id):
+		return 0
+	var teto := int(Arvore.item(id).get("de_peca", 0))
+	if teto == 0 or nivel < Arvore.nivel(id):
+		return 0
+	var n := 0.0
+	for e: String in equipado:
+		n += Itens.valor(equipado[e], "grau_" + id)
+	return mini(roundi(n), teto)
+
+
+## Está comprado até onde os pontos chegam.
 func cheio(id: String) -> bool:
-	return nos.has(id) and int(nos[id]) >= int(Arvore.item(id)["graus"])
+	return comprado(id) >= int(Arvore.item(id)["graus"])
 
 
-## O número de uma passiva, já vezes o grau. 0 = não está escrita.
-func da_passiva(id: String, campo: String) -> float:
-	return float(Arvore.item(id)["efeito"].get(campo, 0.0)) * int(nos[id]) if nos.has(id) else 0.0
+func tem(id: String) -> bool:
+	return nos.has(id)
 
 
-## O que a passiva dá a mais no último grau: o que está em `muda` (ou no `faz` pedido). Vazio = ainda não.
-func do_ultimo_grau(id: String, faz := "muda") -> Dictionary:
-	return Arvore.item(id)["efeito"]["no_ultimo"]["faz"][0][faz] if cheio(id) else {}
+## Os números de uma escolha ou Especialização escrita. {} = não a tem.
+func muda(id: String) -> Dictionary:
+	return Arvore.item(id)["muda"] if nos.has(id) else NADA
 
 
-## "" = nenhum.
-func caminho() -> String:
+## As escolhas escritas de uma habilidade, na ordem dos ramos: os ajustes primeiro, a transformação por fim.
+func escolhas_de(habilidade: String) -> Array[String]:
+	return Arvore.escolhas(habilidade).filter(tem)
+
+
+## A escolha escrita neste ramo. "" = nenhuma.
+func no_ramo(habilidade: String, ramo: String) -> String:
+	for id in Arvore.escolhas(habilidade, ramo):
+		if nos.has(id):
+			return id
+	return ""
+
+
+## As Especializações, pela ordem em que as escolheu.
+func caminhos() -> Array[String]:
+	var saida: Array[String] = []
 	for id: String in nos:
 		if Arvore.item(id)["tipo"] == "caminho":
-			return id
-	return ""
+			saida.append(id)
+	return saida
 
 
-func regra_do_caminho() -> Dictionary:
-	var c := caminho()
-	return Arvore.item(c)["regra"] if c != "" else {}
+## O que as Especializações somam juntas neste campo.
+func dos_caminhos(campo: String) -> float:
+	var soma_deles := 0.0
+	for id in caminhos():
+		soma_deles += float(Arvore.item(id)["muda"].get(campo, 0.0))
+	return soma_deles
 
 
-## A variação escrita desta habilidade. "" = nenhuma.
-func variacao(habilidade: String) -> String:
-	for id: String in nos:
-		if Arvore.item(id).get("de", "") == habilidade:
-			return id
-	return ""
+## Mão Fria: como corre a lâmina. {} = golpe comum.
+func mao_fria() -> Dictionary:
+	var dela := muda("voto_mao_fria")
+	return (_c["mao_fria"] as Dictionary).merged(dela, true) if not dela.is_empty() else NADA
 
 
 func custo(id: String) -> int:
@@ -381,10 +406,20 @@ func gastos(fora := "") -> int:
 	return n
 
 
-## O que está escrito no lugar que este nó pede: o outro Caminho, ou a outra variação da mesma habilidade. "" = nada.
+## O que está escrito no lugar que este nó pede: a outra escolha do mesmo ramo, a Especialização da mesma família, ou a última
+## escolhida quando já não cabe outra. "" = nada.
 func no_lugar_de(id: String) -> String:
 	var i := Arvore.item(id)
-	var outro := caminho() if i["tipo"] == "caminho" else (variacao(i["de"]) if i["tipo"] == "variacao" else "")
+	var outro := ""
+	if i.has("ramo"):
+		outro = no_ramo(i["de"], i["ramo"])
+	elif i["tipo"] == "caminho" and not nos.has(id):
+		var tenho := caminhos()
+		for c in tenho:
+			if Arvore.item(c)["familia"] == i["familia"]:
+				outro = c
+		if outro == "" and not tenho.is_empty() and tenho.size() >= Arvore.especializacoes_no(nivel):
+			outro = tenho[-1]
 	return outro if outro != id else ""
 
 
@@ -395,14 +430,9 @@ func falta_para(id: String, pode_refazer := true) -> String:
 		return "Já está completo"
 	if nivel < Arvore.nivel(id):
 		return "Abre no nível %d" % Arvore.nivel(id)
-	for outro: String in i["pede"]:
-		if grau(outro) < int(i["pede"][outro]):
-			return "Escreva antes: %s" % Arvore.item(outro)["nome"]
+	if i.has("de") and comprado(i["de"]) < 1:
+		return "Aprenda antes: %s" % Arvore.item(i["de"])["nome"]
 	var sai := no_lugar_de(id)
-	var postos := gastos() - (custo(sai) if sai != "" else 0)
-	if postos < int(i["gastos"]):
-		var n := int(i["gastos"]) - postos
-		return "Gaste antes mais %d %s na árvore" % [n, "pontos" if n > 1 else "ponto"]
 	if sai != "" and not pode_refazer:
 		return "Para trocar por este, saia da luta"
 	if pontos + (custo(sai) if sai != "" else 0) < custo(id):
@@ -410,19 +440,45 @@ func falta_para(id: String, pode_refazer := true) -> String:
 	return ""
 
 
-## Escreve um grau. Caminho e variação tomam o lugar do que havia, e o ponto dele volta.
+## Escreve um grau. A escolha do mesmo ramo e a Especialização que saem do lugar devolvem o ponto.
 func escrever(id: String, pode_refazer := true) -> bool:
 	if not Arvore.existe(id) or falta_para(id, pode_refazer) != "":
 		return false
 	var sai := no_lugar_de(id)
 	if sai != "":
-		pontos += custo(sai) * int(nos[sai])
+		pontos += custo(sai)
 		nos.erase(sai)
 	pontos -= custo(id)
-	nos[id] = grau(id) + 1
+	nos[id] = comprado(id) + 1
 	if provando == id:
 		provando = ""
 	_por_na_barra_se_couber(id)
+	mudou.emit()
+	return true
+
+
+## O que falta para devolver um ponto deste nó. "" = pode.
+func falta_para_tirar(id: String, pode_refazer := true) -> String:
+	if not nos.has(id):
+		return "Não há ponto seu aqui"
+	return "" if pode_refazer else "Para tirar, saia da luta"
+
+
+## Devolve um grau. Tirar o de aprender leva com ele as escolhas da habilidade, e ela sai da barra.
+func tirar_grau(id: String, pode_refazer := true) -> bool:
+	if falta_para_tirar(id, pode_refazer) != "":
+		return false
+	var fica := int(nos[id]) - 1
+	pontos += custo(id)
+	if fica > Arvore.de_graca(id):
+		nos[id] = fica
+	else:
+		nos.erase(id)
+	if comprado(id) < 1:
+		for e in escolhas_de(id):
+			pontos += custo(e)
+			nos.erase(e)
+	_arrumar_a_barra()
 	mudou.emit()
 	return true
 
@@ -433,7 +489,7 @@ func raspar() -> int:
 	pontos += n
 	nos.clear()
 	provando = ""
-	_barra_da_classe()
+	_arrumar_a_barra()
 	mudou.emit()
 	return n
 
@@ -447,7 +503,7 @@ func provar(habilidade: String) -> void:
 	_emprestou = []
 	provando = habilidade
 	if habilidade == "":
-		_barra_da_classe()
+		_arrumar_a_barra()
 	else:
 		_por_na_barra_se_couber(habilidade)
 		if habilidade not in espacos:  # barra cheia: o último espaço à mostra
@@ -459,7 +515,7 @@ func provar(habilidade: String) -> void:
 
 ## Leva uma habilidade num espaço da barra. Se já estava noutro, os dois trocam.
 func levar(habilidade: String, i: int) -> bool:
-	if i < 0 or i >= Arvore.espacos(nivel) or not habilidades().has(habilidade) or not aberta(habilidade):
+	if i < 0 or i >= Arvore.espacos(nivel) or not habilidades().has(habilidade) or not aberta(habilidade) or habilidade == _c["ultimate"]["habilidade"]:
 		return false
 	var antes := espacos.find(habilidade)
 	if antes >= 0:
@@ -475,7 +531,7 @@ func quantas_de_ferir() -> int:
 
 
 static func de_ferir(habilidade: String) -> bool:
-	return Arvore.existe(habilidade) and Arvore.item(habilidade)["tipo"] == "habilidade" and "fere" in Arvore.item(habilidade).get("papel", [])
+	return Arvore.existe(habilidade) and Arvore.item(habilidade)["tipo"] == "habilidade" and "fere" in Arvore.item(habilidade)["papel"]
 
 
 func demora_a_mais(habilidade: String) -> float:
@@ -485,23 +541,24 @@ func demora_a_mais(habilidade: String) -> float:
 
 ## Com muitas de ferir na barra, a principal, que não tem recarga, custa mais mana.
 func principal_custa_vezes() -> float:
+	var n := quantas_de_ferir()
 	var v: Array = Dados.tabela("combate")["muitas_de_ferir"]["principal_mana_vezes"]
-	return float(v[mini(quantas_de_ferir(), v.size() - 1)])
+	var cara: Dictionary = Arvore.regras()["principal_mais_cara"]
+	return maxf(float(v[mini(n, v.size() - 1)]), float(cara["mana_vezes"]) if n >= int(cara["com_quantas_de_ferir"]) else 1.0)
 
 
-## A barra sem habilidade que ele já não tem.
-func _barra_da_classe() -> void:
-	var da_classe_: Array = (_c["espacos"] as Array).map(func(e: Dictionary) -> String: return e["habilidade"])
+## Sai da barra o que ele já não tem; o que é da classe volta ao seu espaço, se estiver vazio.
+func _arrumar_a_barra() -> void:
 	for i in espacos.size():
-		if espacos[i] != "" and nivel >= int(habilidades()[espacos[i]]["nivel"]) and not aberta(espacos[i]):
+		if espacos[i] != "" and not aberta(espacos[i]):
 			espacos[i] = ""
-			for h: String in da_classe_:
-				if h not in espacos:
-					espacos[i] = h
-					break
+	for i in espacos.size():
+		var dela: String = _c["espacos"][i]["habilidade"]
+		if espacos[i] == "" and dela != "" and dela not in espacos and aberta(dela):
+			espacos[i] = dela
 
 
-## Habilidade nova entra sozinha num espaço vazio, ou no de uma que o nível ainda não abriu. Barra cheia: ele escolhe.
+## Habilidade nova entra sozinha num espaço vazio. Barra cheia: ele escolhe.
 func _por_na_barra_se_couber(id: String) -> void:
 	if Arvore.item(id)["tipo"] != "habilidade" or id in espacos:
 		return
@@ -509,30 +566,6 @@ func _por_na_barra_se_couber(id: String) -> void:
 		if espacos[i] == "" or not aberta(espacos[i]):
 			espacos[i] = id
 			return
-
-
-## O próximo nó de uma build pronta que os pontos de agora escrevem. "" = nenhum.
-func proximo_da_build(build: String, pode_refazer := true) -> String:
-	var quer := {}
-	for id: String in Arvore.builds()[build]["arvore"]:
-		quer[id] = int(quer.get(id, Arvore.de_graca(id))) + 1
-		if grau(id) < int(quer[id]) and falta_para(id, pode_refazer) == "":
-			return id
-	return ""
-
-
-## Escreve de uma build pronta tudo o que os pontos alcançam e leva as habilidades dela. Devolve quantos pontos pôs.
-func escrever_build(build: String, pode_refazer := true) -> int:
-	var antes := pontos
-	var id := proximo_da_build(build, pode_refazer)
-	while id != "" and pontos > 0:
-		escrever(id, pode_refazer)
-		id = proximo_da_build(build, pode_refazer)
-	var barra: Array = Arvore.builds()[build]["barra"]
-	for i in barra.size():
-		if aberta(barra[i]):
-			levar(barra[i], i)
-	return antes - pontos
 
 
 # --- peças ---
@@ -562,7 +595,7 @@ func ja_viu_arma(tipo: String) -> bool:
 func abre_o_poder(id: String) -> bool:
 	if _da_arma(id):
 		return ja_viu_arma(Poderes.de(id)["muda"])
-	return not _da_habilidade(id) or nivel >= int(habilidades()[Poderes.de(id)["muda"]]["nivel"])
+	return not _da_habilidade(id) or nivel >= Arvore.nivel(Poderes.de(id)["muda"])
 
 
 ## O poder trabalha agora: o que ele muda está na barra.
@@ -775,16 +808,15 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate()}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
 	if Classe.existe(d.get("classe", "")):
 		classe = d["classe"]
 	var salvos: Array = d.get("espacos", [])
-	for i in mini(salvos.size(), espacos.size()):
-		if habilidades().has(salvos[i]) and (salvos[i] == espacos[i] or salvos[i] not in espacos.slice(0, i)):  # nome que não existe mais: o espaço volta ao da classe
-			espacos[i] = salvos[i]
+	for i in mini(salvos.size(), espacos.size()):  # nome que não existe mais: o espaço fica vazio
+		espacos[i] = salvos[i] if habilidades().has(salvos[i]) and salvos[i] not in espacos.slice(0, i) and salvos[i] != _c["ultimate"]["habilidade"] else ""
 	for a: String in d.get("atributos", {}):
 		if atributos.has(a) and (d["atributos"][a] is float or d["atributos"][a] is int):
 			atributos[a] = clampi(int(d["atributos"][a]), int(_atributos["comeca_em"]), int(_atributos["teto"]))
@@ -801,6 +833,7 @@ func from_dict(d: Dictionary) -> void:
 		if Poderes.existe(id) and (d["livro"][id] is float or d["livro"][id] is int):
 			livro[id] = clampf(float(d["livro"][id]), 0.0, 1.0)
 	livro_ensinado = bool(d.get("livro_ensinado", false))
+	arvore_nova = bool(d.get("arvore_nova", false))
 	armas_vistas.assign((d.get("armas_vistas", []) as Array).filter(func(x: Variant) -> bool: return x is String and Dados.tabela("armas").has(x)))
 	a_escolher.assign((d.get("a_escolher", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	_repor_nos(d.get("nos", {}))
@@ -834,17 +867,20 @@ func from_dict(d: Dictionary) -> void:
 	mudou.emit()
 
 
-## Ponto gasto no que não existe mais, acima do máximo ou que não cabe (segundo Caminho, segunda variação) volta para a mão.
+## Ponto gasto acima do máximo ou no que não cabe (fechado pelo nível, segunda escolha do ramo) volta para a mão, e o que não existe
+## apaga-se. Quem tinha menos do que o nível dá fica com o que o nível dá: ponto perdido por um nome que mudou aparece outra vez.
 func _repor_nos(salvos: Dictionary) -> void:
 	nos = {}
 	provando = ""
-	for id: String in salvos:
-		if not (salvos[id] is int or salvos[id] is float):
-			continue
+	var ids := salvos.keys().filter(func(id: Variant) -> bool: return Arvore.existe(id) and (salvos[id] is int or salvos[id] is float))
+	ids.sort_custom(func(a: String, b: String) -> bool: return not Arvore.item(a).has("de") and Arvore.item(b).has("de"))  # primeiro as habilidades, depois as escolhas delas
+	for id: String in ids:
 		var n := maxi(int(salvos[id]), 0)
-		var cabe := Arvore.existe(id) and no_lugar_de(id) == "" and nivel >= Arvore.nivel(id)
-		var fica := mini(n, int(Arvore.item(id)["graus"])) if cabe else (Arvore.de_graca(id) if Arvore.existe(id) else 0)
+		var i := Arvore.item(id)
+		var cabe := nivel >= Arvore.nivel(id) and no_lugar_de(id) == "" and (not i.has("de") or comprado(i["de"]) > 0)
+		var fica := mini(n, int(i["graus"])) if cabe else Arvore.de_graca(id)
 		if cabe and fica > Arvore.de_graca(id):
 			nos[id] = fica
-		pontos += maxi(n - fica, 0) * (custo(id) if Arvore.existe(id) else 1)
-	_barra_da_classe()
+		pontos += maxi(n - fica, 0) * custo(id)
+	pontos = maxi(pontos, Arvore.pontos_no(nivel) - gastos())
+	_arrumar_a_barra()
