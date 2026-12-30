@@ -215,7 +215,7 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 | Necromante | – | Cajado (com Pá e Tenebrário), Varinha, Foice, Grimório |
 | Cavaleiro da Morte | Capitão sem Paga | Espada e escudo, Machado de guerra, Lança, Maça |
 | Bruxa das Águas | Barqueira | Tridente, Chicote, Adagas, Orbe |
-| Bruxa do Fogo | Defumadora | Mangual em chamas, Tocha, Frascos explosivos, Bastão de brasas |
+| Bruxa do Fogo | Defumadora | Varinha, Orbe, Livro, Cajado (trocadas pelo usuário em 2026-12-30) |
 | Clérigo Sombrio | Dizimeiro | Cetro, Livro de maldições, Martelo, Besta |
 | Caçador Sombrio | nova | Arco, Adagas duplas, Besta de mão, Armadilhas |
 

@@ -23,6 +23,7 @@
    Quem acabou de parar não para logo outra vez: a regra do descanso está em [combate](combate.md).
 6. **O que o estado tira é parte de um golpe já calculado.** Não passa outra vez pela conta. A exceção é o crítico: o Sangramento de um crítico é maior.
    **Fuligem** é o que a nuvem da Bruxa do Fogo põe, no lugar do Veneno. Não passa de pessoa a pessoa. Ela não usa podridão: a nuvem fere como osso.
+   **A Queimadura dela é outra:** junta até cinco em cada pessoa, com seis pessoas a arder ao mesmo tempo, e quem tem as cinco leva mais de tudo o que é dela. Não toma o lugar da Fuligem: nela, as duas convivem. O fogo-fátuo dela é menor e sai no máximo uma vez por segundo. Os números estão na [árvore dela](../revisao/arvore-bruxa-do-fogo.md).
 7. **Sem sangue na tela:** corte claro, lasca e pó.
 
 <!-- ESTADOS -->

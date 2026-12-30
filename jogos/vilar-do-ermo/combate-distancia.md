@@ -64,14 +64,12 @@ Todo de perto, e recebe vida de volta em todas. Chega ao inimigo com a Cunha, qu
 ### Bruxa do Fogo
 | Arma | Metros | O golpe | O que ganha |
 |---|---|---|---|
-| Mangual em chamas | Perto, 3 | Roda em volta, **10% mais forte** | Vida; deixa fumo |
-| Mangual de duas bolas | Perto, 2,4 | Duas bolas à frente | Vida; acende |
-| Tocha | Perto, 1,6 | Cada golpe acende | Vida; sopra o fumo |
-| Tocha de duas pontas | Perto, 2,2 | Gira dos dois lados | Vida; lume no chão |
-| Frasco de fogo | Longe, 7 | Rebenta em 2 m | Lume no chão |
-| Frasco de fumo | Longe, 7 | Deixa uma nuvem | Ergue mortos longe dela |
-| Bastão de brasas | **Média, 5** (6) | Três brasas em leque | Acende o fumo |
-| Gancho em brasa | Perto, 2,4 | Puxa 1 m | Vida; traz para o fumo |
+| Varinha | Longe, 7 | Tiros curtos num só, a andar | Acende depressa; a faísca passa a 2 vizinhos |
+| Orbe | Média, 5 | Vai e volta à mão, até 4 | Fere duas vezes, e volta para onde ela está |
+| Livro | Média, 5 | Coluna de fogo no chão, até 4 | Lume que fica 3 s |
+| Cajado | Longe, 7 | Bola que atravessa 5 e rebenta | Grupo grande; lento e parada |
+
+Trocadas pelo usuário em 2026-12-30. Nenhuma é de perto: ela não tem Guarda.
 
 ### Clérigo Sombrio
 | Arma | Metros | O golpe | O que ganha |
@@ -194,7 +192,7 @@ No resto concordo: Foice em volta, Grimório mandando, Pá de perto, Tenebrário
 ## 6. O que muda nos dados, e quando
 | Onde | Muda |
 |---|---|
-| `livro/dados/*/armas.json` | Campo novo `faixa` em todas. Alcance em 15 tipos. Cajado: 7 m, 1,0 s, 1,9 no centro. Força: Pá 1,75; Adagas 0,66; Mangual 1,05; Arco longo 2,1; Besta de mão 0,8 |
+| `livro/dados/*/armas.json` | Campo novo `faixa` em todas. Alcance em 15 tipos. Cajado: 7 m, 1,0 s, 1,9 no centro. Força: Pá 1,75; Adagas 0,66; Arco longo 2,1; Besta de mão 0,8 |
 | `livro/dados/comum` | O calor de volta, e a faixa de força por distância. A volta tem teto próprio, fora dos 8 a cada 10 s |
 | Caçador, Caminho "De longe" | "A mais de 6 m" passa a 5 m; senão quase nunca acontecia |
 | Necromante, Mão Fria | O golpe dela fica como está. Com a Varinha, 7 m em vez de 10. O poder Elo a mais para nos 7 m |

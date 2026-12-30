@@ -71,7 +71,7 @@ def producao():
         base = sum(PEGA[k]["golpes_novos"] for k in novas); so = sum(1 for x in ANI.values() if x.get("propria")) if c == N else 5 + len(g) + 1 + 8 + META["minimo"]["ultimates"]
         arm = len([x for x in catalogo(c, "armas").values() if x["o_que"] != "familia" and x["modelo"].startswith("novo")]); kit = 0 if c == N else 36; linhas_ = 2 if c == N else 1; pec = linhas_ * 5
         mb = (0 if c == N else p["corpo"]) + (base + so) * p["golpe"] + arm * p["arma"] + pec * p["peca"] + 12 * p["som"]
-        o.append([f"**{ficha(c)['nome']}**", f"{base} ({', '.join(PEGA[k]['nome'].lower() for k in novas) or 'nenhuma nova'})", f"{so}; {sum(1 for x in ANI.values() if x.get('propria') and x['situacao'] == 'entregue')} já chegaram" if c == N else so, "já existe; falta o gigante do Ossário" if c == N else ficha(c)["corpo"], f"{arm} ({arm - 3} armas e 3 de mão esquerda), e a Foice já em modelo" if c == N else arm, f"{kit + pec}" if kit else "5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md", f"{mb:.0f} MB"])
+        o.append([f"**{ficha(c)['nome']}**", f"{base} ({', '.join(PEGA[k]['nome'].lower() for k in novas) or 'nenhuma nova'})", f"{so}; {sum(1 for x in ANI.values() if x.get('propria') and x['situacao'] == 'entregue')} já chegaram" if c == N else so, "já existe; falta a Besta do Ossário" if c == N else ficha(c)["corpo"], f"{arm} ({arm - 3} armas e 3 de mão esquerda), e a Foice já em modelo" if c == N else arm, f"{kit + pec}" if kit else "5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md", f"{mb:.0f} MB"])
     return tab(["Classe", "Golpes de pega nova", "Animações só dela", "Corpo", "Armas novas", "Peças de armadura", "Peso, estimado"], o)
 def fichas():
     o = []

@@ -316,7 +316,7 @@ Eu tinha recusado defesa, porque a pior combinação estava em 149% de um limite
 |---|---|---|
 | Cavaleiro da Morte | **Fúria** | O golpe gera; no tempo do tambor, o dobro. Fora da luta, cai |
 | Bruxa das Águas | **Mana** | Na maré cheia volta sozinha depressa; na vazante, quem enche é o golpe. Vira a cada 20 s |
-| Bruxa do Fogo | **Brasa** | O golpe gera. Acima de 80 ela bate mais forte, mas parar apaga. O fumo fica como efeito no chão |
+| Bruxa do Fogo | **Mana** | Igual à do Necromante, desde 2026-12-30. O fumo e o lume são efeitos no chão |
 | Clérigo Sombrio | **Fé** | Golpe em quem está marcado gera o dobro |
 | Caçador Sombrio | **Energia** | Volta sozinha, depressa; apanhar os ferros do chão devolve mais |
 

@@ -116,7 +116,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada 
 | **Lentidão, Congelamento** | Devagar; parado | Gelado |
 | **Queimadura**, **Veneno** | Os estados de fogo e de podridão | Em chamas, Mofo |
 | **Crítico** | O golpe que fere mais | Golpe cheio, Palavra cheia |
-| **Fúria, Mana, Brasa, Fé, Energia** | O recurso das outras cinco | Compasso, Rio, Fumo, Assento, Ferros. O assento e os ferros ficam, como marca e como coisa no chão |
+| **Fúria, Mana, Fé, Energia** | O recurso das outras cinco; a Bruxa do Fogo usa Mana, como o Necromante e a Bruxa das Águas | Compasso, Rio, Fumo e depois Brasa, Assento, Ferros. O assento e os ferros ficam, como marca e como coisa no chão |
 | **Maré,** cheia e vazante | O que vira a mana da Bruxa das Águas | Rio |
 | **Fuligem** | O estado da nuvem da Bruxa do Fogo | Veneno, nela |
 | **Cajado da Campainha, Duas Penas, Báculo do Abade, Lanterna dos Mortos, Voz do Abismo** | Cinco cajados | Báculo, nos níveis 1, 3, 4, 5 e 6 |

@@ -650,7 +650,7 @@ def entre_classes():
         else:
             hs = ler.catalogo(c, "habilidades"); e = f["esboco"]; comp = e["companheiros"]
             h = {"g": sum(d * n / (hs[k]["recarga_s"] + 2) for k, (d, n) in e["habilidades"].items()), "1": sum(d / (hs[k]["recarga_s"] + 2) for k, (d, n) in e["habilidades"].items())}
-        o[c] = {cen: st.mean(g(x, cen) for x in t.values()) + h[cen] + comp for cen in "g1"}
+        o[c] = {cen: st.mean(g(x, cen) for x in t.values()) + h[cen] + comp + f.get("esboco", {}).get("queimaduras", {}).get(cen, 0) for cen in "g1"}
     return o
 def armas_iguais(nivel=30):
     """Cada arma nas mesmas builds: troca-se só ela, com um poder comum e sem peça única na mão. O que sobra é a arma."""

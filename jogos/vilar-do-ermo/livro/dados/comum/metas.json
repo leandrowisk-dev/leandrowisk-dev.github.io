@@ -31,14 +31,15 @@
   "ultimates_das_outras": 2,
   "habilidades_da_segunda": 10,
   "habilidades_das_outras": 5,
-  "tipos_de_arma_das_outras": 8
+  "tipos_de_arma_das_outras": 8,
+  "tipos_de_arma_por_classe": {"defumadora": 4}
  },
  "armas_aprovadas": {
-  "_leia": "Nomes fechados pelo usuário em 2026-12-25: cada classe usa estas quatro, e só estas. conferir.py acusa outra coisa",
+  "_leia": "Nomes fechados pelo usuário em 2026-12-25, e os da Bruxa do Fogo em 2026-12-30: cada classe usa estas quatro, e só estas. conferir.py acusa outra coisa",
   "necromante": ["Cajado", "Varinha", "Foice", "Grimório"],
   "capitao": ["Espada e escudo", "Machado de guerra", "Lança", "Maça"],
   "barqueira": ["Tridente", "Chicote", "Adagas", "Orbe"],
-  "defumadora": ["Mangual em chamas", "Tocha", "Frascos explosivos", "Bastão de brasas"],
+  "defumadora": ["Varinha", "Orbe", "Livro", "Cajado"],
   "dizimeiro": ["Cetro", "Livro de maldições", "Martelo", "Besta"],
   "cacador": ["Arco", "Adagas duplas", "Besta de mão", "Armadilhas"]
  },

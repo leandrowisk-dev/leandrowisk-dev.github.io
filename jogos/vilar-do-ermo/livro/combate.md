@@ -232,7 +232,7 @@ Cada classe nua, no nível 1, contra o Necromante. Mesma faixa.
 | Necromante | 100% | 100% |
 | Cavaleiro da Morte | 103% | 90% |
 | Bruxa das Águas | 100% | 93% |
-| Bruxa do Fogo | 97% | 97% |
+| Bruxa do Fogo | 111% | 114% |
 | Clérigo Sombrio | 98% | 88% |
 | Caçador Sombrio | 100% | 86% |
 <!-- FIM CLASSES -->
@@ -285,14 +285,10 @@ Cada classe nua, no nível 1, contra o Necromante. Mesma faixa.
 |  | Adagas de gelo | 12.9 | 17.7 | 89% | 5 m |
 |  | Orbe da cheia | 10.8 | 23.6 | 95% | 5 m |
 |  | Orbe da tempestade | 14.2 | 24.7 | 110% | 7 m |
-| **Bruxa do Fogo** | Mangual em chamas | 9.1 | 21.5 | 93% | 3 m |
-|  | Mangual de duas bolas | 12.8 | 19.8 | 105% | 2.4 m |
-|  | Tocha | 11.6 | 18.1 | 96% | 1.6 m |
-|  | Tocha de duas pontas | 11.5 | 19.9 | 100% | 2.2 m |
-|  | Frasco de fogo | 11.6 | 21.3 | 104% | 7 m |
-|  | Frasco de fumo | 10.5 | 20.2 | 96% | 7 m |
-|  | Bastão de brasas | 11.5 | 18.9 | 97% | 5 m |
-|  | Gancho em brasa | 13.6 | 19.8 | 109% | 2.4 m |
+| **Bruxa do Fogo** | Varinha | 11.5 | 10.5 | 98% | 7 m |
+|  | Orbe | 13.1 | 23.9 | 151% | 5 m |
+|  | Livro | 6.7 | 14.1 | 83% | 5 m |
+|  | Cajado | 5.0 | 11.9 | 67% | 7 m |
 | **Clérigo Sombrio** | Cetro | 13.6 | 21.1 | 92% | 2.2 m |
 |  | Cetro de raios | 12.4 | 26.0 | 98% | 5 m |
 |  | Livro de maldições | 16.9 | 18.6 | 99% | 7 m |
@@ -310,6 +306,7 @@ Cada classe nua, no nível 1, contra o Necromante. Mesma faixa.
 |  | Armadilha de dentes | 14.9 | 20.4 | 100% | 5 m |
 |  | Armadilha de espinhos | 9.5 | 22.5 | 87% | 5 m |
 <!-- FIM NUAS -->
+Na Bruxa do Fogo esta tabela só vê o acerto: falta-lhe a Queimadura, o lume do Livro, e a bola do Cajado que passa e rebenta. As armas dela comparam-se na [árvore dela](../revisao/arvore-bruxa-do-fogo.md).
 
 ### Quantos golpes o deitam
 Sem beber nem esquivar, já com o dano medido.
