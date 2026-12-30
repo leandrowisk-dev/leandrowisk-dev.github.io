@@ -466,6 +466,17 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
 `medir_jornada.py --build manda|estoura|queima|aguenta` segue uma das árvores de piloto e veste a arma dela; `--build s7` sorteia uma árvore com a semente 7; sem `--build`, o básico, sem Especialização e só de osso. `--processos 2` diz quantos jogos correm ao mesmo tempo. A última linha diz quantas vezes cada nó fez efeito.
+**Árvore livre (30/12, Normal, ordens CVP, CPV e VCP).** Minutos e mortes por jornada; o jogo de antes, com o mesmo piloto e as mesmas ordens: Coveiro 21,1 e 0,5, Fogueira 17,9 e 0,3.
+| Árvore | min | mortes | com `elites:chefia/vida_vezes` [10,10,10,12,14] |
+|---|---|---|---|
+| manda (6 jornadas) | 17,5 | 0,5 | CVP e VCP: 18,6 → 16,1 |
+| estoura (6) | 23,2 | 0,5 | 19,6 e 0,3 |
+| queima (6) | 24,4 | 0,8 | 22,1 e 0,5 |
+| aguenta (6) | 20,6 | 0,7 | CVP e VCP: 22,2 → 25,1 |
+| 12 sorteadas (1 cada) | 25,2 | 1,6 | as cinco piores: 33,1 e 2,8 → 25,6 e 1,6 |
+
+O tempo a mais está todo em Pedralva quando ela é a última: as elites de lá têm 19 vezes a vida comum. Baixar `mundo.json` → `vida_por_forca` de 0,17 para 0,13 quase não mexe.
+A jornada acaba no nível 8 ou 9, com 8 a 11 pontos: 46 das 84 escolhas nunca chegam a ser escritas nela. Essas só `teste_escolhas.gd` as prova.
 As linhas "aperto" dizem, por cidade, vida perdida, poções, vida mais baixa e segundos abaixo de 35%: decida por elas, as mortes são poucas para separar números.
 **Gravar no vale (26/12, 32 jornadas, sem build).** O piloto veste a Rara que ganha com o poder que lhe pode gravar, e a jornada só fecha depois da visita ao pátio que vem com a última cidade. Tempo, nível e mortes param quando a cidade cai. A linha `gravar:` conta quem já gravou à saída da visita.
 

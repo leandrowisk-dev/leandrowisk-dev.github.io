@@ -1,0 +1,21 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "montar_pior_quadro"},
+  {"espera": 0.1, "chamar": "dar_niveis", "com": [6]},
+  {"chamar": "levar", "com": [["corrente", "sopro", "vela_posta", "estalar"], ["corrente_longa", "sopro_de_brasa", "vela_acende", "mortos_de_brasa", "erguer_larga", "voto_pira", "oficio_de_trevas"]]},
+  {"espera": 2.9, "foto": "1-pronta"},
+  {"tocar": "Vela"},
+  {"quando": "velas_cravadas", "igual": 1, "ate": 3},
+  {"espera": 0.6, "tocar": "Trevas"},
+  {"quando": "velas", "igual": 7, "ate": 3},
+  {"espera": 0.4, "tocar": "Sopro"},
+  {"espera": 0.8, "foto": "2-sopro"},
+  {"espera": 0.4, "tocar": "Corrente"},
+  {"quando": "corrente_no_ar", "igual": true, "ate": 2},
+  {"espera": 0.1, "foto": "3-corrente"},
+  {"espera": 0.4, "tocar": "Estalar"},
+  {"espera": 0.7, "foto": "4-estalar"},
+  {"quando": "velas", "igual": 0, "ate": 9},
+  {"espera": 0.1, "foto": "5-estrondo"},
+  {"espera": 0.5, "fim": true}
+]
