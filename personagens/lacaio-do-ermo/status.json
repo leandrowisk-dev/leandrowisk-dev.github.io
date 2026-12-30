@@ -25,10 +25,9 @@
       "fim": "2026-12-22T20:49:01+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-22T21:35:10+00:00",
-      "estado": "concluido",
-      "nota": "Patela e imagens corrigidas",
-      "fim": "2026-12-23T03:01:41+00:00"
+      "inicio": "2026-12-30T17:27:59+00:00",
+      "estado": "em_andamento",
+      "nota": "Versão leve para as hordas do jogo"
     },
     "materiais": {
       "inicio": "2026-12-23T00:21:21+00:00",
@@ -55,6 +54,6 @@
       "nota": "Pronto, com versão cheia e leve"
     }
   },
-  "atualizado": "2026-12-23T03:01:41+00:00",
+  "atualizado": "2026-12-30T17:27:59+00:00",
   "rodada": 5
 }
