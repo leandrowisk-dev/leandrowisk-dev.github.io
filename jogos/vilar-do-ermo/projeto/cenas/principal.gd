@@ -980,6 +980,20 @@ func escrever_arvore(ordem: Array, barra: Array) -> void:
 		hud.arvore.atualizar()
 
 
+## Um save de versão antiga, dos que os testes guardam, no lugar do de agora; e abre o jogo com ele.
+func por_salvo_antigo(nome_dele: String) -> void:
+	Guardar.apagar()
+	DirAccess.copy_absolute(ProjectSettings.globalize_path("res://testes/%s.json" % nome_dele), ProjectSettings.globalize_path(_regra_salvar["arquivo"]))
+	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
+
+
+## Ao pé do marco do mosteiro: ali se troca e se apaga.
+func ir_ao_marco() -> void:
+	var c := partida.regiao.inicio + Vector2(3.6, -4.2)
+	por_em(c.x + 1.5, -c.y)
+
+
 func escrever_nos(quais: Array) -> void:
 	partida.heroi.pontos += 20
 	for id: String in quais:

@@ -43,7 +43,7 @@ static func do_no(heroi: Heroi, id: String) -> Array[Array]:
 
 static func _do_molde(id: String, g: int) -> String:
 	var v: Array = (Arvore.item(id)["valores"] as Dictionary).keys().map(func(campo: String) -> String: return str(roundi(Arvore.valor(id, campo, g))))
-	return String(DO_GRAU[id]) % v
+	return String(DO_GRAU[id]) % v if v.any(func(n: String) -> bool: return n != "0") else "Ainda sem bônus: cada grau soma"
 
 
 ## "" ou o aviso de que escrever isto tira outro do lugar.

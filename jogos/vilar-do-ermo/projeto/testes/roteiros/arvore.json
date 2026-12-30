@@ -15,7 +15,7 @@
   {"tocar": "Escrever"},
   {"espera": 0.2, "conferir": "grau_de", "com": ["estalar"], "igual": 2},
   {"foto": "3-estalar-grau-2"},
-  {"tocar": "Nó Estouro largo"},
+  {"tocar": "Nó Alcança mais longe"},
   {"espera": 0.2, "foto": "4-escolha"},
   {"tocar": "Escrever"},
   {"espera": 0.2, "conferir": "grau_de", "com": ["estouro_largo"], "igual": 1},

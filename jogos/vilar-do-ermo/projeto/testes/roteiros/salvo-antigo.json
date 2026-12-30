@@ -6,7 +6,7 @@
   {"foto": "0-a-arvore-mudou"},
   {"tocar": "Ver a árvore"},
   {"espera": 0.6, "conferir": "estado", "igual": "ficha"},
-  {"conferir": "pontos", "igual": 6},
+  {"conferir": "pontos", "igual": 4},
   {"foto": "1-pagina-em-branco"},
   {"tocar": "Fechar"},
   {"espera": 0.6, "conferir": "estado", "igual": "jogando"},

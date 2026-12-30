@@ -239,7 +239,7 @@ func atualizar() -> void:
 	_mais.queue_redraw()
 	_linha.text = TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "Sem ponto"
 	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO_FRACO)
-	_raspar.text = "Apagar mesmo?" if _certeza else "Apagar tudo"
+	_raspar.text = "Certeza?" if _certeza else "Apagar tudo"
 	_raspar.visible = pode_refazer and heroi.gastos() > 0
 	for i in _espacos.size():
 		_espacos[i].visible = i < Arvore.espacos(heroi.nivel)

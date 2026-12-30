@@ -109,8 +109,8 @@ void fragment() {
 		float frente = smoothstep(qual.y - 0.22, qual.y - 0.03, r);
 		float beira = 1.0 - smoothstep(qual.w, qual.w + 0.12, a);
 		float luz = max(max(smoothstep(0.42, 0.8, raias) * 0.8, frente), beira * 0.8);
-		ALBEDO = qual.z < 0.0 ? brasa(luz * 1.1) : mix(vec3(0.16, 0.45, 0.92), vec3(0.8, 0.95, 1.0), luz);  // força negativa: de brasa
-		ALPHA = dentro_dele * (0.34 + 0.6 * luz) * abs(qual.z);
+		ALBEDO = qual.z < 0.0 ? brasa(0.5 + luz * 0.6) : mix(vec3(0.16, 0.45, 0.92), vec3(0.8, 0.95, 1.0), luz);  // força negativa: de brasa
+		ALPHA = dentro_dele * ((qual.z < 0.0 ? 0.06 : 0.34) + 0.6 * luz) * abs(qual.z);  // o de brasa é só línguas e frente: chão vermelho cheio é aviso de inimigo
 	} else if (qual.x > 9.5) {  // risco claro que atravessa quem sangra
 		float meia = 0.075 * (1.0 - pow(abs(p.y * 2.0 - 1.0), 2.0));
 		float q = 1.0 - abs(p.x) / max(meia, 0.001);
