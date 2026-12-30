@@ -1,0 +1,291 @@
+[
+ {
+  "t": 0.4,
+  "tocar": "Começar"
+ },
+ {
+  "t": 0.5,
+  "chamar": "dar_niveis",
+  "com": [
+   8
+  ]
+ },
+ {
+  "espera": 0.3,
+  "chamar": "dar_exercito",
+  "com": [
+   5
+  ]
+ },
+ {
+  "espera": 0.2,
+  "chamar": "prova",
+  "com": [
+   "com_conquistas",
+   2
+  ]
+ },
+ {
+  "espera": 0.2,
+  "chamar": "prova",
+  "com": [
+   "tomada",
+   "pedralva"
+  ]
+ },
+ {
+  "espera": 1.5,
+  "tocar": "Continuar"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "covas_dos_rocadores",
+   5.5
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "covas"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "moinho_do_passadico",
+   4
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "moinho"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "carvoaria_do_cepo",
+   4
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "carvoaria"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "pedreira_da_ponte",
+   5
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "pedreira"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "anta_da_moura",
+   5.5
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "anta"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "ermida_da_charneca",
+   5
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "ermida"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "arraial_da_vigia",
+   6
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "arraial"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "ir_para_quarteirao",
+  "com": [
+   "casal_do_souto",
+   0
+  ]
+ },
+ {
+  "espera": 0.05,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "casal-0"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "ir_para_quarteirao",
+  "com": [
+   "vilar_do_ermo",
+   0
+  ]
+ },
+ {
+  "espera": 0.05,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "vilar-0"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "ir_para_quarteirao",
+  "com": [
+   "vilar_do_ermo",
+   1
+  ]
+ },
+ {
+  "espera": 0.05,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "vilar-1"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "ir_para_quarteirao",
+  "com": [
+   "pedralva",
+   0
+  ]
+ },
+ {
+  "espera": 0.05,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "pedralva-0"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "ir_para_quarteirao",
+  "com": [
+   "pedralva",
+   1
+  ]
+ },
+ {
+  "espera": 0.05,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "pedralva-1"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "ir_para_quarteirao",
+  "com": [
+   "pedralva",
+   3
+  ]
+ },
+ {
+  "espera": 0.05,
+  "chamar": "prova",
+  "com": [
+   "esvaziar"
+  ]
+ },
+ {
+  "espera": 2.2,
+  "foto": "pedralva-3"
+ },
+ {
+  "espera": 0.1,
+  "fim": true
+ }
+]

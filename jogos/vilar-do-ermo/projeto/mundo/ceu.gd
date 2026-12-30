@@ -83,8 +83,8 @@ func mudar(quanto: float, na_hora := false) -> void:
 		_aplicar(), 0.0, 1.0, MUDA_S)
 
 
-## A luz do lugar: cores e forças de locais.json, por cima do dia e por baixo do evento. As forças são vezes as do dia, para a
-## noite da corrupção continuar a pesar aqui.
+## A luz do sítio (`LuzDoLugar`): cores e forças de locais.json, por cima do dia e por baixo do evento. As forças são vezes as do dia, e
+## as cores só cobrem as dele por `quanto`, para a noite da corrupção continuar a pesar.
 func lugar(p: Dictionary, quanto: float) -> void:
 	_do_lugar = p
 	_no_lugar = quanto

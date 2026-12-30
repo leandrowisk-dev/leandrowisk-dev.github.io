@@ -1,4 +1,4 @@
-// O que chão, casas e folhagem têm em comum: a mancha da corrupção.
+// O que chão, casas e folhagem têm em comum: a mancha da corrupção, a cor do sítio e as imagens de relevo.
 uniform sampler2D mancha : filter_linear, repeat_disable;  // r = quanto tomou, g = janelas apagadas, b = evento de agora, a = rasto do último
 uniform vec4 mundo = vec4(0.0, 0.0, 400.0, 260.0);  // canto (x, avanço) e tamanho cobertos pela mancha
 
@@ -10,6 +10,16 @@ uniform vec4 ev_cresce;  // até onde já chegou (0 a 1), e quanto a borda é du
 uniform vec4 ra_chao;    // cor do rasto, e quanto tinge
 uniform float ra_mancha; // o rasto conta como terra tomada
 
+// A cor do sítio onde ele está (`LuzDoLugar`): o que é escuro puxa para uma, o que é claro para a outra.
+uniform vec3 tom_sombra = vec3(1.0);
+uniform vec3 tom_luz = vec3(1.0);
+uniform vec4 lugar_aqui = vec4(0.0, 0.0, 0.0, 1.0);  // lugar do campo mais perto: centro (x, z), raio e borda
+uniform float lugar_tomado = 0.0;  // esse lugar já é dele: tudo ali se lê como terra tomada
+uniform vec4 clareira = vec4(0.0, 0.0, 7.0, 0.0);  // à volta do Venâncio: onde (x, z), até onde, e quanto o mundo clareia
+
+uniform sampler2D misturas : filter_linear_mipmap, repeat_enable;  // ruído: manchas largas, médias e miúdas
+uniform sampler2DArray relevo : filter_linear_mipmap, repeat_enable;  // r e b = inclinação, g = claro e escuro
+
 vec2 na_mancha(vec2 xz) {
 	return vec2(xz.x - mundo.x, -xz.y - mundo.y) / mundo.zw;
 }
@@ -19,8 +29,9 @@ float do_evento(vec4 m) {
 	return clamp((m.b - 1.0 + ev_cresce.x) * ev_cresce.y, 0.0, 1.0);
 }
 
-float mancha_de(vec4 m, float e) {
-	return max(m.r, m.a * ra_mancha);
+float mancha_de(vec4 m, vec2 xz) {
+	float ali = lugar_tomado * (1.0 - smoothstep(lugar_aqui.z, lugar_aqui.z + lugar_aqui.w, distance(xz, lugar_aqui.xy)));
+	return max(max(m.r, m.a * ra_mancha), ali);
 }
 
 // Avança comendo pelos veios da terra, e não como um círculo liso.
@@ -30,22 +41,10 @@ float tomado(float quanto, float grao) {
 
 vec3 cinzas(vec3 cor, vec3 tom, float forca) {
 	float luz = dot(cor, vec3(0.3, 0.59, 0.11));
-	return mix(cor, tom * (0.4 + luz * 1.5), forca);
+	return mix(cor, tom * (0.14 + luz * 2.5), forca);
 }
 
-// --- cenário novo ---
-// Onde ele vale: centro (x, z), raio e borda em que passa ao de sempre. Raio enorme = o vale inteiro.
-uniform vec4 lugar_novo = vec4(0.0, 0.0, 0.0, 1.0);
-uniform float lugar_tomado = 0.0;  // o lugar já é dele: tudo ali se lê como terra tomada
-uniform vec3 tom_sombra = vec3(1.0);  // a cor própria do lugar: o que é escuro puxa para esta, o que é claro para a outra
-uniform vec3 tom_luz = vec3(1.0);
-uniform sampler2D misturas : filter_linear_mipmap, repeat_enable;  // ruído: manchas largas, médias e miúdas
-uniform sampler2DArray relevo : filter_linear_mipmap, repeat_enable;  // r e b = inclinação, g = claro e escuro
-
-float e_novo(vec2 xz) {
-	return 1.0 - smoothstep(lugar_novo.z, lugar_novo.z + lugar_novo.w, distance(xz, lugar_novo.xy));
-}
-
-vec3 no_tom(vec3 c) {
-	return c * mix(tom_sombra, tom_luz, smoothstep(0.04, 0.34, dot(c, vec3(0.3, 0.59, 0.11))));
+vec3 no_tom(vec3 c, vec2 xz) {
+	c *= mix(tom_sombra, tom_luz, smoothstep(0.04, 0.34, dot(c, vec3(0.3, 0.59, 0.11))));
+	return c * (1.0 + clareira.w * smoothstep(clareira.z, 0.8, distance(xz, clareira.xy)));
 }

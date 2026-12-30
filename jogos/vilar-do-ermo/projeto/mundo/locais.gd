@@ -14,6 +14,8 @@ var pecas: Array[Dictionary] = []
 var sem_construtor: Array[String] = []
 var _local: Dictionary = {}
 var _s := RandomNumberGenerator.new()
+## Sorteio do que é só enfeite: mexer nele não muda onde estão as peças que param o passo.
+var _v := RandomNumberGenerator.new()
 
 
 func _init() -> void:
@@ -38,6 +40,8 @@ func _construir(bruto: Dictionary, regra: Dictionary, semente: int) -> void:
 	lista.append(_local)
 	if tipos.has(bruto["tipo"]):
 		(tipos[bruto["tipo"]] as Callable).call()
+		_v.seed = _s.seed + 1
+		_vestir(String(bruto["tipo"]))
 		return
 	if bruto["tipo"] not in sem_construtor:
 		sem_construtor.append(bruto["tipo"])
@@ -82,6 +86,7 @@ func _pedras_soltas(quantas: int, de: float, ate: float) -> void:
 
 ## Sete covas em arco, viradas para um cruzeiro, com muro baixo atrás e uma árvore morta.
 func _cemiterio() -> void:
+	_local["piso"] = ""
 	var r: Dictionary = _local["regra"]
 	var n := int(r["covas"])
 	var arco := deg_to_rad(float(r["arco_graus"]))
@@ -100,11 +105,10 @@ func _cemiterio() -> void:
 		_por("muro_baixo", Vector2.from_angle(a) * 7.9, Vector2(1.75, 0.22), PI / 2.0 - a, _s.randf_range(0.5, 0.85))
 	_por("arvore_seca", Vector2(-6.2, -4.3), Vector2(0.35, 0.35), 0.4, 4.6, true, {"redondo": true})
 	_pedras_soltas(6, 5.5, 7.5)
-	if r.has("imagem"):
-		_cemiterio_vestido(n, arco, raio)
+	_cemiterio_vestido(n, arco, raio)
 
 
-## O que o cenário novo acrescenta às covas. Nada disto para o passo nem passa do joelho: a luta fica como estava.
+## O que veste as covas. Nada disto para o passo nem passa do joelho: a luta fica como estava.
 func _cemiterio_vestido(n: int, arco: float, raio: float) -> void:
 	var volta: Array[Vector2] = []
 	for i in n:
@@ -241,3 +245,47 @@ func _anta() -> void:
 	_ponto("usar", Vector2(0, 4.2))
 	_ponto("dentro", Vector2(0, 0.4))
 	(_local["passagens"] as Array).append({"id": String(_local["id"]) + "_porta", "c": Planta.para_fora(_local, Vector2(0, 3.3)), "meia": Vector2(0.85, 0.18), "giro": _local["giro"]})
+
+
+# --- o que veste cada lugar ---
+
+## Chão gasto, água e miudezas de cada tipo. Nada para o passo: a luta e as atividades ficam como estavam.
+## [peça, x, z, giro, alto] em `coisas`; [x, z, meia x, meia z, giro] em `pocas`.
+func _vestir(tipo: String) -> void:
+	var coisas: Array = []
+	var pocas: Array = []
+	match tipo:
+		"moinho":
+			pocas = [[1.6, -3.6, 1.1, 0.5, 0.2], [5.6, -3.2, 0.9, 0.6, 0.8], [-1.0, 2.6, 0.6, 0.4, 0.3], [5.4, 3.6, 0.7, 0.45, 1.2]]
+			coisas = [["saco", 0.1, -2.6, 0.3, 0.6], ["saco", -0.4, -2.35, 1.1, 0.5], ["saco", 3.9, -0.9, 0.7, 0.55], ["saco", -3.0, 3.0, 0.1, 0.5], ["rede", -6.4, 1.6, 0.9, 1.5], ["toco", 6.8, 1.0, 0.0, 0.5], ["cerca_caida", 7.0, 5.4, 2.4, 0.85], ["cerca_caida", -7.6, -3.6, 1.4, 0.85], ["molho", -2.2, 5.6, 0.7, 0.8], ["molho", -5.2, 5.4, 2.0, 0.8]]
+			_carreiro([Vector2(1.0, 14.0), Vector2(0.4, 6.0), Vector2(0.6, 0.0), Vector2(-0.8, -2.6)] as Array[Vector2], 0.5)
+			_mancha(1, Vector2(3.0, 0.4), Vector2(2.3, 2.3), 0.0, 0.8, 1.0)
+		"carvoaria":
+			coisas = [["toco", -7.4, -3.4, 0.0, 0.5], ["toco", 7.2, -2.6, 1.0, 0.4], ["toco", 7.9, 1.2, 2.0, 0.55], ["toco", -8.2, 0.4, 0.4, 0.45], ["toco", 3.6, 7.4, 0.9, 0.5], ["toco", -4.6, 5.8, 1.7, 0.4], ["cerca_caida", 8.4, 6.6, 0.8, 0.85], ["saco", -0.2, 5.2, 0.4, 0.55], ["saco", 0.4, 5.6, 1.6, 0.5], ["ossada", 5.6, 1.4, 0.4, 0.2]]
+			pocas = [[-3.4, 1.6, 0.6, 0.36, 0.4], [4.2, 1.6, 0.5, 0.36, 1.0]]
+			for i in 3:
+				_mancha(1, Vector2.from_angle(-PI / 2.0 + (i - 1) * 1.35) * 3.6, Vector2(2.0, 2.0), 0.0, 1.0, 1.0)
+		"ermida":
+			coisas = [["lapide_velha", -7.6, -3.8, 0.9, 0.42], ["lapide_velha", -7.9, -0.8, 1.2, 0.36], ["lapide_velha", -6.9, 3.4, 1.4, 0.4], ["lapide_velha", 6.9, 1.6, -1.2, 0.42], ["lapide_velha", 7.4, 4.0, -0.9, 0.36], ["velas_de_cova", 1.7, -2.3, 0.0, 0.15], ["velas_de_cova", -1.7, -2.3, 0.4, 0.15], ["velas_de_cova", -5.2, 0.2, 1.0, 0.15], ["ossada", 5.4, -2.0, -0.3, 0.2], ["cerca_caida", 7.8, -1.8, 1.7, 0.85], ["cerca_caida", -4.6, 8.0, 0.3, 0.85]]
+			pocas = [[4.9, 5.6, 0.7, 0.4, 0.4], [-5.2, 5.4, 0.6, 0.45, 1.1]]
+			_carreiro([Vector2(0.4, 15.0), Vector2(-0.3, 9.0), Vector2(0.0, 5.0)] as Array[Vector2], 0.6)
+		"pedreira":
+			coisas = [["lasca", -1.6, -5.6, 0.2, 0.5], ["lasca", 2.6, -5.2, 0.9, 0.5], ["lasca", -5.9, -3.6, 1.6, 0.5], ["lasca", 6.4, -2.4, 0.5, 0.5], ["lasca", 3.4, 5.6, 0.5, 0.4], ["toco", -7.4, 5.8, 0.4, 0.45], ["saco", -4.4, 5.0, 0.4, 0.5], ["cerca_caida", 7.6, 7.4, 0.9, 0.85]]
+			pocas = [[-1.9, -2.2, 1.0, 0.55, 0.3], [2.5, -2.6, 0.7, 0.5, 1.2], [-3.4, 1.6, 0.6, 0.36, 0.7], [3.0, 3.2, 0.8, 0.5, 0.1]]
+			_carreiro([Vector2(-1.0, 14.0), Vector2(-0.4, 7.0), Vector2(0.0, 1.0)] as Array[Vector2], 0.8)
+		"anta":
+			coisas = [["velas_de_cova", -1.5, 4.2, 0.2, 0.15], ["velas_de_cova", 1.6, 3.9, 0.9, 0.15], ["velas_de_cova", -2.7, 1.2, 1.4, 0.15], ["ossada", 2.9, 1.5, 0.6, 0.2], ["ossada", -3.4, -2.4, 0.1, 0.2], ["lapide_velha", -6.2, 2.2, 1.2, 0.5], ["lapide_velha", 6.0, 2.6, -1.0, 0.45], ["lapide_velha", 4.8, -4.6, -0.5, 0.5]]
+			pocas = [[3.2, 6.4, 0.8, 0.45, 0.2], [-4.6, 4.4, 0.7, 0.5, 0.9]]
+			_mancha(1, Vector2(0, 1.0), Vector2(3.0, 3.4), 0.0, 1.0, 0.9)
+			for i in 3:
+				_carreiro([Vector2(0, 2.4), Vector2.from_angle(PI / 2.0 + (i - 1) * TAU / 3.0) * float(_local["regra"]["raio_das_lajes"])] as Array[Vector2], 0.2)
+		"arraial":
+			coisas = [["estandarte", -1.7, -5.6, 0.0, 3.0], ["estandarte", 2.0, -6.2, 0.0, 3.0], ["lancas", 3.0, -1.4, 0.5, 1.8], ["lancas", -5.2, 3.2, 1.2, 1.8], ["saco", 3.0, -5.0, 0.3, 0.55], ["saco", -1.9, -4.9, 1.2, 0.5], ["ossada", 1.7, 2.6, 0.7, 0.2], ["toco", 1.9, 0.2, 0.2, 0.4], ["toco", -1.3, 0.9, 0.9, 0.4], ["cerca_caida", -6.6, 5.6, 2.2, 0.85]]
+			pocas = [[-1.0, 5.4, 0.8, 0.5, 0.4], [4.2, 0.9, 0.55, 0.4, 1.1]]
+			_mancha(1, Vector2(0.3, 0.6), Vector2(2.6, 2.6), 0.0, 1.2, 1.0)
+	for m: Array in pocas:
+		_mancha(1, Vector2(m[0], m[1]), Vector2(m[2], m[3]) * 1.3, m[4], 0.7, 0.9)
+		_mancha(2, Vector2(m[0], m[1]), Vector2(m[2], m[3]), m[4], 1.0)
+	for m: Array in coisas:
+		pecas.append({"oque": m[0], "c": Planta.para_fora(_local, Vector2(m[1], m[2])), "meia": Vector2(0.3, 0.3) if m[0] != "cerca_caida" else Vector2(1.7, 0.1),
+			"giro": float(m[3]) + float(_local["giro"]), "alto": m[4], "solido": false, "semente": _v.randi()})

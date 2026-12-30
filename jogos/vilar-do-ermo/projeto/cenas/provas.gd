@@ -324,16 +324,22 @@ func elite(poderes: String, receita := "milicia", tipo := "") -> void:
 	b.perceber(true)
 
 
-## Três bandos à volta de um lugar do campo, já na luta: `quantos` ao todo, com ele de pé no meio.
+## Três bandos à volta de um lugar do campo ou da praça de uma povoação, já na luta: `quantos` ao todo, com ele de pé no meio.
 func luta_no_lugar(id: String, quantos: int) -> void:
 	esvaziar()
-	var a := j.atividades.de(id)
-	j.levar_para(a.ponto("usar"))
+	var meio: Vector3
+	if j.regiao.lugar(id):  # povoação: na praça, só com quem esta prova chama
+		_so([])
+		meio = Regiao.em3(j.regiao.lugar(id).praca["c"])
+		j.levar_para(j.terreno.limitar(meio + Vector3(0, 0, 3.0), meio + Vector3(0, 0, 2.0), 0.4))
+	else:
+		meio = j.atividades.de(id).centro
+		j.levar_para(j.atividades.de(id).ponto("usar"))
 	j.frade.vida = j.frade.vida_maxima
 	(j.frade as Frade).protegido = true
 	j.horda.ritmo.por_teto(maxi(quantos, 24))
 	for i in 3:
-		var o := a.centro + Vector3(5.5, 0, 0).rotated(Vector3.UP, -0.5 + i * TAU / 3.0)
+		var o := meio + Vector3(5.5, 0, 0).rotated(Vector3.UP, -0.5 + i * TAU / 3.0)
 		var b := Bando.novo(j, "lugar_%d_%d" % [i, randi()], Vector2(o.x, o.z), 3)
 		b.formar(Bando.de_receita(Dados.tabela("horda")["receitas"][["milicia", "ceifa", "milicia"][i]], j.sorte, 3, quantos / 3), j.sorte)
 		b.montar()

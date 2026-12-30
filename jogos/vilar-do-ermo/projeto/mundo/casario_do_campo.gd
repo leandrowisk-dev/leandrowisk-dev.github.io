@@ -97,7 +97,7 @@ func _ossario(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	_placa(p, "cantaria", t, Vector2(-0.85, 0), Vector2(0.85, 1.9), m.y + 0.03, ESCURO)
 	for i in 15:  # caveiras empilhadas na boca
 		var o := t * Vector3(-0.62 + 0.31 * (i % 5), 0.15 + 0.27 * floorf(i / 5.0), m.y + 0.1)
-		p.tronco("cal", o - t.basis.z * 0.06, o + t.basis.z * 0.1, 0.13, 0.1, Color(0.62, 0.58, 0.48), 6, Color(0.66, 0.62, 0.52))
+		p.tronco("terra", o - t.basis.z * 0.06, o + t.basis.z * 0.1, 0.13, 0.1, Color(0.62, 0.58, 0.48), 6, Color(0.66, 0.62, 0.52))
 
 
 # --- pedra ---
@@ -346,7 +346,7 @@ func _vela(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	for k in 3:
 		var o := t * Vector3([0.0, -0.11, 0.1][k], 0.6, [0.05, -0.06, -0.09][k])
 		var h: float = [0.34, 0.22, 0.27][k]
-		p.tronco("cal", o, o + Vector3(0, h, 0), 0.055, 0.05, Color(0.72, 0.66, 0.5), 6, Color(0.8, 0.72, 0.52))
+		p.tronco("terra", o, o + Vector3(0, h, 0), 0.055, 0.05, Color(0.72, 0.66, 0.5), 6, Color(0.8, 0.72, 0.52))
 
 
 # --- travessias ---
@@ -489,11 +489,11 @@ func _tufo(p: PedreiroMundo, quantos: int, espalha: float, alto: float, larg: fl
 func _molde_castanheiro(p: PedreiroMundo, v: int) -> void:
 	var topo := Vector3(p.sorte.randf_range(-0.3, 0.3), 2.3, p.sorte.randf_range(-0.3, 0.3))
 	var casca := p.variar(Color(0.32, 0.27, 0.235), 0.1)
-	p.tronco("madeira", Vector3(0, -0.1, 0), topo, 0.38, 0.24, casca, 7)
+	p.tronco("casca", Vector3(0, -0.1, 0), topo, 0.38, 0.24, casca, 7)
 	for g in 4:
 		var a := g * TAU / 4.0 + p.sorte.randf_range(-0.4, 0.4)
 		var ponta := topo + Vector3(cos(a) * 1.15, 1.0 + p.sorte.randf_range(-0.2, 0.5), sin(a) * 1.15)
-		p.tronco("madeira", topo - Vector3(0, 0.15, 0), ponta, 0.15, 0.06, casca, 4)
+		p.tronco("casca", topo - Vector3(0, 0.15, 0), ponta, 0.15, 0.06, casca, 4)
 		_copa(p, ponta, Vector3(1.35, 0.95, 1.35), 24, 0.64, FOLHAS[v % 4])
 
 
@@ -501,19 +501,19 @@ func _molde_amieiro(p: PedreiroMundo, v: int) -> void:
 	for k in 1 + v % 2:
 		var pe := Vector3(k * 0.6, -0.1, k * 0.35)
 		var topo := pe + Vector3(p.sorte.randf_range(-0.4, 0.4), 4.6, p.sorte.randf_range(-0.4, 0.4))
-		p.tronco("madeira", pe, topo, 0.17, 0.07, Color(0.27, 0.255, 0.23), 6)
+		p.tronco("casca", pe, topo, 0.17, 0.07, Color(0.27, 0.255, 0.23), 6)
 		_copa(p, topo - Vector3(0, 0.9, 0), Vector3(0.95, 2.0, 0.95), 42 if v % 2 == 0 else 28, 0.5, [Color(0.35, 0.34, 0.16), Color(0.3, 0.33, 0.18), Color(0.41, 0.36, 0.16), Color(0.28, 0.31, 0.19)][v])
 
 
 ## Salgueiro de margem: tronco grosso decotado e ramos que caem.
 func _molde_salgueiro(p: PedreiroMundo, _v: int) -> void:
 	var casca := Color(0.29, 0.27, 0.235)
-	p.tronco("madeira", Vector3(0, -0.1, 0), Vector3(0.15, 1.9, 0), 0.36, 0.42, casca, 7)
+	p.tronco("casca", Vector3(0, -0.1, 0), Vector3(0.15, 1.9, 0), 0.36, 0.42, casca, 7)
 	for i in 12:
 		var a := i * TAU / 12.0 + p.sorte.randf_range(-0.2, 0.2)
 		var fora := Vector3(cos(a), 0, sin(a))
 		var alto := Vector3(0.15, 1.9, 0) + fora * p.sorte.randf_range(0.7, 1.2) + Vector3(0, p.sorte.randf_range(0.9, 1.7), 0)
-		p.tronco("madeira", Vector3(0.15, 1.8, 0), alto, 0.07, 0.03, casca, 3)
+		p.tronco("casca", Vector3(0.15, 1.8, 0), alto, 0.07, 0.03, casca, 3)
 		for k in 4:
 			var o := alto + fora * 0.22 * k - Vector3(0, 0.42 * k - 0.2, 0)
 			p.recorte(o, fora.cross(Vector3.UP) * 0.42, (Vector3.DOWN + fora * 0.35).normalized() * 0.52, 0, p.variar(Color(0.4, 0.41, 0.22), 0.16) * (1.0 - 0.09 * k), (fora + Vector3.UP * 0.6).normalized())
@@ -523,25 +523,25 @@ func _molde_carvalho_torto(p: PedreiroMundo, _v: int) -> void:
 	var casca := Color(0.26, 0.235, 0.215)
 	var meio := Vector3(0.7, 1.0, 0.1)
 	var topo := Vector3(0.45, 1.9, -0.5)
-	p.tronco("madeira", Vector3(0, -0.1, 0), meio, 0.32, 0.22, casca, 6)
-	p.tronco("madeira", meio, topo, 0.22, 0.13, casca, 6)
+	p.tronco("casca", Vector3(0, -0.1, 0), meio, 0.32, 0.22, casca, 6)
+	p.tronco("casca", meio, topo, 0.22, 0.13, casca, 6)
 	for g in 3:
 		var ponta := topo + Vector3(0.6 + 0.5 * g, 0.25 + 0.2 * (g % 2), p.sorte.randf_range(-0.9, 0.9))
-		p.tronco("madeira", topo, ponta, 0.1, 0.04, casca, 4)
+		p.tronco("casca", topo, ponta, 0.1, 0.04, casca, 4)
 		_copa(p, ponta, Vector3(0.8, 0.45, 0.8), 13, 0.42, Color(0.36, 0.27, 0.15))
 
 
 func _molde_arvore_seca(p: PedreiroMundo, _v: int) -> void:
 	var casca := Color(0.37, 0.35, 0.335)
 	var topo := Vector3(p.sorte.randf_range(-0.5, 0.5), 2.4, p.sorte.randf_range(-0.4, 0.4))
-	p.tronco("madeira", Vector3(0, -0.1, 0), topo, 0.3, 0.17, casca, 6)
+	p.tronco("casca", Vector3(0, -0.1, 0), topo, 0.3, 0.17, casca, 6)
 	for g in 5:
 		var a := g * TAU / 5.0 + p.sorte.randf_range(-0.4, 0.4)
 		var de := topo - Vector3(0, p.sorte.randf_range(0.0, 0.8), 0)
 		var meio := de + Vector3(cos(a) * 0.8, p.sorte.randf_range(0.4, 0.9), sin(a) * 0.8)
-		p.tronco("madeira", de, meio, 0.11, 0.07, casca, 4)
+		p.tronco("casca", de, meio, 0.11, 0.07, casca, 4)
 		for k: float in [-0.5, 0.5]:
-			p.tronco("madeira", meio, meio + Vector3(cos(a + k) * 0.8, p.sorte.randf_range(0.2, 0.9), sin(a + k) * 0.8), 0.06, 0.015, casca, 3)
+			p.tronco("casca", meio, meio + Vector3(cos(a + k) * 0.8, p.sorte.randf_range(0.2, 0.9), sin(a + k) * 0.8), 0.06, 0.015, casca, 3)
 
 
 func _molde_feto(p: PedreiroMundo, v: int) -> void:
@@ -572,9 +572,8 @@ func _molde_centeio(p: PedreiroMundo, v: int) -> void:
 
 
 func _molde_tronco_caido(p: PedreiroMundo, _v: int) -> void:
-	p.tronco("madeira", Vector3(-1.7, 0.24, 0), Vector3(1.5, 0.2, 0.2), 0.3, 0.22, Color(0.24, 0.2, 0.17), 8, Color(0.42, 0.34, 0.24))
-	p.tronco("madeira", Vector3(0.4, 0.3, 0.1), Vector3(0.9, 0.75, 0.7), 0.1, 0.05, Color(0.24, 0.2, 0.17), 5)
-	p.caixa("terra", Transform3D(Basis(), Vector3(-0.4, 0.5, 0.02)), Vector3(1.3, 0.05, 0.3), Color(0.29, 0.33, 0.18))
+	p.tronco("casca", Vector3(-1.7, 0.24, 0), Vector3(1.5, 0.2, 0.2), 0.3, 0.22, Color(0.24, 0.2, 0.17), 8, Color(0.42, 0.34, 0.24))
+	p.tronco("casca", Vector3(0.4, 0.3, 0.1), Vector3(0.9, 0.75, 0.7), 0.1, 0.05, Color(0.24, 0.2, 0.17), 5)
 
 
 func _molde_mata(p: PedreiroMundo, v: int) -> void:

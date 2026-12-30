@@ -59,8 +59,8 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas, _retratos]:
-		if _so == "" and parte not in [_memoria, _placa, _covas, _retratos] or parte.get_method().trim_prefix("_") in _so.split(","):
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas, _vale, _retratos]:
+		if _so == "" and parte not in [_memoria, _placa, _covas, _vale, _retratos] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
 	Som.calar()
@@ -613,6 +613,35 @@ func _covas() -> void:
 			_donos()
 		await _limpar()
 	await _passo("covas: o lugar é tomado", 1, func() -> void: _jogo.call("prova", "com_conquistas", 2), 7.0)
+
+
+## Cada lugar do campo e cada povoação, com 40 vivos e 15 corpos à volta dele: o que chega à placa e a memória.
+func _vale() -> void:
+	# a nitidez presa: ao descer sozinha, a Godot muda de caminho de desenho e volta a montar cada material sem APPLY_TONEMAPPING.
+	# Aqui o processador desenha e ela desce sempre; o que se quer saber é o que o cenário monta.
+	_p.horda.ritmo.escala_escolhida = 1.0
+	_f.protegido = true
+	_jogo.call("dar_exercito", 7)
+	var sitios: Array[String] = []
+	for l in _p.regiao.locais.lista:
+		sitios.append(l["id"])
+	for l in _p.regiao.lugares:
+		sitios.append(l.id)
+	for id in sitios:
+		var praca := _p.regiao.lugar(id)
+		if praca:
+			await _passo("%s: chega" % id, 1, func() -> void: _jogo.call("ir_para_quarteirao", id, 0), 3.0)
+			_jogo.call("prova", "esvaziar")
+			_p.levar_para(Regiao.em3(praca.praca["c"]) + Vector3(0, 0, 3))
+		else:
+			await _passo("%s: chega" % id, 1, func() -> void: _jogo.call("prova", "lugar_de_fora", id, 5.0), 3.0)
+		await _passo("%s: vazio" % id, 1, func() -> void: pass, 1.5)
+		_luta_cheia("", 40)
+		await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)
+		await _passo("%s: 40 vivos" % id, 1, func() -> void: pass, 2.0)
+		print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, malhas %.1f" % [id, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+		await _limpar()
 
 
 ## Tudo parado: a mesma cena com cada nitidez, e de perto o herói, a gente de corpo inteiro, a multidão e o chão.
