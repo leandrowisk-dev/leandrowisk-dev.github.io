@@ -2,9 +2,10 @@
 // (chama da mão, fogo dos pés, pegadas, brasa) guiado por acoes/bruxa_efeitos.json, com os encaixes da secção 8 do design.
 //   THREE_DIR=<pasta do pacote three> NODE_PATH=<onde está o playwright> node previa.js folha <corpo.glb> <acoes.glb> <saida.jpg> [opções]
 //   ... node previa.js gif <corpo.glb> <acoes.glb> <saida.gif> [opções]
+//   ... node previa.js quadros <corpo.glb> <acoes.glb> <pasta> [opções do gif]                                        (um .png por quadro)
 // opções: cenas=attack_1:1,4,8.5;death:20 (uma linha por vista e ação; quadros podem ser fracionários)   vistas=0/42,45/10 (azimute/altura; 0 = de frente,
 //         90 = da esquerda dela)  lado=300x320  col=8  alvo=x,y,z (Blender) ou osso (Head, RightForeArm...)  alt=2.7 (metros de alto; lente do jogo: 32 graus a 14 m)
-//         passo=1 (gif)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  arma=varinha|orbe|livro|cajado (a de cada ação sai do nome; com `hit`, `dash` ou `death` diz-se aqui)  fogo=nao  nota=nao  plano=1 (todas as vistas de seguida, `col` por linha)  efeitos=<outro .json>
+//         passo=1 (gif)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  arma=varinha|orbe|livro|cajado (a de cada ação sai do nome; com `hit`, `dash` ou `death` diz-se aqui)  fogo=nao  nota=nao  plano=1 (todas as vistas de seguida, `col` por linha)  efeitos=<outro .json>  poste=x,y (um poste a fazer de alvo)
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const HTML = `<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
@@ -72,14 +73,41 @@ function acende(v, cam) {
   const km = W && !F.mao && /varinha|cajado|orbe/.test(W.n) ? 0 : lab(F.mao, t); if (km > 0) { const p = local('RightHand', -.045, .095, 0); chama(p, .62 * km, .34 * Math.min(1.15, .45 + .55 * km), Math.min(1, km * 2.5), T, 3, cam); luzes[0].position.copy(p).y += .15; luzes[0].intensity = 1.6 * km; }
   const kp = lab(F.pes, t); if (kp > 0) for (const l of ['Left', 'Right']) { const p = local(l + 'Foot', 0, 0, 0), q = local(l + 'ToeBase', 0, 0, 0), d = p.clone().sub(q).setY(0).normalize(); const alto = p.y > .125 ? .27 : .17; p.addScaledVector(d, .06); p.y = Math.max(.004, p.y - .09); chama(p, alto * 1.5 * kp, .27, 1, T, l === 'Left' ? 11 : 17, cam); const p2 = p.clone().addScaledVector(d, .07); chama(p2, alto * 1.1 * kp, .24, .9, T, l === 'Left' ? 23 : 29, cam); luzes[1].position.copy(p).y = .2; luzes[1].intensity = .5 * kp; }
   for (const b of F.bolas || []) { const i = t - b.t; if (i < 0 || i > .5) continue; poe(v.acao, b.t); const p = local('RightHand', -.045, .12, 0); poe(v.acao, t); p.addScaledVector(new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), i * b.vel); for (let j = 0; j < 4; j++) { const q = p.clone().addScaledVector(new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), -.11 * j); q.y -= .13; chama(q, .52 - .07 * j, .50 - .06 * j, 1 - .2 * j, T, j * 5, cam); } }
-  for (const b of F.tiros || []) { const i = t - b.t; if (i < 0 || i > .5) continue; const p = new THREE.Vector3(b.em[0], b.em[2], -b.em[1]), d = new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), e = b.tamanho || .3; p.addScaledVector(d, i * b.vel); for (let j = 0; j < 4; j++) { const q = p.clone().addScaledVector(d, -.22 * e * j); q.y -= .3 * e; chama(q, e * (1.2 - .15 * j), e * (1.1 - .13 * j), 1 - .2 * j, T, j * 5, cam); } }
+  for (const b of F.explosao ? [] : F.tiros || []) { const i = t - b.t; if (i < 0 || i > .5) continue; const p = new THREE.Vector3(b.em[0], b.em[2], -b.em[1]), d = new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), e = b.tamanho || .3; p.addScaledVector(d, i * b.vel); for (let j = 0; j < 4; j++) { const q = p.clone().addScaledVector(d, -.22 * e * j); q.y -= .3 * e; chama(q, e * (1.2 - .15 * j), e * (1.1 - .13 * j), 1 - .2 * j, T, j * 5, cam); } }
   for (const a of F.coluna || []) { const i = t - a.t; if (i < 0 || i > a.dura) continue; const f = i / a.dura, k = Math.min(1, i / .1) * Math.min(1, (1 - f) * 2.5); for (let j = 0; j < 7; j++) { const g = j / 7 * 6.283, r = j ? a.raio * .6 : 0; chama(new THREE.Vector3(a.em[0] + r * Math.cos(g), 0, -a.em[1] + r * Math.sin(g)), a.alto * 1.2 * k * (j ? .75 : 1), a.raio * 1.5, k, T, j * 3.1, cam); } }
   for (const a of F.aro || []) { const i = t - a.t; if (i < 0 || i > a.dura) continue; const f = i / a.dura, r = a.raio * (1 - Math.pow(1 - Math.min(1, f * 2.2), 3)), k = Math.min(1, f * 12) * Math.min(1, (1 - f) * 2.2); for (let j = 0; j < 18; j++) { const g = j / 18 * 6.283 + .2 * (j % 3); chama(new THREE.Vector3(a.em[0] + r * Math.cos(g), 0, -a.em[1] + r * Math.sin(g)), a.alto * 1.25 * k * (.75 + .25 * Math.sin(j * 2.4)), .55, k, T, j * 3.1, cam); } luzes[1].position.set(a.em[0], .3, -a.em[1]); luzes[1].distance = 4; luzes[1].intensity = 3 * k; } }
+const RU = \`float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); } float fb(vec2 p){ return n(p) * .55 + n(p * 2.1 + 7.) * .3 + n(p * 4.3 + 3.) * .15; }
+vec3 lume(float c){ vec3 k = mix(vec3(.30, .012, .0), vec3(.95, .13, .004), smoothstep(0., .30, c)); k = mix(k, vec3(1.25, .42, .03), smoothstep(.28, .58, c)); k = mix(k, vec3(1.7, 1.05, .30), smoothstep(.58, .82, c)); return mix(k, vec3(2.6, 2.3, 1.6), smoothstep(.82, 1., c)); }\`;
+const FIM = '\\n#include <tonemapping_fragment>\\n#include <colorspace_fragment>\\n}';
+function quadro(geo, corpo, U, soma, ordem = 8, fundo = true) { const u = {}; for (const [k, x] of Object.entries(U)) u[k] = {value: x};
+  const m = new THREE.ShaderMaterial({vertexShader: FV, fragmentShader: 'varying vec2 u0; uniform float t, k, f, sem;' + RU + corpo + FIM, transparent: true, depthWrite: false, depthTest: fundo, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: soma ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor, uniforms: u});
+  const o = new THREE.Mesh(geo, m); o.renderOrder = ordem; o.frustumCulled = false; fogo.add(o); return o; }
+const vira = (p, tam, cam) => { const g = new THREE.PlaneGeometry(tam, tam); g.applyQuaternion(cam.quaternion); g.translate(p.x, p.y, p.z); return g; };
+function clarao(p, tam, k, cam, ordem = 7, fundo = true) { if (k > .01) quadro(vira(p, tam, cam), 'void main(){ float r = length(u0 - .5) * 2.; float a = pow(max(0., 1. - r), 2.2) * k; gl_FragColor = vec4(mix(vec3(1., .20, .01), vec3(1.5, .85, .30), pow(max(0., 1. - r), 5.)) * a, 0.);', {k}, true, ordem, fundo); }
+function bolaDeFogo(p, tam, d, cauda, k, T, cam, perto) {
+  const ver = cam.position.clone().sub(p).normalize(), lado = new THREE.Vector3().crossVectors(d, ver).normalize(), L = tam * .62, a = p.clone().addScaledVector(d, tam * .30), b = p.clone().addScaledVector(d, -cauda);
+  if (cauda > .05) { const g = new THREE.BufferGeometry(), q = [a.clone().addScaledVector(lado, L), a.clone().addScaledVector(lado, -L), b.clone().addScaledVector(lado, L), b.clone().addScaledVector(lado, -L)];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(q.flatMap(v => [v.x, v.y, v.z]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
+    quadro(g, 'void main(){ float y = u0.y, x = (u0.x - .5) * 2.; x += (fb(vec2(u0.x * 2. + sem, y * 3. - t * 5.)) - .5) * 1.1 * y; float l = .78 * pow(1. - y, .75) * smoothstep(-.02, .16, y + .04); float c = 1. - abs(x) / max(l, .001); c -= (fb(vec2(u0.x * 5., y * 6. - t * 9.)) - .25) * y * 1.5; float a = smoothstep(0., .22, c) * k * (1. - smoothstep(.7, 1., y)); gl_FragColor = vec4(lume(clamp(c * 1.05 - y * .45, 0., .97)) * a, a * .85);', {t: T, k, sem: 3}, false, 9, perto); }
+  quadro(vira(p, tam * 1.9, cam), 'void main(){ vec2 v = (u0 - .5) * 2.; float g = atan(v.y, v.x), r = length(v); r += (fb(v * 2.6 + vec2(t * 3., sem)) - .5) * .30; float c = 1. - r / .62; float a = smoothstep(0., .14, c) * k; gl_FragColor = vec4(lume(clamp(c * 1.55 + .10, 0., .97)) * a, a);', {t: T, k, sem: 9}, false, 10, perto);
+  clarao(p, tam * 2.7, .3 * k, cam, 11, perto); }
+function estoura(p, raio, f, T, cam) { if (f < 0 || f >= 1) return; const abre = 1 - Math.pow(1 - Math.min(1, f * 2.6), 3), R = raio * (.35 + .65 * abre) * (1 + .12 * f);
+  quadro(vira(p, R * 2.5, cam), 'void main(){ vec2 v = (u0 - .5) * 2.5; float r = length(v); float w = fb(v * 1.9 + vec2(sem, -t * .8)), w2 = fb(v * 4.6 - vec2(t * 1.1, sem)); r += (w - .5) * .55 + (w2 - .5) * .22; float c = 1. - r; float apaga = smoothstep(.30, 1., f); c -= apaga * (.10 + w2 * .95); float quente = mix(1.6, .72, smoothstep(0., .45, f)); float a = smoothstep(0., .10 + apaga * .25, c) * (1. - smoothstep(.62, 1., f)); gl_FragColor = vec4(lume(clamp(c * quente + .10 - apaga * .25, 0., 1.)) * a, a * (1. - .3 * apaga));', {t: T, f, sem: 21, k: 1}, false, 12, false);
+  clarao(p, raio * 3.0, .34 * Math.pow(1 - f, 2.2), cam, 13, false);
+  const g = new THREE.CircleGeometry(raio * (.7 + 1.1 * abre), 40); g.rotateX(-Math.PI / 2); g.translate(p.x, .006, p.z); quadro(g, 'void main(){ float r = length(u0 - .5) * 2.; gl_FragColor = vec4(vec3(1., .30, .03) * pow(max(0., 1. - r), 1.6) * k, 0.);', {k: .55 * (1 - f)}, true, 4); }
+const poste = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({color: 0x6f7278, roughness: .95}); const c = new THREE.Mesh(new THREE.CylinderGeometry(.13, .17, 1.35, 8), m); c.position.y = .675; const b = new THREE.Mesh(new THREE.CylinderGeometry(.24, .27, .12, 8), m); b.position.y = .06; poste.add(c, b); poste.traverse(x => { x.castShadow = x.receiveShadow = true; }); poste.visible = false; s.add(poste); }
+function fogoDoOrbe(F, t, T, cam, comPoste) {
+  const W = armas.orbe && armas.orbe.visible ? armas.orbe.position : null, k = F.orbe ? lab(F.orbe.brilho, t) : 0;
+  if (W && k > 0) { clarao(W, .6 + .5 * k, .6 * k, cam, 7); clarao(W.clone().addScaledVector(cam.position.clone().sub(W).normalize(), .16), .30 + .16 * k, 1.5 * Math.min(1.1, k), cam, 7); luzes[0].position.copy(W); luzes[0].distance = 3.2; luzes[0].intensity = 3.2 * k; armas.orbe.traverse(x => { if (x.isMesh) x.material.emissiveIntensity = x.material.userData.e0 * (1 + 1.6 * k); }); }
+  poste.visible = !!comPoste; if (comPoste) poste.position.set(comPoste[0], 0, -comPoste[1] + .28);
+  for (const [n, e] of (F.explosao || []).entries()) { const ate = new THREE.Vector3(e.em[0], e.em[2], -e.em[1]), b = F.tiros && F.tiros[n];
+    if (b && t >= b.t && t < e.t) { const i = t - b.t, d = new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), de = new THREE.Vector3(b.em[0], b.em[2], -b.em[1]), p = de.clone().addScaledVector(d, .16 + i * b.vel); bolaDeFogo(p, b.tamanho * Math.min(1, .72 + i / .05 * .28), d, Math.min(1.25, .28 + i * b.vel * .75), 1, T, cam, i < .05); luzes[1].position.copy(p); luzes[1].distance = 3; luzes[1].intensity = 4; if (i < .05) clarao(de.clone().addScaledVector(d, .1), 1.1, .7 * (1 - i / .07), cam, 11); }
+    const f = (t - e.t) / e.dura; if (f >= 0 && f < 1) { estoura(ate, e.raio, f, T, cam); luzes[1].position.copy(ate).add(new THREE.Vector3(0, .1, -.3)); luzes[1].distance = 4; luzes[1].intensity = 8 * Math.pow(1 - f, 1.8); } } }
 window.foto = v => {
   poe(v.acao, v.t); poeArma(v); const F = (FX || {})[v.acao] || {}; tx.offset.y = (F.vel || 0) * v.t;                  // 20 m = 20 voltas
   const c = typeof v.alvo === 'string' ? osso[v.alvo].getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]), A = v.az * Math.PI / 180, B = v.el * Math.PI / 180; V.set(Math.sin(A) * Math.cos(B), Math.sin(B), Math.cos(A) * Math.cos(B));
   luz.rotation.y = A; const cam = new THREE.PerspectiveCamera(32, v.W / v.H, .5, 60); cam.zoom = 28 * Math.tan(Math.PI * 16 / 180) / v.alt; cam.updateProjectionMatrix();
-  cam.position.copy(c).addScaledVector(V, 14); cam.lookAt(c); acende(v, cam); r.setSize(v.W, v.H); r.render(s, cam); };
+  cam.position.copy(c).addScaledVector(V, 14); cam.lookAt(c); luzes[0].distance = 2.4; luzes[1].distance = 1.3; acende(v, cam); fogoDoOrbe(F, v.t, v.relogio ?? v.t, cam, v.poste); r.setSize(v.W, v.H); r.render(s, cam); };
 window.folha = (vs, col, W, H) => {
   const f = document.createElement('canvas'); f.width = W * col; f.height = H * Math.ceil(vs.length / col); const g = f.getContext('2d'); g.font = 'bold 15px sans-serif';
   vs.forEach((v, i) => { foto({...v, W, H}); const x = i % col * W, y = Math.floor(i / col) * H; g.drawImage(r.domElement, x, y, W, H); if (v.nota) { g.fillStyle = '#ffd'; g.fillText(v.nota, x + 6, y + 18); } });
@@ -109,6 +137,10 @@ if modo=='folha':
     O=Image.new('RGB',(q[0].width,sum(i.height for i in q)));y=0
     for i in q: O.paste(i,(0,y)); y+=i.height
     O.save(sai,quality=86)
+elif modo=='quadros':
+    import os
+    os.makedirs(sai,exist_ok=True)
+    [i.save(os.path.join(sai,'%04d.png'%k),compress_level=1) for k,i in enumerate(q)]
 else:
     m=Image.new('RGB',(q[0].width,q[0].height*4))
     for i in range(4): m.paste(q[i*(len(q)-1)//3],(0,i*q[0].height))
@@ -122,7 +154,7 @@ else:
   await sessao(path.resolve(glb), path.resolve(acoes), fx, async (p, ac) => {
     if (modo === 'lista') return console.log(JSON.stringify(ac));
     const vistas = (o.vistas || '45/42').split(',').map(x => x.split('/').map(Number)), linhas = [], tempos = [];
-    const v = (a, q, [az, el]) => ({ acao: a, arma: o.arma || '', t: (q - 1) / 30, az, el, alvo, alt: +(o.alt || 2.7), nota: o.nota === 'nao' ? '' : `${a} ${q}` });
+    const v = (a, q, [az, el]) => ({ acao: a, arma: o.arma || '', t: (q - 1) / 30, az, el, alvo, alt: +(o.alt || 2.7), poste: o.poste ? o.poste.split(',').map(Number) : null, nota: o.nota === 'nao' ? '' : `${a} ${q}` });
     if (modo === 'folha') { const col = +(o.col || 8); for (const c of o.cenas.split(';')) for (const vi of vistas) { const [a, qs] = c.split(':'), l = qs.split(',').map(q => v(a, +q, vi)); for (let i = 0; i < l.length; i += col) linhas.push([l.slice(i, i + col), col]); }
       if (o.plano) { const l = linhas.flatMap(x => x[0]); linhas.length = 0; for (let i = 0; i < l.length; i += col) linhas.push([l.slice(i, i + col), col]); } }
     else { const d = +(o.passo || 1), Q = []; for (const c of [...o.cenas.split(';'), ...(o.depois ? [o.depois] : [])]) { const [a, x] = c.split(':'), [de, ate] = x.includes('-') ? x.split('-').map(Number) : [2, +x]; for (let q = de; q <= ate; q += d) Q.push([a, q]); }

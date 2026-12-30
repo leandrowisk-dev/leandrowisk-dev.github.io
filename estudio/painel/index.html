@@ -492,7 +492,7 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','spear_1':'Estocada alta','spear_2':'Estocada baixa','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','stomp-loop':'Socos','ult_ossuary':'Suprema: Erguer a Besta','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','orb_1':'Lançar o orbe','book_1':'Coluna de fogo','staff_1':'Golpe do cajado','book_page':'Golpe do livro','book_command':'Ordem do livro','book_cast':'Magia do livro','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','spear_1':'Estocada alta','spear_2':'Estocada baixa','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','stomp-loop':'Socos','ult_ossuary':'Suprema: Erguer a Besta','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','orb_1':'Bola de fogo','book_1':'Coluna de fogo','staff_1':'Golpe do cajado','book_page':'Golpe do livro','book_command':'Ordem do livro','book_cast':'Magia do livro','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 // chamas da mão, dos pés, das pegadas e dos golpes: os tempos vêm do ficheiro de efeitos das ações
 const CHAMA = { vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `
   varying vec2 v; uniform float t, k, n;
@@ -506,6 +506,20 @@ const CHAMA = { vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position 
     vec3 c = mix(vec3(0.79, 0.20, 0.02), vec3(1.0, 0.53, 0.11), smoothstep(0.1, 0.6, f)); c = mix(c, vec3(1.0, 0.78, 0.36), smoothstep(0.25, 0.62, d) * (1.0 - y));
     gl_FragColor = vec4(c, f * (1.0 - y * 0.45) * min(k * 1.6, 1.0));
   }` };
+// bola de fogo e explosão do orbe: discos virados para a câmera (m = 0 bola, 1 explosão, 2 clarão somado)
+const DISCO = { vertexShader: 'varying vec2 u; uniform float l; void main(){ u = position.xy * 2.0; gl_Position = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0) + vec4(position.xy * l, 0.0, 0.0)); }', fragmentShader: `
+  varying vec2 u; uniform float t, k, f, m;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+  float fb(vec2 p){ return n(p)*0.55 + n(p*2.1+7.0)*0.3 + n(p*4.3+3.0)*0.15; }
+  vec3 lume(float c){ vec3 q = mix(vec3(0.55,0.05,0.0), vec3(0.95,0.28,0.03), smoothstep(0.0,0.3,c)); q = mix(q, vec3(1.0,0.60,0.13), smoothstep(0.28,0.58,c)); return mix(q, vec3(1.0,0.95,0.78), smoothstep(0.6,1.0,c)); }
+  void main(){
+    float r = length(u);
+    if (m > 1.5) { float a = pow(max(0.0, 1.0 - r), 2.2) * k; gl_FragColor = vec4(mix(vec3(1.0,0.32,0.03), vec3(1.0,0.80,0.40), pow(max(0.0, 1.0 - r), 4.0)) * a, 0.0); return; }
+    if (m > 0.5) { vec2 v = u * 1.25; r = length(v); float w2 = fb(v*4.6 - vec2(t*1.1, 21.0)), s = smoothstep(0.3, 1.0, f); r += (fb(v*1.9 + vec2(21.0, -t*0.8)) - 0.5)*0.55 + (w2 - 0.5)*0.22;
+      float c = 1.0 - r - s*(0.1 + w2*0.95), a = smoothstep(0.0, 0.1 + s*0.25, c) * (1.0 - smoothstep(0.62, 1.0, f)); gl_FragColor = vec4(lume(clamp(c*mix(1.6, 0.72, smoothstep(0.0, 0.45, f)) + 0.1 - s*0.25, 0.0, 1.0)) * a, a); return; }
+    r += (fb(u*2.6 + vec2(t*3.0, 9.0)) - 0.5)*0.3; float c = 1.0 - r/0.62, a = smoothstep(0.0, 0.14, c) * k; gl_FragColor = vec4(lume(clamp(c*1.55 + 0.1, 0.0, 1.0)) * a, a);
+  }` };
 function fogo(gltf, st, scene, cam){
   const osso = {}; gltf.scene.traverse(o => { if (o.isBone) osso[o.name.replace(/^mixamorig:?/, '')] = o; });
   const plano = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), chao = new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2);
@@ -518,6 +532,10 @@ function fogo(gltf, st, scene, cam){
     m.material.uniforms.t.value = relogio; m.material.uniforms.k.value = k;
   };
   const mao = nova(), naArma = nova(), pes = [nova(), nova()], bolas = [nova(), nova(), nova()], aro = Array.from({ length: 14 }, nova);
+  const disco = (m, ordem) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ ...DISCO, uniforms: { t: { value: 0 }, k: { value: 0 }, f: { value: 0 }, l: { value: 1 }, m: { value: m } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: m === 2 ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor })); o.renderOrder = ordem; o.visible = false; o.frustumCulled = false; grupo.add(o); return o; };
+  const mostra = (o, p, l, k, f = 0) => { o.visible = k > 0.01; o.position.copy(p); Object.entries({ t: relogio, k, f, l }).forEach(([n, v]) => { o.material.uniforms[n].value = v; }); };
+  const some = (...o) => o.forEach(x => { x.visible = false; });
+  const carga = disco(2, 7), cauda = [disco(0, 8), disco(0, 8), disco(0, 8)], globo = disco(0, 10), claro = disco(2, 11), estouro = disco(1, 12);
   const luz = new THREE.PointLight(0xff9a3c, 0, 2.2, 1.6); scene.add(luz);
   const marcas = Array.from({ length: 8 }, () => {
     const s = new THREE.Mesh(chao, new THREE.MeshBasicMaterial({ color: 0x0b0807, transparent: true, depthWrite: false }));
@@ -555,7 +573,20 @@ function fogo(gltf, st, scene, cam){
       for (const [o, y, a, b, c] of [[m.s, 0.004, 0.17, 0.35, 0.75], [m.b, 0.006, 0.085, 0.24, 0.8]]) { o.position.set(m.x, y, m.z); o.rotation.y = m.roda || 0; o.scale.set(a, 1, b); o.material.opacity = c * v * Math.min((2.4 - m.idade) / 0.8, 1); }
       poe(m.f, m.x, 0, m.z, 0.4, 0.36 * f, v ? f * v : 0);
     });
-    bolas.forEach((b, i) => { const g = e.bolas?.[0] || e.tiros?.[0], q = g ? t - g.t - i * 0.018 : -1; if (q < 0 || q > 0.3) { b.visible = false; return; } const T = g.tamanho ? g.tamanho * 3 : 1; if (i === 0 && q - dt <= 0) { if (g.em) A.set(g.em[0], g.em[2], -g.em[1]); else osso.RightHand.getWorldPosition(A); bolas.o = A.clone(); } const o = bolas.o || A; poe(b, o.x, o.y - 0.12 * T, o.z + g.vel * q * 0.6, (0.34 - i * 0.07) * T, (0.42 - i * 0.08) * T, 1 - q / 0.3); });
+    some(carga, globo, claro, estouro, ...cauda);
+    if (e.orbe?.brilho && x) { const k = curva(e.orbe.brilho, t); mostra(carga, x.g.position, 0.6 + 0.5 * k, 0.9 * k); luz.intensity += 2 * k; }
+    if (e.explosao) {
+      const x0 = e.explosao[0], g = e.tiros[0], q = t - g.t, f = (t - x0.t) / x0.dura;
+      if (q >= 0 && f < 0) {
+        const vai = (s, o) => o.set(g.em[0] + g.dir[0] * s, g.em[2] + g.dir[2] * s, -g.em[1] - g.dir[1] * s), s = 0.16 + q * g.vel, T = g.tamanho * 1.9;
+        vai(s, A); mostra(globo, A, T, 1); mostra(claro, A, T * 1.5, 0.35); luz.position.copy(A); luz.intensity = 4;
+        cauda.forEach((o, i) => { const d = s - (i + 1) * 0.2; if (d > 0) mostra(o, vai(d, B), T * (0.7 - i * 0.19), 0.8 - i * 0.22); });
+      } else if (f >= 0 && f < 1) {
+        A.set(x0.em[0], x0.em[2], -x0.em[1]); const abre = 1 - (1 - Math.min(1, f * 2.6)) ** 3;
+        mostra(estouro, A, x0.raio * (0.35 + 0.65 * abre) * (1 + 0.12 * f) * 2.5, 1, f); mostra(claro, A, x0.raio * 3, 0.34 * (1 - f) ** 2.2); luz.position.copy(A); luz.intensity = 8 * (1 - f) ** 1.8;
+      }
+    }
+    bolas.forEach((b, i) => { const g = e.explosao ? null : e.bolas?.[0] || e.tiros?.[0], q = g ? t - g.t - i * 0.018 : -1; if (q < 0 || q > 0.3) { b.visible = false; return; } const T = g.tamanho ? g.tamanho * 3 : 1; if (i === 0 && q - dt <= 0) { if (g.em) A.set(g.em[0], g.em[2], -g.em[1]); else osso.RightHand.getWorldPosition(A); bolas.o = A.clone(); } const o = bolas.o || A; poe(b, o.x, o.y - 0.12 * T, o.z + g.vel * q * 0.6, (0.34 - i * 0.07) * T, (0.42 - i * 0.08) * T, 1 - q / 0.3); });
     const g = e.aro?.[0] || e.coluna?.[0], q = g ? (t - g.t) / g.dura : -1;
     aro.forEach((m, i) => { if (q < 0 || q > 1) { m.visible = false; return; } const w = i / aro.length * Math.PI * 2, r = g.raio * (e.coluna ? (i % 3) / 3 : Math.min(0.3 + q * 2.2, 1)); if (e.coluna) { const k = Math.min(q / 0.12, 1) * Math.min((1 - q) * 2.5, 1); poe(m, g.em[0] + Math.sin(w) * r, -0.05, -g.em[1] + Math.cos(w) * r, g.raio * 1.3, g.alto * k * (i % 3 ? 0.7 : 1.15), k); return; } poe(m, g.em[0] + Math.sin(w) * r, -0.07, -g.em[1] + Math.cos(w) * r, 0.42, g.alto * (1 - q * q) * 1.15, 1 - q * q); });
     if (e.emissao) { const k = curva(e.emissao, t); luzes.forEach((v, m) => { m.emissiveIntensity = v * k; }); }

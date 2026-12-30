@@ -61,7 +61,7 @@ def USA(n):
     if n.startswith("wand"):
         g += ["idle_wand", "walk_wand", "_vara", "_para_vara", "_de_vara", "_ciclo_da_vara", "_golpe_da_vara"]
     if n.startswith("orb"):
-        g += ["_orbe", "_na_palma", "_lugar_do_orbe"]
+        g += ["_junto", "_meio_da_palma", "_orbe", "_lugar_do_orbe"]
     if "book" in n:
         g += ["idle_book", "_livro", "_ombros", "_ondas"]
     return g
@@ -412,60 +412,94 @@ def _lugar_na_queda(p, q):
 
 
 # ================================================================ ORBE
-ORBE_VAI, ORBE_BATE, ORBE_VOLTA = 9, 16, 30
+ORBE_TIRO, ORBE_ALVO, ORBE_VEL = 10.7, (0., -2.5, 1.08), 13.           # quadro em que a bola sai; onde rebenta na prévia; m/s
+FOLGA_ORBE = .172                                                      # do centro do orbe a qualquer junta das mãos: aros (0,145) e 27 mm
+
+
+def _junto(C, palma, ded, d, **k):
+    """Chave de braço: o meio da palma a d metros do ponto C, virado para ele."""
+    palma, ded = unit(palma), unit(ded)
+    ded = unit(ded - palma * (ded @ palma))
+    return dict(punho=C - palma * d - ded * .085, ded=ded, palma=palma, **k)
 
 
 def orb_1():
-    """Puxa o orbe à volta da anca, com o corpo a enrolar, e empurra-o com a palma, o braço e o ombro todos atrás dela (0,27 s). Fica de braço estendido a guiá-lo; chama-o
-    com um puxão curto da mão e recebe-o na palma, cedendo um pouco."""
-    a, r = golpe("orb_1", 40, "idle-loop")
-    corpo(a, bacia=[(5, (-.030, .045, -.045), "p"), (9, (-.040, -.110, -.055)), (12, (-.040, -.140, -.060), "p"), (20, (-.035, -.115, -.048)), (25, (-.020, -.035, -.020)), (30.5, (-.012, .015, -.030), "p"), (36, (-.003, .003, -.008))],
-          bgiro=[(5, (0, 3, -26), "p"), (9, (5, 3, 14)), (11.5, (7, 3, 24), "p"), (20, (6, 3, 20)), (25.5, (2, 1, 2)), (30.5, (-1, 1, -5), "p"), (37, (0, 0, 0))],
-          coluna=[(5.3, (5, 4, -22), "p"), (9.2, (4, -4, 14)), (12, (4, -6, 24), "p"), (20, (4, -5, 20)), (26, (0, -1, 2)), (31, (2, 1, -5), "p"), (37, (0, 0, 0))],
-          cab=[(5.5, (-1, 0, 0)), (12, (-4, -1, 3)), (21, (-6, 0, 3)), (31, (-3, 1, 0)), (37, (-7, 1.4, 3))],
-          ombro_D=[(5.2, (-14, 2), "p"), (9, (10, 1)), (11.5, (17, 1), "p"), (20, (14, 1)), (26, (0, 2)), (31, (-3, 0), "p")], ombro_E=[(5.2, (12, 0), "p"), (11.5, (-12, 2), "p"), (21, (-9, 2)), (30, (2, 0))],
-          dedos_D=[(5, mist("garra", "concha", .6)), (8.6, MAO["aberta"], "p"), (16.5, mist("aberta", "garra", .2)), (20.5, mist("garra", "punho", .45), "p"), (24.5, MAO["aberta"]), (30, mist("aberta", "garra", .6)), (32, mist("garra", "concha", .3)), (37, MAO["garra"])],
-          dedos_E=[(5, mist("anca", "solta", .8)), (10, mist("aberta", "solta", .4), "p"), (22, mist("aberta", "solta", .6)), (33, MAO["anca"])])
-    bracos(a, Right=[(3, dict(punho=(-.460, -.100, 1.070), cot=(-.45, .80, -.40), ded=(-.80, -.35, .10), palma=(-.10, .05, .99))),
-                     (5.4, dict(punho=(-.480, .060, 1.085), cot=(-.30, .90, -.20), ded=(-.90, .05, .20), palma=(.15, -.10, .98)), "p"),
-                     (7.4, dict(punho=(-.400, -.200, 1.150), cot=(-.60, .75, -.25), mao=(75, -8, 0))),
-                     (9, dict(punho=(-.255, -.560, 1.270), cot=(-.75, .40, -.50), ded=(-.25, -.70, .67), palma=(.05, -.70, -.70)), "m"),
-                     (11, dict(punho=(-.215, -.650, 1.300), cot=(-.75, .35, -.55), ded=(-.20, -.70, .68), palma=(.05, -.70, -.71)), "p"),
-                     (17, dict(punho=(-.215, -.630, 1.300), cot=(-.75, .35, -.55), ded=(-.15, -.78, .60), palma=(.10, -.62, -.78))),
-                     (20.5, dict(punho=(-.255, -.540, 1.290), cot=(-.75, .40, -.50), ded=(-.10, -.85, .50), palma=(.30, -.55, -.75)), "p"),
-                     (25, dict(punho=(-.350, -.360, 1.170), cot=(-.60, .55, -.55), ded=(-.30, -.80, .45), palma=(.05, -.45, .88))),
-                     (30, dict(punho=(-.390, -.290, 1.120), cot=(-.55, .60, -.58), ded=(-.40, -.75, .25), palma=(.02, -.18, .98))),
-                     (32.5, dict(punho=(-.400, -.225, 1.055), cot=(-.50, .68, -.54), ded=(-.42, -.74, .24), palma=(.02, -.16, .98)), "p")],
-           Left=[(5.4, dict(punho=(.300, -.330, 1.170), cot=(.80, .40, -.40), ded=(-.25, -.92, .25), palma=(-.60, .10, -.75)), "p"), (11.5, dict(punho=(.430, .050, 1.060), cot=(.45, .85, -.10), mao=(62, -6, 0)), "p"), (21, dict(punho=(.415, .030, 1.050), cot=(.45, .85, -.10), mao=(62, -4, 0))),
-                 (30, dict(B.ANCA_E, punho=(.300, -.080, .130)))])
-    a.poe(tomba_D=[(1, 0, "p"), (6, 0, "p"), (11, 32, "p"), (20, 28), (27, 0, "p")])
-    acaba(a, 2.2, 7, 10)
+    """As mãos fecham-se à volta do orbe, em baixo e atrás, ao lado das costelas direitas: uma por baixo, outra por cima, com a bacia enrolada e os joelhos dobrados. Segura a carga
+    de 0,10 a 0,23 s, a afundar; o pé esquerdo entra, a bacia abre e as duas palmas empurram o orbe, que pára um palmo à frente e cospe a bola (0,32 s). Coice nos
+    ombros, paragem seca, e o orbe volta à palma direita. Ele nunca sai de perto dela."""
+    a, r = golpe("orb_1", 32, "idle-loop")
+    corpo(a, bacia=[(2.6, (-.004, .040, -.050)), (4.6, (-.020, .078, -.098)), (7.4, (-.026, .090, -.118), "p"), (9.9, (.0, -.190, -.145)), (11.4, (.005, -.330, -.180), "p"), (13, (.005, -.290, -.160), "p"), (17.4, (.005, -.290, -.162), "p"), (23.5, (.0, -.075, -.050)), (28.5, (0, -.005, -.008))],
+          bgiro=[(2.6, (2, 2, -24)), (4.4, (4, 3, -40)), (7, (5, 4, -46), "p"), (9.4, (5, 1, -10)), (10.9, (7, 0, 4), "p"), (17.4, (6, 0, 3)), (23.5, (2, 1, -3)), (28.5, (0, 0, 0))],
+          coluna=[(3, (6, 2, -16)), (4.8, (10, 4, -30)), (7.4, (13, 5, -35), "p"), (9.6, (6, 0, -12)), (11.2, (13, 0, 6), "p"), (12.8, (7, 0, 5), "p"), (17.4, (8, 0, 5)), (23.5, (3, 0, 1)), (28.5, (0, 0, 0))],
+          cab=[(4, (0, 0, 2)), (7.4, (3, 0, 3)), (10.8, (5, 0, 3)), (13.2, (1, 0, 3)), (18.4, (0, 0, 3)), (27.5, (-6, 1, 3))],
+          ombro_D=[(4.6, (-14, 2)), (7.3, (-17, 3), "p"), (11.2, (18, 0), "p"), (13, (8, 5), "p"), (17.4, (10, 3)), (25.5, (0, 0))],
+          ombro_E=[(4.6, (18, 3)), (7.3, (20, 3), "p"), (11.2, (18, 0), "p"), (13, (8, 5), "p"), (17.4, (10, 3)), (25.5, (0, 0))],
+          dedos_D=[(3.4, mist("aberta", "concha", .45)), (5, mist("garra", "concha", .4)), (7.3, mist("garra", "concha", .15), "p"), (10.5, MAO["chapa"], "p"), (17.4, mist("chapa", "aberta", .3), "p"), (22.5, MAO["solta"]), (27.5, MAO["garra"])],
+          dedos_E=[(3.4, mist("aberta", "garra", .3)), (5, mist("garra", "concha", .15)), (7.3, mist("garra", "aberta", .2), "p"), (10.5, MAO["chapa"], "p"), (17.4, mist("chapa", "aberta", .3), "p"), (22.5, MAO["solta"]), (28.5, MAO["anca"])])
+    C = A(*CARGA)
+    bracos(a, Right=[(2.8, _junto(C + A(-.05, -.07, .05), (.05, -.10, 1), (-.3, -.95, 0), .20, cot=(-.60, .75, -.35))),
+                     (4.6, _junto(C, PALMA_D, DED_D, .19, cot=(-.50, .85, -.25))),
+                     (7.4, _junto(C + A(.0, .015, -.02), PALMA_D, DED_D, .185, cot=(-.50, .85, -.25)), "p"),
+                     (9, dict(punho=(-.235, -.345, 1.110), cot=(-.70, .45, -.55), mao=(66, -26, -8))),
+                     (10.7, dict(punho=(-.120, -.860, 1.215), cot=(-.88, .10, -.45), mao=(-6, -56, 4)), "p"),
+                     (12.7, dict(punho=(-.120, -.750, 1.245), cot=(-.88, .10, -.45), mao=(-6, -56, 4)), "p"),
+                     (17.4, dict(punho=(-.120, -.750, 1.240), cot=(-.88, .10, -.45), mao=(-6, -54, 4)), "p"),
+                     (22.5, dict(punho=(-.300, -.450, 1.130), cot=(-.68, .40, -.60), mao=(104, 8, -14))),
+                     (27.5, dict(punho=(-.375, -.315, 1.085), cot=(-.58, .58, -.58), ded=(-.42, -.76, .20), palma=(.04, -.16, .98)))],
+           Left=[(3.5, _junto(C + A(.04, -.10, .06), (-.25, .15, -.95), (-.95, .10, .0), .21, cot=(.80, .05, -.55))),
+                 (5, _junto(C, PALMA_E, DED_E, .20, cot=COT_E)),
+                 (7.4, _junto(C + A(.0, .015, -.02), PALMA_E, DED_E, .19, cot=COT_E), "p"),
+                 (9, dict(punho=(.010, -.470, 1.225), cot=(.80, .10, -.50), mao=(5, -14, 6))),
+                 (10.7, dict(punho=(.120, -.860, 1.215), cot=(.88, .10, -.45), mao=(-6, -56, 4)), "p"),
+                 (12.7, dict(punho=(.120, -.750, 1.245), cot=(.88, .10, -.45), mao=(-6, -56, 4)), "p"),
+                 (17.4, dict(punho=(.120, -.750, 1.240), cot=(.88, .10, -.45), mao=(-6, -54, 4)), "p"),
+                 (22, dict(punho=(.270, -.440, 1.110), cot=(.80, .35, -.50), mao=(34, -8, 6))),
+                 (27.5, dict(B.ANCA_E, punho=(.300, -.080, .130)))])
+    passos(a, "E", (6, 10.3, (.03, -.68), .055), (18.4, 26, (0, 0), .04))
+    a.poe(tomba_D=[(1, 0, "p"), (7.6, 0, "p"), (11.2, 30, "p"), (17.8, 27), (23.5, 0, "p")])
+    acaba(a, 2.2, 6, 9)
     a.orbe = _orbe(a)
     a.lugar = _lugar_do_orbe
     return a
 
 
-def _na_palma(p, frente):
-    """Centro do orbe preso à mão: por cima da palma; a empurrar, à frente dela. frente = 0..1."""
-    H = p.R["RightHand"]
-    t = M.lugar(p, "orbe")[1]
-    c = M.ARMAS["orbe"]["encaixe"]["flutua"]["acima"]
-    cima = A(c[0], -c[2], c[1])
-    return t - cima + unit(unit(cima) * (1 - frente) - H[:, 2] * frente) * np.linalg.norm(cima)
+CARGA = (-.240, -.160, 1.110)                                          # centro do orbe na carga
+PALMA_D, DED_D = (.20, -.50, 1), (0, -1, 0)
+PALMA_E, DED_E, COT_E = (-.15, .0, -1), (-.87, .50, 0), (.85, -.20, -.45)
+
+
+def _meio_da_palma(p, l):
+    H = p.R[l + "Hand"]
+    return p.p[l + "Hand"] + H[:, 0] * (.085 if l == "Left" else -.085) - H[:, 2] * .02
 
 
 def _orbe(a):
-    """Centro do orbe em cada quadro da ação, no mundo."""
-    from scipy.interpolate import CubicHermiteSpline
-    N = a.n
-    mao = np.array([_na_palma(p, X.suave(5, 7.5, q) * (1 - X.suave(12, 20, q))) for p, q in zip(a.P, a.q)])
-    i, j = ORBE_VAI - 1, ORBE_VOLTA - 1
-    v0, v1 = mao[i] - mao[i - 1], mao[j + 1] - mao[j]
-    q = [ORBE_VAI, ORBE_BATE, 18.5, 21.5, 25.5, ORBE_VOLTA]
-    Y = np.array([mao[i], (-.10, -3.0, 1.15), (.32, -2.98, 1.22), (.42, -2.35, 1.40), (.02, -1.30, 1.48), mao[j]])
-    D = np.array([unit(Y[1] - Y[0]) * max(.22, np.linalg.norm(v0)), (.05, -.30, 0), (.17, .08, .05), (-.02, .24, .05), (-.11, .24, -.02), v1 + (-.05, .10, -.05)])
-    k = CubicHermiteSpline(q, Y, D)
-    return np.array([k(x) if ORBE_VAI < x < ORBE_VOLTA else mao[n] for n, x in enumerate(range(1, N + 1))])
+    """Centro do orbe em cada quadro, no mundo: por cima da palma, entre as mãos, um palmo à frente das palmas, e outra vez por cima da palma."""
+    P, frente = [], Curva([(1, (.0, -1.15, 1.30)), (ORBE_TIRO, (.0, -1.17, 1.30), "p"), (12.8, (.0, -1.06, 1.315), "p")])
+    for p, q in zip(a.P, a.q):
+        g = M.lugar(p, "orbe")[1]
+        meio = (_meio_da_palma(p, "Right") + _meio_da_palma(p, "Left")) / 2
+        w1, w2, w3 = X.suave(1, 3.8, q), X.suave(7.4, 9.8, q), X.suave(17.8, 25.5, q)
+        c = g * (1 - w1) + meio * w1
+        f = X.suave(9.8, 11.5, q)
+        c = c * (1 - w2) + ((meio + A(0, -.255, .03)) * (1 - f) + frente(q) * f) * w2
+        P.append(c * (1 - w3) + g * w3)
+    P, juntas = np.array(P), [l + "Hand" + s for l in ("Right", "Left") for s in ("", *(d + j for d in ("Thumb", "Index", "Middle", "Ring", "Pinky") for j in "123"))]
+    soma = np.zeros_like(P)
+    for _ in range(8):                                                 # não toca nas mãos: elas empurram-no, e o empurrão alisa-se no tempo
+        d = np.zeros_like(P)
+        for i in range(1, a.n - 1):
+            c = P[i] + soma[i]
+            for j in juntas * 8:
+                v = c - a.P[i].p[j]
+                if np.linalg.norm(v) < FOLGA_ORBE:
+                    c = a.P[i].p[j] + unit(v) * FOLGA_ORBE
+            d[i] = c - P[i] - soma[i]
+        if abs(d).max() < .001:
+            break
+        d[1:-1] = np.where(abs(d[1:-1]) > 0, d[1:-1], .35 * (d[:-2] + d[2:]))
+        soma += d
+    return P + soma
 
 
 def _lugar_do_orbe(p, q):
@@ -566,6 +600,17 @@ def _ponta(n, q, arma):
     return [round(float(v), 3) for v in p[0] * (1 - f) + p[1] * f]
 
 
+def _efeitos_do_orbe():
+    """O orbe acende enquanto ela o segura, cospe a bola e apaga-se; a bola rebenta numa explosão só."""
+    C, t = acao("orb_1").orbe, S(ORBE_TIRO)
+    em = [float(np.interp(ORBE_TIRO, np.arange(1, len(C) + 1), C[:, k])) for k in range(3)]
+    d = np.array(ORBE_ALVO) - em
+    return dict(arma=[[0, 1], [S(4), 1.3], [S(8), 2], [t, 2.2], [S(13), .4], [S(18), .5], [S(28), 1]], mao=[[0, 0]], pes=[[0, .45], [S(7), .9], [t, 1.2], [S(19), .7], [S(30), .45]], passos=[[S(10.3), "E"], [S(26), "E"]],
+                orbe=dict(centro=[[S(k + 1), *(round(float(v), 3) for v in c)] for k, c in enumerate(C)], brilho=[[0, 0], [S(3), .15], [S(5), .45], [S(8), 1.1], [t, 1.5], [S(14), .25], [S(20), 0]]),
+                tiros=[dict(t=t, em=[round(v, 3) for v in em], dir=[round(float(v), 3) for v in unit(d)], vel=ORBE_VEL, tamanho=.6)],
+                explosao=[dict(t=round(t + float(np.linalg.norm(d)) / ORBE_VEL, 4), em=list(ORBE_ALVO), raio=.85, dura=.36)])
+
+
 def efeitos(nomes):
     tiro = lambda n: dict(t=V.EFEITO[n], dir=[0, -1, 0], vel=16, em=_ponta(n, T_VARA[n], "varinha"), tamanho=.13)  # noqa: E731
     pes = lambda n: B.EFEITOS[n]["pes"]  # noqa: E731
@@ -577,9 +622,7 @@ def efeitos(nomes):
         "run_wand-loop": lambda: dict(arma=[[0, .7]], mao=apagada, **so("run-loop")),
         "wand_1": lambda: dict(arma=[[0, 1], [.09, 1.6], [.155, 3], [.17, .2], [.30, .3], [.55, 1]], mao=apagada, pes=[[0, .45], [S(4), .9], [S(11), .8], [S(19), .45]], tiros=[tiro("wand_1")], encadeia=[V.CANCELA, "wand_2"]),
         "wand_2": lambda: dict(arma=[[0, 1], [.08, 1.6], [.135, 3], [.15, .2], [.28, .3], [.55, 1]], mao=apagada, pes=[[0, .45], [S(4), .9], [S(12), .8], [S(20), .45]], tiros=[tiro("wand_2")], encadeia=[V.CANCELA, "wand_1"]),
-        "orb_1": lambda: dict(arma=[[0, 1], [S(5), .8], [S(9), 1.3], [S(ORBE_BATE), 1.6], [S(18), .9], [S(30), .9], [S(34), 1]], mao=apagada, pes=[[0, .45], [S(6), .8], [S(9), 1.2], [S(20), .8], [S(34), .45]],
-                              orbe=dict(solta=S(ORBE_VAI), impacto=S(ORBE_BATE), apanha=S(ORBE_VOLTA), voltas=5, centro=[[S(k + 1), *(round(float(v), 3) for v in c)] for k, c in enumerate(acao("orb_1").orbe)]),
-                              aro=[dict(t=S(ORBE_BATE), dura=.45, em=[-.10, -3.0], raio=.9, alto=.35)]),
+        "orb_1": _efeitos_do_orbe,
         "idle_book-loop": lambda: dict(arma=[[0, .7], [1.4, .7], [1.9, 1], [2.4, .7], [3.2, .7]], mao=B.EFEITOS["idle-loop"]["mao"], **so("idle-loop")),
         "walk_book-loop": lambda: dict(arma=[[0, .65]], mao=B.EFEITOS["walk-loop"]["mao"], **so("walk-loop")),
         "run_book-loop": lambda: dict(arma=[[0, .5]], mao=B.EFEITOS["run-loop"]["mao"], **so("run-loop")),

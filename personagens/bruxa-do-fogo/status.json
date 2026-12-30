@@ -25,9 +25,9 @@
       "fim": "2026-12-29T05:14:34+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-30T22:48:23+00:00",
+      "inicio": "2026-12-30T23:01:07+00:00",
       "estado": "em_andamento",
-      "nota": "Orbe escolhido; faltam o livro e o cajado"
+      "nota": "Esperando você ver o orbe final, o livro e o cajado"
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
@@ -37,8 +37,9 @@
     },
     "animador": {
       "inicio": "2026-12-30T22:48:23+00:00",
-      "estado": "em_andamento",
-      "nota": "Fazendo o ataque final do orbe, com as duas mãos"
+      "estado": "concluido",
+      "nota": "Ataque final do orbe pronto: bola de fogo com as duas mãos",
+      "fim": "2026-12-30T23:01:07+00:00"
     },
     "props": {
       "inicio": "2026-12-30T14:32:26+00:00",
@@ -47,6 +48,6 @@
       "fim": "2026-12-30T15:31:52+00:00"
     }
   },
-  "atualizado": "2026-12-30T22:48:23+00:00",
+  "atualizado": "2026-12-30T23:01:07+00:00",
   "rodada": 7
 }
