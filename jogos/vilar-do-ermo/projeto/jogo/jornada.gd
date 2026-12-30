@@ -326,8 +326,9 @@ func _process(_delta: float) -> void:
 	var agora := Time.get_ticks_usec()
 	if _ultimo_quadro > 0:
 		horda.quadro(agora - _ultimo_quadro)
-	if get_viewport().scaling_3d_scale != horda.ritmo.escala():
-		get_viewport().scaling_3d_scale = horda.ritmo.escala()
+	var escala := RitmoDaHorda.para_a_janela(horda.ritmo.escala())
+	if not is_equal_approx(get_viewport().scaling_3d_scale, escala):
+		get_viewport().scaling_3d_scale = escala
 	_ultimo_quadro = agora
 
 

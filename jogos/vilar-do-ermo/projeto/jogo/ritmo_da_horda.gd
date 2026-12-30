@@ -8,6 +8,10 @@ extends RefCounted
 ## `quadro(us, vivos)` uma vez por quadro desenhado; `entre_bandos()` quando ninguém luta, que é o único momento em que o teto
 ## muda: nada some nem entra a meio da luta. Não vai e volta: cada subida que falhou dobra a espera da seguinte.
 
+## Imagem inteira, por um cabelo diferente de 1: com 1 exato a Godot desenha direto na tela, por outro caminho, e a primeira descida de
+## nitidez montava outra vez cada sombreador, a meio da luta. Assim o caminho é sempre o mesmo; o tamanho arredonda para o da tela.
+const INTEIRA := 1.0001
+
 var _r: Dictionary
 var _tetos: Array[int] = []
 var _escalas: Array[float] = []
@@ -51,6 +55,11 @@ func teto() -> int:
 ## Que parte da largura e da altura do ecrã se desenha em 3D, de 0 a 1.
 func escala() -> float:
 	return escala_escolhida if escala_escolhida > 0.0 else _escalas[_nitidez]
+
+
+## O que se diz à Godot, em `scaling_3d_scale`.
+static func para_a_janela(parte: float) -> float:
+	return INTEIRA if is_equal_approx(parte, 1.0) else parte
 
 
 ## Para as provas: o teto que elas pedem.

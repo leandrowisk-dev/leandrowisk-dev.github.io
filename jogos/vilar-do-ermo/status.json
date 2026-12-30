@@ -7,8 +7,8 @@
     },
     "designer": {
       "inicio": "2026-12-30T20:12:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Livro de combate da Bruxa do Fogo: varinha, orbe, livro e cajado"
+      "estado": "pendente",
+      "nota": "Livro da Bruxa do Fogo em pausa"
     },
     "programador": {
       "inicio": "2026-12-30T17:27:11+00:00",
@@ -39,17 +39,15 @@
       "fim": "2026-12-26T06:33:42+00:00"
     },
     "arte": {
-      "inicio": "2026-12-30T17:27:11+00:00",
-      "estado": "concluido",
-      "nota": "Visual novo em todo o vale",
-      "fim": "2026-12-30T20:12:04+00:00"
+      "inicio": "2026-12-30T21:51:45+00:00",
+      "estado": "em_andamento",
+      "nota": "Refazer os efeitos de fogo, gelo, sangue e osso"
     },
     "interface": {
       "inicio": "2026-12-27T04:00:20+00:00",
-      "estado": "concluido",
-      "nota": "Todas as telas no estilo Relicário, já no jogo",
-      "fim": "2026-12-27T06:29:02+00:00"
+      "estado": "correcao",
+      "nota": "Direção de arte nova para luta, inventário, árvore e mapa"
     }
   },
-  "atualizado": "2026-12-30T20:12:04+00:00"
+  "atualizado": "2026-12-30T21:51:45+00:00"
 }

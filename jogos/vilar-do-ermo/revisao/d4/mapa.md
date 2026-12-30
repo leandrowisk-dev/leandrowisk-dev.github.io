@@ -151,3 +151,14 @@ Piloto, ordem Casal, Vilar, Pedralva, sem build. Ele não sente nem se cansa: se
 - Vídeo com 40 vivos nas Covas: 163,5 para 126 MB. **O visual do vale pode gastar até 155 MB;** o teto de 165 fica, com folga para a Besta do Ossário.
 - Triângulos continuam em 230 mil de 250 mil: é agora o limite que aperta. Versões leves do lacaio e do Venâncio pedidas em `encomendas.md`, secção I.
 - "Inimigos longe pensam menos" não ganhou nada e saiu.
+
+## Efeitos e telas refeitos (2026-12-30, passa à frente do resto)
+O usuário disse que os efeitos dos elementos são feios e que o desenho dos menus, da luta e do inventário parece amador. Vi as fotos: tem razão.
+
+**Porquê, nos efeitos:** a chama e o gelo são figuras chapadas, de triângulos, iguais em todo lado; não iluminam o chão nem as pessoas, não têm fumo, brasa nem calor, e nascem e somem sem peso. O cenário novo tornou a diferença maior.
+**Porquê, nas telas:** a mesma moldura foi carimbada em tudo, por isso nada é mais importante que nada; as telas são formulários de caixas; o fundo é uma cortina sem lugar nem história; os ossinhos repetidos cansam; na luta há oito rodas iguais, mais dois globos soltos, sem uma peça que os junte.
+
+**Decisão:**
+1. **Efeitos (Arte), primeiro:** fogo, frio, sangue e osso refeitos: animação de chama a sério, luz no chão e em quem está perto, fumo e brasas, marca que fica, impacto com peso. Prova antes/depois a correr no jogo.
+2. **Telas (Interface):** direção de arte antes de código. Quatro telas inteiras (luta, inventário, árvore, mapa) numa direção só, com peças em 3D de materiais verdadeiros (osso, ferro, couro, pergaminho) renderizadas, em vez de desenhadas por código; poucas peças grandes e boas; uma coisa principal por tela. O usuário vê as quatro na página do estúdio antes de se construir o resto. A tela da árvore livre já nasce assim.
+3. Livro da Bruxa do Fogo e varinha nova esperam. No máximo 2 agentes, como sempre.

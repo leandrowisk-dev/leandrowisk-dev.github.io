@@ -39,7 +39,7 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "aadf4577a0c3e519044ac6d62e74c74a3d5f9bfe",
+      "commit": "dacbf96fa08830b9caafec9a63ec191a2121bdf8",
       "claro": 0.6,
       "enxuto": true,
       "sem": [

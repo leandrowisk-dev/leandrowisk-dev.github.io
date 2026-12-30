@@ -47,6 +47,7 @@ func _montar() -> void:
 	_janela.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_janela.transparent_bg = true
 	_janela.msaa_3d = Viewport.MSAA_2X
+	_janela.scaling_3d_scale = RitmoDaHorda.INTEIRA  # os sombreadores que a luta já montou
 	_janela.size = Vector2i(size * 1.6)
 	add_child(_janela)
 	var ar := WorldEnvironment.new()
