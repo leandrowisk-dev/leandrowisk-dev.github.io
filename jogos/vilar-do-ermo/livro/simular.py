@@ -494,7 +494,7 @@ def md_b1b():
     "a pior combinação só com o que a B1b tem, contra a melhor das três builds dela, bem vestida"
     M = COMB["metas"]; ruim = []; tres_ = [k for k, b in BUILD.items() if b["leva"] == 1]; NOME = {"1": "Dano num só", "g": "Dano em cinco", "aguenta": "Ficar de pé", "forca": "Dano e defesa ao mesmo tempo"}
     META_ = {"1": "pior_contra_a_melhor_vestida_pct", "g": "pior_contra_a_melhor_vestida_pct", "aguenta": "pior_defesa_contra_a_melhor_vestida_pct", "forca": "pior_dano_e_defesa_contra_a_melhor_vestida_pct"}
-    with Pool() as p: Q = p.map(_procura_b1b, [(nv, c, k) for nv in (5, 10) for c in NOME for k in (1, 2, 3, *tres_)], 1)
+    with Pool(2) as p: Q = p.map(_procura_b1b, [(nv, c, k) for nv in (5, 10) for c in NOME for k in (1, 2, 3, *tres_)], 1)
     o = ["| Nível | O que se procurou | Pior achada | Contra a melhor das três | Menos dano, com Guarda | Cura / perda: sem poção, com poção | Passa? |", "|---|---|---|---|---|---|---|"]; antes = dict(ETAPA)
     for nv in (5, 10): e = ETAPA[nv]; ETAPA[nv] = (e[0], 0, min(1, e[2]), 0, e[4])
     for nv in (5, 10):
@@ -536,7 +536,7 @@ def md_etapa_2():
     M = COMB["metas"]; ruim = []; seis = [k for k, b in BUILD.items() if "na_etapa_2" in b]; NOME = {"1": "Dano num só", "g": "Dano em cinco", "aguenta": "Ficar de pé", "forca": "Dano e defesa ao mesmo tempo"}
     META_ = {"1": "pior_contra_a_melhor_vestida_pct", "g": "pior_contra_a_melhor_vestida_pct", "aguenta": "pior_defesa_contra_a_melhor_vestida_pct", "forca": "pior_dano_e_defesa_contra_a_melhor_vestida_pct"}
     fim = "Três horas depois"; pede = [(o, c, k, "") for o in CASOS_2 for c in NOME for k in (1, 2, 3, 4, *seis)] + [(fim, c, k, t) for c in NOME for t in ("sem Ultimate", "sem poder") for k in (1, 2, 3, *seis)]
-    with Pool() as p: Q = p.map(_procura_2, pede, 1)
+    with Pool(2) as p: Q = p.map(_procura_2, pede, 1)
     acha = lambda o, c, t, tipo: [(n, b, x, a[2]) for a, n, b, x in Q if a[0] == o and a[1] == c and a[3] == t and isinstance(a[2], tipo)]
     t1 = ["| Build | " + " | ".join(CASOS_2) + " | Num só, em cinco (no fim) | Aguenta (no fim) | Arma e poderes que a servem no fim |", "|---|" + "---|" * (len(CASOS_2) + 3)]; F = {}
     for o in CASOS_2:
@@ -729,7 +729,7 @@ def md_quebra(sementes=(1, 2, 3, 4, 5)):
     M = COMB["metas"]; R = {nv: tabela(nv) for nv in NIVEIS}; ruim = []; alvos = ("1", "g", "aguenta", "forca")
     o = ["| Nível | O que se procurou | Pior achada | Contra o meio | Contra a melhor build bem vestida | Chefe cai em | Passa? |", "|---|---|---|---|---|---|---|"]
     d = ["| Nível | O que se procurou | Pior achada | Aguenta cinco | Contra o meio | Dano em cinco | Contra a melhor build bem vestida | Cura / perda: sem poção, com poção | Passa? |", "|---|---|---|---|---|---|---|---|---|"]
-    with Pool() as p:
+    with Pool(2) as p:
         V = dict(p.map(_vestir, [(k, nv, c) for k in BUILD for nv in NIVEIS for c in alvos], 4))
         Q = {}
         for (nv, alvo, *_), (n, b) in p.imap_unordered(_quebrar, [(nv, alvo, 6, 2500, e) for e in sementes for nv in NIVEIS for alvo in alvos]):

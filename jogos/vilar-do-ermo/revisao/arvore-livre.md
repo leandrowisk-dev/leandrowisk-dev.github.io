@@ -2,7 +2,7 @@
 
 Decisão do Game designer, 26/12/2026. Obedece a três decisões do usuário: "quem vai montar é o jogador", "use a estrutura do Diablo 4" e o fim da guerra de cidades. Conferida com [`d4/mapa.md`](d4/mapa.md). Substitui `livro/arvore.md`, que só muda quando esta etapa for construída.
 
-**Fechada em 27/12/2026 para o Programador.** Onde está cada coisa:
+**Fechada em 30/12/2026 para o Programador.** Onde está cada coisa:
 | O que | Onde |
 |---|---|
 | Fonte dos números e textos | `livro/dados/necromante/arvore_livre.json` |
@@ -29,7 +29,7 @@ Decisão do Game designer, 26/12/2026. Obedece a três decisões do usuário: "q
 |---|---|---|---|
 | Forma | Seis grupos, abertos por nível | Um mapa enorme, igual para todas as classes | Seis grupos, abertos por nível |
 | Dentro da habilidade | Três ramos: ajuste, ajuste, variante. Um de cada | De 2 a 5 encaixes de apoio | Igual ao Diablo 4: 2, 2 e 3 |
-| Graus | Até 15, uns 10% cada | Nível da gema, até 20 | Até 5, uns 11% cada |
+| Graus | Até 15, uns 10% cada | Nível da gema, até 20 | Até 5, de 5 a 8% cada |
 | Elemento | A variante pode trocar a categoria | Alguns apoios somam elemento | A transformação pode trocar |
 | Passivas | Saíram da árvore em 2026 | Pequenas, uma forte no fim de cada grupo | Saem |
 | Regra com preço | Livro dos Mortos, só do Necromante | Pedras-chave | Especializações |
@@ -115,7 +115,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Aponta o alvo | Os lacaios atacam quem você acertou, com 20% mais dano, e ele se vira para eles por 2 s | `golpe_que_manda` |
 
 #### Estilhaço de osso
-**Principal, abre no nível 1.** Uma lasca em linha, a 7 m, atravessa 4 pessoas: {dano_vezes} vezes o seu dano. Sangra.
+**Principal, abre no nível 1.** Uma lasca em linha, a 7 m, atravessa 4 pessoas: 1,3 a 1,58 vezes o seu dano. Sangra.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -132,7 +132,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vira gelo | Vira frio: atrasa no 1º acerto, congela no 2º. Já não sangra | `estilhaco_de_gelo` |
 
 #### Corrente do livro
-**Principal, abre no nível 2.** Um raio em quem está à frente, que salta para mais 3: {dano_vezes} vezes o seu dano, e cada salto perde um quarto.
+**Principal, abre no nível 2.** Um raio em quem está à frente, que salta para mais 3: 1,35 a 1,63 vezes o seu dano, e cada salto perde um quarto.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -167,7 +167,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Mortos apressados | Batem 38% mais depressa, com 25% menos vida | `mortos_depressa` |
 
 #### Toque de avançar
-**Exército, abre no nível 2.** O exército corre ao ponto e bate {dano_pct}% mais forte por {dura_s} s.
+**Exército, abre no nível 2.** O exército corre ao ponto e bate 110 a 138% mais forte por 4 a 5,6 s.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -186,7 +186,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Fazem uma roda | Voltam e cercam você por 3 s: 50% menos dano recebido, e quem entra fica lento. O bônus da ordem cai 30% | `roda`, já existe |
 
 #### Cortejo
-**Exército, abre no nível 2.** Ergue todos os corpos a até 7 m; os que passam do limite duram {extra_dura_s} s.
+**Exército, abre no nível 2.** Ergue todos os corpos a até 7 m; os que passam do limite duram 12 a 20 s.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -204,7 +204,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vão-se com estrondo | Os que passam do limite correm e estouram no fim, com 50% do Estalar | `despedida`, já existe |
 
 #### Estalar ossos
-**Corpos, abre no nível 3.** Um corpo no chão estoura: {dano} de dano em {raio} m. Gasta o corpo, e nenhuma mana.
+**Corpos, abre no nível 3.** Um corpo no chão estoura: 12 a 16 de dano em 3 a 3,32 m. Gasta o corpo, e nenhuma mana.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -222,7 +222,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vira fogo | Vira fogo, e todos os que ele pega ficam com Queimadura | `estouro_de_brasa` |
 
 #### Cova antiga
-**Corpos, abre no nível 3.** Puxa para uma cova, a até 6 m, quem está a {puxa_m} m dela, e deixa um corpo.
+**Corpos, abre no nível 3.** Puxa para uma cova, a até 6 m, quem está a 3,5 a 4,5 m dela, e deixa um corpo.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -240,7 +240,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Caem dentro | Quem foi puxado cai dentro: Atordoamento por 1,5 s | `cova_que_prende`, já existe |
 
 #### Sopro frio
-**Frio e brasa, abre no nível 4.** Um cone de 5 m: {dano} de frio e {lentidao_pct}% de Lentidão por {lentidao_s} s. Quem já está lento congela.
+**Frio e brasa, abre no nível 4.** Um cone de 5 m: 22 a 38 de frio e 30 a 50% de Lentidão por 3 s. Quem já está lento congela.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -258,7 +258,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vira fogo | Vira fogo: +35% de dano e Queimadura. Já não atrasa | `sopro_de_brasa` |
 
 #### Vela posta
-**Frio e brasa, abre no nível 4.** Crava uma vela por {dura_s} s: a cada segundo, {dano} de fogo e Queimadura em duas pessoas a até 6 m. Duas velas no máximo.
+**Frio e brasa, abre no nível 4.** Crava uma vela por 8 a 10 s: a cada segundo, 7 a 9 de fogo e Queimadura em duas pessoas a até 6 m. Duas velas no máximo.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -276,7 +276,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vira chama fria | Vira frio: atrasa, e congela quem já está lento | `vela_de_gelo` |
 
 #### Apagar
-**Frio e brasa, abre no nível 4.** Quem arde a até 9 m perde de uma vez o que faltava arder, vezes {resto_vezes}, mais {dano}, e dá 8 de mana.
+**Frio e brasa, abre no nível 4.** Quem arde a até 9 m perde de uma vez o que faltava arder, vezes 1 a 1,4, mais 8 a 16, e dá 8 de mana.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -294,7 +294,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Cobra as feridas | Vale também para o Sangramento: tira de uma vez o que faltava | `apagar_feridas` |
 
 #### Ofício de trevas
-**Suprema, abre no nível 6.** Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: {ultima.dano} a 6 m, e Atordoamento.
+**Suprema, abre no nível 6.** Sete velas andam com você e apagam-se uma por segundo: 14 a 18 de fogo a 3,5 m. A última: 50 a 66 a 6 m, e Atordoamento.
 
 | Grau | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
@@ -357,7 +357,7 @@ São o lugar da ideia do Path of Exile 2: **mudam uma regra e cobram por isso.**
 | Passo leve, Mão aberta, Osso duro, Mão certa | Já são linhas de peça |
 | Brasa guardada, Último alento, Frio na mão, Mão no lume, Vigília longa, Livro cheio | Ficam para poderes lendários e páginas de mestre |
 
-**O que se perde:** vida e defesa vindas da árvore. A conta diz que o dano fica igual ao de hoje no mesmo nível. A defesa é a primeira coisa a medir; se faltar, sobe a vida por nível, de 6 para 7.
+**O que se perde:** vida e defesa vindas da árvore. Quanto ao dano, ver a comparação com hoje em "O que a conta deu". A defesa é a primeira coisa a medir; se faltar, sobe a vida por nível, de 6 para 7.
 
 ## Peças com "+1 grau"
 - A linha diz **"+1 grau em Estalar ossos".** Sai em cabeça, braços, pernas e pés, Raro ou melhor, no máximo uma por peça. Serve qualquer habilidade de barra, o Golpe e Os mortos se erguem. A Suprema, não.
@@ -370,7 +370,6 @@ São o lugar da ideia do Path of Exile 2: **mudam uma regra e cobram por isso.**
 
 ## Quem não sabe por onde começar
 1. **Ao subir de nível,** depois da luta, um aviso pequeno: "1 ponto". Tocar abre **3 cartas,** cada uma com o motivo escrito. Pode fechar e guardar o ponto. A regra está em [As 3 sugestões](#as-3-sugestões).
-
 2. **Nome que diz o efeito.** A habilidade tem sabor, "Estalar ossos"; o ajuste diz "Alcança mais longe".
 3. **Etiquetas:** um alvo, grupo, junta, defesa, mana, exército, frio, fogo. Sempre palavra com ícone.
 4. **Elo verde: "combina".** Acende quando a escolha põe um estado que ele aproveita, aproveita um que ele põe, ou serve um poder ou peça vestida. É a tabela de sinergia que já existe, lida pela máquina.
@@ -385,13 +384,13 @@ O estilo é do Designer de interface; aqui está só a organização. É a do Di
 ```
 +--------------+------------------------------------------+----------------------+
 | Básica       | [Estalar] [Cova antiga]      PONTOS: 3   | VIRA FOGO            |
-| Principal    |------------------------------------------| Passa a ser de fogo: |
-| Exército     | ESTALAR OSSOS   grau 3  o o o . .  [+]   | 10% mais dano, e     |
-|>CORPOS     1 |------------------------------------------| deixa todos com      |
+| Principal    |------------------------------------------| O estouro é de fogo, |
+| Exército     | ESTALAR OSSOS   grau 3  o o o . .  [+]   | e todos os que pega  |
+|>CORPOS     1 |------------------------------------------| ficam com            |
 | Frio e brasa | [Alcança mais longe] [Forte no centro ]  | Queimadura           |
 | Suprema      |    grupo                um alvo          |                      |
-|--------------| [Estoura e se ergue] [Grupo dá mana   ]  | Agora:  22 de dano   |
-| Especializ.  |    exército             mana             | Depois: 24, e arde   |
+|--------------| [Estoura e se ergue] [Grupo dá mana   ]  | Agora:  14 de dano   |
+| Especializ.  |    exército             mana             | Depois: 14, e arde   |
 |              |                                          |                      |
 |              | <Atordoa> <Estoura duas vezes> <Vira     | (elo) Combina: o seu |
 |              |  defesa     um alvo, grupo       fogo>   | Apagar cobra o fogo  |
@@ -419,8 +418,8 @@ Tocar mostra; o botão compra. **Comprada:** cheia. **Pode:** contorno claro. **
 | +------------------+  +------------------+  +------------------+     |
 | | ESTILHAÇO        |  | ESTALAR          |  | GOLPE            |     |
 | | Custa menos      |  | Mais longe       |  | Bater protege    |     |
-| | 22 de mana, não  |  | O estouro é 25%  |  | 6% menos dano    |     |
-| | 25               |  | mais largo       |  | por 3 s          |     |
+| | 2 de mana a      |  | O estouro é 10%  |  | 6% menos dano    |     |
+| | menos            |  | mais largo       |  | por 3 s          |     |
 | | É a que mais usa |  | Combina com Cova |  | Você não tem     |     |
 | |                  |  |                  |  | nenhuma defesa   |     |
 | +------------------+  +------------------+  +------------------+     |
@@ -471,7 +470,7 @@ Tocar mostra; o botão compra. **Comprada:** cheia. **Pode:** contorno claro. **
 100% é o meio de quem joga com atenção, no mesmo nível.
 
 ## Equilíbrio: como se mede sem builds prontas
-**O problema:** seis builds conhecidas não dizem nada sobre as milhares que os jogadores vão montar. Só escolher 4 das 8 habilidades e as especializações já dá 490 pontos de partida. Então a máquina monta por eles.
+**O problema:** seis builds conhecidas não dizem nada sobre as milhares que os jogadores vão montar. Só escolher 4 das 9 habilidades e as especializações já dá 882 pontos de partida. Então a máquina monta por eles.
 
 | Medida | Como | Meta |
 |---|---|---|
@@ -504,6 +503,15 @@ Tocar mostra; o botão compra. **Comprada:** cheia. **Pode:** contorno claro. **
 | Tudo ao acaso: uma em dez fica abaixo de | 87% | 79% | 75% | 75% |
 | Dano do meio por segundo, num só / 14 / 24 / 40 | 43 / 103 / 124 / 142 | 94 / 186 / 223 / 249 | 205 / 388 / 455 / 503 | 323 / 652 / 752 / 809 |
 <!-- FIM MEIO -->
+
+**Contra a árvore de hoje,** com as mesmas peças e no meio de cinco:
+| | Nível 5: hoje, livre | Nível 10: hoje, livre |
+|---|---|---|
+| Dano num só, por segundo | 36, **39** | 57, **82** |
+| Dano em cinco | 82, **78** | 119, **136** |
+| Aguenta | 0,45, **0,42** | 0,53, **0,45** |
+
+O dano fica perto ou acima do de hoje. **A resistência cai 6% no 5 e 16% no 10,** porque as passivas de defesa saem. É a primeira medida do piloto.
 
 ### Quanto vale cada escolha
 Nível 20. É o que o dano (num só, e em hordas de 14, 24 e 40) ou a resistência ganha com um ponto naquela escolha.
@@ -626,6 +634,12 @@ Nível 20. É o que o dano (num só, e em hordas de 14, 24 e 40) ou a resistênc
 | Grito de guerra | 30% | 40% |
 
 Também troquei *Quedas dão mana*, do Avançar, por *Quedas prolongam*: a mana batia no mesmo teto. Pela mesma razão, *Mortos dão mana* passou a *Mortos dão vida*. *Puxa de mais longe* também fere, porque só o alcance não se sentia.
+
+### O que continua fraco ou por vigiar
+- **As especializações quase não mudam o dano:** de 91 a 105%. Mudam o modo de jogar, e é isso que o piloto tem de confirmar. A Pira é a mais fraca: perde 5% num só e ganha 1% em 40.
+- **Quem só se defende aguenta demais:** a árvore *Aguenta* chega a 3 vezes o meio no nível 20, por 30% menos dano. Se em jogo ninguém a derruba, corta-se primeiro *Fazem uma roda* e o escudo da Corrente.
+- **O Estilhaço está em 78% das piores combinações,** no limite de 80%.
+- **Estas escolhas valem pouco** (1 a 1,5%): *Custa menos* do Estilhaço, da Corrente e do Cortejo, *Corpos dão mana*, *Devolve mais mana*. Mana é difícil de sentir na conta. Se o piloto não as sentir, trocam-se.
 
 ### Regras para não quebrar
 1. Quem escolhe entra na **base** ou na soma "como se joga" que já existem. Nenhum multiplicador novo.

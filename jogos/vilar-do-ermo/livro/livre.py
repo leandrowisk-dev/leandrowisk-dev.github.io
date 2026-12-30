@@ -297,7 +297,7 @@ def pilotos():
 def md_escolhas():
     o = []
     for h, x in ITENS.items():
-        o.append(f"#### {x['nome']}\n**{GRUPOS[x['grupo']]['nome']}, abre no nível {abre(h)}.** " + (escreve(x["diz"], {k: "?" for k in ()}, resta=[*x["graus"]]) if "diz" in x else {"golpe": "Sem botão a mais: é o Ataque.", "erguer": "Sozinha: não gasta espaço nem mana."}[h]).rstrip(".") + ".\n")
+        o.append(f"#### {x['nome']}\n**{GRUPOS[x['grupo']]['nome']}, abre no nível {abre(h)}.** " + (re.sub(r"\{([\w.]+)\}", lambda m: f'{num(x["graus"][m[1]][0])} a {num(x["graus"][m[1]][4])}' if x["graus"][m[1]][0] != x["graus"][m[1]][4] else num(x["graus"][m[1]][0]), x["diz"]) if "diz" in x else {"golpe": "Sem botão a mais: é o Ataque.", "erguer": "Sozinha: não gasta espaço nem mana."}[h]).rstrip(".") + ".\n")
         o.append("| Grau | " + " | ".join(f"{i+1}" + (" (peça)" if i > 4 else "") for i in range(5 + x.get("graus_de_peca", A["regras"]["graus_de_peca"]))) + " |\n|---|" + "---|" * (5 + x.get("graus_de_peca", A["regras"]["graus_de_peca"])))
         o += [f"| {k} | " + " | ".join(num(q) for q in v[:5 + x.get("graus_de_peca", A["regras"]["graus_de_peca"])]) + " |" for k, v in x["graus"].items() if len(set(v)) > 1]
         o.append("\n| Quando | Escolha uma | O que faz | id |\n|---|---|---|---|")
