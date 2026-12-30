@@ -29,4 +29,6 @@ func teste_a_conta_guardada_e_a_verdadeira() -> void:
 			confere(v._contar(a) <= 4 + 1, "gente a mais: %d" % v._contar(a))
 	igual(erradas, 0, "contas erradas")
 	for l: Lutador in gente + alvos:
+		if l.ator and not l.ator.is_inside_tree():
+			l.ator.free()
 		l.free()
