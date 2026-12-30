@@ -286,7 +286,7 @@ static func _amostra_do_chao(m: PedreiroMundo.Massa) -> ArrayMesh:
 	var c := Chao.new(null)
 	c.massa = m
 	c._custom0.resize(m.pontos.size() * 4)
-	c._custom1.resize(m.pontos.size() * 4)
+	c._custom1.resize(m.pontos.size() * 2)
 	return c.malha()
 
 

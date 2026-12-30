@@ -80,13 +80,13 @@ func _passo(delta: float) -> void:
 ## A luz que este ponto pede.
 func _alvo(c: Vector2) -> Dictionary:
 	var quanto_dele := corrupcao.quanto(c)
-	var p := _misturar(_paletas[regiao.paisagem_em(c)], _paletas["campo_tomado"], smoothstep(0.25, 0.6, quanto_dele))
+	var p := _misturar(_paletas[regiao.paisagem_em(c)], _paletas["campo_tomado"], 0.8 * smoothstep(0.25, 0.6, quanto_dele))
 	for l in regiao.lugares:
 		if _paletas.has(l.id):
 			var r := l.retangulo().grow(-3.0)
 			var perto := 1.0 - smoothstep(0.0, 13.0, c.distance_to(c.clamp(r.position, r.end)))
 			if perto > 0.0:
-				p = _misturar(p, _misturar(_paletas[l.id], _paletas[l.id + "_tomado"], smoothstep(0.25, 0.6, quanto_dele)), perto)
+				p = _misturar(p, _misturar(_paletas[l.id], _paletas[l.id + "_tomado"], 0.8 * smoothstep(0.25, 0.6, quanto_dele)), perto)
 	if regiao.id == "vale_do_ermo":
 		p = _misturar(p, _paletas["mosteiro"], 1.0 - smoothstep(13.0, 25.0, c.distance_to(regiao.inicio)))
 	var melhor: Dictionary = {}
@@ -102,7 +102,7 @@ func _alvo(c: Vector2) -> Dictionary:
 		blocos.tingir("lugar_aqui", Vector4(melhor["c"].x, melhor["c"].y, float(melhor["raio"]) + 5.0, 7.0))
 		blocos.tingir("lugar_tomado", dele)
 	var perto := 1.0 - smoothstep(float(melhor["raio"]) + 3.0, float(melhor["raio"]) + 17.0, c.distance_to(melhor["c"]))
-	return _misturar(p, _paletas["lugar_tomado" if dele > 0.0 else melhor["tipo"]], perto)
+	return _misturar(p, _misturar(_paletas[melhor["tipo"]], _paletas["lugar_tomado"], 0.72 * dele), perto)  # tomado, ainda se reconhece o sítio
 
 
 func _do_dono(l: Dictionary) -> bool:

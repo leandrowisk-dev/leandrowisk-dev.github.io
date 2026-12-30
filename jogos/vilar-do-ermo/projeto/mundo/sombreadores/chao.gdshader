@@ -10,20 +10,20 @@ varying flat float camada;
 varying flat float pele_de;  // camada da pele + 1; 0 = bloco sem pele
 varying float peso;
 varying vec3 cor;
-varying vec3 zona;   // erva, folha caída, cascalho (0,5 = o normal)
-varying vec3 zona2;  // humidade, fundo de rio, pisado
+varying vec4 zona;   // erva, folha caída, cascalho (0,5 = o normal) e pisado
+varying vec2 zona2;  // humidade, fundo de rio
 varying vec2 onde;
 
-const vec3 FUNDO[5] = vec3[](vec3(0.055, 0.042, 0.032), vec3(0.05, 0.048, 0.027), vec3(0.05, 0.031, 0.02), vec3(0.055, 0.048, 0.04), vec3(0.05, 0.047, 0.045));
-const vec3 CIMA[5] = vec3[](vec3(0.4, 0.335, 0.27), vec3(0.56, 0.55, 0.33), vec3(0.48, 0.3, 0.175), vec3(0.37, 0.355, 0.335), vec3(0.45, 0.435, 0.415));
+const vec3 FUNDO[5] = vec3[](vec3(0.055, 0.042, 0.032), vec3(0.05, 0.048, 0.027), vec3(0.05, 0.031, 0.02), vec3(0.055, 0.048, 0.04), vec3(0.075, 0.072, 0.07));
+const vec3 CIMA[5] = vec3[](vec3(0.4, 0.335, 0.27), vec3(0.56, 0.55, 0.33), vec3(0.36, 0.245, 0.16), vec3(0.31, 0.3, 0.285), vec3(0.33, 0.32, 0.31));
 
 void vertex() {
 	camada = UV2.x;
 	pele_de = UV2.y;
 	peso = COLOR.a;
 	cor = COLOR.rgb * 2.0;
-	zona = CUSTOM0.rgb;
-	zona2 = CUSTOM1.xyz;
+	zona = CUSTOM0;
+	zona2 = CUSTOM1.xy;
 	onde = VERTEX.xz;
 }
 
@@ -35,7 +35,7 @@ void fragment() {
 		dentro -= floor(dentro);
 		pele = textureLod(peles, vec3((dentro * 95.0 + 0.5) / 96.0 + (r.gb - 0.5) * 0.022, pele_de - 1.0), 0.0);
 	}
-	float pisado = smoothstep(0.3, 0.66, max(pele.g, zona2.z) + (r.b - 0.5) * 0.75);
+	float pisado = smoothstep(0.3, 0.66, max(pele.g, zona.a) + (r.b - 0.5) * 0.75);
 	float verde = (1.0 - pisado) * smoothstep(0.26, 0.48, r.r * 0.62 + r.g * 0.38 + (r.b - 0.5) * 0.35 + (zona.r - 0.5) * 0.7);
 	float caida = smoothstep(0.6, 0.8, pele.a * 0.62 + r.g * 0.5 + (r.b - 0.5) * 0.5 + (zona.g - 0.5) * 0.6) * (1.0 - 0.75 * pisado);
 	float cascalho = smoothstep(0.55, 0.75, r.g * 0.55 + r.b * 0.5 + 0.1 * pisado + (zona.b - 0.5) * 0.5) * (0.3 + 0.2 * pisado + 1.6 * max(zona.b - 0.5, 0.0));
@@ -61,7 +61,7 @@ void fragment() {
 	vec3 c = mix(ca, cb, k);
 	float alto = mix(sa.g, sb.g, k);
 	vec2 n = (mix(sa.rb, sb.rb, k) - 0.5) * 2.0;
-	c *= (0.7 + 0.64 * r.r) * (1.0 + 0.3 * zona2.z * pisado);
+	c *= (0.7 + 0.64 * r.r) * (1.0 + 0.3 * zona.a * pisado);
 	// água: primeiro a terra escurece, depois os fundos enchem
 	float molhado = pele.b + zona2.x * 0.62 + (r.g - 0.5) * 0.5;
 	float humido = smoothstep(0.2, 0.62, molhado);

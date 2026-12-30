@@ -383,8 +383,8 @@ def colmo() -> None:
 def cal() -> None:
     """Reboco caiado: ondas da mão, rachas finas, e onde caiu vê-se a pedra."""
     base = np.asarray(Image.open(PASTA / "alvenaria.png").resize((N, N), Image.BICUBIC)).astype(float)[..., 1] / 255
-    cai = ruido(2, 14, 1.2) + 0.28 * ruido(20, 110, 0.7)
-    solto = liga(1.42, 1.5, cai)
+    cai = ruido(1, 6, 1.0) + 0.16 * ruido(20, 90, 0.9)
+    solto = liga(1.75, 1.84, cai)
     racha = (1 - liga(0.0, 0.03, np.abs(ruido(2, 30, 1.6)))) * liga(0.3, 0.9, ruido(2, 7, 1))
     liso = 0.5 + 0.022 * ruido(3, 30, 1.1) + 0.006 * ruido(80, 330, 0.1) - 0.06 * racha
     h = liso * (1 - solto) + (0.2 + 0.22 * base) * solto

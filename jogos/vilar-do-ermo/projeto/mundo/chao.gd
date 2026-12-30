@@ -8,16 +8,16 @@ extends RefCounted
 ## 0,5 é o normal do ruído. É isto que diz ao jogador onde está.
 const ZONAS := {
 	"centeio": {"cor": Color(1.22, 1.06, 0.8), "erva": 0.68, "folha": 0.28, "seixo": 0.4, "agua": 0.0},
-	"castanhal": {"cor": Color(0.98, 0.86, 0.76), "erva": 0.36, "folha": 0.92, "seixo": 0.38, "agua": 0.06},
-	"varzea": {"cor": Color(0.76, 0.98, 0.74), "erva": 0.8, "folha": 0.36, "seixo": 0.42, "agua": 0.4},
+	"castanhal": {"cor": Color(0.98, 0.86, 0.76), "erva": 0.44, "folha": 0.7, "seixo": 0.36, "agua": 0.06},
+	"varzea": {"cor": Color(0.78, 0.9, 0.72), "erva": 0.8, "folha": 0.36, "seixo": 0.42, "agua": 0.4},
 	"charneca": {"cor": Color(0.95, 0.84, 0.94), "erva": 0.52, "folha": 0.26, "seixo": 0.58, "agua": 0.1},
-	"serra_de_pedra": {"cor": Color(0.92, 0.96, 1.04), "erva": 0.3, "folha": 0.2, "seixo": 0.92, "agua": 0.0}}
+	"serra_de_pedra": {"cor": Color(0.92, 0.96, 1.04), "erva": 0.42, "folha": 0.2, "seixo": 0.7, "agua": 0.0}}
 const QUINTAL := Color(0.98, 0.93, 0.84)
-const TERRA := Color(1.12, 1.02, 0.9)
+const TERRA := Color(0.98, 0.95, 0.89)
 const LAMA := Color(0.78, 0.72, 0.66)
 const LEITO := Color(0.55, 0.55, 0.5)
 const CASCALHO := Color(1.02, 1.03, 1.03)
-const CINZA := Color(0.42, 0.38, 0.4)
+const CINZA := Color(0.5, 0.49, 0.52)
 const LADO := 20
 ## Camadas de `Relevo`.
 const CALCADA := 8
@@ -43,8 +43,9 @@ var _cor := PackedColorArray()
 ## Por ponto: erva, folha, cascalho, pisado; e água, leito.
 var _zona: Array[Color] = []
 var _zona2 := PackedVector2Array()
-var _custom0 := PackedByteArray()
-var _custom1 := PackedByteArray()
+# em float: em 8 bits, na Compatibility, só o primeiro dos quatro números chega ao sombreador
+var _custom0 := PackedFloat32Array()
+var _custom1 := PackedFloat32Array()
 var _onde := PackedVector3Array()
 var _peso: Array[PackedFloat32Array] = []
 var _uv_lavoura := PackedVector2Array()
@@ -259,7 +260,7 @@ func _ponto(c: Vector2) -> void:
 				cor = cor.lerp(CASCALHO, forca * 0.8)
 				z = z.lerp(Color(0.2, 0.1, 1.0, 0.0), forca)
 			_:
-				pisado = maxf(pisado, forca * 0.75)
+				pisado = maxf(pisado, forca * (0.62 + 0.3 * treme))
 	for q in _caixas:
 		var d := c - (q["c"] as Vector2)
 		var g: float = q["giro"]
@@ -322,10 +323,8 @@ func _faixa() -> void:
 			massa.uv.append(_uv_lavoura[v] if camada == LAVOURA else Vector2(p.x, p.z) / float(METROS[camada]))
 			massa.uv2.append(Vector2(camada, camada_da_pele + 1))
 			var z := _zona[v]
-			for f: float in [z.r, z.g, z.b, 1.0]:  # o quarto não chega ao sombreador na Compatibility
-				_custom0.append(int(clampf(f, 0.0, 1.0) * 255.0))
-			for f: float in [_zona2[v].x, _zona2[v].y, z.a, 1.0]:
-				_custom1.append(int(clampf(f, 0.0, 1.0) * 255.0))
+			_custom0.append_array([z.r, z.g, z.b, z.a])
+			_custom1.append_array([_zona2[v].x, _zona2[v].y])
 
 
 ## A malha do chão: a massa e, por ponto, o carácter da zona.
@@ -341,7 +340,7 @@ func malha() -> ArrayMesh:
 	a[Mesh.ARRAY_CUSTOM1] = _custom1
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {},
-		Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT | Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+		Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT | Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	return m
 
 

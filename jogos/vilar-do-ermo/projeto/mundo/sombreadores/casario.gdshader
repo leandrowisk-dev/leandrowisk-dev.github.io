@@ -69,11 +69,11 @@ void fragment() {
 		if (camada > 3.5) {
 			float gosta = 0.17 * max(dot(l, vec3(0.72, 0.0, -0.69)), 0.0) + 0.13 * max(l.y, 0.0) + 0.12 * (1.0 - smoothstep(0.0, 0.6, onde.y));
 			float musgo = smoothstep(0.65, 0.8, r.g * 0.6 + r.b * 0.32 + gosta + (s.g - 0.5) * 0.25);
-			c = mix(c, vec3(0.13, 0.145, 0.055) * (0.35 + 1.5 * s.g) * (0.55 + dot(cor, vec3(1.0))), musgo * MUSGO[int(camada + 0.5) - 4]);
+			c = mix(c, vec3(0.12, 0.128, 0.062) * (0.35 + 1.5 * s.g) * (0.55 + dot(cor, vec3(1.0))), musgo * MUSGO[int(camada + 0.5) - 4]);
 		}
 		// o pé das paredes: escuro e húmido, com a beira incerta
 		c *= mix(vec3(1.0), mix(vec3(0.48, 0.48, 0.52), vec3(1.0), smoothstep(-0.1, 0.95, onde.y + (r.g - 0.5) * 0.9)), pe * step(abs(l.y), 0.5));
-		c = mix(c, vec3(0.05, 0.045, 0.045) + 0.07 * s.g, teto * smoothstep(0.35, 0.9, cortada));
+		c = mix(c, vec3(0.036, 0.034, 0.036) + 0.55 * dot(c, vec3(0.3, 0.5, 0.2)), teto * smoothstep(0.35, 0.9, cortada));
 		c = no_tom(c, onde.xz);
 		c = cinzas(c, vec3(0.37, 0.385, 0.4), t * 0.62);
 		c = cinzas(c, ra_chao.rgb, m.a * ra_chao.a * 0.5);

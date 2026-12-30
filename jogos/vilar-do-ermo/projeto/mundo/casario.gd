@@ -10,7 +10,7 @@ const OCRE := Color(0.56, 0.44, 0.29)
 const MADEIRA := Color(0.27, 0.21, 0.165)
 const COLMO := Color(0.37, 0.315, 0.225)
 const TELHA := Color(0.5, 0.29, 0.205)
-const LOUSA := Color(0.3, 0.32, 0.35)
+const LOUSA := Color(0.43, 0.46, 0.52)
 const JANELA := Color(1.0, 0.64, 0.3)
 
 var _luz_por_tipo: Dictionary = {}
