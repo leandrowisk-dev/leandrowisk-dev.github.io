@@ -1,12 +1,14 @@
 extends CasoDeTeste
-## O teto automático: desce sem folga, sobe com ela, só entre bandos, e um celular preso a 30 também volta a subir.
+## Primeiro a nitidez, que muda logo; depois o teto automático: desce sem folga, sobe com ela, só entre bandos, e um celular preso a 30 também volta a subir.
 
 var _r: RitmoDaHorda
 
 
-func _novo(comeca := 24) -> void:
+## `nitidez` escolhida = só o teto anda, como antes de haver nitidez.
+func _novo(comeca := 24, nitidez := 1.0) -> void:
 	var h := Dados.tabela("horda")
 	_r = RitmoDaHorda.new(h["ritmo_automatico"], h["tetos"]["degraus"], comeca)
+	_r.escala_escolhida = nitidez
 
 
 ## `por_s` quadros por segundo durante tantos segundos, com a cena cheia.
@@ -64,3 +66,45 @@ func teste_trocar_de_aba_nao_conta() -> void:
 	for i in 10:
 		_r.quadro(5_000_000, 24)
 	confere(not _r.quer_mudar(), "contou a pausa")
+
+
+func teste_a_nitidez_desce_antes_dos_inimigos_e_a_meio_da_luta() -> void:
+	_novo(40, 0.0)
+	_correr(20, 6)
+	igual([_r.escala(), _r.teto()], [0.85, 40], "primeiro degrau, sem esperar pelo fim da luta")
+	confere(not _r.quer_mudar(), "e ninguém a menos")
+	_correr(20, 5)
+	igual(_r.escala(), 0.7, "segundo")
+	_correr(20, 6)
+	_r.entre_bandos()
+	igual([_r.escala(), _r.teto()], [0.7, 24], "só depois saem inimigos")
+
+
+func teste_a_subir_voltam_primeiro_os_inimigos() -> void:
+	_novo(40, 0.0)
+	_correr(20, 11)
+	_r.por_teto(24)
+	_correr(60, 40)
+	igual(_r.escala(), 0.7, "com inimigos por voltar a nitidez espera")
+	_r.entre_bandos()
+	igual(_r.teto(), 40, "inimigos")
+	_correr(60, 40)
+	igual(_r.escala(), 1.0, "e a nitidez inteira")
+
+
+func teste_a_nitidez_que_nao_aguenta_nao_vai_e_volta() -> void:
+	_novo(40, 0.0)
+	var mudou := 0
+	var antes := _r.escala()
+	for s in 600:
+		_correr({1.0: 25.0, 0.85: 50.0, 0.7: 60.0}[_r.escala()], 1.0)
+		mudou += int(_r.escala() != antes)
+		antes = _r.escala()
+	confere(mudou >= 3 and mudou <= 14, "%d mudanças em 10 minutos" % mudou)
+
+
+func teste_escolhida_nas_opcoes_a_nitidez_nao_mexe() -> void:
+	_novo(40, 0.7)
+	_correr(20, 6)
+	igual(_r.escala(), 0.7, "a dele")
+	confere(_r.quer_mudar(), "e os inimigos é que descem")

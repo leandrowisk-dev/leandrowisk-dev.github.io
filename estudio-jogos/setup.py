@@ -14,7 +14,10 @@ from __future__ import annotations
 import io
 import os
 import pathlib
+import shutil
 import subprocess
+import tarfile
+import tempfile
 import urllib.request
 import zipfile
 
@@ -22,8 +25,26 @@ VERSAO = "4.7.2-stable"
 BASE = f"https://github.com/godotengine/godot/releases/download/{VERSAO}/"
 VENDOR = pathlib.Path(__file__).resolve().parent / "vendor"
 GODOT = VENDOR / f"godot-{VERSAO}"
+BASISU = VENDOR / "basisu"
+BASISU_FONTE = "https://codeload.github.com/BinomialLLC/basis_universal/tar.gz/refs/tags/v1_60"
 MODELOS_WEB = ["web_nothreads_release.zip", "web_nothreads_debug.zip"]
 PASTA_MODELOS = pathlib.Path.home() / ".local/share/godot/export_templates" / VERSAO.replace("-", ".")
+
+
+def instalar_basisu() -> pathlib.Path:
+    """O compressor de imagens que ficam comprimidas na placa de vídeo. Compila da fonte (Apache 2.0), perto de 2 minutos."""
+    if not BASISU.exists():
+        print("[jogos] Preparando o compressor de imagens (basisu)...", flush=True)
+        with tempfile.TemporaryDirectory() as t:
+            t = pathlib.Path(t)
+            with urllib.request.urlopen(BASISU_FONTE) as r, tarfile.open(fileobj=r, mode="r|gz") as z:
+                z.extractall(t / "fonte", filter="data")
+            fonte = next((t / "fonte").iterdir())
+            subprocess.run(["cmake", "-S", fonte, "-B", t / "obra", "-DCMAKE_BUILD_TYPE=Release", "-DOPENCL=OFF"], check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(["cmake", "--build", t / "obra", f"-j{os.cpu_count()}", "--target", "basisu"], check=True, stdout=subprocess.DEVNULL)
+            VENDOR.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(fonte / "bin/basisu", BASISU)
+    return BASISU
 
 
 class ArquivoRemoto(io.RawIOBase):

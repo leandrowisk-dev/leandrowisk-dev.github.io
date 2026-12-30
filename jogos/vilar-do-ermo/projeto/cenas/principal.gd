@@ -79,7 +79,7 @@ func _ready() -> void:
 			_de_quem = "")
 	opcoes.mudou.connect(_aplicar_opcao)
 	for nome: String in Opcoes.nomes():
-		if nome != "pocao_automatica":  # essa é do jogo que ainda vai nascer
+		if nome not in ["pocao_automatica", "nitidez"]:  # essas são do jogo que ainda vai nascer
 			_aplicar_opcao(nome, opcoes.valor(nome))
 	Eventos.santuario_abriu.connect(_abrir_santuario)
 	Eventos.patio_abriu.connect(abrir_patio)
@@ -160,6 +160,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 		gente.queue_free()
 	partida = Jornada.nova({"salvo": salvo, "dificuldade": dificuldade})
 	partida.meu.bebe_sozinho = roundi(opcoes.valor("pocao_automatica"))
+	partida.horda.ritmo.escala_escolhida = opcoes.valor("nitidez")
 	_oferta = []
 	aquecimento.partida = partida  # outro herói troca a partida
 	partida.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -367,6 +368,10 @@ func _aplicar_opcao(nome: String, v: float) -> void:
 			hud.por_botoes(opcoes.valor("lado"), opcoes.valor("tamanho"))
 		"letra":
 			hud.por_letra(v)
+		"nitidez":
+			partida.horda.ritmo.escala_escolhida = v
+		"quadros":
+			hud.mostrar_quadros(v > 0.0)
 		"pocao_automatica":
 			partida.meu.bebe_sozinho = roundi(v)
 	if fase == Fase.OPCOES:

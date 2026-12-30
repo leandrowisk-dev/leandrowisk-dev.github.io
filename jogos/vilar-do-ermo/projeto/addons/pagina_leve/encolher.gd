@@ -1,9 +1,9 @@
 @tool
 extends EditorExportPlugin
 ## Página mais leve: a cor sai inteira (512) e relevo, brilho e metal saem com 256 pixels. A 14 m de câmera não se nota.
-## As imagens vão como foto (webp com perda): 512 de cor pesam uns 40 KB, menos da metade do que 256 pesavam no formato
-## da placa de vídeo. Em troca, abertas, ficam sem compressão: 512 de cor são 1 MB de vídeo. Por isso a peça de kit, pequena na
-## tela, tem a cor em 256 e brilho em 128, e bota, luva e calça o relevo em 128: com tudo em 512 o jogo pedia 175 MB.
+## As imagens vão em Basis Universal (ETC1S): pesam no pacote o mesmo que a foto (webp) e, ao abrir, viram o formato comprimido que o
+## aparelho tiver (BC7 no computador, ASTC ou ETC2 no celular), sem se abrirem. 512 de cor são 0,33 MB de vídeo, contra 1,33 em webp.
+## Quem comprime é o `basisu` (`estudio-jogos/setup.py`): o da Godot só faz a outra qualidade, que pesa quatro vezes mais na página.
 ## Só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
 ## Mudou algo aqui, apague `.godot/exported`: a Godot guarda a cena já encolhida.
 
@@ -12,9 +12,15 @@ const LADO_DA_COR := 512
 const LADO := 256
 const LADO_MIUDO := 128
 const MIUDAS: Array[String] = ["pes", "bracos", "pernas"]
-## Quanto da foto fica, de 0 a 1. O relevo pede mais: a perda nele vira mancha de luz.
-const FICA := 0.8
-const FICA_DO_RELEVO := 0.9
+## Qualidade do `basisu`, de 1 a 255. O relevo pede mais: a perda nele vira mancha de luz.
+const FICA := 160
+const FICA_DO_RELEVO := 192
+## Imagens da gente em multidão. A transparência delas é a máscara da tinta.
+const MULTIDAO := "res://multidao/"
+## Os formatos de `image_compress_basisu.h` da Godot, com a marca de KTX2.
+const RELEVO := 0 | 1 << 31
+const COR := 1 | 1 << 31
+const COR_E_MASCARA := 2 | 1 << 31
 const SAO_COR: Array[StringName] = [&"albedo_texture", &"emission_texture"]
 const MAPAS: Array[StringName] = [&"albedo_texture", &"normal_texture", &"orm_texture", &"metallic_texture", &"roughness_texture",
 	&"ao_texture", &"emission_texture"]
@@ -28,7 +34,7 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 9, _so_em_multidao])
+	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 21, _so_em_multidao])
 
 
 ## Quem só aparece em multidão já vai em `multidao/`: o corpo inteiro fica fora da página.
@@ -47,6 +53,18 @@ func _export_begin(_marcas: PackedStringArray, _debug: bool, _caminho: String, _
 
 func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:
 	return true
+
+
+func _begin_customize_resources(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:
+	return true
+
+
+func _customize_resource(recurso: Resource, caminho: String) -> Resource:
+	if not (caminho.begins_with(MULTIDAO) and caminho.ends_with("_cor.res")):
+		return null
+	var img := (recurso as Texture2D).get_image()
+	img.clear_mipmaps()
+	return _apertar(img, COR_E_MASCARA, FICA)
 
 
 func _customize_scene(cena: Node, caminho: String) -> Node:
@@ -86,22 +104,52 @@ func _menor(t: Texture2D, normal: bool, lado: int) -> Texture2D:
 	img.clear_mipmaps()
 	var f := minf(1.0, float(lado) / maxi(img.get_width(), img.get_height()))
 	img.resize(maxi(4, roundi(img.get_width() * f)), maxi(4, roundi(img.get_height() * f)), Image.INTERPOLATE_LANCZOS)
-	if normal:
-		_refazer_azul(img)
-	img.generate_mipmaps(normal)
-	var nova := PortableCompressedTexture2D.new()
-	nova.keep_compressed_buffer = true
-	nova.create_from_image(img, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY, normal, FICA_DO_RELEVO if normal else FICA)
+	var nova := _apertar(img, RELEVO if normal else COR, FICA_DO_RELEVO if normal else FICA)
 	_feitas[t] = nova
 	return nova
 
 
-## O mapa de relevo guarda só vermelho e verde. Sem o azul, os mipmaps saem tortos e o pano fica manchado.
-func _refazer_azul(img: Image) -> void:
-	img.convert(Image.FORMAT_RGB8)
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := img.get_pixel(x, y)
-			var n := Vector2(c.r, c.g) * 2.0 - Vector2.ONE
-			c.b = sqrt(maxf(0.0, 1.0 - n.length_squared())) * 0.5 + 0.5
-			img.set_pixel(x, y, c)
+## A imagem em ETC1S, com os degraus, dentro da textura portátil da Godot.
+func _apertar(img: Image, tipo: int, qualidade: int) -> Texture2D:
+	img.convert(Image.FORMAT_RGBA8)
+	var dados := _basis(img, tipo, qualidade)
+	if dados.is_empty():
+		push_error("página leve: o basisu não comprimiu uma imagem")
+		return null
+	var cabeca := PackedByteArray()
+	cabeca.resize(24)
+	cabeca.encode_u16(0, PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL)
+	cabeca.encode_u16(2, 4)
+	cabeca.encode_u32(4, Image.FORMAT_RGBA8)
+	cabeca.encode_u32(8, Image.create_empty(img.get_width(), img.get_height(), true, Image.FORMAT_L8).get_mipmap_count() + 1)
+	cabeca.encode_u32(12, img.get_width())
+	cabeca.encode_u32(16, img.get_height())
+	cabeca.encode_u32(20, tipo)
+	var nova := PortableCompressedTexture2D.new()
+	nova.keep_compressed_buffer = true
+	nova._set_data(cabeca + dados)
+	return nova
+
+
+func _basis(img: Image, tipo: int, qualidade: int) -> PackedByteArray:
+	var nome := OS.get_environment("APERTADAS") + ("/%s-%d-%d-%d" % [img.get_data().hex_encode().md5_text(), img.get_width(), tipo & 7, qualidade])
+	if FileAccess.file_exists(nome + ".ktx2"):
+		return FileAccess.get_file_as_bytes(nome + ".ktx2")
+	img.save_png(nome + ".png")
+	# os degraus fazem-se nos números tal como estão, como a Godot faz: é o aspeto que o jogo já tinha
+	var pede := ["-ktx2", "-mipmap", "-mip_linear", "-q", str(qualidade), "-comp_level", "3"]
+	match tipo:
+		COR: pede.append("-no_alpha")
+		COR_E_MASCARA: pede.append("-force_alpha")
+		# vermelho numa folha e verde na outra: juntos, um estragava o outro. O azul, refá-lo o sombreador
+		RELEVO: pede.append_array(["-normal_map", "-separate_rg_to_color_alpha"])
+	var parcial := nome + "-%d.ktx2" % OS.get_process_id()  # um corte a meio não deixa meia imagem guardada
+	pede.append_array([nome + ".png", "-output_file", parcial])
+	var saida: Array = []
+	if OS.execute(OS.get_environment("BASISU"), pede, saida, true) != 0:
+		push_error("página leve: basisu falhou: %s" % "".join(saida).right(600))
+	else:
+		DirAccess.rename_absolute(parcial, nome + ".ktx2")
+	DirAccess.remove_absolute(nome + ".png")
+	return FileAccess.get_file_as_bytes(nome + ".ktx2")
+

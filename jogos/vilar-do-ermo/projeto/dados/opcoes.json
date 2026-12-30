@@ -1,5 +1,5 @@
 {
-  "_leia": "As opcoes guardadas no aparelho, a parte do jogo salvo. padrao = a de quem nunca mexeu; escolhas = [valor, texto], na ordem da tela; sem escolhas = passos de 0 a 1. pocao_automatica: -1 = como manda a dificuldade, 0 = nao, 1 = sim.",
+  "_leia": "As opcoes guardadas no aparelho, a parte do jogo salvo. padrao = a de quem nunca mexeu; escolhas = [valor, texto], na ordem da tela; sem escolhas = passos de 0 a 1. pocao_automatica: -1 = como manda a dificuldade, 0 = nao, 1 = sim. nitidez: 0 = o ritmo automatico decide (horda.json, escalas); senao a parte da largura e da altura que se desenha em 3D. So o cenario: telas e letras ficam sempre inteiras.",
   "arquivo": "user://opcoes.json",
   "passos": 5,
   "opcoes": {
@@ -9,6 +9,8 @@
     "tamanho": {"nome": "Tamanho dos botões", "padrao": 1.0, "escolhas": [[0.88, "Menor"], [1.0, "Normal"], [1.12, "Maior"]]},
     "lado": {"nome": "Botões da luta", "padrao": 1.0, "escolhas": [[-1.0, "À esquerda"], [1.0, "À direita"]]},
     "pocao_automatica": {"nome": "Poção automática", "padrao": -1.0, "escolhas": [[0.0, "Desligada"], [1.0, "Ligada"]]},
-    "letra": {"nome": "Letra", "padrao": 1.0, "escolhas": [[1.0, "Normal"], [1.2, "Maior"]]}
+    "letra": {"nome": "Letra", "padrao": 1.0, "escolhas": [[1.0, "Normal"], [1.2, "Maior"]]},
+    "nitidez": {"nome": "Nitidez do cenário", "padrao": 0.0, "escolhas": [[0.0, "Automática"], [1.0, "Máxima"], [0.7, "Mais leve"]]},
+    "quadros": {"nome": "Quadros por segundo", "padrao": 0.0, "escolhas": [[0.0, "Esconder"], [1.0, "Mostrar"]]}
   }
 }

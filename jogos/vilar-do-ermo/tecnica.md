@@ -270,12 +270,16 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
 - Save: `dificuldade` no mundo. Sem ela, ou com uma que não existe: Normal.
 
 ### Opções (`opcoes.json`, `interface/opcoes.gd`; guardadas em `user://opcoes.json`)
-- `Opcoes.por(nome, valor)` muda, avisa (`mudou`) e grava; `principal.gd` aplica (`_aplicar_opcao`). Regra de jogo não lê `Opcoes`. Opção nova: uma linha em `opcoes.json`, o nome na lista de `tela_de_opcoes.gd` e um caso em `_aplicar_opcao`.
+- `Opcoes.por(nome, valor)` muda, avisa (`mudou`) e grava; `principal.gd` aplica (`_aplicar_opcao`). Regra de jogo não lê `Opcoes`. Opção nova: uma linha em `opcoes.json`, o lugar em `DEITADA` e `EM_PE` de `tela_de_opcoes.gd` e um caso em `_aplicar_opcao`.
 - Lado e tamanho: `Hud.por_botoes(lado, tamanho)` espelha o arco, o Uso e o polegar de andar (`Direcional.a_direita`). O piloto do robô só joga com os botões à direita.
 - **Letra mínima:** `Estilo.MENOR` (20). Texto que não cabe rola: `Rolo` (`interface/rolo.gd`; o conteúdo vai em `dentro`, o botão "Ver mais" aparece só quando sobra). Botão dentro de um `Rolo` responde ao levantar o dedo. No prêmio, o que não cabe no cartão lê-se em "Ver tudo". `teste_opcoes.gd` percorre todas as telas com a peça mais comprida.
 - **Estrondo do Ofício:** `TrevasAVista._do_estrondo` calcula tudo do tempo desde a última vela e desenha no `MultiMesh` do `ElementosAVista` (nenhum desenho a mais; até 144 peças). `Conselhos` cala-se enquanto `Frade.faz_o_oficio()` e 1 s depois.
 - **Letra maior:** `Estilo.letra`. Rótulo sai de `Estilo.rotulo`; botão, de `FichaDoHeroi.botao` ou `Estilo.por_letra`; texto desenhado usa `Estilo.corpo(n)`. `Estilo.crescer(no)` refaz o que já está montado; meta `letra_teto` limita onde não há espaço (cartões das builds). `teste_opcoes.gd` percorre as telas em quatro tamanhos e acusa texto cortado.
 - Raridade sem cor: pontos na cela e, no chão, uma pedra pequena por ponto em cima do losango (`Despojos._forma`), numa malha só.
+
+- **Nitidez do cenário:** `get_viewport().scaling_3d_scale`; telas e letras não entram. Automática = primeiro degrau do `RitmoDaHorda` (`horda.json` → `ritmo_automatico.escalas`, 100, 85 e 70%): desce logo, a meio da luta; só no último degrau é que saem inimigos. A subir voltam primeiro os inimigos. Escolhida à mão, só os inimigos mudam.
+- **Quadros por segundo:** um rótulo no canto de cima (`Hud.mostrar_quadros`).
+- A tela deitada tem quatro filas de botões de 74: não cabe outra. Opção nova pede separadores.
 
 ### Quanto eles batem no Venâncio (`mundo.json` → `dificuldade`)
 - `dano_deles`: vezes o dano, por força do lugar: 1,5, 1,75, 2,2, 2,4 e 3 (força 0 a 4 ou mais). `vida_deles` fica em 1. O dano nos lacaios não muda (`dano_em_lacaio_por_forca`).
@@ -607,11 +611,16 @@ Um lugar do campo passa ao cenário novo quando o tipo dele tem `imagem` em `dad
 - Com o Transbordo na praça de Pedralva (roteiro `peso-transbordo`): 102 desenhos, 131 mil triângulos, 8 inimigos e 7 lacaios.
 - No mosteiro: 63 a 69 desenhos; telas do pátio, até 88; bolsa, 104 a 109; armadura inteira de Cova ou Finados em luta, até 117 e 84 mil triângulos.
 - Página: **32,9 MB** (era 38,2 e, antes do webp, 46,7; teto 50, meta 42). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e `addons/pagina_leve`, só no pacote exportado:
-  as imagens do elenco viram webp com perda (corpos e gente: cor e emissão até 512, resto até 256; peças de kit: cor 256, brilho 128, e relevo 128 em braços, pernas e pés). Pesam menos no pacote; na memória de vídeo contam como imagem sem compressão, por isso o tamanho conta aqui.
+  as imagens do elenco (corpos e gente: cor e emissão até 512, resto até 256; peças de kit: cor 256, brilho 128, e relevo 128 em braços, pernas e pés) e as da multidão vão em Basis Universal ETC1S. Pesam no pacote o que o webp pesava e na placa ficam comprimidas: 512 de cor são 0,33 MB, contra 1,33.
+  - Quem comprime é o `basisu` 1.60 (`estudio-jogos/setup.py` compila-o da fonte, 1 min 20 s, só na primeira vez); o da Godot só faz a qualidade grande, quatro vezes mais pesada na página. O resultado fica em `estudio-jogos/saida/apertadas/`: primeira exportação 3 min 20 s, as seguintes menos de 1 min.
+  - Ao abrir vira o que o aparelho tiver: BC7 no computador, ASTC no iPhone e Android, ETC2 nos mais velhos. A Godot dá o ETC2 por certo; se faltar, `estudio-jogos/web/sem-formato.js` abre a imagem antes da placa (163 MB, como antes, em vez de preto).
+  - O chão (`mundo/relevo/`) não: os três canais dizem coisas diferentes e o ETC1S mistura-os em quadradinhos, para poupar só 3,4 MB.
+  - Fotografar os quatro casos: `ESCONDE=s3tc,rgtc,bptc[,astc[,etc]] medir_primeiro_uso.py --so covas,retratos --sem-exportar --rodada=-2`. `retratos` tira a mesma cena com cada nitidez e de perto.
 - **Memória de vídeo na página, medida na etapa 2a: 131,6 MB** (94,1 de imagens), acima do nosso teto de 125 (**resolvido: 94, linha seguinte**). O jogo da B3 já dava 131,0 pela mesma medida; os 104,8 abaixo são de antes das armaduras novas, da Aldara e do Rui. O Ofício e as Lendárias somam 0,6. Falta emagrecer.
 - **92,8 a 93,9 MB (60 de imagens) na pior luta com Transbordo; até 95,7 com o Venâncio cheio.** As cinquenta peças de kit ficavam todas na placa: 40 MB de imagens e 7 de malhas. Agora `Dados.peca(id)` lê a peça ao vestir e ela sai ao despir; `Aquecimento.vistos` guarda uma cópia do material com imagens de um ponto, que segura o sombreador e não a imagem. Nenhuma imagem encolheu. Vestir pela primeira vez não monta programa (`--so pecas`). Peça nova já não pesa no vídeo, só na página.
 - Etapa 2b: 112 desenhos e 132 mil triângulos na pior luta, 149 no Moinho (igual), vídeo 96,9 MB na pior luta e 98,6 com o Venâncio cheio; nenhum programa montado na primeira vez de nenhuma habilidade nova (`medir_primeiro_uso.py --so novas`).
 - Página da etapa 2a: **34,4 MB** (35,0 com os testes, a que se mede). Com o Ofício ligado: 112 desenhos no pior quadro, 149 no mapa do Moinho (igual a sem ele), e nenhum programa montado na primeira vez (`medir_primeiro_uso.py --so oficio`).
+- **Covas dos Roçadores com 40 de pé, 844x390 a 2 pontos:** 126 MB no contador da Godot (eram 163,5), nitidez inteira; teto 165. O que resta, do maior para o menor: letras 26, painéis e peças da interface 22, malhas 32, alvos de desenho 37 (com a nitidez a 70%, 32), imagens de personagem 13, sombra 8 (fora do contador), chão 4,5.
 - **Memória de vídeo na página**, pior luta com Transbordo (`medir_primeiro_uso.py --so memoria`): **104,8 MB**, 70 de imagens. Com todas a 512 eram 174,6; antes do webp, 66,6. Teto nosso: 125. Peça nova maior que isto? Meça antes.
 - A página (`estudio-jogos/web/index.html`) guarda os pedaços em **texto denso**: 13 bits em cada 2 letras, 23% de sobra em vez dos 33% do base64. Vale para todo jogo exportado daqui em diante.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.

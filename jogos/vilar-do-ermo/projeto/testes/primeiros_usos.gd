@@ -59,8 +59,8 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas]:
-		if _so == "" and parte not in [_memoria, _placa, _covas] or parte.get_method().trim_prefix("_") in _so.split(","):
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas, _retratos]:
+		if _so == "" and parte not in [_memoria, _placa, _covas, _retratos] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
 	Som.calar()
@@ -431,6 +431,76 @@ func _memoria() -> void:
 	dizer.call("depois")
 
 
+## De quem são as imagens e as malhas que o jogo segura agora, somadas por dono. As feitas pela Godot (letras, telas) ficam de fora.
+func _donos() -> void:
+	var conta := {}
+	var vistos := {}
+	var fila: Array = [Dados._cenas.values(), Dados._montados.values(), Folhas._lidas.values(), _jogo]
+	while not fila.is_empty():
+		var x: Variant = fila.pop_back()
+		if x is Array:
+			fila.append_array(x)
+			continue
+		if x is Dictionary:
+			fila.append_array((x as Dictionary).values())
+			continue
+		if x is not Object or not is_instance_valid(x) or vistos.has(x):
+			continue
+		vistos[x] = true
+		if x is Node:
+			fila.append_array((x as Node).get_children())
+		if x is PackedScene:
+			var st := (x as PackedScene).get_state()
+			for i in st.get_node_count():
+				for k in st.get_node_property_count(i):
+					fila.append(st.get_node_property_value(i, k))
+			continue
+		if x is Texture2D or x is TextureLayered:
+			var bytes := 0
+			var tam := ""
+			if x is TextureLayered:
+				var img := (x as TextureLayered).get_layer_data(0)
+				bytes = img.get_data_size() * (x as TextureLayered).get_layers()
+				tam = "%dx%dx%d" % [img.get_width(), img.get_height(), (x as TextureLayered).get_layers()]
+			elif x is AtlasTexture:
+				fila.append((x as AtlasTexture).atlas)
+			elif x is not ViewportTexture and x is not GradientTexture2D:
+				var img := (x as Texture2D).get_image()
+				if img != null:
+					bytes = img.get_data_size()
+					tam = "%dx%d %d" % [img.get_width(), img.get_height(), img.get_format()]
+			_somar_dono(conta, "imagem", x, bytes, tam)
+			continue
+		if x is ArrayMesh:
+			var bytes := 0
+			for i in (x as ArrayMesh).get_surface_count():
+				var d := RenderingServer.mesh_get_surface((x as ArrayMesh).get_rid(), i)
+				for k: String in ["vertex_data", "attribute_data", "skin_data", "index_data", "blend_shape_data"]:
+					bytes += (d.get(k, PackedByteArray()) as PackedByteArray).size()
+			_somar_dono(conta, "malha", x, bytes, "")
+		for p in (x as Object).get_property_list():
+			if int(p["type"]) in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY] and not String(p["name"]) in ["owner", "script", "multiplayer"] and int(p["usage"]) & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE):
+				if x is Node and not (int(p["usage"]) & PROPERTY_USAGE_STORAGE):
+					continue
+				var v: Variant = (x as Object).get(p["name"])
+				if v is Resource or v is Array or v is Dictionary:
+					fila.append(v)
+	var nomes := conta.keys()
+	nomes.sort_custom(func(a: String, b: String) -> bool: return conta[a][0] > conta[b][0])
+	for n: String in nomes.slice(0, 60):
+		print("GRUPO DONO %.2f MB %d x %s %s" % [conta[n][0] / 1048576.0, conta[n][1], n, " ".join((conta[n][2] as Dictionary).keys().slice(0, 4))])
+
+
+func _somar_dono(conta: Dictionary, que: String, x: Resource, bytes: int, tam: String) -> void:
+	var onde := x.resource_path.get_slice("::", 0).trim_prefix("res://")
+	var nome := que + " " + (onde if onde != "" else "sem ficheiro")
+	if not conta.has(nome):
+		conta[nome] = [0, 0, {}]
+	conta[nome][0] += bytes
+	conta[nome][1] += 1
+	conta[nome][2][tam] = true
+
+
 ## Cada tamanho de letra (e de contorno) ocupa pelo menos uma folha inteira na placa, por poucas letras que tenha.
 func _letras() -> void:
 	var total := 0
@@ -540,8 +610,42 @@ func _covas() -> void:
 		if vivos == 40:
 			print("GRUPO MEMORIA covas, 40 vivos: vídeo %.1f MB, texturas %.1f, malhas %.1f" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+			_donos()
 		await _limpar()
 	await _passo("covas: o lugar é tomado", 1, func() -> void: _jogo.call("prova", "com_conquistas", 2), 7.0)
+
+
+## Tudo parado: a mesma cena com cada nitidez, e de perto o herói, a gente de corpo inteiro, a multidão e o chão.
+func _retratos() -> void:
+	_f.protegido = true
+	_jogo.call("dar_exercito", 5)
+	_jogo.call("prova", "lugar_de_fora", "covas_dos_rocadores", 7.0)
+	await _esperar(2.0)
+	for tipo: String in ["vizinha", "restolha", "cepo", "capataz", "miliciano", "garca"]:
+		if Campones.existe(tipo):
+			_por(tipo, 3.5)
+	await _esperar(1.0)
+	get_tree().paused = true
+	for e: float in [1.0, 0.85, 0.7]:
+		get_viewport().scaling_3d_scale = e
+		await _passo("retrato: nitidez %.2f" % e, 1, func() -> void: pass, 0.6)
+		await _esperar(5.0)  # a foto é tirada de fora
+	get_viewport().scaling_3d_scale = 1.0
+	var perto := Camera3D.new()
+	perto.fov = 34.0
+	add_child(perto)
+	perto.make_current()
+	var alvos: Array = [["herói", _f, 1.0, 3.2], ["chão", _f, 0.0, 2.0], ["lacaio", _p.lacaios[0], 1.0, 3.2]]
+	for c: Campones in _p.camponeses.slice(0, 6):
+		alvos.append([c.tipo, c, 1.0, 3.2])
+	for a: Array in alvos:
+		var onde: Vector3 = (a[1] as Node3D).global_position + Vector3(0, a[2], 0)
+		perto.global_position = onde + (a[1] as Node3D).global_basis.z * a[3] * 0.8 + Vector3(0, a[3] * 0.6, 0)
+		perto.look_at(onde)
+		await _passo("retrato: %s" % a[0], 1, func() -> void: pass, 0.6)
+		await _esperar(5.0)  # a foto é tirada de fora
+	perto.queue_free()
+	get_tree().paused = false
 
 
 func _luta_cheia(lugar: String, vivos := 40) -> void:

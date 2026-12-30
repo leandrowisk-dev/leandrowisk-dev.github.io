@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -19,9 +20,11 @@ import subprocess
 import sys
 
 from comum import ESTUDIO, SAIDA, erros_de, projeto, rodar_godot
+from setup import instalar_basisu
 from testar import importar
 
 PEDACO = 6_500_000  # bytes por parte, antes de virar texto; múltiplo de 13
+APERTADAS = SAIDA / "apertadas"
 SINAIS = [chr(c) for c in range(35, 127) if c != 92]  # os 91 que um .json guarda sem escapar
 PARES = [a + b for a in SINAIS for b in SINAIS][:8192]
 
@@ -44,8 +47,12 @@ def exportar(jogo: str) -> pathlib.Path:
         shutil.rmtree(p, ignore_errors=True)
         p.mkdir(parents=True)
     if not problemas:
+        if (raiz / "addons/pagina_leve").exists():
+            os.environ["BASISU"] = str(instalar_basisu())
+            os.environ["APERTADAS"] = str(APERTADAS)  # fica de uma exportação para a outra: a primeira leva minutos, as seguintes nada
+            APERTADAS.mkdir(parents=True, exist_ok=True)
         codigo, texto = rodar_godot(["--headless", "--path", raiz, "--export-release", "Web", bruto / "index.html"],
-                                    saida / "exportar.log", 300)
+                                    saida / "exportar.log", 1500)
         problemas = erros_de(texto) + ([f"exportação saiu com código {codigo}"] if codigo else [])
     if problemas:
         raise SystemExit("EXPORTAÇÃO FALHOU\n  " + "\n  ".join(problemas))
@@ -60,6 +67,7 @@ def exportar(jogo: str) -> pathlib.Path:
             partes[nome].append(arq)
     for js in bruto.glob("*.js"):
         shutil.copyfile(js, web / js.name)
+    shutil.copyfile(ESTUDIO / "web/sem-formato.js", web / "sem-formato.js")
     original = (bruto / "index.html").read_text(encoding="utf-8")
     config = re.search(r"GODOT_CONFIG\s*=\s*(\{.*?\});", original, re.S).group(1)
     titulo = re.search(r'config/name="(.*?)"', (raiz / "project.godot").read_text(encoding="utf-8")).group(1)
