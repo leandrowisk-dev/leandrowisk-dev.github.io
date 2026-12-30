@@ -52,8 +52,8 @@ func teste_o_sopro_pega_o_cone_e_poe_lentidao() -> void:
 
 
 func teste_o_grau_aumenta_dano_e_lentidao() -> void:
-	await _so({"sopro": 3})
-	igual([f.regra_de("sopro")["dano"], f.regra_de("sopro")["lentidao_pct"]], [38.0, 50.0], "3º grau")
+	await _so({"sopro": 5})
+	igual([f.regra_de("sopro")["dano"], f.regra_de("sopro")["lentidao_pct"]], [38.0, 50.0], "5º grau")
 	var a := _gente(Vector3(0, 0, -3))
 	f.olhar_para(a.global_position)
 	p.soprar(f.regra_de("sopro"), f)
@@ -85,19 +85,13 @@ func teste_sopro_em_quem_ja_esta_lento_congela_por_um_segundo() -> void:
 	await fechar()
 
 
-func teste_geada_congela_logo_e_gelo_grosso_dura_mais() -> void:
+func teste_geada_congela_logo() -> void:
 	await _so({"sopro": 1, "geada": 1})
 	var a := _gente(Vector3(0, 0, -2.5))
 	f.olhar_para(a.global_position)
 	p.soprar(f.regra_de("sopro"), f)
 	confere(absf(a.estados.resta("congelamento") - 1.2) < 0.03, "1,2 s: %.2f" % a.estados.resta("congelamento"))
 	confere(not a.estados.esta("lentidao"), "em vez de Lentidão")
-	await fechar()
-	await _so({"sopro": 1, "geada": 1, "gelo_grosso": 2})
-	a = _gente(Vector3(0, 0, -2.5))
-	f.olhar_para(a.global_position)
-	p.soprar(f.regra_de("sopro"), f)
-	confere(absf(a.estados.resta("congelamento") - 1.8) < 0.03, "mais 0,3 s por grau: %.2f" % a.estados.resta("congelamento"))
 	await fechar()
 
 
@@ -222,21 +216,23 @@ func teste_a_ferida_tira_20_por_cento_em_4_s_e_o_dobro_a_correr() -> void:
 	confere(absi(corre - 40) <= 1, "a correr: %d" % corre)
 
 
-func teste_feridas_somam_ate_tres_e_lasca_fina_da_quatro() -> void:
+func teste_feridas_somam_ate_tres_e_lasca_funda_tira_o_dobro() -> void:
 	var e := Estados.new()
 	for i in 5:
 		e.por("sangramento", 100)
 	igual(e.feridas(), 3, "três")
-	await _so({"estalar": 1, "lasca_fina": 2})
+	await _so({"estalar": 1, "estilhaco_fundo": 1})
 	var a := _gente(Vector3(0, 0, -1.5))
 	for i in 5:
+		p.meu.no_estado = {"sangramento": {"vezes": 2.0}}
 		a.por_estado("sangramento", 100, f)
-	igual(a.estados.feridas(), 4, "com Lasca fina, quatro")
+		p.meu.no_estado = {}
+	igual(a.estados.feridas(), 3, "três")
 	var antes := a.vida
 	a.vida_maxima = 5000
 	await jogar(4.6)
 	var tirou := antes - a.vida
-	confere(absi(tirou - roundi(4 * 20 * 1.2)) <= 4, "e cada uma tira 20%% mais: %d" % tirou)
+	confere(absi(tirou - 3 * 20 * 2) <= 4, "e cada uma tira o dobro: %d" % tirou)
 	await fechar()
 
 
@@ -268,7 +264,7 @@ func teste_quem_foge_sem_arma_passa_pelo_sopro_sem_nada() -> void:
 	await fechar()
 
 
-func teste_sopro_que_recolhe_da_4_de_mana_por_corpo_no_cone() -> void:
+func teste_sopro_que_recolhe_da_mana_por_corpo_no_cone_ate_ao_teto_do_golpe() -> void:
 	await _so({"sopro": 1, "sopro_que_colhe": 1})
 	for z: float in [-2.0, -3.0]:
 		p._corpo_antigo(f.position + Vector3(0, 0, z), p.meu)
@@ -278,7 +274,7 @@ func teste_sopro_que_recolhe_da_4_de_mana_por_corpo_no_cone() -> void:
 	f.mana = 10.0
 	p.meu.mana_devolvida = Torneira.new(5.0)
 	p.soprar(f.regra_de("sopro"), f)
-	igual(roundi(f.mana), 18, "dois corpos à frente; o de trás fica")
+	igual(roundi(f.mana), 25, "10 por corpo, e 15 no máximo por golpe; o de trás fica")
 	await fechar()
 
 

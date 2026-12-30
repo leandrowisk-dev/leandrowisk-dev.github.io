@@ -527,7 +527,7 @@ func levar(habilidade: String, i: int) -> bool:
 
 ## Quantas habilidades de ferir ele leva: com muitas, cada uma demora mais a voltar.
 func quantas_de_ferir() -> int:
-	return abertas().filter(de_ferir).size()
+	return Conta.uma_vez([self, "de_ferir"], func() -> int: return abertas().filter(de_ferir).size())
 
 
 static func de_ferir(habilidade: String) -> bool:
@@ -609,7 +609,7 @@ func serve_o_poder(id: String) -> bool:
 func porque_dorme(id: String) -> String:
 	if _da_arma(id) and not serve_o_poder(id):
 		return "Dorme: só com um %s na mão" % Dados.tabela("armas")[Poderes.de(id)["muda"]]["nome"]
-	return "" if serve_o_poder(id) else "Dorme: %s não está na barra" % habilidades()[Poderes.de(id)["muda"]]["nome"]
+	return "" if serve_o_poder(id) else "Dorme sem %s na barra" % habilidades()[Poderes.de(id)["muda"]]["nome"]
 
 
 ## Já o tem: no Livro, no corpo, na bolsa ou no baú.

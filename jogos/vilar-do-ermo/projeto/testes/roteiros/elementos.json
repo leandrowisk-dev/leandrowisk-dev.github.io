@@ -15,7 +15,7 @@
   {"espera": 0.4, "foto": "5-estados"},
   {"chamar": "por_estados", "com": ["atordoamento", "atordoamento"]},
   {"espera": 0.4, "foto": "6-atordoados"},
-  {"chamar": "escrever_nos", "com": [["mao_pesada", "mao_pesada", "cinza_fina", "voto_mao_fria"]]},
+  {"chamar": "escrever_nos", "com": [["voto_mao_fria"]]},
   {"espera": 0.2, "tocar": "Atacar"},
   {"espera": 0.7, "tocar": "Atacar"},
   {"quando": "lamina_no_ar", "igual": true, "ate": 3, "foto": "7-lamina"},

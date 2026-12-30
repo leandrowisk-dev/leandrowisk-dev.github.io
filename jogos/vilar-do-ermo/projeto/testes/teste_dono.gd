@@ -7,7 +7,7 @@ var outro: Frade
 func _dois() -> void:
 	await abrir()
 	var c := Comando.new()
-	c.heroi.nos = {"mao_pesada": 2}
+	c.heroi.nos = {"golpe": 3}
 	outro = Frade.novo(p, p.frade.position + Vector3(0, 0, -7), c)
 	c.quem = outro
 	p.receber_comando(c)
@@ -61,10 +61,13 @@ func teste_mana_por_queda_e_estalo_vao_para_o_dono() -> void:
 	p._corpo_antigo(outro.position + Vector3(0, 0, -2), p.comando_de(outro))
 	var gastos: Array = []
 	p.corpos[-1].sumiu.connect(func(_c: Corpo) -> void: gastos.append(true))
-	(outro as Frade).comando.heroi.nos["cova_que_paga"] = 1
+	(outro as Frade).comando.heroi.nos.merge({"estalar": 1, "estalar_mana": 1})
+	for x in 3:
+		p.criar_campones("cepo", outro.position + Vector3(x - 1, 0, -2.5), true).vida = 900
+	p.meu.mana_devolvida = Torneira.new(5.0)
 	(outro as Frade).mana = 50.0
 	p.estalar_corpo((outro as Frade).regra_de("estalar"), outro)
-	igual([p.contas(outro), p.contas(), gastos.size(), roundi((outro as Frade).mana)], [1, 1, 1, 53], "estala um corpo, e a mana dele é do outro")
+	igual([p.contas(outro), p.contas(), gastos.size(), roundi((outro as Frade).mana)], [1, 1, 1, 59], "estala um corpo, e a mana dele é do outro")
 	await fechar()
 
 

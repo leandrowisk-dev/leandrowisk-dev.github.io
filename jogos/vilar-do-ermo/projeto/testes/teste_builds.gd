@@ -8,7 +8,7 @@ func _escrever(ids: Array, nivel := 8) -> void:
 	for id: String in ids:
 		confere(p.heroi.escrever(id), "%s: %s" % [id, p.heroi.falta_para(id)])
 	(p.frade as Frade).aplicar_heroi()
-	(p.frade as Frade).habilidades.assign(p.heroi.habilidades().keys().slice(1, 5))
+	(p.frade as Frade).habilidades.assign(["avancar", "estalar", "cortejo", "cova_antiga"])
 	p.frade.vida = p.frade.vida_maxima
 
 
@@ -51,8 +51,8 @@ func _lacaio(onde: Vector3) -> Lacaio:
 func teste_procissao_ergue_depressa_e_de_longe_e_nao_custa() -> void:
 	await abrir()
 	var corpo := await por_corpo("restolha", 6.0)
-	await _escrever(["fio_novo", "fio_novo", "pano_grosso", "voto_procissao"])
-	igual(p.meu.golpe_em(null, 1.0, false), roundi(15.0 * (1.0 + 0.06 * 7) * 0.65), "o golpe dele vale 65%")
+	await _escrever(["voto_procissao"])
+	igual(p.meu.golpe_em(null, 1.0, false), roundi(15.0 * (1.0 + 0.06 * 7) * 0.85), "o golpe dele vale 85%")
 	confere(await ate(func() -> bool: return p.contas() == 1, 1.5), "não se ergueu sozinho")
 	igual([p.frade.vida, (p.frade as Frade).mana], [p.frade.vida_maxima, 100.0], "custou")
 	confere(corpo.gasto, "o corpo ficou")
@@ -65,9 +65,9 @@ func teste_procissao_ergue_depressa_e_de_longe_e_nao_custa() -> void:
 	await fechar()
 
 
-func teste_pira_estoura_um_corpo_com_fogo_e_poupa_os_lacaios() -> void:
+func teste_estouro_de_brasa_e_de_fogo_e_poupa_os_lacaios() -> void:
 	await abrir()
-	await _escrever(["cinza_fina", "mao_pesada", "pano_grosso", "voto_pira"])
+	await _escrever(["estalar", "estouro_de_brasa", "voto_pira"])
 	_sem_critico()
 	var l := await _lacaio(Vector3(0, 0, 3))
 	await por_corpo("restolha", 4.0)
@@ -88,7 +88,7 @@ func teste_pira_estoura_um_corpo_com_fogo_e_poupa_os_lacaios() -> void:
 
 func teste_mao_fria_atravessa_tres_e_a_linha_fechada_a_para() -> void:
 	await abrir()
-	await _escrever(["mao_pesada", "cinza_fina", "pano_grosso", "voto_mao_fria"])
+	await _escrever(["voto_mao_fria"])
 	_sem_critico()
 	var todos: Array[Campones] = []
 	for i in 4:
@@ -101,7 +101,8 @@ func teste_mao_fria_atravessa_tres_e_a_linha_fechada_a_para() -> void:
 	await jogar(0.6)
 	igual(todos.map(func(c: Campones) -> bool: return c.vida < 5000), [true, true, true, false], "atravessa três")
 	igual(f.vida, vida, "a lâmina não tira vida")
-	confere(f.mana >= 4.5 and f.mana <= 4.5 + 3.0 * 1.8, "gera metade, uma vez por golpe: %.1f" % f.mana)
+	var enche := p.heroi.mana_do_golpe()
+	confere(f.mana >= enche and f.mana <= enche + 3.0 * 1.8, "enche uma vez por golpe: %.1f" % f.mana)
 	await _bater()
 	await jogar(0.5)
 	confere(todos[0].estados.esta("lentidao"), "o segundo acerto atrasa")
@@ -134,9 +135,9 @@ func teste_corpo_nasce_mesmo_sem_o_lacaio_que_derrubou() -> void:
 
 # --- variações ---
 
-func teste_carga_o_primeiro_golpe_de_cada_lacaio_vale_dois() -> void:
+func teste_carga_o_primeiro_golpe_de_cada_lacaio_vale_dois_e_meio() -> void:
 	await abrir()
-	await _escrever(["pano_grosso", "mao_pesada", "carga"])
+	await _escrever(["avancar", "carga"])
 	_sem_critico()
 	var regra := (p.frade as Frade).regra_de("avancar")
 	igual(snappedf(float(regra["dura_s"]), 0.01), 2.4, "dura 40% menos")
@@ -150,33 +151,8 @@ func teste_carga_o_primeiro_golpe_de_cada_lacaio_vale_dois() -> void:
 		confere(await ate(func() -> bool: return c.vida < antes, 5.0), "o lacaio não bateu")
 		golpes.append(antes - c.vida)
 		antes = c.vida
-	confere(absf(golpes[0] / float(golpes[1]) - 2.0) < 0.35 and absi(golpes[1] - golpes[2]) <= 1, "golpes: %s" % [golpes])
+	confere(absf(golpes[0] / float(golpes[1]) - 2.5) < 0.4 and absi(golpes[1] - golpes[2]) <= 1, "golpes: %s" % [golpes])
 	confere(l.vivo(), "lacaio")
-	await fechar()
-
-
-func teste_cerco_chama_os_golpes_para_os_lacaios() -> void:
-	await abrir()
-	await _escrever(["pano_grosso", "mao_pesada", "cerco"])
-	await _lacaio(Vector3(0, 0, -6))
-	var c := p.criar_campones("restolha", p.frade.position + Vector3(0, 0, -2.0), true)
-	p.mandar_avancar(c.position, c, (p.frade as Frade).regra_de("avancar"), p.frade)
-	confere(c._escolher_alvo() is Lacaio, "com o Cerco, só lacaio")
-	igual(float((p.frade as Frade).regra_de("avancar")["dano_pct"]), 56.0, "metade do bônus")
-	await fechar()
-
-
-func teste_variacoes_mudam_os_numeros_que_o_texto_diz() -> void:
-	await abrir()
-	await _escrever(["pano_grosso", "mao_pesada", "estouro_largo", "cova_antiga", "cova_de_dois", "fio_novo", "cortejo_curto"])
-	var f := p.frade as Frade
-	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), snappedf(float(f.regra_de("estalar")["dano"]), 0.01)], [3.75, 16.0], "estouro largo")
-	igual([int(f.regra_de("cova_antiga")["corpos"]), roundi(float(f.regra_de("cova_antiga")["recarga_s"]) * 10.0)], [2, 156], "cova de dois")
-	igual([snappedf(float(f.regra_de("cortejo")["recarga_s"]), 0.01), int(f.regra_de("cortejo")["corpos_maximos"])], [16.5, 2], "cortejo curto")
-	p.heroi.escrever("estouro_seco")
-	p.heroi.escrever("cortejo_de_guerra")
-	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), f.regra_de("estalar")["centro_m"], f.regra_de("estalar")["centro_dano_vezes"]], [3.0, 1.5, 1.35], "estouro seco")
-	igual(int(f.regra_de("cortejo")["mana"]), 70, "cortejo de guerra custa mais vinte")
 	await fechar()
 
 
@@ -200,7 +176,7 @@ func teste_cova_antiga_da_um_corpo_que_serve_para_tudo() -> void:
 
 func teste_cova_que_ergue_e_cova_que_prende() -> void:
 	await abrir()
-	await _escrever(["pano_grosso", "cova_antiga", "cova_que_ergue"])
+	await _escrever(["cova_antiga", "cova_que_ergue"])
 	p.abrir_cova(p.frade.position + Vector3(0, 0, -3), (p.frade as Frade).regra_de("cova_antiga"), p.frade)
 	confere(await ate(func() -> bool: return p.contas() == 1, 2.5), "o corpo não se levantou sozinho")
 	p.heroi.escrever("cova_que_prende")
@@ -236,10 +212,10 @@ func teste_a_cova_puxa_a_3_m_e_meio_o_pesado_metade_e_o_chefe_nada() -> void:
 
 func teste_cova_de_grau_alto_ergue_lacaio_mais_forte() -> void:
 	await abrir()
-	await _escrever(["cova_antiga", "cova_antiga", "cova_antiga"])
+	await _escrever(["cova_antiga", "cova_antiga", "cova_antiga", "cova_antiga", "cova_antiga"])
 	var comum := await _lacaio(Vector3(2, 0, 0))
 	var r := (p.frade as Frade).regra_de("cova_antiga")
-	igual([r["puxa_m"], r["forca_pct"]], [4.5, 40.0], "grau 3")
+	igual([r["puxa_m"], r["forca_pct"]], [4.5, 40.0], "grau 5")
 	p.abrir_cova(p.frade.position + Vector3(0, 0, -2), r, p.frade)
 	var l := p.nascer_lacaio(p.corpos[0].position, p.frade.position) as Lacaio
 	p.confirmar_lacaio(l, p.corpos[0])
@@ -363,45 +339,3 @@ func teste_vulneravel_leva_vinte_por_cento_a_mais() -> void:
 
 
 # --- passivas que mudam a luta ---
-
-func teste_livro_cheio_vigilia_e_ultimo_folego_mudam_com_a_luta() -> void:
-	await abrir()
-	p.heroi.nivel = 1
-	p.heroi.nos = {"livro_cheio": 2, "vigilia_longa": 3, "ultimo_calor": 2}
-	await _lacaio(Vector3(0, 0, 2))
-	await _lacaio(Vector3(1, 0, 2))
-	await passos(2)
-	igual(p.heroi.soma("dano_pct"), 6.0, "2 lacaios x 1,5 x 2 graus")
-	p.meu.derrubou()
-	await passos(2)
-	igual(p.heroi.soma("dano_pct"), 12.0, "mais 6 por uma queda")
-	await jogar(6.2)
-	igual([p.heroi.soma("dano_pct"), p.heroi.soma("reducao_dano_pct")], [6.0, 0.0], "a queda passou")
-	p.frade.vida = 30
-	await passos(2)
-	igual(p.heroi.soma("reducao_dano_pct"), 15.0, "com pouca vida leva menos")
-	await fechar()
-
-
-func teste_osso_teimoso_volta_e_cova_que_paga_devolve() -> void:
-	await abrir()
-	p.heroi.nos = {"ossos_teimosos": 1, "cova_que_paga": 2, "osso_limpo": 1}
-	var l := await _lacaio(Vector3(0, 0, 2))
-	l.apanhar(9999, null)
-	igual(p.contas(), 0, "caiu")
-	confere(await ate(func() -> bool: return p.contas() == 1 and p.lacaios[0].pronto, 5.0), "não voltou")
-	igual(p.lacaios[0].vida, roundi(p.lacaios[0].vida_maxima * 0.4), "com 40% da vida")
-	p.lacaios[0].apanhar(9999, null)
-	await jogar(3.0)
-	igual(p.contas(), 0, "outra vez, só depois de 14 s")
-	var f := p.frade as Frade
-	f.vida = 50
-	f.mana = 0.0
-	for i in 12:
-		p.corpo_gasto(f)
-	igual(roundi(f.mana), 15, "um golpe só não paga mais de 15")
-	for i in 12:
-		f.comando.novo_golpe()
-		p.corpo_gasto(f)
-	igual([f.vida, roundi(f.mana)], [50, 25], "seis de mana por corpo, até 25 em cinco segundos, e vida nenhuma")
-	await fechar()

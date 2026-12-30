@@ -25,7 +25,7 @@ func teste_nenhuma_habilidade_tira_vida_e_todas_menos_o_estalar_gastam_mana() ->
 	p.definir_contas(4)
 	p.heroi.nivel = 9
 	p.heroi.pontos = 30
-	for id: String in ["pano_grosso", "mao_pesada", "cova_antiga"]:
+	for id: String in ["cova_antiga"]:
 		p.heroi.escrever(id)
 	for qual: String in ["estilhaco", "avancar", "cova_antiga", "cortejo"]:
 		for l in p.lacaios.duplicate():

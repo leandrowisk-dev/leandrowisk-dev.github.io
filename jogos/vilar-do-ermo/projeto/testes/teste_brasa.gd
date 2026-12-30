@@ -32,7 +32,7 @@ func _lacaio(onde: Vector3, elite := false) -> Lacaio:
 
 # --- Vela posta ---
 
-func teste_a_vela_crava_se_e_acende_um_por_segundo() -> void:
+func teste_a_vela_crava_se_e_acende_dois_por_segundo() -> void:
 	await _so()
 	var a := _gente(Vector3(0, 0, -3))
 	var b := _gente(Vector3(1.5, 0, -4))
@@ -42,9 +42,7 @@ func teste_a_vela_crava_se_e_acende_um_por_segundo() -> void:
 	var v := p.meu.velas[0]
 	confere(v.onde().distance_to(f.position) <= 4.05, "a até 4 m")
 	await jogar(1.05)
-	igual([a.estados.esta("queimadura"), b.estados.esta("queimadura")], [true, false], "primeiro o mais perto")
-	await jogar(1.0)
-	confere(b.estados.esta("queimadura"), "depois quem ainda não arde")
+	igual([a.estados.esta("queimadura"), b.estados.esta("queimadura")], [true, true], "duas pessoas de cada vez")
 	confere(await ate(func() -> bool: return p.meu.velas.is_empty(), 8.0), "acaba aos 8 s")
 	confere(v.resta <= 0.0, "no tempo dela")
 	await fechar()
@@ -83,9 +81,9 @@ func teste_a_vela_nao_conta_como_golpe_dele() -> void:
 	await fechar()
 
 
-func teste_vela_que_anda_vai_com_o_mais_forte_e_cai_com_ele() -> void:
+func teste_vela_que_anda_vai_com_o_mais_forte_e_passa_ao_seguinte() -> void:
 	await _so({"vela_posta": 1, "vela_que_anda": 1})
-	await _lacaio(Vector3(1, 0, 0))
+	var comum := await _lacaio(Vector3(1, 0, 0))
 	var elite := await _lacaio(Vector3(-1, 0, 0), true)
 	p.por_vela(f.position, f.regra_de("vela_posta"), f)
 	var v := p.meu.velas[0]
@@ -93,31 +91,16 @@ func teste_vela_que_anda_vai_com_o_mais_forte_e_cai_com_ele() -> void:
 	elite.position += Vector3(-3, 0, 0)
 	confere(v.onde().distance_to(elite.global_position) < 0.2, "anda com ele")
 	elite.morrer()
+	await jogar(0.1)
+	igual(v.nas_costas, comum, "caiu: passa ao mais forte que ficou")
+	comum.morrer()
 	var onde := v.onde()
 	await jogar(0.5)
-	confere(p.meu.velas.size() == 1 and v.nas_costas == null and v.onde().distance_to(onde) < 0.05, "caiu: a vela fica ali")
+	confere(p.meu.velas.size() == 1 and v.nas_costas == null and v.onde().distance_to(onde) < 0.05, "sem mais nenhum, fica ali")
 	await fechar()
 	await _so({"vela_posta": 1, "vela_que_anda": 1})
 	p.por_vela(f.position + Vector3(0, 0, 2), f.regra_de("vela_posta"), f)
 	confere(p.meu.velas[0].nas_costas == null, "sem lacaios, vai para o chão")
-	await fechar()
-
-
-func teste_vela_que_cai_e_sete_chamas() -> void:
-	await _so({"vela_posta": 1, "vela_que_cai": 1})
-	var a := _gente(Vector3(0, 0, -2.5))
-	var b := _gente(Vector3(0, 0, -5))
-	p.por_vela(f.position, f.regra_de("vela_posta"), f)
-	var v := p.meu.velas[0]
-	v._falta = 99.0
-	v.resta = 0.01
-	await passos(3)
-	igual([5000 - a.vida, b.vida], [roundi(p.meu.habilidade_em(null, 20.0, false, "fogo") * Estados.vezes("fogo", "cepo", "vela_posta")), 5000], "20 a quem está a 3 m")
-	confere(a.estados.esta("queimadura"), "e arde")
-	await fechar()
-	await _so({"vela_posta": 1, "vela_de_sete": 1})
-	var h := f.regra_de("vela_posta")
-	igual([float(h["a_cada_s"]), float(h["dura_s"]), float(h["ritmo"])], [0.5, 4.0, 1.0], "o dobro das vezes, metade do tempo; o gesto é o mesmo")
 	await fechar()
 
 
@@ -178,74 +161,17 @@ func teste_apagar_sem_ninguem_recusa_diz_porque_e_nao_gasta_nada() -> void:
 	await fechar()
 
 
-func teste_apagar_em_corrente_guardar_e_no_escuro() -> void:
-	await _so({"apagar": 1, "apagar_em_corrente": 1})
-	var a := _gente(Vector3(0, 0, -3))
-	var viz := _gente(Vector3(1.5, 0, -3))
-	var longe := _gente(Vector3(-4, 0, -3))
-	a.por_estado("queimadura", 100, f)
-	p.apagar_todos(f.regra_de("apagar"), f)
-	igual([a.estados.esta("queimadura"), viz.estados.esta("queimadura"), longe.estados.esta("queimadura")], [false, true, false], "passa ao vizinho a até 2,5 m")
-	await fechar()
-	await _so({"apagar": 1, "apagar_e_guardar": 1})
-	a = _gente(Vector3(0, 0, -3))
-	viz = _gente(Vector3(1.5, 0, -3))
-	var antes := p.meu.golpe_em(a, 10.0, false)
-	for c: Campones in [a, viz]:
-		c.por_estado("queimadura", 100, f)
-	f.mana = 0.0
-	p.apagar_todos(f.regra_de("apagar"), f)
-	igual([roundi(f.mana), p.meu.lumes], [0, 2], "sem mana; dois lumes")
-	confere(absf(p.meu.golpe_em(a, 10.0, false) / float(antes) - 1.06) < 0.01, "+3% cada")
-	await jogar(6.1)
-	igual(p.meu.golpe_em(a, 10.0, false), antes, "por 6 s")
-	await fechar()
-	await _so({"apagar": 1, "apagar_no_escuro": 1})
-	a = _gente(Vector3(0, 0, -3))
-	a.por_estado("queimadura", 100, f)
-	p.apagar_todos(f.regra_de("apagar"), f)
-	confere(absf(a.estados.resta("atordoamento") - 1.5) < 0.03, "atordoado por 1,5 s")
-	await fechar()
-
-
 # --- passivas ---
 
-func teste_lume_que_dura_tira_mais_e_quem_cai_acende_um() -> void:
-	await _so({"vela_posta": 1, "lume_que_dura": 2})
-	var a := _gente(Vector3(0, 0, -3))
-	var viz := _gente(Vector3(1.5, 0, -3))
-	a.por_estado("queimadura", 100, f)
-	confere(absf(a.estados.resto_da_queima() - 37.2) < 0.2, "24%% mais: %.1f" % a.estados.resto_da_queima())
-	a.apanhar(99999, f)
-	confere(viz.estados.esta("queimadura"), "o vizinho a até 2 m arde")
-	await fechar()
-
-
-func teste_mao_no_lume_so_poupa_de_quem_arde() -> void:
-	await _so({"vela_posta": 1, "mao_no_lume": 2})
-	var a := _gente(Vector3(0, 0, -1.2))
-	var perdeu: Array[int] = []
-	for arde: bool in [false, true]:
-		if arde:
-			a.por_estado("queimadura", 10, f)
-		f.vida = f.vida_maxima
-		f._imune = 0.0
-		f.escudo = 0.0
-		f.apanhar(50, a)
-		perdeu.append(f.vida_maxima - f.vida)
-	confere(absf(perdeu[1] / float(perdeu[0]) - 0.88) < 0.03, "12%% menos: %s" % [perdeu])
-	await fechar()
-
-
 func teste_mais_de_duas_habilidades_de_ferir_demoram_mais() -> void:
-	await _so({"sopro": 1, "vela_posta": 1})
+	await _so({"estalar": 1, "sopro": 1, "vela_posta": 1})
 	var h := p.heroi
 	for caso: Array in [[["estilhaco", "estalar"], 1.0], [["estilhaco", "estalar", "sopro"], 1.3], [["estilhaco", "estalar", "sopro", "vela_posta"], 1.8]]:
 		h.espacos.assign((caso[0] as Array) + ["", "", "", ""].slice(0, 4 - (caso[0] as Array).size()))
 		igual(h.demora_a_mais("sopro" if "sopro" in caso[0] else "estalar"), caso[1], str(caso[0]))
 	igual(snappedf(float(f.regra_de("estilhaco")["mana"]), 0.01), 31.25, "e com quatro a principal custa 25% mais")
 	h.espacos.assign(["estilhaco", "estalar", "sopro", ""])
-	igual(float(f.regra_de("estilhaco")["mana"]), 25.0, "com três, não")
+	confere(is_equal_approx(float(f.regra_de("estilhaco")["mana"]), 28.75), "com três, 15%")
 	h.espacos.assign(["estilhaco", "estalar", "sopro", "vela_posta"])
 	igual([h.demora_a_mais("cortejo"), roundi(float(f.regra_de("sopro")["recarga_s"]))], [1.0, 18], "quem não fere não espera mais")
 	await fechar()

@@ -17,6 +17,9 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 			add_child(hud)
 			var h := Heroi.new()
 			h.nivel = 5
+			h.pontos = 9
+			for id: String in ["avancar", "estalar", "cortejo"]:
+				h.escrever(id)
 			hud.heroi = h
 			hud._uso.show()
 			var tamanhos: Array = Opcoes.regra("tamanho")["escolhas"]

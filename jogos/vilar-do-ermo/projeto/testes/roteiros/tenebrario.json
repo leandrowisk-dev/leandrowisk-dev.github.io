@@ -14,7 +14,7 @@
   {"espera": 0.06, "foto": "5-apagadas"},
   {"espera": 0.18, "foto": "6-a-coroa"},
   {"espera": 0.2, "foto": "7-fumo"},
-  {"espera": 1.2, "chamar": "escrever_nos", "com": [["mao_pesada", "mao_pesada", "estalar", "voto_mao_fria"]]},
+  {"espera": 1.2, "chamar": "escrever_nos", "com": [["voto_mao_fria"]]},
   {"chamar": "acender_na_arma", "com": [7]},
   {"espera": 0.4, "foto": "8-de-frio"},
   {"tocar": "Atacar"},

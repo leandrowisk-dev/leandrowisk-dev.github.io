@@ -11,6 +11,8 @@ const TIPO := {"suprema": "ultimate"}
 
 static var _lido: Dictionary = {}
 static var _nos: Dictionary = {}
+## {habilidade: {ramo, ou "" = os três: [escolhas]}}: a luta pergunta a cada passo.
+static var _por_dono: Dictionary = {}
 
 
 ## {id: nó}, na ordem do livro.
@@ -19,6 +21,12 @@ static func itens() -> Dictionary:
 	if not is_same(r, _lido):
 		_lido = r
 		_nos = _montar(r)
+		_por_dono = {}
+		for id: String in _nos:
+			if _nos[id].has("ramo"):
+				var dela: Dictionary = _por_dono.get_or_add(_nos[id]["de"], {})
+				for ramo: String in ["", _nos[id]["ramo"]]:
+					(dela.get_or_add(ramo, [] as Array[String]) as Array[String]).append(id)
 	return _nos
 
 
@@ -86,14 +94,10 @@ static func da_aba(aba: String, tipo: String, de := "") -> Array[String]:
 	return saida
 
 
-## As escolhas de uma habilidade; `ramo` "" = os três.
+## As escolhas de uma habilidade; `ramo` "" = os três. Só para ler.
 static func escolhas(habilidade: String, ramo := "") -> Array[String]:
-	var saida: Array[String] = []
-	for id: String in itens():
-		var i := item(id)
-		if i.get("de", "") == habilidade and (ramo == "" or i["ramo"] == ramo):
-			saida.append(id)
-	return saida
+	itens()
+	return (_por_dono.get(habilidade, {}) as Dictionary).get(ramo, [] as Array[String])
 
 
 ## Os pontos que quem está neste nível já ganhou, gastos ou não.

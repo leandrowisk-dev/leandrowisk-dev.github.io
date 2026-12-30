@@ -190,6 +190,10 @@ Detalhes e porquês em `combate.md`, seção 8.
 - **Lacaio:** segundo golpe, diferente do primeiro (0,40 s).
 - **Domingos:** golpe que erra (0,50 s) e chamado, batendo o martelo na tenaz (0,80 s).
 
+### I. Pedidos da árvore livre
+- **Ícone `ic_corrente`** (Corrente do livro, kit de ícones do Venâncio, 256 px como os outros): elos de luz violeta clara a saltar de uma pessoa a outra. Hoje o jogo usa o sinal do elo.
+- **Venâncio, gesto da Corrente:** abrir o livro e apontar, 0,30 s até ao efeito. Hoje usa o gesto que já existe para as principais.
+
 ## Como o jogo recebe
 1. O item fica APROVADO lá, com `_leve.glb` e ficha. 2. O Diretor de jogos traz com a ferramenta do elenco. 3. O Combate ajusta vida, dano
 e ritmo ao tempo de acerto **real**; o desejado é meta. 4. Marca-se `espera_modelo` como falso em `locais.json`, ou troca-se a base em

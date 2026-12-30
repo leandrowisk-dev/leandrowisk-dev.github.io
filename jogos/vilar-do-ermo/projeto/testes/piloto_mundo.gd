@@ -91,6 +91,10 @@ func _physics_process(delta: float) -> void:
 		mover.call(_direcao.rotated(Vector3.UP, 1.9))
 
 
+## Nível e pontos da última vez que escreveu na árvore: só volta lá quando mudam.
+var _escreveu_com: Array = []
+
+
 func _cuidar() -> void:
 	var h := j.heroi
 	if j.despojos.pendente.has("itens"):
@@ -114,10 +118,12 @@ func _cuidar() -> void:
 			h.vestir(i)
 	if build != "" and _arvore.is_empty():
 		_arvore = ArvoreDePiloto.sorteada(int(build.trim_prefix("s"))) if build.trim_prefix("s").is_valid_int() else ArvoreDePiloto.todas()[build]
-	if _arvore.has("resto"):
-		ArvoreDePiloto.seguir_sorteada(h, _arvore)
-	elif not _arvore.is_empty():
-		ArvoreDePiloto.seguir(h, _arvore)
+	if not _arvore.is_empty() and [h.nivel, h.pontos] != _escreveu_com:
+		if _arvore.has("resto"):
+			ArvoreDePiloto.seguir_sorteada(h, _arvore)
+		else:
+			ArvoreDePiloto.seguir(h, _arvore)
+		_escreveu_com = [h.nivel, h.pontos]
 	while h.pontos > 0 and build == "":
 		var antes := h.pontos
 		for em: String in ["avancar", "estalar", "golpe_forte", "oficio_de_trevas", "cortejo", "golpe", "erguer", "estilhaco", "estalar", "avancar"]:

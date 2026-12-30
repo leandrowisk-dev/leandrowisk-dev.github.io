@@ -2,16 +2,16 @@ extends CasoDeTeste
 ## Nível, pontos, peças, bolsa e o arquivo salvo, sem luta nenhuma.
 
 
-func teste_habilidades_abrem_nos_niveis_2_3_e_5() -> void:
+func teste_habilidades_abrem_nos_niveis_do_arquivo_e_so_com_ponto() -> void:
 	var h := Heroi.new()
 	var abre: Dictionary = {}
 	while h.nivel < 6:
-		for q in h.abertas():
-			if not abre.has(q):
+		for q: String in ["corrente", "avancar", "cortejo", "estalar", "cova_antiga", "sopro", "oficio_de_trevas"]:
+			if not abre.has(q) and h.falta_para(q) == "":
 				abre[q] = h.nivel
 		h.ganhar_xp(h.xp_para_subir())
-	igual([abre.get("avancar"), abre.get("estalar"), abre.get("cortejo")], [2, 3, 5], "níveis em que abrem")
-	igual(h.pontos, 5, "pontos no nível 6")
+	igual(abre, {"corrente": 2, "avancar": 2, "cortejo": 2, "estalar": 3, "cova_antiga": 3, "sopro": 4}, "níveis em que abrem")
+	igual([h.pontos, h.abertas()], [Arvore.pontos_no(6), ["estilhaco"] as Array[String]], "sem ponto, só a de graça")
 
 
 func teste_nivel_para_no_topo_e_morte_nao_tira_nivel() -> void:
@@ -30,9 +30,9 @@ func teste_ponto_so_no_que_esta_aberto() -> void:
 	h.pontos = 9
 	confere(not h.escrever("cortejo"), "pôs ponto em habilidade fechada")
 	for i in 7:
-		h.escrever("fio_novo")
-	igual(int(h.nos["fio_novo"]), 2, "grau da passiva")
-	igual(h.pontos, 7, "pontos que sobram")
+		h.escrever("erguer")
+	igual(h.grau("erguer"), 5, "cinco graus")
+	igual(h.pontos, 5, "pontos que sobram")
 
 
 func teste_bolsa_de_24_cheia_recusa() -> void:

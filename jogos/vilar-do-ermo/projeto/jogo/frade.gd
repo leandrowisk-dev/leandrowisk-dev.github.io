@@ -207,14 +207,21 @@ func chamando() -> bool:
 	return ator.acao == "summon" and preso()
 
 
-## Números da habilidade no grau que ele tem, com as escolhas escritas.
-func regra_de(nome_dela: String) -> Dictionary:
+var _regras_da_arvore: Dictionary = {}
+
+
+## A habilidade como a árvore a deixa: a ficha dela, os graus e as escolhas escritas. A conta só se refaz quando os nós mudam.
+func _da_arvore(nome_dela: String) -> Dictionary:
 	var heroi := comando.heroi
+	var g := maxi(heroi.grau(nome_dela), 1)
+	var de := [g, heroi.nos.hash()]
+	var feita: Array = _regras_da_arvore.get(nome_dela, [])
+	if not feita.is_empty() and feita[0] == de:
+		return (feita[1] as Dictionary).duplicate()
 	var h: Dictionary = heroi.habilidades()[nome_dela]
 	var r := h.duplicate()
 	r["id"] = nome_dela
 	if Arvore.existe(nome_dela):
-		var g := maxi(heroi.grau(nome_dela), 1)
 		for campo: String in Arvore.item(nome_dela)["valores"]:
 			_por_no_campo(r, campo, Arvore.valor(nome_dela, campo, g))
 		var delas := heroi.escolhas_de(nome_dela)
@@ -228,6 +235,15 @@ func regra_de(nome_dela: String) -> Dictionary:
 				_variar(r, heroi.muda(id), false)
 		if float(h["mana"]) > 0.0:
 			r["mana"] = maxf(float(r["mana"]), 1.0)
+	_regras_da_arvore[nome_dela] = [de, r]
+	return r.duplicate()
+
+
+## Números da habilidade no grau que ele tem, com as escolhas escritas.
+func regra_de(nome_dela: String) -> Dictionary:
+	var heroi := comando.heroi
+	var h: Dictionary = heroi.habilidades()[nome_dela]
+	var r := _da_arvore(nome_dela)
 	if nome_dela == ultimate():  # nenhuma linha nem poder encurta a Suprema
 		return r
 	for campo: String in ["raio", "raio_m"]:
@@ -1376,8 +1392,10 @@ func _mirar_corpo() -> void:
 	for c: Corpo in partida.corpos:
 		c.mirado = c == corpo_mirado or c == _corpo
 	var agora := [pode_erguer(), pode_colher()]
+	Conta.abrir()  # as mesmas somas servem às quatro
 	for qual in habilidades:
 		agora.append(pode_usar(qual))
+	Conta.largar()
 	if agora != _opcoes:
 		_opcoes = agora
 		if _neste_aparelho():

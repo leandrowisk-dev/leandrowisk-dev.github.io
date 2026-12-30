@@ -1008,6 +1008,11 @@ func estalar_ja() -> void:
 	partida.estalar_corpo((partida.frade as Frade).regra_de("estalar"), partida.frade)
 
 
+## A Corrente ainda tem saltos por dar.
+func corrente_no_ar() -> bool:
+	return not partida._correntes.is_empty()
+
+
 func caminhos() -> Array[String]:
 	return partida.heroi.caminhos()
 
