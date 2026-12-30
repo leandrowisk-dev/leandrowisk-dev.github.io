@@ -617,6 +617,9 @@ func _covas() -> void:
 
 ## Cada lugar do campo e cada povoação, com 40 vivos e 15 corpos à volta dele: o que chega à placa e a memória.
 func _vale() -> void:
+	# a nitidez presa: ao descer sozinha, a Godot muda de caminho de desenho e volta a montar cada material sem APPLY_TONEMAPPING.
+	# Aqui o processador desenha e ela desce sempre; o que se quer saber é o que o cenário monta.
+	_p.horda.ritmo.escala_escolhida = 1.0
 	_f.protegido = true
 	_jogo.call("dar_exercito", 7)
 	var sitios: Array[String] = []

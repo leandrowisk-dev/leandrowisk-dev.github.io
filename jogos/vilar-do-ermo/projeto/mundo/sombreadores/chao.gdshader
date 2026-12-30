@@ -14,8 +14,8 @@ varying vec4 zona;   // erva, folha caída, cascalho (0,5 = o normal) e pisado
 varying vec2 zona2;  // humidade, fundo de rio
 varying vec2 onde;
 
-const vec3 FUNDO[5] = vec3[](vec3(0.055, 0.042, 0.032), vec3(0.05, 0.048, 0.027), vec3(0.05, 0.031, 0.02), vec3(0.055, 0.048, 0.04), vec3(0.075, 0.072, 0.07));
-const vec3 CIMA[5] = vec3[](vec3(0.4, 0.335, 0.27), vec3(0.56, 0.55, 0.33), vec3(0.36, 0.245, 0.16), vec3(0.31, 0.3, 0.285), vec3(0.33, 0.32, 0.31));
+const vec3 FUNDO[5] = vec3[](vec3(0.055, 0.042, 0.032), vec3(0.05, 0.048, 0.027), vec3(0.05, 0.031, 0.02), vec3(0.055, 0.048, 0.04), vec3(0.07, 0.069, 0.07));
+const vec3 CIMA[5] = vec3[](vec3(0.345, 0.312, 0.272), vec3(0.56, 0.55, 0.33), vec3(0.36, 0.245, 0.16), vec3(0.28, 0.274, 0.262), vec3(0.235, 0.232, 0.232));
 
 void vertex() {
 	camada = UV2.x;

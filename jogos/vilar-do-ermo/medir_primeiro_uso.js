@@ -13,12 +13,23 @@ function espiar() {
   const vazio = () => ({ ms: 0, programas: 0, sombreador: 0, textura: 0, malha: 0, texturas: 0, desenhos: 0, triangulos: 0, ossos: 0 });
   let q = vazio(), pior = vazio(), soma = vazio(), n = 0, tempos = [];
   window.__total = 0;
+  // Programa montado já a jogar: diz de que material é e o que o distingue do parecido que a abertura montou.
+  const montados = [];
+  const quem = (gl, prog) => {
+    const texto = (gl.getAttachedShaders(prog) || []).map(x => gl.getShaderSource(x)).join('\n');
+    const define = new Set(texto.match(/^#define \w+$/gm) || []), dele = [...new Set(texto.match(/\bm_\w+/g) || [])].sort().join(' ');
+    if (window.__a_jogar) {
+      const irmao = montados.filter(m => m.dele === dele), linha = v => [...v].map(d => d.slice(8)).join(' ');
+      console.log('PROGRAMA novo: ' + (dele.slice(0, 300) || texto.slice(0, 200)) + ' | irmãos na abertura: ' + irmao.length + irmao.slice(0, 8).map(i => ` | a mais [${linha([...define].filter(d => !i.define.has(d)))}] a menos [${linha([...i.define].filter(d => !define.has(d)))}]`).join(''));
+    }
+    montados.push({ dele, define });
+  };
   for (const [grupo, nomes] of Object.entries(GRUPOS)) for (const nome of nomes) {
     const real = WebGL2RenderingContext.prototype[nome];
     WebGL2RenderingContext.prototype[nome] = function (...a) {
       const t = performance.now(), r = real.apply(this, a);
       q[grupo] += performance.now() - t;
-      if (nome === 'linkProgram') { q.programas++; window.__total++; }
+      if (nome === 'linkProgram') { q.programas++; window.__total++; quem(this, a[0]); }
       if (grupo === 'textura') q.texturas++;
       return r;
     };
@@ -106,12 +117,12 @@ function espiar() {
       const m = JSON.parse(x.slice(7)); r.medidas.push(m);
       if (foto) await pg.screenshot({ path: `${foto}-${r.medidas.length}.png`, timeout: 60000 }).catch(() => {});
     }
-    else if (x.startsWith('ABRIU ')) { r.abriu_s = (Date.now() - t) / 1000; r.godot_ms = +x.slice(6); r.programas_ao_abrir = await pg.evaluate(() => window.__total); }
+    else if (x.startsWith('ABRIU ')) { r.abriu_s = (Date.now() - t) / 1000; r.godot_ms = +x.slice(6); r.programas_ao_abrir = await pg.evaluate(() => { window.__a_jogar = true; return window.__total; }); }
     else if (x === 'FIM') acabou();
     else if (m.type() === 'error' || m.type() === 'warning') r.erros.push(x);
     else if (x.startsWith('AQUECEU')) r.aqueceu = x;
     else if (x.startsWith('GRUPO MEMORIA')) console.log(x + '\n' + await pg.evaluate(() => window.__imagens()));
-    else if (x.startsWith('GRUPO')) console.log(x);
+    else if (x.startsWith('GRUPO') || x.startsWith('PROGRAMA')) console.log(x);
   });
   await pg.goto(`http://127.0.0.1:${srv.address().port}/`);
   const venceu = setTimeout(() => { r.erros.push('passou do limite'); acabou(); }, 1000 * (limite || 540));
