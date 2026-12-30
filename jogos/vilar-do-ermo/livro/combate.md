@@ -305,8 +305,9 @@ Cada classe nua, no nível 1, contra o Necromante. Mesma faixa.
 |  | Duas bestas de mão | 14.9 | 21.0 | 102% | 5 m |
 |  | Armadilha de dentes | 14.9 | 20.4 | 100% | 5 m |
 |  | Armadilha de espinhos | 9.5 | 22.5 | 87% | 5 m |
+
+Só vê o acerto. Na Bruxa do Fogo faltam a Queimadura, o lume do Livro e a bola do Cajado, que passa e rebenta: as armas dela comparam-se na [árvore dela](../revisao/arvore-bruxa-do-fogo.md).
 <!-- FIM NUAS -->
-Na Bruxa do Fogo esta tabela só vê o acerto: falta-lhe a Queimadura, o lume do Livro, e a bola do Cajado que passa e rebenta. As armas dela comparam-se na [árvore dela](../revisao/arvore-bruxa-do-fogo.md).
 
 ### Quantos golpes o deitam
 Sem beber nem esquivar, já com o dano medido.
