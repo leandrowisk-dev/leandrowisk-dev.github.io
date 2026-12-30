@@ -48,3 +48,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-30 — **O usuário aprovou as armas novas: varinha, orbe, livro e cajado ("Sim").** Vão a modelo de jogo.
 - 2026-12-30 — As quatro armas modeladas (cheia e leve) e aceites pelo Diretor (`renders/armas_modelo.jpg`, `armas.json`). O Animador faz os golpes de cada uma quando acabar a varinha do Venâncio; a guarda do cajado parte de `GUARDA`, em `armas_jogo.py`.
 - 2026-12-30 — O Animador começa os golpes das quatro armas.
+- 2026-12-30: o usuário aprovou a pegada fechada da varinha e as poses de duelo ("Sim"); o golpe não pode parecer gesto de maestro.
