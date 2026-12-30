@@ -53,7 +53,7 @@ void fragment() {
 		float claro = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
 		if (v_estado < 1.5) { // arde: o lume bate-lhe de baixo e nas beiras, e treme
 			float treme = 0.6 + 0.4 * sin(v_corpo.y * 9.0 - TIME * 13.0 + sin(v_corpo.x * 11.0 + TIME * 5.0) * 1.6);
-			EMISSION += ALBEDO * vec3(1.6, 0.42, 0.06) * treme * (1.35 - 0.5 * v_corpo.y) + vec3(0.9, 0.17, 0.015) * beira * beira * treme * 0.8;
+			EMISSION += ALBEDO * vec3(1.05, 0.27, 0.04) * treme * (1.35 - 0.5 * v_corpo.y) + vec3(0.9, 0.17, 0.015) * beira * beira * treme * 0.8;
 			ALBEDO *= 0.8;
 		} else { // frio: do pé ao joelho; gelado: todo, com a beira a brilhar
 			float quanto = v_estado < 2.5 ? 0.68 : 0.62 * smoothstep(1.35, 0.25, v_corpo.y);

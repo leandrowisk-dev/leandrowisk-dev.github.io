@@ -142,12 +142,9 @@ func _correu(t: float) -> float:
 ## A hora grande. Tudo sai de `_fim`: nada se guarda de um quadro para o outro.
 func _do_estrondo(saida: Array[Array]) -> void:
 	var t := _fim
-	var chao := Vector2.ONE * 2.0 * _raio_da_ultima
 	var correu := _correu(t)
 	saida.append([_onde + Vector3(0, 0.05, 0), Vector2.ONE * 2.1 * correu, QUEIMADO, 0.0, pow(1.0 - t / QUEIMADO_S, 2.6), minf((QUEIMADO_S - t) / 1.4, 1.0)])
-	var luz := 1.0 - t / COLUNA_S
-	if luz > 0.0:
-		saida.append([_onde + Vector3(0, 0.08, 0), chao * 1.12, CHAO, 0.0, 0.85 * luz])
+	# a luz no chão é de `luzes()`: mais uma folha do tamanho da tela era o que mais pesava aqui
 	var apaga := 1.0 - clampf((t - COROA_S) / COROA_APAGA_S, 0.0, 1.0)
 	if apaga > 0.0:
 		saida.append([_onde + Vector3(0, 0.1, 0), Vector2.ONE * 2.1 * correu, ONDA, t * 3.0, apaga])

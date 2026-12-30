@@ -174,7 +174,7 @@ void fragment() {
 		float a = u.y / max(r, 0.001) + (n2 - 0.5) * 0.22 * step(-1.0, qual.w);
 		float cabe = smoothstep(qual.w, qual.w + 0.1, a) * smoothstep(1.0, 0.86, r + (n2 - 0.5) * 0.16) * smoothstep(0.03, 0.2, r);
 		float chegou = smoothstep(qual.y + 0.02, qual.y - 0.07, r + (n - 0.5) * 0.12);
-		float ramo = marca(UV, 0.0, dx, dy) * (0.45 + 0.6 * n2);
+		float ramo = marca(UV, 0.0, dx, dy) * (0.22 + 0.62 * n2);
 		float frente = smoothstep(qual.y - 0.28, qual.y - 0.04, r) * step(qual.y, 0.995);
 		float corre = smoothstep(0.45, 0.85, n) * (1.0 - smoothstep(0.93, 1.0, qual.y));
 		if (qual.z < 0.0) {
@@ -217,7 +217,7 @@ void fragment() {
 		soma = smoothstep(0.03, 0.42, t);
 		tapa = soma * (qual.w > 2.5 ? 0.95 : 0.6);
 		if (qual.w > 2.5) {  // de osso não há lume: é pó, claro onde o apanha a luz
-			cor = mix(vec3(0.07, 0.062, 0.052), vec3(0.42, 0.37, 0.29), t * (0.6 + 0.8 * nevoa(v * 0.3 + qual.y)));
+			cor = mix(vec3(0.12, 0.104, 0.085), vec3(0.66, 0.58, 0.44), t * (0.6 + 0.8 * nevoa(v * 0.3 + qual.y)));
 			soma *= 0.8 * smoothstep(0.0, 0.5, qual.z);
 			tapa = soma;
 		}
@@ -231,7 +231,7 @@ void fragment() {
 		tapa = soma * 0.8;
 	} else if (f < 18.5) {  // geada em volta de um ponto. z = quanto se vê, w = até onde já foi
 		float n = nevoa(v * 0.3 + qual.y);
-		float ramo = marca(UV, 0.0, dx, dy) * (0.45 + 0.6 * n);
+		float ramo = marca(UV, 0.0, dx, dy) * (0.22 + 0.62 * n);
 		float cabe = smoothstep(qual.w, qual.w - 0.2, r + (n - 0.5) * 0.3);
 		cor = mix(vec3(0.12, 0.23, 0.38), vec3(0.74, 0.92, 1.0), clamp(ramo * 1.1 + 0.45 * n * nevoa(v * 0.9), 0.0, 1.0));
 		soma = cabe * clamp(0.6 * n + ramo * 1.1, 0.0, 0.95) * qual.z;

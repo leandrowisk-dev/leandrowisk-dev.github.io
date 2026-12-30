@@ -36,6 +36,7 @@ var lumes := LumesNoMundo.new()
 var frade: Lutador
 var ensaio := false
 var _gente: Dictionary = {}
+var _ardiam := 0
 static var _tinta: ShaderMaterial
 
 
@@ -173,7 +174,7 @@ func _process(delta: float) -> void:
 		n = _pousar(n, p)
 	_das_outras_luzes(agora)
 	multimesh.visible_instance_count = n
-	visible = true
+	visible = n > 0 or pedras.quantos() > 0
 	pedras.mostrar()
 	lumes.mandar(_com_luz())
 
@@ -185,6 +186,7 @@ static func treme(agora: float, fase: float) -> float:
 ## Quem arde, quem tem frio, quem está preso no gelo e quem sangra.
 func _da_gente(chao: Array[Array], altas: Array[Array], agora: float) -> void:
 	var ardem := 0
+	var menos := lerpf(1.0, 0.52, smoothstep(6.0, 24.0, float(_ardiam)))  # uma multidão a arder são chamas baixas, para se ver quem lá está
 	for id: int in _gente.keys():
 		var c: Campones = (_gente[id] as WeakRef).get_ref()
 		if c == null or not c.vivo() or not c.is_inside_tree() or c.estados.vazio():
@@ -200,9 +202,10 @@ func _da_gente(chao: Array[Array], altas: Array[Array], agora: float) -> void:
 			pele = 1
 			ardem += 1
 			var arde := clampf(c.estados.resta("queimadura") * 2.5, 0.35, 1.0)
-			altas.append([onde + Vector3(0, 0.02, 0), Vector2(1.7, 2.6) * vezes, POR_TRAS, fase, arde])
-			altas.append([onde + Vector3(0, -0.02, 0), Vector2(1.0, 2.2) * vezes, CORPO, fase, arde * 0.82])
-			lumes.por(onde + Vector3(0, 0.8, 0), 3.0, PancadasAVista.LUZ[0.0], 0.8 * treme(agora, fase))
+			altas.append([onde + Vector3(0, 0.02, 0), Vector2(1.7, 2.6) * vezes * menos, POR_TRAS, fase, arde * lerpf(0.75, 1.0, menos)])
+			if ardem <= COM_FUMO:
+				altas.append([onde + Vector3(0, -0.02, 0), Vector2(1.0, 2.2) * vezes, CORPO, fase, arde * 0.82])
+			lumes.por(onde + Vector3(0, 0.8, 0), 3.0, PancadasAVista.LUZ[0.0], 0.8 * menos * treme(agora, fase))
 			if ardem <= COM_FUMO:
 				for i in 3:
 					var f := fposmod(agora * (0.55 + 0.12 * i) + fase * 0.37 + i * 0.33, 1.0)
@@ -228,6 +231,7 @@ func _da_gente(chao: Array[Array], altas: Array[Array], agora: float) -> void:
 			altas.append([onde + Vector3(0, 0.05, 0), Vector2(1.3, 1.75) * vezes, HabilidadesAVista.LASCAS, fase, 1.0 if c.a_mexer() else 0.55])
 		if c.ator is AtorDeLote:
 			(c.ator as AtorDeLote).estado = pele
+	_ardiam = ardem
 
 
 ## O elemento na ponta da arma dele, e o que se junta ali antes de um golpe ou de uma habilidade sair.

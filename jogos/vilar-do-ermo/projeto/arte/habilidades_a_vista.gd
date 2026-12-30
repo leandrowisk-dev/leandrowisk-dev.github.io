@@ -175,7 +175,7 @@ func _sopro(v: Dictionary, f: float, chao: Array[Array], altas: Array[Array]) ->
 			var a := virado + lerpf(-meia, meia, (i + 0.5) / 9.0) * 0.86
 			var g := clampf(t / (0.5 + 0.2 * PancadasAVista._acaso(virado, i + 50)), 0.0, 1.0)
 			var longe := alcance * (0.12 + 0.8 * (1.0 - pow(1.0 - g, 2.2))) * (0.75 + 0.25 * PancadasAVista._acaso(virado, i + 60))
-			altas.append([onde + Vector3(sin(a) * longe, -0.35 + 0.25 * g, cos(a) * longe), Vector2.ONE * (0.7 + 1.35 * g), ElementosAVista.NEVOA, i * 2.3 + virado, 0.8 * minf(g * 5.0, 1.0) * pow(1.0 - g, 0.8), cor])
+			altas.append([onde + Vector3(sin(a) * longe, -0.35 + 0.25 * g, cos(a) * longe), Vector2.ONE * (1.0 + 1.7 * g), ElementosAVista.NEVOA, i * 2.3 + virado, 0.95 * minf(g * 5.0, 1.0) * pow(1.0 - g, 0.8), cor])
 	if t < 0.4:
 		var p := (get_parent() as ElementosAVista).pancadas
 		for i in 14:  # estilhaços de luz ao longo do sopro

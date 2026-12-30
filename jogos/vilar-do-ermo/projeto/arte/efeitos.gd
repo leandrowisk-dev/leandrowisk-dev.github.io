@@ -109,7 +109,9 @@ func _ready() -> void:
 		var livre: Rastro = _rastros.pop_at(1)
 		_rastros.append(livre)
 		livre.seguir(quem as Lutador, Dados.tabela("regras")["lacaio"]["rastro"]))
-	Eventos.habilidade_saiu.connect(func(_n: String, onde: Vector3) -> void: _soltar("alma", onde))
+	Eventos.habilidade_saiu.connect(func(n: String, onde: Vector3) -> void:
+		if n != "sopro":  # o sopro traz a sua névoa
+			_soltar("alma", onde))
 	_montar_marca()
 	_montar_ordem()
 	_montar_praca()
