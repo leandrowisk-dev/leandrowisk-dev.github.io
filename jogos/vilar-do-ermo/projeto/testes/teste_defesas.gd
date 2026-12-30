@@ -613,6 +613,7 @@ func teste_vez_esquece_quem_saiu_da_cena() -> void:
 	igual(j.vez.pedir(sumiu, j.frade), true, "o primeiro pega a vez")
 	igual(j.vez.livre(j.frade, fica), false, "só um por vez")
 	sumiu.free()
+	await _passos(1)  # a conta é uma por passo
 	igual(j.vez.pedir(fica, j.frade), true, "a vez de quem sumiu volta")
 	fica.free()
 	await _fechar()

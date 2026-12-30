@@ -67,6 +67,7 @@ def exportar(jogo: str) -> pathlib.Path:
             partes[nome].append(arq)
     for js in bruto.glob("*.js"):
         shutil.copyfile(js, web / js.name)
+    shutil.copyfile(ESTUDIO / "web/sem-formato.js", web / "sem-formato.js")
     original = (bruto / "index.html").read_text(encoding="utf-8")
     config = re.search(r"GODOT_CONFIG\s*=\s*(\{.*?\});", original, re.S).group(1)
     titulo = re.search(r'config/name="(.*?)"', (raiz / "project.godot").read_text(encoding="utf-8")).group(1)

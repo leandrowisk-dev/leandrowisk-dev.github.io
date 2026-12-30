@@ -903,6 +903,8 @@ func _separar(delta: float) -> void:
 			var b := todos[j]
 			if b.position.x - a.position.x > maior:
 				break
+			if absf(b.position.z - a.position.z) > maior:
+				continue
 			if e_heroi(b):
 				a = b
 				b = todos[i]

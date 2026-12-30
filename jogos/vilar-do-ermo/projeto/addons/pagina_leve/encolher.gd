@@ -13,8 +13,8 @@ const LADO := 256
 const LADO_MIUDO := 128
 const MIUDAS: Array[String] = ["pes", "bracos", "pernas"]
 ## Qualidade do `basisu`, de 1 a 255. O relevo pede mais: a perda nele vira mancha de luz.
-const FICA := 192
-const FICA_DO_RELEVO := 255
+const FICA := 160
+const FICA_DO_RELEVO := 192
 ## Imagens da gente em multidão. A transparência delas é a máscara da tinta.
 const MULTIDAO := "res://multidao/"
 ## Os formatos de `image_compress_basisu.h` da Godot, com a marca de KTX2.
@@ -34,7 +34,7 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 20, _so_em_multidao])
+	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 21, _so_em_multidao])
 
 
 ## Quem só aparece em multidão já vai em `multidao/`: o corpo inteiro fica fora da página.

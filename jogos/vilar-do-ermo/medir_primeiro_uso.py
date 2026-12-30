@@ -83,7 +83,7 @@ def tabela(nome):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f} {v[2]['quadro']:>7.0f}  {v[1]['soma']['programas']:>4} {v[2]['soma']['programas']:>4}")
         elif 1 in v and (v[1]["soma"]["programas"] or a.uma_vez):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f}       -  {v[1]['soma']['programas']:>4}")
-    if a.so in ("placa", "covas"):
+    if {"placa", "covas"} & set(a.so.split(",")):
         for m in r["medidas"]:
             print(f"{m['o_que']:<40} {m['js']['desenhos']:>4} desenhos na placa, {m['js']['triangulos']:>7} triângulos, mais {m['js']['ossos']} malhas com ossos dobradas")
     print(f"programas montados durante o jogo: {sum(m['js']['soma']['programas'] for m in r['medidas'])}")
@@ -101,7 +101,7 @@ if a.comparar:
 if not a.sem_exportar:
     exportar_copia(a.nome)
 escolher_partes(a.nome)
-subprocess.run(["node", str(AQUI / "medir_primeiro_uso.js"), str(PASTA / a.nome / "web"), str(PASTA / f"{a.nome}{a.rodada}.json"), str(a.limite), *([str(PASTA / f"{a.nome}-foto")] if a.so in ("placa", "retratos") else [])], check=True, cwd=AQUI)
+subprocess.run(["node", str(AQUI / "medir_primeiro_uso.js"), str(PASTA / a.nome / "web"), str(PASTA / f"{a.nome}{a.rodada}.json"), str(a.limite), *([str(PASTA / f"{a.nome}{a.rodada}-foto")] if {"placa", "retratos"} & set(a.so.split(",")) else [])], check=True, cwd=AQUI)
 tabela(a.nome)
 erros = [e for e in dict.fromkeys(ler(a.nome)["erros"]) if "GL Driver Message" not in e]
 print(*[f"ERRO {e[:300]}" for e in erros], sep="\n")

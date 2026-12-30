@@ -8,6 +8,9 @@ var _donos: Dictionary = {}
 var grandes := 99
 ## Contam no limite do alvo: quem ataca de longe entra no lugar de um dos outros, não por cima.
 var _filas: Dictionary = {}
+## Quantos cercam cada alvo neste passo.
+var _contas: Dictionary = {}
+var _contado_em := -1
 
 
 ## Listas [até quantos, quanto vale] de `horda.json`: a primeira linha em que `vivos` cabe.
@@ -29,6 +32,7 @@ func pedir(quem: Lutador, alvo: Lutador) -> bool:
 	if not livre(alvo, quem) or quem.golpe_grande and _grandes_em(alvo) >= grandes:
 		return false
 	_donos[quem] = alvo
+	_contas.clear()
 	return true
 
 
@@ -44,13 +48,27 @@ func livre(alvo: Lutador, sem_contar: Lutador = null) -> bool:
 	return _em(alvo, sem_contar) < alvo.max_atacantes
 
 
+## Todos os que esperam perguntam a cada passo: conta-se uma vez por passo, e outra só se alguém entrou ou saiu.
 func _em(alvo: Lutador, sem_contar: Lutador) -> int:
+	var agora := Engine.get_physics_frames()
+	if agora != _contado_em:
+		_contado_em = agora
+		_contas.clear()
+	if not _contas.has(alvo):
+		_contas[alvo] = _contar(alvo)
+	var n: int = _contas[alvo]
+	if sem_contar != null:
+		n -= int(_donos.get(sem_contar) == alvo) + int(_filas.has(sem_contar) and _filas[sem_contar][1] == alvo)
+	return n
+
+
+func _contar(alvo: Lutador) -> int:
 	var n := 0
 	for tabela: Dictionary in [_donos, _filas]:
 		for c: Variant in tabela.keys():  # sem tipo: quem saiu da cena com a vez na mão ainda está aqui
 			if not is_instance_valid(c):
 				tabela.erase(c)
-			elif c != sem_contar and (tabela[c] if is_same(tabela, _donos) else tabela[c][1]) == alvo:
+			elif (tabela[c] if is_same(tabela, _donos) else tabela[c][1]) == alvo:
 				n += 1
 	return n
 
@@ -68,12 +86,14 @@ func pedir_fila(fila: String, quem: Lutador, alvo: Lutador, cabem := 1) -> bool:
 	if not livre(alvo, quem):
 		return false
 	_filas[quem] = [fila, alvo]
+	_contas.clear()
 	return true
 
 
 func soltar(quem: Lutador) -> void:
 	_donos.erase(quem)
 	_filas.erase(quem)
+	_contas.clear()
 
 
 func alvo_de(quem: Lutador) -> Lutador:
