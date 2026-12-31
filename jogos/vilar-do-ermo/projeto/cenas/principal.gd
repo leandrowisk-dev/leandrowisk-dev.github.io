@@ -700,7 +700,7 @@ func _abrir_tormentos(ao_voltar := Callable()) -> void:
 
 func _ligar_tormento(id: String) -> void:
 	partida.trocar_dificuldade(id)
-	Som.tocar("achado", -4.0, 0.0)
+	Som.tocar("tormento", -2.0, 0.0)
 	_guardar()
 	hud.ondas.abrir_tormentos(partida.atividades.ondas, partida.heroi, partida.dificuldade, partida.dificuldade_pedida)
 
@@ -710,6 +710,7 @@ func _avisar_do_tormento() -> void:
 	partida.heroi.tormento_aberto = _tormentos_abertos()
 	var id := Dificuldade.maior_tormento(partida.heroi.degrau_aberto())
 	_parar(Fase.PAUSA)
+	Som.tocar("tormento", 0.0, 0.0)
 	hud.painel.abrir("%s aberto" % Dificuldade.nome(id), Estilo.CALOR.lightened(0.2), [TextosDaDificuldade.pecas(id) + ".", TextosDaDificuldade.perigo(id) + ".\nAs cidades vencidas continuam suas."] as Array[String],
 		[VER_TORMENTOS, "Continuar"] as Array[String], [], "", TextosDaDificuldade.sinal(id))
 	_guardar()
@@ -751,7 +752,7 @@ func _voltar_aos_baus() -> void:
 func _abrir_um_bau(qual: String) -> void:
 	if not partida.abrir_bau_das_ondas(qual):
 		return
-	Som.tocar("lenha", 0.0)
+	Som.tocar("bau", 0.0, 0.03)
 	Som.tocar("moedas" if qual == "ouro" else "achado", -2.0, 0.0)
 	_guardar()
 	if partida.despojos.pendente.is_empty():

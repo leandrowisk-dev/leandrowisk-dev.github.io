@@ -115,7 +115,7 @@ func teste_volumes_separados() -> void:
 	Som.volume_da_musica(1.0)
 	Som.volume_dos_efeitos(1.0)
 	confere(not AudioServer.is_bus_mute(mus) and is_equal_approx(AudioServer.get_bus_volume_db(mus), Som.FOLGA_DB), "1 = volume cheio")
-	Som.tocar("campainha")
+	Som.tocar("recusa")
 	igual((Som._vozes[0] as AudioStreamPlayer).bus, &"Efeitos", "barramento dos efeitos")
 	Som.musica("musica_calma", -4.0, 0.1)
 	igual((Som._musicas["musica_calma"]["voz"] as AudioStreamPlayer).bus, &"Musica", "barramento da música")

@@ -61,7 +61,7 @@ func trocar(h: Heroi, i: int, pode: bool) -> void:
 		_abrir("Agora não", "Para trocar de build, saia da luta.")
 		_fila([["Entendi", hide, true]])
 		return
-	Som.tocar("vestir", -2.0)
+	Som.tocar("build", -1.0)
 	mudou.emit()
 	var faltam: Array = foi["faltam"]
 	if faltam.is_empty():

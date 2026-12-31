@@ -115,7 +115,11 @@ func _acender(parte: float) -> void:
 ## Tudo o que tem de passar por aqui: [{nome, faz, quadros}]. `quadros` = quantos o passo quer só para ele; 0 = divide um com os vizinhos.
 func lista() -> Array[Dictionary]:
 	var l: Array[Dictionary] = []
-	for som in Som.nomes():
+	var sons := Som.nomes()
+	for som in SonsDoJogo.nomes_da_classe(Classe.atual()):
+		if som not in sons:  # a ficha também usa sons de todos
+			sons.append(som)
+	for som in sons:
 		l.append({"nome": "som:" + som, "faz": Som.aquecer.bind(som), "quadros": 0})
 	for tinta: String in partida.blocos.tintas():
 		l.append({"nome": "mundo:" + tinta, "faz": func() -> void: _palco.add_child(partida.blocos.amostra(tinta, _lugar(0, 1))), "quadros": 0})

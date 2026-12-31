@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import wave
+import zlib
 
 import numpy as np
 
@@ -70,11 +71,6 @@ def machado_preso():
     return tom(95 * np.exp(-tempo(0.35) * 6) + 45, 0.35) * queda(0.35, 0.07) + 0.7 * ruido(0.35, 150, 1500) * queda(0.35, 0.02)
 
 
-def golpe_grave():
-    return tom(110 * np.exp(-tempo(0.45) * 9) + 36, 0.45) * queda(0.45, 0.09) + 0.5 * ruido(0.45, 400, 4000) * queda(0.45, 0.03) \
-        + 0.25 * sino(420, 0.45, 0.08)
-
-
 def lenha():
     return somar(1.0, *[(0.07 * i + 0.02 * (i % 3), (0.9 - 0.07 * i) * (tom(170 + 35 * (i % 4), 0.14) * queda(0.14, 0.03)
                  + 0.6 * ruido(0.14, 300, 2200) * queda(0.14, 0.015))) for i in range(9)])
@@ -118,20 +114,6 @@ def tenaz():
                         for d, g in ((0, 0.6), (0.045, 1.0))])
 
 
-def pronta():
-    """Habilidade de volta: uma nota curta."""
-    return somar(0.3, (0, 0.5 * tom(660, 0.12) * queda(0.12, 0.03)), (0.07, 0.6 * tom(990, 0.2) * queda(0.2, 0.05)))
-
-
-def vitoria():
-    return somar(3.4, (0, sino(220, 3.2, 0.9)), (0.5, 0.7 * sino(261.6, 2.7, 0.8)), (1.0, 0.7 * sino(329.6, 2.3, 0.8)), (1.0, 0.5 * sino(110, 2.3, 1.0)))
-
-
-def derrota():
-    t = tempo(2.6)
-    return somar(2.7, (0, sino(146.8, 2.5, 0.8)), (0.7, 0.8 * sino(138.6, 1.9, 0.7)), (0, 0.35 * ruido(2.6, 60, 300) * np.sin(np.pi * t / 2.6)))
-
-
 def sino_rebate():
     """O sino da vila, depressa e desafinado."""
     return somar(2.2, *[(0.32 * i, (1 - 0.08 * i) * sino(392 if i % 2 else 370, 0.9, 0.3)) for i in range(5)])
@@ -142,30 +124,6 @@ def reza():
     t = tempo(1.4)
     voz = sum(tom(f + 4 * np.sin(2 * np.pi * 5 * t), 1.4) / n for n, f in ((1, 233), (2, 466), (3.5, 700)))
     return 0.6 * voz * np.sin(np.pi * t / 1.4) ** 1.2 + 0.15 * ruido(1.4, 600, 2500) * np.sin(np.pi * t / 1.4) ** 2
-
-
-def nivel():
-    return somar(1.5, *[(0.11 * i, 0.6 * sino(f, 1.1, 0.3)) for i, f in enumerate((330, 440, 554, 660))])
-
-
-def peca():
-    return somar(0.35, (0, 0.6 * tom(1320, 0.2) * queda(0.2, 0.04)), (0.06, 0.5 * tom(1760, 0.25) * queda(0.25, 0.05)))
-
-
-def peca_magica():
-    """Dois toques de vidro que sobem."""
-    return somar(0.7, (0, 0.55 * sino(988, 0.5, 0.11)), (0.08, 0.6 * sino(1480, 0.6, 0.14)))
-
-
-def peca_rara():
-    """Três toques de sino, com corpo por baixo."""
-    return somar(1.3, (0, 0.5 * tom(247, 0.9) * queda(0.9, 0.25, 0.01)), *[(0.09 * i, 0.55 * sino(f, 1.0, 0.24)) for i, f in enumerate((740, 988, 1480))])
-
-
-def peca_lendaria():
-    """Um sino grave só dela, uma quinta que abre e um brilho que fica."""
-    brilho = [(0.35 + 0.11 * i, 0.16 * sino(f, 1.2, 0.3)) for i, f in enumerate((1175, 1480, 1760, 2350))]
-    return somar(3.0, (0, 0.9 * tom(73, 0.6) * queda(0.6, 0.16, 0.004)), (0, 1.0 * sino(147, 3.0, 0.95)), (0.16, 0.6 * sino(220, 2.6, 0.8)), (0.3, 0.45 * sino(294, 2.4, 0.7)), *brilho)
 
 
 def vestir():
@@ -203,11 +161,6 @@ def gente():
     pe = lambda v: v * (tom(72, 0.12) * queda(0.12, 0.03) + 0.4 * ruido(0.12, 200, 900) * queda(0.12, 0.02))
     pes = [(0.09 * i + 0.03 * (i % 3), pe(0.45 + 0.05 * i)) for i in range(9)]
     return somar(1.1, *pes, (0.22, 0.45 * voz(0.4, 150, 200, (500, 900), 0.3)), (0.34, 0.35 * voz(0.42, 210, 270, (600, 1100), 0.3)), (0.46, 0.4 * voz(0.45, 170, 230, (550, 1000), 0.3)))
-
-
-def cura():
-    """Dois sinos de vidro que sobem: alguém deles ficou de pé."""
-    return somar(0.7, (0, 0.6 * sino(660, 0.5, 0.14)), (0.13, 0.7 * sino(990, 0.55, 0.16)))
 
 
 def ferro():
@@ -266,11 +219,6 @@ def pedra_cai():
 def mo_passa():
     """A marca da mó passa no batente: um toque seco de madeira."""
     return tom(520, 0.12) * queda(0.12, 0.018) + 0.5 * ruido(0.12, 600, 2600) * queda(0.12, 0.008)
-
-
-def achado():
-    """O prêmio de um lugar: três sinos que sobem."""
-    return somar(1.7, *[(0.14 * i, 0.6 * sino(f, 1.2, 0.34)) for i, f in enumerate((392, 523, 784))])
 
 
 def arco():
@@ -376,9 +324,224 @@ def apagar():
     return somar(1.0, (0, puxa), (0.48, 1.3 * tom(88, 0.4) * queda(0.4, 0.09)), (0.48, 0.8 * ruido(0.4, 100, 1400) * queda(0.4, 0.05)))
 
 
-SONS = [sopro_frio, gelo_fecha, gelo_parte, vela_crava, chama_voa, vela_acende, apagar, trevas_acendem, vela, estrondo, trevas_prontas, malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, peca_magica, peca_rara, peca_lendaria, vestir, grito, grito_da_linha, mato, gente, cura, ferro, trincos, corno,
-        cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
+# --- os sons de todos: ferro, madeira, couro, cera e fogo ---
+# Nada aqui usa `sino`, que é da campainha e das covas do Necromante e dos sinos da vila (`sino_rebate`, `vitoria`).
+# O alto-falante do celular quase não toca abaixo de 150 Hz: `pele` satura o grave, e os harmónicos dele ouvem-se lá.
+
+def pele(seg, de, ate, cai, meia, satura=3.0):
+    """Pancada grave: a altura cai de `de` a `ate` Hz, e quanto mais satura mais se ouve num alto-falante pequeno."""
+    t = tempo(seg)
+    return np.tanh(satura * tom(ate + (de - ate) * np.exp(-t * cai), seg)) / np.tanh(satura) * queda(seg, meia, 0.0015) * np.clip((seg - t) / (seg * 0.3), 0, 1)
+
+
+def barra(f, seg, meia):
+    """Barra de ferro solta: os modos de uma barra, que não são os de um sino."""
+    return sum(g * tom(f * r, seg) * queda(seg, meia / (1 + 0.6 * i), 0.001) for i, (r, g) in enumerate(((1, 1), (2.76, 0.5), (5.4, 0.22))) if f * r < 9000) \
+        * np.clip((seg - tempo(seg)) / (seg * 0.3), 0, 1)
+
+
+def tabua(f, seg=0.12, meia=0.014):
+    return tom(f, seg) * queda(seg, meia, 0.001) + 0.45 * tom(f * 2.57, seg) * queda(seg, meia * 0.6, 0.001) + 0.35 * ruido(seg, 300, 2400) * queda(seg, 0.006, 0.0008)
+
+
+def couro(seg, meia):
+    return ruido(seg, 140, 1100) * queda(seg, meia, 0.004)
+
+
+def fogo(seg, sobe=0.25):
+    """Labareda que pega, com três a oito estalidos."""
+    t = tempo(seg)
+    x = ruido(seg, 180, 1500) * np.minimum(t / (seg * sobe), 1) ** 1.5 * np.clip((seg - t) / (seg * (1 - sobe)), 0, 1) ** 1.8
+    n = 3 + int(seg * 4)
+    return somar(seg, (0, x), *[(float(d) * seg * 0.75, 0.4 * ruido(0.03, 900, 4200) * queda(0.03, 0.004, 0.0008)) for d in base.acaso.random(n)])
+
+
+def _golpe(k):
+    """Um golpe que pega: pancada curta e grave por baixo, couro e carne no meio, e um nada de ferro. Curto, para caber muitos."""
+    seg = 0.27
+    return 0.9 * pele(seg, 250 + 25 * k, 58 - 4 * k, 30, 0.038 + 0.004 * k, 4.0) + 1.5 * ruido(seg, 170, 950 + 120 * k) * queda(seg, 0.024 + 0.003 * k, 0.001) \
+        + 0.6 * ruido(seg, 1300, 3600) * queda(seg, 0.005, 0.0006) + 0.2 * barra(540 + 70 * k, seg, 0.02)
+
+
+def golpe_1():
+    return _golpe(0)
+
+
+def golpe_2():
+    return _golpe(1)
+
+
+def golpe_3():
+    return _golpe(2)
+
+
+def golpe_ar():
+    """A arma corta o ar, com peso: o vento grave vem um nada antes do agudo."""
+    t = tempo(0.3)
+    return ruido(0.3, 350, 2100) * np.exp(-((t - 0.1) / 0.045) ** 2) + 0.7 * ruido(0.3, 90, 380) * np.exp(-((t - 0.08) / 0.055) ** 2)
+
+
+def golpe_grave():
+    """Pancada cheia em ferro."""
+    return pele(0.45, 190, 44, 22, 0.075, 3.5) + 1.2 * ruido(0.45, 200, 2000) * queda(0.45, 0.032, 0.001) + 0.4 * barra(390, 0.45, 0.055)
+
+
+def dano():
+    """Apanhou ele: baque no peito e o ferro da roupa a bater. Mais escuro e mais comprido que o golpe que dá."""
+    return somar(0.42, (0, 1.1 * pele(0.36, 165, 62, 16, 0.07, 5.0)), (0, 1.6 * ruido(0.3, 150, 620) * queda(0.3, 0.045, 0.001)),
+                 (0.035, 0.6 * barra(830, 0.3, 0.035)), (0.075, 0.45 * barra(1010, 0.3, 0.03)))
+
+
+def critico():
+    """O golpe que entra fundo: ferro que racha, seco, e um grave por baixo que cai mais."""
+    seg = 0.5
+    return somar(seg, (0, 1.1 * pele(seg, 300, 40, 26, 0.085, 4.0)), (0, 1.1 * ruido(0.12, 700, 4200) * queda(0.12, 0.012, 0.0006)),
+                 (0.004, 0.75 * barra(465, 0.45, 0.06)), (0.0, 0.9 * ruido(0.3, 250, 1300) * queda(0.3, 0.035, 0.002)))
+
+
+def toque():
+    """Nó do dedo em carvalho."""
+    return tabua(430, 0.08, 0.011)
+
+
+def pronta():
+    """Uma brasa que pega num fio de ferro: a habilidade voltou, o ponto ficou, a brasa é sua."""
+    return somar(0.32, (0, 0.8 * barra(494, 0.3, 0.045)), (0.05, 0.7 * barra(740, 0.26, 0.045)), (0.02, 0.35 * fogo(0.26)))
+
+
+def aviso():
+    """Um papel que se abre e o sinete na cera."""
+    return somar(0.5, (0, 0.55 * ruido(0.2, 1100, 4200) * np.sin(np.pi * tempo(0.2) / 0.2) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * tempo(0.2)))),
+                 (0.2, pele(0.25, 180, 95, 30, 0.03, 2.5)), (0.2, 0.5 * couro(0.25, 0.02)))
+
+
+def bau():
+    """Ferrolho, dobradiça que range, e a tampa que bate atrás."""
+    t = tempo(0.5)
+    range_ = (0.7 * ruido(0.5, 260, 900) + 0.5 * tom(175 + 60 * t, 0.5)) * (np.sin(2 * np.pi * (19 + 16 * t) * t) > 0.2) * np.sin(np.pi * t / 0.5) ** 0.8
+    range_ = np.convolve(range_, np.ones(24) / 24, "same")
+    return somar(1.25, (0, 0.8 * barra(620, 0.2, 0.02)), (0, 0.6 * tabua(300)), (0.09, 0.9 * barra(480, 0.25, 0.03)), (0.2, 0.55 * range_),
+                 (0.72, 1.2 * pele(0.4, 170, 70, 20, 0.06, 3.0)), (0.72, 0.9 * tabua(210, 0.2, 0.03)), (0.75, 0.3 * barra(710, 0.4, 0.05)))
+
+
+def build():
+    """Troca-se tudo de uma vez: correias, duas fivelas, e a arma que assenta na mão."""
+    return somar(0.75, (0, 0.8 * couro(0.18, 0.05)), (0.12, 0.45 * barra(1180, 0.16, 0.018)), (0.2, 0.7 * couro(0.16, 0.04)), (0.3, 0.5 * barra(1320, 0.16, 0.018)),
+                 (0.42, pele(0.3, 190, 85, 26, 0.05, 3.0)), (0.42, 0.55 * barra(520, 0.33, 0.06)))
+
+
+def beber():
+    """Rolha e três goles."""
+    gole = lambda f: tom(f * (1 + 0.9 * (tempo(0.11) / 0.11) ** 2), 0.11) * np.sin(np.pi * tempo(0.11) / 0.11) ** 1.3
+    return somar(0.62, (0, 0.8 * tom(520 * np.exp(-tempo(0.05) * 16), 0.05) * queda(0.05, 0.01)), (0, 0.4 * ruido(0.05, 500, 2600) * queda(0.05, 0.006)),
+                 (0.13, gole(190)), (0.28, 0.9 * gole(215)), (0.43, 0.75 * gole(180)))
+
+
+def acende():
+    """Um pavio grosso que pega."""
+    return somar(0.6, (0, 0.6 * ruido(0.05, 1200, 4200) * queda(0.05, 0.008)), (0.03, fogo(0.55, 0.2)), (0.03, 0.5 * pele(0.3, 150, 90, 18, 0.05, 2.0)))
+
+
+def tambor(forca=1.0):
+    """Tambor de guerra: pele larga e a madeira do aro."""
+    return forca * (1.1 * pele(0.6, 170, 66, 14, 0.09, 4.0) + 1.0 * ruido(0.6, 150, 900) * queda(0.6, 0.035, 0.001) + 0.25 * tabua(330, 0.6, 0.02))
+
+
+def evento():
+    """Batem três vezes num portão: alguma coisa vem aí, para lá da vila."""
+    porta = 1.0 * tambor() + 0.7 * ruido(0.6, 70, 420) * queda(0.6, 0.07, 0.003)
+    corrente = [(0.06 + 0.035 * i, (0.22 - 0.02 * i) * barra(900 + 170 * ((i * 3) % 5), 0.12, 0.014)) for i in range(8)]
+    return somar(2.0, (0, 0.85 * porta), (0.42, 0.9 * porta), (0.98, 1.15 * porta), *[(0.98 + d, x) for d, x in corrente])
+
+
+def chefe():
+    """Quem manda entrou na luta: rufo que cresce, a pancada, e a grade de ferro que cai."""
+    rufo = [(0.085 * i, tambor(0.25 + 0.075 * i)) for i in range(8)]
+    grade = barra(98, 1.6, 0.3) + 0.6 * barra(139, 1.6, 0.22) + 0.35 * barra(233, 1.6, 0.12)
+    return somar(2.5, *rufo, (0.76, 1.5 * tambor()), (0.76, 0.75 * grade), (0.76, 0.5 * ruido(0.5, 250, 3000) * queda(0.5, 0.04, 0.001)), (1.42, 1.1 * tambor()))
+
+
+def tomado():
+    """Um pedaço da vila caiu: dois tambores e a tranca que vai ao chão."""
+    return somar(1.7, (0, tambor()), (0.28, 1.2 * tambor()), (0.5, 0.8 * tabua(190, 0.3, 0.04)), (0.62, 0.6 * tabua(240, 0.3, 0.03)), (0.7, 0.35 * barra(330, 0.9, 0.12)), (0.3, 0.35 * fogo(1.2)))
+
+
+def nivel():
+    """Tambor, fogo que sobe, e o ferro quente em três degraus: ré, lá, ré."""
+    return somar(1.7, (0, 1.1 * tambor()), (0, 0.6 * fogo(1.3, 0.4)), *[(0.12 + 0.13 * i, (0.45 + 0.1 * i) * barra(f, 1.2, 0.17)) for i, f in enumerate((294, 440, 587))])
+
+
+def tormento():
+    """A barra de ferro cai e a fornalha abre-se atrás dela."""
+    seg = 2.0
+    bafo = np.tanh(2.5 * (tom(73, seg) + 0.6 * tom(110, seg) + 0.35 * tom(78, seg))) * np.sin(np.pi * tempo(seg) / seg) ** 1.2
+    return somar(2.1, (0, 1.2 * tambor()), (0, 0.8 * barra(147, 1.4, 0.2)), (0.02, 0.4 * barra(208, 1.2, 0.15)), (0.08, 0.32 * bafo), (0.1, 0.9 * fogo(1.9, 0.35)))
+
+
+def achado():
+    """A fechadura roda duas voltas, cede, e o que há lá dentro brilha pouco."""
+    volta = 0.6 * barra(690, 0.12, 0.012) + 0.7 * tabua(360, 0.12)
+    return somar(1.4, (0, volta), (0.13, volta), (0.29, 0.9 * pele(0.3, 170, 80, 24, 0.045, 3.0)), *[(0.32 + 0.09 * i, 0.42 * barra(f, 0.95, 0.17)) for i, f in enumerate((294, 440, 523))])
+
+
+def peca():
+    """Coisa miúda que cai: couro e uma fivela."""
+    return somar(0.28, (0, 0.8 * couro(0.12, 0.02)), (0, 0.6 * tabua(390, 0.1)), (0.07, 0.35 * barra(980, 0.18, 0.02)))
+
+
+def peca_magica():
+    """Dois toques de ferro que sobem."""
+    return somar(0.7, (0, 0.5 * tabua(300)), (0.02, 0.6 * barra(587, 0.5, 0.08)), (0.12, 0.7 * barra(880, 0.55, 0.1)))
+
+
+def peca_rara():
+    """Três toques de ferro, com um tambor por baixo."""
+    return somar(1.2, (0, 0.7 * tambor()), *[(0.02 + 0.1 * i, (0.5 + 0.08 * i) * barra(f, 1.0, 0.16)) for i, f in enumerate((440, 587, 880))])
+
+
+def peca_lendaria():
+    """O tambor grande, a barra mais grossa do ferreiro, uma quinta que abre, e fogo que fica."""
+    return somar(2.7, (0, 1.4 * tambor()), (0, 0.9 * barra(147, 2.6, 0.55)), (0.16, 0.6 * barra(220, 2.4, 0.5)), (0.3, 0.5 * barra(294, 2.3, 0.45)),
+                 (0.44, 0.4 * barra(440, 2.1, 0.35)), (0.58, 0.32 * barra(587, 2.0, 0.3)), (0.1, 0.5 * fogo(2.2, 0.3)))
+
+
+def cura():
+    """A Rezadeira pôs os seus de pé: duas notas de boca fechada."""
+    mm = lambda f, s: sum(tom(f * n * (1 + 0.004 * np.sin(2 * np.pi * 5 * tempo(s))), s) / n ** 1.6 for n in (1, 2, 3)) * np.sin(np.pi * tempo(s) / s) ** 0.8
+    return somar(0.75, (0, 0.8 * mm(330, 0.36)), (0.27, mm(440, 0.46)))
+
+
+def estouro():
+    """O chão rebenta: fundo, terra e brasas."""
+    seg = 1.3
+    return somar(seg, (0, 1.4 * pele(seg, 170, 36, 9, 0.2, 3.0)), (0, 1.1 * ruido(seg, 90, 1700) * queda(seg, 0.075, 0.001)), (0.03, 0.7 * fogo(1.2, 0.08)))
+
+
+def vitoria():
+    """A vila é sua: tambores, e o sino dela a tocar devagar."""
+    fica = np.clip((3.4 - np.arange(len(tempo(3.4)) + 1) / base.TAXA) / 0.8, 0, 1)
+    return fica * somar(3.4, (0, tambor()), (0.33, 0.8 * tambor()), (0.5, 0.9 * tambor()), (0.67, 1.4 * tambor()), (0.67, 0.9 * sino(294, 2.6, 0.6)), (1.34, 0.75 * sino(392, 2.0, 0.5)), (2.0, 0.9 * tambor()),
+                 (2.0, 0.85 * sino(440, 1.4, 0.45)))
+
+
+def derrota():
+    """O tambor perde o passo, a arma cai no chão, o fogo apaga-se."""
+    apaga = ruido(1.0, 300, 2200) * queda(1.0, 0.22, 0.02)
+    return somar(2.7, (0, 1.3 * tambor()), (0.55, 1.0 * tambor()), (1.25, 0.7 * tambor()), (0.3, 0.5 * barra(311, 0.7, 0.1)), (0.42, 0.35 * barra(330, 0.6, 0.08)), (0.5, 0.25 * barra(294, 0.6, 0.08)),
+                 (1.5, 0.45 * apaga), (0, 0.3 * tom(73 - 8 * tempo(2.5) / 2.5, 2.5) * np.sin(np.pi * tempo(2.5) / 2.5)))
+
+
+def batida():
+    """Só para `projeto/testes/classe_de_prova`: o tambor de uma classe que não existe."""
+    return tambor()
+
+
+SONS = [golpe_1, golpe_2, golpe_3, golpe_ar, golpe_grave, dano, critico, toque, pronta, aviso, bau, build, beber, acende, evento, chefe, tomado, nivel, tormento, achado, peca, peca_magica, peca_rara, peca_lendaria,
+        cura, estouro, vitoria, derrota, gelo_fecha, gelo_parte, malho, moedas, espanto, recusa, machado_preso, lenha, queda_corpo, alerta, tenaz, sino_rebate, reza, vestir, grito, grito_da_linha, mato, gente,
+        ferro, trincos, corno, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, arco, flecha, pa]
+# Os de cada classe vivem na pasta dela, e quem os chama é a ficha dela (`dados/classes/<id>.json`, `sons`).
+DA_CLASSE = {"sons/necromante": [campainha, erguer, ossos, estalo_ossos, cova, cortejo, colher, ordem, sopro_frio, chama_voa, vela_crava, vela_acende, vela, apagar, trevas_acendem, trevas_prontas, estrondo],
+             "testes/classe_de_prova": [batida]}
 
 
 # --- música ---
@@ -652,10 +815,13 @@ def gravar_musica(caminho, sinal, alvo, qualidade):
 
 if __name__ == "__main__":
     pedidos = sys.argv[1:]
-    for f in SONS:
-        if not pedidos or f.__name__ in pedidos:
-            base.gravar(AQUI / f"projeto/sons/{f.__name__}.wav", f())
-            print(f"[sons] {f.__name__}.wav")
+    for pasta, lista in {"sons": [*SONS, base.passo], **DA_CLASSE}.items():
+        (AQUI / "projeto" / pasta).mkdir(exist_ok=True)
+        for f in lista:
+            if not pedidos or f.__name__ in pedidos:
+                base.acaso = np.random.default_rng(zlib.crc32(f.__name__.encode()))  # pedido sozinho ou com os outros, sai igual
+                base.gravar(AQUI / "projeto" / pasta / f"{f.__name__}.wav", f())
+                print(f"[sons] {pasta}/{f.__name__}.wav")
     for f, (alvo, qualidade) in MUSICAS.items():
         if not pedidos or "musica" in pedidos or f.__name__ in pedidos:
             arq = AQUI / f"projeto/sons/{f.__name__}.ogg"

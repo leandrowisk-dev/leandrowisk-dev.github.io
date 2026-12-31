@@ -13,6 +13,7 @@ static func vestir() -> void:
 		c[campo] = prova[campo]
 	(c["recurso"] as Dictionary).merge(prova["recurso"], true)
 	c["cara"] = prova["cara"]
+	c["sons"] = prova["sons"]
 	Dados._tabelas["classes/cavaleiro"] = c
 	Dados.tabela("rpg")["classe_inicial"] = "cavaleiro"
 	Folhas.de_fora = {"classe_cavaleiro": PASTA, "arco_cavaleiro": PASTA}

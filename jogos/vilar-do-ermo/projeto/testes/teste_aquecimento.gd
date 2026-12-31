@@ -42,6 +42,8 @@ func teste_tudo_dos_dados_passa_pelo_aquecimento() -> void:
 	for arquivo in DirAccess.get_files_at("res://sons"):
 		if arquivo.ends_with(".wav") or arquivo.ends_with(".ogg"):
 			pedidos.append("som:" + arquivo.get_basename())
+	for som in SonsDoJogo.nomes_da_classe(Classe.atual()):
+		pedidos.append("som:" + som)
 	for arquivo in DirAccess.get_files_at("res://mundo/sombreadores"):
 		if arquivo.ends_with(".gdshader"):
 			pedidos.append("mundo:" + arquivo.get_basename())

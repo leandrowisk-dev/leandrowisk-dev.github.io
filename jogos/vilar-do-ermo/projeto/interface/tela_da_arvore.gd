@@ -198,7 +198,7 @@ func _ao_escrever() -> void:
 func _ao_provar() -> void:
 	if heroi.tem(_escolhido):
 		heroi.tirar_grau(_escolhido, pode_refazer)
-		Som.tocar("ossos", -6.0)
+		Som.tocar("trincos", -9.0)
 		atualizar()
 		return
 	heroi.provar("" if heroi.provando == _escolhido else _escolhido)
@@ -217,7 +217,7 @@ func _ao_raspar() -> void:
 	else:
 		heroi.raspar()
 		_escolhido = ""
-		Som.tocar("ossos", -4.0)
+		Som.tocar("trincos", -6.0)
 	atualizar()
 
 
