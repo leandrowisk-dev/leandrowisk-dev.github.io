@@ -12,12 +12,33 @@ shader_type canvas_item;
 uniform sampler2D seiva : filter_linear;
 uniform sampler2D quem : filter_nearest;
 uniform vec4 lume[16];
+vec4 pesos(float f) {
+	vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - f;
+	vec4 s = n * n * n;
+	float x = s.x;
+	float y = s.y - 4.0 * s.x;
+	float z = s.z - 4.0 * s.y + 6.0 * s.x;
+	return vec4(x, y, z, 6.0 - x - y - z) / 6.0;
+}
+// O mapa dos galhos é pequeno: a cor e o quanto está aceso misturam-se nos 16 pontos à volta, senão a seiva acaba em degraus.
 void fragment() {
 	vec3 casca = texture(TEXTURE, UV).rgb;
-	vec2 q = texture(quem, UV).rg;
-	vec4 l = lume[int(q.r * 255.0 / 16.0)];
-	float v = texture(seiva, UV).r * smoothstep(0.0, 0.15, l.a - q.g);
-	vec3 luz = min(l.rgb * v * 1.25 + vec3(max(v - 0.6, 0.0) * 0.9), vec3(1.0));
+	ivec2 t = textureSize(quem, 0);
+	vec2 p = UV * vec2(t) - 0.5;
+	ivec2 c = ivec2(floor(p)) - 1;
+	vec4 px = pesos(fract(p.x));
+	vec4 py = pesos(fract(p.y));
+	vec4 aceso = vec4(0.0);
+	for (int y = 0; y < 4; y++) {
+		for (int x = 0; x < 4; x++) {
+			vec2 q = texelFetch(quem, clamp(c + ivec2(x, y), ivec2(0), t - 1), 0).rg;
+			vec4 l = lume[int(q.r * 255.0 / 16.0)];
+			float a = smoothstep(0.0, 0.15, l.a - q.g);
+			aceso += vec4(l.rgb * a, a) * px[x] * py[y];
+		}
+	}
+	float s = texture(seiva, UV).r;
+	vec3 luz = min(aceso.rgb * s * 1.25 + vec3(max(s * aceso.a - 0.6, 0.0) * 0.9), vec3(1.0));
 	COLOR = vec4(casca + luz * (1.0 - casca), 1.0);
 }
 "
