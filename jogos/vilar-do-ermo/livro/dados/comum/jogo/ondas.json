@@ -3,9 +3,11 @@
  "ligado": true,
  "lugar": "ermida_da_charneca",
  "forca": 3,
- "dano_deles": 0.6,
+ "dano_deles": 0.8,
  "_degraus": "Por degrau acima do 1: vida e dano deles multiplicam-se, e as Almas do chefe somam-se até almas_ate. O teto de um golpe é o do Normal; do teto_sobe_do em diante, +1 ponto por degrau até teto_ate_pct. Até ao facil_ate, quem joga no Fácil fica com o alívio do Fácil; fora disso, a dificuldade do mundo não entra.",
- "degraus": {"vida_por": 1.12, "dano_por": 1.06, "almas_por": 2, "almas_ate": 20, "teto_sobe_do": 11, "teto_ate_pct": 80, "facil_ate": 3},
+ "degraus": {"vida_por": 1.12, "dano_por": 1.06, "almas_por": 2, "almas_ate": 20, "teto_sobe_do": 11, "teto_ate_pct": 80, "facil_ate": 3,
+  "_salto": "Quem vence no degrau mais alto que tem aberto salta: chefe derrubado em até ate_s segundos abre `abre` degraus; mais lento, 1. Os saltados contam como vencidos.",
+  "salto": [{"ate_s": 30, "abre": 3}, {"ate_s": 60, "abre": 2}]},
  "onda_s": 45,
  "ondas": [
   {"receitas": ["ceifa", "matilha"], "em_cena": 18, "elites": 0, "elite_forca": 2},

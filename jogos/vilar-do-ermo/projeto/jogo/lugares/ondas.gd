@@ -11,6 +11,8 @@ const ID := "ondas"
 var fase := Fase.FORA
 ## O degrau desta partida, e o que ele pediu para a próxima.
 var degrau := 1
+## Há quantos segundos o chefe veio.
+var chefe_s := 0.0
 var _pedido := 1
 ## 1 a 5; uma a mais = o chefe.
 var onda := 0
@@ -110,9 +112,32 @@ func pedir_degrau(qual := 0) -> void:
 	_pedido = clampi(qual, 1, degrau_aberto()) if qual > 0 else degrau_aberto()
 
 
-## O que "outra vez" joga: vencido, o de cima; de outro modo, o mesmo.
+## Vencido, ou saltado por ter vencido depressa um mais abaixo: conta o mesmo. É isto que abre os Tormentos.
+func vencido(qual: int) -> bool:
+	return qual < degrau_aberto()
+
+
+## Quantos degraus a vitória de agora abre. Só no mais alto que ele tem: repetir um fácil não abre nada.
+func quantos_abre() -> int:
+	return por_tempo(chefe_s) if degrau == degrau_aberto() else 0
+
+
+static func por_tempo(s: float) -> int:
+	for q: Dictionary in Dados.tabela("ondas")["degraus"]["salto"]:
+		if s <= float(q["ate_s"]):
+			return int(q["abre"])
+	return 1
+
+
+## Os degraus que esta partida abriu, e em quanto tempo caiu o chefe: {abriu, chefe_s}. Vazio = nenhum.
+func salto() -> Dictionary:
+	var p: Dictionary = _heroi().ondas["partida"]
+	return {"abriu": int(p["abriu"]), "chefe_s": int(p["chefe_s"])} if int(p.get("abriu", 0)) > 0 else {}
+
+
+## O que "outra vez" joga: vencido, o mais alto que abriu, ou o de cima se era um dos de baixo; de outro modo, o mesmo.
 func degrau_a_seguir() -> int:
-	return mini(degrau + int(venceu()), degrau_aberto())
+	return degrau_aberto() if not salto().is_empty() else mini(degrau + int(venceu()), degrau_aberto())
 
 
 ## O que o degrau `d` faz a quem entra: {vida, dano, teto_pct}, em vezes.
@@ -146,6 +171,7 @@ func comecar() -> void:
 	largar()
 	degrau = mini(_pedido, degrau_aberto())
 	_desde_a_rezadeira = 0
+	chefe_s = 0.0
 	almas = 0
 	ganhas = 0
 	onda = 0
@@ -235,6 +261,7 @@ func passo(delta: float, sem_luta: float) -> void:
 				else:
 					_por_na_mesa()
 		Fase.CHEFE:
+			chefe_s += delta
 			_ver_o_limite(delta)
 		Fase.VITORIA:
 			_respiro -= delta
@@ -445,7 +472,7 @@ func queda(c: Campones) -> void:
 		_dispersar()
 		fase = Fase.VITORIA
 		_respiro = float(_r["vitoria_s"])
-		Eventos.ondas_venceu.emit(c.global_position, degrau, degrau + 1 if degrau == degrau_aberto() else 0)
+		Eventos.ondas_venceu.emit(c.global_position, degrau, quantos_abre())
 
 
 func _quedas_por_alma() -> float:
@@ -537,10 +564,11 @@ func acabar_partida(como: String) -> void:
 	fase = Fase.BAUS
 	var h := _heroi()
 	h.recordes["ondas_almas"] = maxi(int(h.recordes.get("ondas_almas", 0)), ganhas)
+	var abriu := quantos_abre() if como == "venceu" else 0
 	if como == "venceu":
 		h.recordes["ondas_degrau"] = maxi(int(h.recordes.get("ondas_degrau", 0)), degrau)
-		h.ondas["degrau_aberto"] = maxi(degrau_aberto(), degrau + 1)
-	h.ondas["partida"] = {"degrau": degrau, "onda": onda, "almas": almas, "baus": true, "venceu": como == "venceu", "abertos": []}
+		h.ondas["degrau_aberto"] = degrau_aberto() + abriu
+	h.ondas["partida"] = {"degrau": degrau, "onda": onda, "almas": almas, "baus": true, "venceu": como == "venceu", "abertos": [], "abriu": abriu, "chefe_s": ceili(chefe_s)}
 	Eventos.ondas_acabaram.emit(como)
 
 

@@ -19,7 +19,7 @@
   {"chamar": "prova", "com": ["dar_almas", 120]},
   {"chamar": "prova", "com": ["ondas_chefe_cai"]},
   {"quando": "estado", "igual": "ondas", "ate": 10},
-  {"conferir": "degrau_aberto", "igual": 2},
+  {"conferir": "degrau_aberto", "igual": 4},
   {"espera": 0.3, "foto": "4-baus"},
   {"tocar": "Folha 3"},
   {"espera": 0.2, "foto": "5-pecas-marcado"},
@@ -41,6 +41,6 @@
   {"chamar": "prova", "com": ["memoria", "baus abertos"]},
   {"tocar": "Outra vez"},
   {"quando": "ondas_fase", "igual": "onda", "ate": 3},
-  {"conferir": "degrau_agora", "igual": 2},
+  {"conferir": "degrau_agora", "igual": 4},
   {"espera": 0.1, "fim": true}
 ]

@@ -1,13 +1,13 @@
 extends CasoDeJornada
 ## Mede uma partida de Ondas com o piloto: quedas por onda, Almas, experiência, tempo e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_ondas.tscn -- [--sementes=0-3] [--arvores=manda,...] [--teto=40]
-##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--chefe=caseira] [--dano=0.6]
+##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--subir=5] [--chefe=caseira] [--dano=0.6]
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "subir": "1", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -20,10 +20,15 @@ func _ready() -> void:
 		Dados.tabela("ondas")["dano_deles"] = float(op["dano"])
 	if op["chefe"] != "":
 		Dados.tabela("ondas")["chefe"]["quem"] = [op["chefe"]]
+	var comeca: String = op["degrau"]
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for a: String in op["arvores"].split(","):
 		for s in range(int(faixa[0]), int(faixa[1]) + 1):
-			print("ONDAS ", JSON.stringify(await _partida(a, s, op)))
+			op["degrau"] = comeca
+			for vez in int(op["subir"]):  # a escada: cada vitória joga a seguir o mais alto que abriu
+				var conta := await _partida(a, s + vez * 100, op)
+				print("ONDAS ", JSON.stringify(conta))
+				op["degrau"] = str(conta["aberto"])
 	get_tree().quit()
 
 
@@ -91,7 +96,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.ondas_acabaram.disconnect(acabou)
 	conta["dores"] = dores
 	conta["vida_maxima"] = j.frade.vida_maxima
-	conta.merge({"arvore": a, "s": s, "venceu": o.venceu(), "degrau": o.degrau, "chefe": j.heroi.ondas["ultimo_chefe"], "onda": o.onda, "quedas": o.quedas_por_onda, "ganhas": o.ganhas, "t": roundi(t), "comeca": tempos, "ofertas": o.ofertas, "vida": j.frade.vida, "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
+	conta.merge({"arvore": a, "s": s, "venceu": o.venceu(), "degrau": o.degrau, "aberto": o.degrau_aberto(), "chefe": j.heroi.ondas["ultimo_chefe"], "onda": o.onda, "quedas": o.quedas_por_onda, "ganhas": o.ganhas, "t": roundi(t), "comeca": tempos, "ofertas": o.ofertas, "vida": j.frade.vida, "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
 	piloto.queue_free()
 	await _fechar()
 	return conta

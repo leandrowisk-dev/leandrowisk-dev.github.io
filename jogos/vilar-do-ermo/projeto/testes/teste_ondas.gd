@@ -506,6 +506,7 @@ func teste_vencer_abre_o_degrau_seguinte() -> void:
 	igual(o.degrau, 1, "caiu: repete o mesmo")
 	await _ate_o_chefe()
 	var antes := o.almas
+	o.chefe_s = 99.0
 	confere(await _derrubar_o_chefe(), "venceu")
 	confere(o.almas - antes < 15 + 2 + 5 * 3, "no degrau 1 o chefe não dá mais")
 	await _ate(func() -> bool: return o.deve(), 6.0)
@@ -513,6 +514,7 @@ func teste_vencer_abre_o_degrau_seguinte() -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
 	j.fechar_ondas(true)
 	igual(o.degrau, 2, "outra vez, vencido: o de cima")
+	o.chefe_s = 99.0
 	o.acabar_partida("venceu")
 	igual(o.degrau_aberto(), 3, "abre o 3")
 	j.fechar_ondas()
@@ -528,6 +530,40 @@ func teste_vencer_abre_o_degrau_seguinte() -> void:
 	await _abrir({"salvo": d})
 	o = j.atividades.ondas
 	igual([o.degrau_aberto(), o.degrau, o.venceu()], [2, 1, true], "fica no save, com os baús por abrir")
+	await _fechar()
+
+
+## Chefe em até 30 s abre 3 degraus, em até 60 s abre 2, mais lento abre 1; e só a quem joga no mais alto que tem.
+func teste_chefe_depressa_salta_degraus() -> void:
+	igual([12.0, 30.0, 30.1, 60.0, 60.1, 300.0].map(Ondas.por_tempo), [3, 3, 2, 2, 1, 1], "os cortes")
+	await _nas_ondas({"degrau": 2})
+	await _ate_o_chefe()
+	confere(o.chefe_s < 1.0, "o relógio começa com ele")
+	var ditos := []
+	var ouve := func(_o: Vector3, d: int, n: int) -> void: ditos.append([d, n])
+	Eventos.ondas_venceu.connect(ouve)
+	confere(await _derrubar_o_chefe(), "venceu")
+	Eventos.ondas_venceu.disconnect(ouve)
+	await _ate(func() -> bool: return o.deve(), 6.0)
+	igual([ditos, o.degrau_aberto(), int(j.heroi.recordes["ondas_degrau"])], [[[2, 3]], 5, 2], "do 2 abre até ao 5; o recorde é o que jogou")
+	igual([o.vencido(2), o.vencido(3), o.vencido(4), o.vencido(5)], [true, true, true, false], "os saltados contam como vencidos")
+	igual(o.salto()["abriu"], 3, "a tela dos baús sabe quantos")
+	confere(int(o.salto()["chefe_s"]) in range(1, 31), "e em quanto tempo")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	var dele := o.salto()
+	j.fechar_ondas(true)
+	igual(o.degrau, 5, "outra vez joga o mais alto que abriu")
+	o.acabar_partida("caiu")
+	igual([o.degrau_aberto(), o.salto()], [5, {}], "cair não abre")
+	j.fechar_ondas()
+	o.pedir_degrau(3)
+	j._comecar_ondas()
+	o.chefe_s = 10.0
+	o.acabar_partida("venceu")
+	igual([o.degrau_aberto(), o.salto(), o.degrau_a_seguir()], [5, {}, 4], "um de baixo não salta, por mais depressa que seja")
+	await _fechar()
+	await _abrir({"salvo": d})
+	igual(j.atividades.ondas.salto(), dele, "fica no save")
 	await _fechar()
 
 

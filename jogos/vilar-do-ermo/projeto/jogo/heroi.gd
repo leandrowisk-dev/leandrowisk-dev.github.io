@@ -867,8 +867,12 @@ static func _ondas_de(d: Variant) -> Dictionary:
 	if certa:
 		saida["partida"] = {"degrau": maxi(int(p["degrau"]), 1), "onda": maxi(int(p["onda"]), 1), "almas": clampi(int(p["almas"]), 0, 999)}
 		if p.get("baus") is bool and p["baus"]:
-			(saida["partida"] as Dictionary).merge({"baus": true, "venceu": p.get("venceu") is bool and p["venceu"], "abertos": (p["abertos"] as Array).duplicate() if p.get("abertos") is Array else []})
+			(saida["partida"] as Dictionary).merge({"abriu": _inteiro_de(p.get("abriu")), "chefe_s": _inteiro_de(p.get("chefe_s")), "baus": true, "venceu": p.get("venceu") is bool and p["venceu"], "abertos": (p["abertos"] as Array).duplicate() if p.get("abertos") is Array else []})
 	return saida
+
+
+static func _inteiro_de(v: Variant) -> int:
+	return maxi(int(v), 0) if v is float or v is int else 0
 
 
 func from_dict(d: Dictionary) -> void:

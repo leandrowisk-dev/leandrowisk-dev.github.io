@@ -3,7 +3,7 @@
  "ligado": true,
  "lugar": "ermida_da_charneca",
  "forca": 3,
- "dano_deles": 0.6,
+ "dano_deles": 0.8,
  "degraus": {
   "vida_por": 1.12,
   "dano_por": 1.06,
@@ -11,7 +11,18 @@
   "almas_ate": 20,
   "teto_sobe_do": 11,
   "teto_ate_pct": 80,
-  "facil_ate": 3
+  "facil_ate": 3,
+  "_salto": "Quem vence no degrau mais alto que tem aberto salta: chefe derrubado em até ate_s segundos abre `abre` degraus; mais lento, 1. Os saltados contam como vencidos.",
+  "salto": [
+   {
+    "ate_s": 30,
+    "abre": 3
+   },
+   {
+    "ate_s": 60,
+    "abre": 2
+   }
+  ]
  },
  "onda_s": 45,
  "ondas": [
