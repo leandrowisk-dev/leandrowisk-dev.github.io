@@ -20,7 +20,7 @@
 "poder_da_peca": [30, 40, 45, 50, 55, 60, 60],
 "poder_ao_menos": 30,
 "chance_raro": [0.1, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24],
-"chance_lendario": [0.02, 0.025, 0.03, 0.035, 0.05, 0.07, 0.1],
+"chance_lendario": [0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1],
 "expulsar_ouro_por_tormento": 30,
 "missoes": {"tarefas": ["cidade_sem_cair", "cortar_ataque", "tres_lugares", "chefe_em_60_s", "pesadelo_com_2_ruins"], "antes_das_masmorras": {"pesadelo_com_2_ruins": "tres_cidades"}, "cada": "raro", "todas": "lendario_1_de_3"},
 "nivel_de_mestre": {"sobe_pct": 3, "maximo": 50, "paginas_abertas": 2, "grade": 5, "comum_pct": 1, "canto_pct": 3, "paginas": {"coro": {"classe": "necromante", "campos": ["lacaio_dano", "lacaio_vida"]}, "cinzas": {"classe": "necromante", "campos": ["habilidade", "vida_maxima"]}, "capitulo": {"classe": "todas", "campos": ["dano", "em_presos"]}, "enfermaria": {"classe": "todas", "campos": ["reducao_dano", "vida_maxima"], "reducao_vale_parte": 0.5}}, "xp_por_nivel": 4000}

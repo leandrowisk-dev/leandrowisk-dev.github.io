@@ -74,7 +74,7 @@ func teste_as_telas_so_ligam_o_aberto() -> void:
 	igual(op._mostra_t, [T[0], T[1]], "os abertos e o próximo")
 	igual([(op._tormento._botoes[T[0]] as BotaoToque).disabled, (op._tormento._botoes[T[1]] as BotaoToque).disabled], [false, true], "o próximo está trancado")
 	igual(op._quando.text, "Tormento 2: vença o degrau 6 das Ondas.", "e diz o que lhe falta")
-	confere("+60%" in op._diz.text and "Poder 40" in op._diz.text and "2,5%" in op._diz.text, "numa linha: %s" % op._diz.text)
+	confere("+60%" in op._diz.text and "Poder 40" in op._diz.text and "Lendária 3%" in op._diz.text, "numa linha: %s" % op._diz.text)
 	op.queue_free()
 	await _fechar()
 
@@ -179,7 +179,7 @@ func teste_o_poder_do_que_cai_fica_entre_30_e_o_teto() -> void:
 func teste_as_raridades_saem_com_a_chance_escrita() -> void:
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = 11
-	for caso: Array in [["", 0.1, 0.02], [T[0], 0.14, 0.025], [T[1], 0.16, 0.03], [T[2], 0.18, 0.035]]:
+	for caso: Array in [["", 0.1, 0.02], [T[0], 0.14, 0.03], [T[1], 0.16, 0.04], [T[2], 0.18, 0.05]]:
 		var c := Itens.chances(caso[0])
 		confere(absf(float(c.values().reduce(func(s: float, v: float) -> float: return s + v, 0.0)) - 1.0) < 0.0001, "somam 1")
 		var n := {}

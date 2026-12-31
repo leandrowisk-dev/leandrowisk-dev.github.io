@@ -21,19 +21,19 @@
     "tormento_1": {
       "nome": "Tormento 1", "pede": {"degrau": 3},
       "vida_deles": 1.6, "dano_deles": 1.35, "dano_em_lacaio": 1.2, "experiencia": 1.4, "ouro": 1.4, "gente_no_campo": 1.25, "nivel_previsto": 14,
-      "poder": {"teto": 40, "ao_menos": 30}, "chances": {"raro": 0.14, "lendario": 0.025},
+      "poder": {"teto": 40, "ao_menos": 30}, "chances": {"raro": 0.14, "lendario": 0.03},
       "teto_do_golpe_pct": 50, "atacantes_a_mais": 0, "espera_da_investida": 0.5, "pocao_volta_s": 30.0, "pocao_automatica": false
     },
     "tormento_2": {
       "nome": "Tormento 2", "pede": {"degrau": 6},
       "vida_deles": 2.2, "dano_deles": 1.55, "dano_em_lacaio": 1.45, "experiencia": 1.7, "ouro": 1.6, "gente_no_campo": 1.4, "nivel_previsto": 20,
-      "poder": {"teto": 45, "ao_menos": 30}, "chances": {"raro": 0.16, "lendario": 0.03},
+      "poder": {"teto": 45, "ao_menos": 30}, "chances": {"raro": 0.16, "lendario": 0.04},
       "teto_do_golpe_pct": 50, "atacantes_a_mais": 0, "espera_da_investida": 0.5, "pocao_volta_s": 30.0, "pocao_automatica": false
     },
     "tormento_3": {
       "nome": "Tormento 3", "pede": {"degrau": 10},
       "vida_deles": 3.0, "dano_deles": 1.75, "dano_em_lacaio": 1.75, "experiencia": 2.0, "ouro": 1.8, "gente_no_campo": 1.55, "nivel_previsto": 26,
-      "poder": {"teto": 50, "ao_menos": 30}, "chances": {"raro": 0.18, "lendario": 0.035},
+      "poder": {"teto": 50, "ao_menos": 30}, "chances": {"raro": 0.18, "lendario": 0.05},
       "teto_do_golpe_pct": 50, "atacantes_a_mais": 0, "espera_da_investida": 0.5, "pocao_volta_s": 30.0, "pocao_automatica": false
     }
   }

@@ -74,10 +74,14 @@ func _passeio(a: String, s: int, op: Dictionary) -> Dictionary:
 	var antes := j.tempo
 	var quedas := j.quedas
 	var cheio := 0
+	var cheio_em_evento := 0  # nos eventos e nas atividades cabem 60
 	while j.tempo - antes < 60.0 * float(op["minutos"]):
 		await get_tree().physics_frame
 		c["luta_s"] += 1.0 / 60.0 if j.sem_luta < 1.0 else 0.0
-		cheio = maxi(cheio, j.camponeses.size())
+		if j.em_atividade():
+			cheio_em_evento = maxi(cheio_em_evento, j.camponeses.size())
+		else:
+			cheio = maxi(cheio, j.camponeses.size())
 		c["baixo_s"] += 1.0 / 60.0 if j.frade.vivo() and j.frade.vida < j.frade.vida_maxima * 0.35 else 0.0
 	Eventos.venancio_ferido.disconnect(doeu)
 	Eventos.xp_ganha.disconnect(ganhou)
@@ -86,7 +90,7 @@ func _passeio(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.golpe_acertou.disconnect(bateu)
 	var min_ := (j.tempo - antes) / 60.0
 	var soma := maxf(float(c["dano"].get("ele", 0)) + float(c["dano"].get("lacaios", 0)), 1.0)
-	c.merge({"xp_min": roundi(c["xp"] / min_), "nivel_fim": h.nivel, "lacaios_pct": roundi(100.0 * float(c["dano"].get("lacaios", 0)) / soma), "luta_s": roundi(c["luta_s"]), "levou_pct": roundi(c["levou_pct"]), "baixo_s": roundi(c["baixo_s"]), "goles": piloto.contagem["goles"], "cheio": cheio, "quedas": j.quedas - quedas,
+	c.merge({"xp_min": roundi(c["xp"] / min_), "nivel_fim": h.nivel, "lacaios_pct": roundi(100.0 * float(c["dano"].get("lacaios", 0)) / soma), "luta_s": roundi(c["luta_s"]), "levou_pct": roundi(c["levou_pct"]), "baixo_s": roundi(c["baixo_s"]), "goles": piloto.contagem["goles"], "cheio": cheio, "cheio_em_evento": cheio_em_evento, "quedas": j.quedas - quedas,
 		"minutos": snappedf(min_, 0.1), "patio": piloto.pateo["visitas"], "largados": piloto._largados.size()}, true)
 	piloto.queue_free()
 	await _fechar()
