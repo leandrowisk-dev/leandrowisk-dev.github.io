@@ -59,6 +59,16 @@ static func esvaziar(c: Node) -> void:
 		f.queue_free()
 
 
+## Tinta na folha. `lado`: -1 começa ali, 0 ao meio, 1 acaba ali. Encolhe até caber, nunca abaixo da letra menor. Devolve a largura.
+static func tinta(em: CanvasItem, texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:
+	tam = mini(Estilo.corpo(tam), 36)
+	while tam > Estilo.MENOR and fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > cabe:
+		tam -= 1
+	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	em.draw_string(fonte, onde - Vector2(larg * (0.0 if lado < 0 else (0.5 if lado == 0 else 1.0)), 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+	return larg
+
+
 static func _livre(alto: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size.y = alto

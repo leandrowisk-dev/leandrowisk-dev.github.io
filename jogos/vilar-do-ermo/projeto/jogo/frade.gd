@@ -1112,6 +1112,20 @@ func encher_pocoes() -> void:
 	ganhar_pocoes(int(_vida["pocao"]["cargas"]))
 
 
+## O fôlego do fim de uma onda.
+func descansar_da_onda(vida_pct: float, quantas_pocoes: int) -> void:
+	if vivo():
+		mudar_vida(roundi(vida_maxima * vida_pct / 100.0))
+	ganhar_pocoes(quantas_pocoes)
+
+
+## Vida, mana e poções cheias: é como se entra nas Ondas.
+func ficar_inteiro() -> void:
+	mudar_vida(vida_maxima)
+	ganhar_mana(mana_maxima)
+	encher_pocoes()
+
+
 ## Avisa a tela: quantas há e quanto falta para a próxima.
 func contar_pocoes() -> void:
 	if _neste_aparelho():

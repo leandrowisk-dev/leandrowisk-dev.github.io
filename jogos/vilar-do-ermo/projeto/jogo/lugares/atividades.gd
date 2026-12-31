@@ -5,6 +5,8 @@ extends RefCounted
 signal feita(qual: Atividade)
 
 var todas: Array[Atividade] = []
+## As Ondas não são um lugar por fazer: não contam em `todas`, e enquanto se jogam o resto espera.
+var ondas: Ondas
 var _fazendo: Atividade
 
 
@@ -16,6 +18,8 @@ func _init(luta: Luta, mundo: EstadoDoMundo) -> void:
 			var a: Atividade = (tipos[l["tipo"]] as GDScript).new(luta, mundo, l)
 			a.feita.connect(_acabou)  # função e não lambda: a lambda seguraria este objeto para sempre
 			todas.append(a)
+		if l["id"] == Dados.tabela("ondas")["lugar"]:
+			ondas = Ondas.new(luta, mundo, l)
 
 
 func _acabou(qual: Atividade) -> void:
@@ -23,6 +27,9 @@ func _acabou(qual: Atividade) -> void:
 
 
 func passo(delta: float, sem_luta: float) -> void:
+	ondas.passo(delta, sem_luta)
+	if ondas.andando():
+		return
 	for a in todas:
 		a.passo(delta, sem_luta)
 
@@ -36,6 +43,8 @@ func de(id: String) -> Atividade:
 
 ## A do lugar em que ele está ou a que está chegando.
 func aqui() -> Atividade:
+	if ondas.perto():
+		return ondas
 	for a in todas:
 		if a.perto():
 			return a
@@ -93,7 +102,7 @@ func ferir(id: String, quanto: int) -> void:
 
 
 func bandos() -> Array[Bando]:
-	var saida: Array[Bando] = []
+	var saida: Array[Bando] = ondas.bandos().duplicate()
 	for a in todas:
 		saida.append_array(a.bandos())
 	return saida
@@ -101,6 +110,7 @@ func bandos() -> Array[Bando]:
 
 func largar() -> void:
 	_fazendo = null
+	ondas.largar()
 	for a in todas:
 		a.largar()
 

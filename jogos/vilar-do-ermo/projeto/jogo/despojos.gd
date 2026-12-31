@@ -58,6 +58,35 @@ func queda(c: Campones) -> void:
 		_fechar_a_conta(c)
 
 
+## Nas Ondas a queda ensina, e mais nada: sem conta de bando, sem ouro e sem peça.
+func pagar_so_xp(c: Campones) -> void:
+	_dar_xp(c.xp(), c.global_position)
+
+
+## O que um baú das Ondas dá. Peça e Lendária ficam à espera da escolha dele.
+func bau_das_ondas(qual: String, regra: Dictionary, forca: int) -> void:
+	if regra.has("eventos"):
+		luta.heroi.ganhar_ouro(Precos.da_queda("evento", forca, luta.medida(), luta.heroi) * float(regra["eventos"]))
+	if regra.has("ferro"):
+		luta.heroi.ganhar_ferro(int(regra["ferro"]))
+	if regra.has("outra"):
+		_entregar(sortear(regra["outra"]))
+	if regra.has("escolhe"):
+		pendente = {"evento": Ondas.ID, "raridade": regra["escolhe"]}
+	if qual == "lendario":
+		pendente = {"ondas": true, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, luta.dificuldade), luta.heroi.ja_tomou.size(), false)}
+	luta.heroi.mudou.emit()
+
+
+## Direto para ele: na bolsa ou, cheia, no baú.
+func _entregar(item: Dictionary) -> void:
+	if luta.heroi.guardar(item):
+		Eventos.item_pego.emit(item, true)
+	else:
+		luta.heroi.receber_no_bau(item, Precos.desmancha(item))
+		contar_no_bau(1)
+
+
 ## Caiu o último do bando: sai aqui, de uma vez e à vista, o que faltava pagar.
 func _fechar_a_conta(ultimo: Campones) -> void:
 	var conta := ultimo.conta
@@ -236,11 +265,7 @@ func ficar_com(i: int) -> void:
 	if era.has("armas"):  # depois da peça, o cajado de brasa ou de geada
 		pendente = era.merged({"itens": era["armas"]}, true)
 		pendente.erase("armas")
-	if luta.heroi.guardar(item):
-		Eventos.item_pego.emit(item, true)
-	else:
-		luta.heroi.receber_no_bau(item, Precos.desmancha(item))
-		contar_no_bau(1)
+	_entregar(item)
 	if pendente.is_empty() and era.get("vale", false):  # era o último prêmio do vale
 		Eventos.vale_tomado.emit()
 
@@ -250,7 +275,11 @@ func escolher_encaixe(encaixe: String) -> void:
 	if not pendente.has("evento") or encaixe not in Itens.ENCAIXES:
 		return
 	var item := sortear(pendente["raridade"], encaixe)
+	var das_ondas: bool = pendente["evento"] == Ondas.ID
 	pendente = {}
+	if das_ondas:  # bolsa cheia: ali não há chão onde a deixar
+		_entregar(item)
+		return
 	if luta.heroi.guardar(item):
 		Eventos.item_pego.emit(item, true)
 	else:

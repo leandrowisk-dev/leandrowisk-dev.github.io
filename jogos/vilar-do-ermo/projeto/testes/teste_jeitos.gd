@@ -191,6 +191,8 @@ func teste_na_tela_oficio_ou_alcunha_nunca_o_nome() -> void:
 	igual(cena.call("_quem_foi", "Arqueira"), "Uma arqueira", "gente repetida, na derrota")
 	igual(cena.call("_quem_foi", "Forcado"), "Um forcado", "gente repetida, na derrota")
 	igual(cena.call("_quem_foi", "o Cepo"), "O Cepo", "um só, na derrota")
+	igual(cena.call("_quem_derrubou", ""), "Você caiu", "ninguém lhe bateu")
+	igual(cena.call("_quem_derrubou", "Arqueira"), "Uma arqueira derrubou você", "a frase inteira")
 	for frase in Conselhos.frases():
 		for slug: String in Dados.tabela("elenco"):
 			var de_batismo: String = (Dados.ficha(slug)["nome"] as String).get_slice(" ", 0)

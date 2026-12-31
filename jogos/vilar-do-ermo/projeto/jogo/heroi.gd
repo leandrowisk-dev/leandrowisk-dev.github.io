@@ -57,6 +57,10 @@ var atributos: Dictionary = {}
 var fome := 0
 ## O melhor que já fez de cada coisa ("nomes" = num Transbordo só).
 var recordes: Dictionary = {}
+## As Ondas, por herói: o degrau que pode jogar, a partida que ainda lhe deve prêmio ({} = nenhuma) e o último chefe.
+var ondas: Dictionary = ondas_de_novo()
+## O maior Tormento que abriu.
+var tormento_aberto := 0
 ## Bônus que vêm da luta e mudam a toda hora: {campo: pontos percentuais}. Quem cuida da luta os põe.
 var do_momento: Dictionary = {}
 ## Efeitos das peças, da árvore e das joias.
@@ -841,7 +845,30 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate()}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate(), "ondas": ondas.duplicate(true), "tormento_aberto": tormento_aberto}
+
+
+static func ondas_de_novo() -> Dictionary:
+	return {"degrau_aberto": 1, "partida": {}, "ultimo_chefe": "", "apresentado": false}
+
+
+## O que veio do save, campo a campo: o que não serve fica no padrão, e uma partida torta não paga nada.
+static func _ondas_de(d: Variant) -> Dictionary:
+	var saida := ondas_de_novo()
+	if not d is Dictionary:
+		return saida
+	saida.merge(d, true)
+	saida["degrau_aberto"] = maxi(int(d["degrau_aberto"]), 1) if d.get("degrau_aberto") is float or d.get("degrau_aberto") is int else 1
+	saida["ultimo_chefe"] = d["ultimo_chefe"] if d.get("ultimo_chefe") is String else ""
+	saida["apresentado"] = d["apresentado"] if d.get("apresentado") is bool else false
+	var p: Dictionary = d["partida"] if d.get("partida") is Dictionary else {}
+	var certa := ["degrau", "onda", "almas"].all(func(k: String) -> bool: return p.get(k) is float or p.get(k) is int)
+	saida["partida"] = {}
+	if certa:
+		saida["partida"] = {"degrau": maxi(int(p["degrau"]), 1), "onda": maxi(int(p["onda"]), 1), "almas": clampi(int(p["almas"]), 0, 999)}
+		if p.get("baus") is bool and p["baus"]:
+			(saida["partida"] as Dictionary).merge({"baus": true, "venceu": p.get("venceu") is bool and p["venceu"], "abertos": (p["abertos"] as Array).duplicate() if p.get("abertos") is Array else []})
+	return saida
 
 
 func from_dict(d: Dictionary) -> void:
@@ -860,6 +887,8 @@ func from_dict(d: Dictionary) -> void:
 	contas_ganhas = maxi(int(d.get("contas_ganhas", 0)), 0)
 	fome = clampi(int(d.get("fome", 0)), 0, int(Dados.tabela("eventos")["fome"]["cheia"]))
 	recordes = (d.get("recordes", {}) as Dictionary).duplicate()
+	ondas = _ondas_de(d.get("ondas"))
+	tormento_aberto = maxi(int(d.get("tormento_aberto", 0)), 0)
 	ja_tomou.assign((d.get("ja_tomou", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	livro = {}
 	for id: Variant in d.get("livro", {}):
