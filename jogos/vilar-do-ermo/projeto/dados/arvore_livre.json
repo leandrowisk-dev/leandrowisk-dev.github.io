@@ -2294,7 +2294,7 @@
     }
    },
    "graus_de_peca": 0,
-   "diz": "Ergue a Besta do Ossário por 12 s. Pisa a cada 1,5 s: {dano} a 3 m; o primeiro pisão atordoa. Ocupa 3 lacaios, que voltam depois",
+   "diz": "Ergue a Besta do Ossário por 12 s. Ruge duas vezes: quem está a 8 m, menos o chefe, ataca-a por 3 s. Pisa a cada 1,5 s: {dano} a 3 m; o primeiro atordoa. Ocupa 3 lacaios, que voltam depois",
    "abre": 6
   }
  },

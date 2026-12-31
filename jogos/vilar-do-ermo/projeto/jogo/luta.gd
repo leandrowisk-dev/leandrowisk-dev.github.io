@@ -810,6 +810,13 @@ func besta_pisou(b: Besta, centro: Vector3, qual: int) -> void:
 		de.valeu("besta_mana")
 
 
+func besta_rugiu(b: Besta) -> void:
+	var r := b.regra
+	for c in _em_volta_de(b.global_position, float(r["ruge_m"])):
+		c.provocar(float(r["ruge_s"]), b)
+	Eventos.besta_rugiu.emit(b, float(r["ruge_m"]), float(r["ruge_s"]))
+
+
 ## O de mais vida fica preso nos braços dela.
 func _abracar(pegos: Array[Campones], f: Frade, segundos: float) -> void:
 	var melhor: Campones = null

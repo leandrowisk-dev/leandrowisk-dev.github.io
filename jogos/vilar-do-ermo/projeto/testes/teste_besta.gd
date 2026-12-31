@@ -220,3 +220,80 @@ func teste_a_tinta_fica_viva_depois_de_ela_cair() -> void:
 	confere(Besta._tinta != null and Besta._tinta != a_dela, "a tinta de todas não é a de uma")
 	igual(Besta._tinta.distance_fade_mode, a_dela.distance_fade_mode, "o mesmo sombreador")
 	await fechar()
+
+
+## Com dano de sobra, um uso inteiro (sete pisões e a queda) não passa de 20% de um chefe nem de 60% de uma elite. O comum não tem teto.
+func teste_um_uso_tem_teto_no_chefe_e_no_forte() -> void:
+	await _abre(["besta_que_desaba"])
+	var regra := f.regra_de(ELA)
+	igual(regra["teto_por_uso_pct"], {"chefe": 20.0, "forte": 60.0}, "o que os dados dizem")
+	var chefe := p.criar_campones("almotace", f.position + Vector3(0, 0, -4.4), true)
+	var forte := p.criar_campones("miliciano", f.position + Vector3(1.4, 0, -4.4), true)
+	forte.virar_elite(["muro"])
+	var comum := _saco(Vector3(-1.4, 0, -4.4))
+	var lugar := {chefe: chefe.position, forte: forte.position, comum: comum.position}
+	for c: Campones in lugar:
+		c.vida_maxima = 1000
+		c.vida = 1000
+	var b := await _erguer()
+	b.regra["dano"] = 400.0
+	b.regra["queda_dano"] = 400.0
+	b.regra["raio_m"] = 5.0
+	confere(await ate(func() -> bool:
+		for c: Variant in lugar:
+			if is_instance_valid(c) and (c as Campones).vivo():
+				(c as Campones).position = lugar[c]
+		return p.meu.besta == null, 14.0), "não acabou")
+	await jogar(2.0)
+	confere(b.pisadas >= 5, "pisou %d vezes" % b.pisadas)
+	igual([1000 - chefe.vida, 1000 - forte.vida], [200, 600], "20% e 60%")
+	confere(not is_instance_valid(comum) or not comum.vivo(), "o comum cai")
+	await fechar()
+
+
+func teste_ruge_duas_vezes_e_chama_os_comuns_e_as_elites_mas_nao_o_chefe() -> void:
+	await _abre()
+	var perto := _saco(Vector3(3.0, 0, -6.0))
+	var elite := _saco(Vector3(-3.0, 0, -6.0))
+	elite.virar_elite(["brasa"])
+	var longe := _saco(Vector3(0, 0, -13.0))
+	var chefe := p.criar_campones("almotace", f.position + Vector3(0, 0, -7.0), true)
+	for c: Campones in [perto, elite, longe, chefe]:
+		c.parado = true
+		c.vida_maxima = 50000
+		c.vida = 50000
+	var rugiu := [0]
+	var ouvir := func(_q: Node3D, _r: float, _s: float) -> void: rugiu[0] += 1
+	Eventos.besta_rugiu.connect(ouvir)
+	var b := await _erguer()
+	await ate(func() -> bool: return b.rugidos == 1, 2.0)
+	igual([perto.quem_o_chama(), elite.quem_o_chama(), longe.quem_o_chama(), chefe.quem_o_chama()], [b, b, null, null], "comum e elite perto; longe e chefe não")
+	igual([perto._escolher_alvo(), b.max_atacantes], [b, 12], "vem a ela, e cabem mais em volta")
+	await jogar(3.1)
+	igual([perto.quem_o_chama(), b.max_atacantes], [null, 5], "passados 3 s, acaba")
+	await ate(func() -> bool: return b.rugidos == 2, 5.0)
+	confere(b.resta <= 6.0 and b.resta > 4.4, "o segundo a meio: %.1f s por gastar" % b.resta)
+	await ate(func() -> bool: return p.meu.besta == null, 8.0)
+	igual(rugiu[0], 2, "só dois")
+	Eventos.besta_rugiu.disconnect(ouvir)
+	await fechar()
+
+
+func teste_o_rugido_tira_do_heroi_quem_ja_vinha_e_acaba_com_ela() -> void:
+	await _abre()
+	var vem: Array[Campones] = []
+	for i in 6:
+		var c := _saco(Vector3(-2.5 + i, 0, -6.5))
+		c.parado = false
+		c.lutar()
+		vem.append(c)
+	var b := await _erguer()
+	await ate(func() -> bool: return b.rugidos == 1, 2.0)
+	await passos(3)
+	confere(vem.all(func(c: Campones) -> bool: return c.golpeando() or p.vez.alvo_de(c) in [null, b]), "ninguém continua a caminho dele")
+	await jogar(1.5)
+	confere(vem.any(func(c: Campones) -> bool: return p.vez.alvo_de(c) == b), "batem nela")
+	b.apanhar(99999, null)
+	await passos(3)
+	igual(vem.filter(func(c: Campones) -> bool: return c.quem_o_chama() != null).size(), 0, "caída, já não chama ninguém")
+	await fechar()
