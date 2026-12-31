@@ -18,14 +18,11 @@ var _fita := ImmediateMesh.new()
 
 
 func _ready() -> void:
-	var m: StandardMaterial3D = _guardado.get_ref() if _guardado else null
+	var m: ShaderMaterial = _guardado.get_ref() if _guardado else null
 	if m == null:
-		m = StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.vertex_color_use_as_albedo = true
+		m = ShaderMaterial.new()
+		m.shader = load("res://arte/rastro.gdshader")
+		m.set_shader_parameter("marcas", load("res://arte/folhas/marcas.png"))
 		_guardado = weakref(m)
 	mesh = _fita
 	material_override = m
@@ -116,8 +113,11 @@ func _desenhar() -> void:
 			var t := float(f) / FATIAS
 			# some para trás ao longo da fita e com a idade: o rabo nunca acaba num corte reto
 			var forca := clampf(1.0 - lerpf(a[2], b[2], t), 0.0, 1.0) * pow((i + t) / (_pontos.size() - 1), 1.5)
-			_fita.surface_set_color(Color(_cor, forca * 0.7))
+			var ao_longo := (i + t) * 0.12
+			_fita.surface_set_color(Color(_cor, forca))
+			_fita.surface_set_uv(Vector2(ao_longo, 1.0))
 			_fita.surface_add_vertex((a[0] as Vector3).cubic_interpolate(b[0], antes[0], depois[0], t))
-			_fita.surface_set_color(Color(_cor, 0.0))
+			_fita.surface_set_color(Color(_cor, forca))
+			_fita.surface_set_uv(Vector2(ao_longo, 0.0))
 			_fita.surface_add_vertex((a[1] as Vector3).cubic_interpolate(b[1], antes[1], depois[1], t))
 	_fita.surface_end()

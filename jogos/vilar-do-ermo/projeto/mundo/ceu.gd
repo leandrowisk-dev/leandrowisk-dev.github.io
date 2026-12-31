@@ -45,6 +45,8 @@ func _ready() -> void:
 	# o branco do pano estourava: com o branco em 2,5 os claros descem, e a exposição devolve o resto (de 0 a 140 na tela não muda)
 	ar.tonemap_white = 2.5
 	ar.tonemap_exposure = 1.29
+	# todos a 1: não muda a cor, mas põe a curva de tom sempre à parte, e os sombreadores são os mesmos com qualquer nitidez
+	ar.adjustment_enabled = true
 	ar.fog_enabled = true
 	ar.fog_mode = Environment.FOG_MODE_DEPTH
 	ar.fog_density = 0.85

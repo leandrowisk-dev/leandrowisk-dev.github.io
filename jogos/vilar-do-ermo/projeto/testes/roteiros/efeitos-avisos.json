@@ -1,0 +1,12 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.5, "chamar": "dar_niveis", "com": [8]},
+  {"espera": 0.3, "chamar": "dar_exercito", "com": [7]},
+  {"espera": 0.2, "chamar": "prova", "com": ["luta_no_lugar", "casal_do_souto", 24]},
+  {"espera": 3.0, "chamar": "por_estados", "com": ["queimadura", "lentidao"]},
+  {"espera": 0.05, "foto": "aviso-1"},
+  {"espera": 0.1, "foto": "aviso-2"},
+  {"espera": 0.1, "foto": "aviso-3"},
+  {"espera": 0.3, "foto": "aviso-4"},
+  {"espera": 0.1, "fim": true}
+]

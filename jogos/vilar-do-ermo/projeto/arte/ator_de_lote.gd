@@ -6,6 +6,8 @@ extends Ator
 var assado: Assado
 ## Tinta por cima da cor (`tom` da ficha).
 var tom := Color.WHITE
+## O que se vê nele, em `multidao.gdshaderinc`: 0 nada, 1 arde, 2 gelado, 3 com frio.
+var estado := 0
 var _clarao := 0.0
 var _clarao_s := 0.0
 ## A pose de onde vinha ao trocar de ação, quanto falta para a largar e quanto dura a troca.
@@ -98,7 +100,7 @@ func escrever(em: PackedFloat32Array, i: int, delta: float) -> void:
 	em[i + 12] = tom.r
 	em[i + 13] = tom.g
 	em[i + 14] = tom.b
-	em[i + 15] = _clarao if _clarao_s > 0.0 else 0.0
+	em[i + 15] = 2.0 * estado + (minf(_clarao, 0.95) if _clarao_s > 0.0 else 0.0)
 	em[i + 16] = linha
 	em[i + 17] = q - linha
 	em[i + 18] = _antes

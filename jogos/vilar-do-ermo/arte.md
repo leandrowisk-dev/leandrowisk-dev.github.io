@@ -32,6 +32,22 @@ Moram em `projeto/dados/locais.json`, em `imagem.paletas`. A do lugar cobre a da
 ## Luz
 Uma luz só com sombra, o sol, vindo da esquerda da tela; muda de cor e de altura com o sítio. Velas, feixes, lanternas e clarões são pintados (`ar.gdshader`), não são luzes. O pé de tudo o que toca o chão escurece na cor do vértice e na pele do chão. Num raio de 7,5 m à volta do Venâncio o mundo clareia até 40%, para ele se ler ao sol.
 
+## Efeitos de luta
+Fotos: `revisao/imagem/efeitos-antes-depois.jpg` e as sequências em `revisao/imagem/efeitos/`.
+
+| O quê | Miolo | Beira | Luz no chão e na gente |
+|---|---|---|---|
+| Fogo | amarelo quase branco | vermelho fundo, fumo castanho | laranja que treme |
+| Frio | azul-gelo | azul fundo | azul |
+| Alma (Cova, Cortejo, Ofício) | verde-água claro | verde escuro | verde, fraca |
+| Osso (Estilhaço, Estalar, sangramento) | marfim | pó pardo, meio transparente | quase nenhuma |
+| Terra | castanho | castanho escuro | nenhuma |
+
+- Cada golpe tem três tempos: junta-se na arma, clarão de 0,14 s, resto. O que passa de 0,5 s fica no chão (queimado, geada, rachas) ou é fumo fino.
+- Com muita gente a arder as chamas baixam até metade, para se ver quem lá está.
+- Os avisos vermelhos pintam-se por cima de todos os efeitos do jogador (`render_priority` 4).
+- Sem sangue: o sangramento são lascas e um risco claro.
+
 ## Peças (triângulos por peça, contados ao montar o vale inteiro)
 Dentro de um lugar do campo sai a versão cheia; no resto do vale, a leve.
 
@@ -55,6 +71,7 @@ Dentro de um lugar do campo sai a versão cheia; no resto do vale, a leve.
 Tudo foi feito aqui, por código, e não tem nada de terceiros:
 - `projeto/mundo/relevo/*.png` e `projeto/arte/texturas/recorte.png`: `python3 arte_relevo.py [nome]`.
 - Restantes `projeto/arte/texturas/*.png`: `python3 arte.py`.
+- Folhas dos efeitos, `projeto/arte/folhas/*.png`: `python3 arte_efeitos.py [fogo marcas]` (fumo e chama simulados em numpy, geada e rachas ramificadas).
 - Peças: `projeto/mundo/casario*.gd`. Ar: `ar_do_lugar.gd` e `sombreadores/ar.gdshader`. Rio: `projeto/arte/agua.gdshader`.
 
 Personagens e criaturas são do Estúdio de Personagens; o cenário não lhes muda cor nem material.

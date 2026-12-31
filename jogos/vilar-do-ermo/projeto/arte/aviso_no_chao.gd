@@ -35,6 +35,7 @@ static func tinta() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = s
 	m.set_shader_parameter("cor", COR)
+	m.render_priority = 4  # o aviso manda: pinta-se por cima do fogo, da névoa e da geada dele
 	return m
 
 

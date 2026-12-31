@@ -18,8 +18,6 @@ var _elemento := ""
 var _palco: Palco
 ## O número do golpe de que ela nasceu.
 var _golpe := 0
-static var _malha: ArrayMesh
-static var _tinta: StandardMaterial3D
 
 
 static func nova(palco: Palco, quem: Frade, regra: Dictionary, vezes: float, critico: bool) -> LaminaFria:
@@ -53,30 +51,12 @@ func em_leque(virada: float, ja: Array[Lutador]) -> void:
 	pegos = ja
 
 
-## Três cristais deitados, de ponta para a frente: forma própria, que se lê sem cor. 24 triângulos.
-static func desenho() -> MeshInstance3D:
-	if _malha == null:
-		var s := SurfaceTool.new()
-		s.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for c: Array in [[0.0, 0.95, 0.13], [-0.26, 0.6, 0.09], [0.26, 0.6, 0.09]]:
-			var ponta := Vector3(c[0], 0, c[1])
-			var cauda := Vector3(float(c[0]) * 1.5, 0, -0.35)
-			for i in 4:
-				var a := Vector3(cos(i * PI / 2.0), sin(i * PI / 2.0) * 0.6, 0) * float(c[2]) + Vector3(c[0], 0, 0.1)
-				var b := Vector3(cos((i + 1) * PI / 2.0), sin((i + 1) * PI / 2.0) * 0.6, 0) * float(c[2]) + Vector3(c[0], 0, 0.1)
-				for v: Array in [[ponta, Color(1, 1, 1, 0.95)], [a, Color(0.75, 0.88, 1.0, 0.85)], [b, Color(0.56, 0.76, 1.0, 0.85)], [cauda, Color(0.56, 0.76, 1.0, 0.0)], [b, Color(0.75, 0.88, 1.0, 0.85)], [a, Color(0.56, 0.76, 1.0, 0.85)]]:
-					s.set_color(v[1])
-					s.add_vertex(v[0])
-		_malha = s.commit()
-		_tinta = StandardMaterial3D.new()
-		_tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_tinta.vertex_color_use_as_albedo = true
-		_tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var no := MeshInstance3D.new()
-	no.mesh = _malha
-	no.material_override = _tinta
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+## Um nó vazio no grupo do que voa: quem lhe dá corpo, rasto e luz é o `ElementosAVista`. `cor` = a da paleta dos efeitos.
+static func desenho(que := "lamina", cor_da_paleta := 1.0) -> Node3D:
+	var no := Node3D.new()
+	no.set_meta("que", que)
+	no.set_meta("cor", cor_da_paleta)
+	no.add_to_group("efeitos_que_voam")
 	return no
 
 

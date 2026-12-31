@@ -1,203 +1,51 @@
 class_name ElementosAVista
 extends MultiMeshInstance3D
-## Fogo e frio que se veem: línguas de fogo em quem arde, cristais em quem está lento e, na ponta da arma dele, o elemento dela.
-## A forma diz o elemento, não só a cor. Tudo num desenho só, por mais gente que haja.
+## Tudo o que o fogo, o frio, o osso e a alma mostram. São dois desenhos, por mais gente que haja: este, de folhas viradas para a
+## câmara e marcas no chão (`elementos.gdshader`), e o das pedras de gelo e osso (`CristaisAVista`). A luz que deitam é de
+## `LumesNoMundo`, e a cor de quem arde ou gela é do sombreador da multidão. A forma diz o elemento, não só a cor.
 
-const CABEM := 240
+const CABEM := 420
+## Grupo do que voa: quem atira põe lá um nó vazio, e aqui se lhe dá corpo.
+const VOAM := "efeitos_que_voam"
 const FOGO := 0.0
 const FRIO := 1.0
+## As que `elementos.gdshader` sabe e ninguém mais nomeia. As outras: `TrevasAVista` (2 a 7) e `HabilidadesAVista` (8 a 14).
+const CORPO := 15.0
+const REBENTA := 16.0
+const NEVOA := 17.0
+const GEADA := 18.0
+const RACHA := 19.0
+const CLARAO := 20.0
+const RISCA := 21.0
+const POR_TRAS := 22.0
+## O halo frio na ponta da arma, no lugar da chama.
+const FRIO_LUZ := 1.001
+const DEITADAS: Array[float] = [3.0, 4.0, 5.0, 11.0, 14.0, 18.0, 19.0]
+## Quantos dos que ardem deitam também fumo e brasas: no meio de vinte, mais fumo só tapa.
+const COM_FUMO := 10
 
 ## As velas do Ofício de trevas vão no mesmo desenho.
 var trevas := TrevasAVista.new()
 ## E tudo o que as habilidades de frio, de vela e o Tenebrário mostram.
 var habilidades := HabilidadesAVista.new()
+## O peso dos golpes, o osso, a cova e a alma.
+var pancadas := PancadasAVista.new()
+var pedras := CristaisAVista.new()
+var lumes := LumesNoMundo.new()
 
 var frade: Lutador
 var ensaio := false
 var _gente: Dictionary = {}
+var _ardiam := 0
 static var _tinta: ShaderMaterial
 
 
 func _ready() -> void:
 	if _tinta == null:
-		var s := Shader.new()
-		s.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-varying flat vec4 qual;
-void vertex() {
-	qual = INSTANCE_CUSTOM;
-	if ((qual.x > 2.5 && qual.x < 5.5) || (qual.x > 10.5 && qual.x < 11.5) || qual.x > 13.5) {  // o raio, a luz, a queimadura, a onda e o leque no chão: deitados
-		VERTEX = vec3(VERTEX.x, 0.0, VERTEX.y - 0.5);
-		MODELVIEW_MATRIX = VIEW_MATRIX * MODEL_MATRIX;
-		MODELVIEW_MATRIX[3].z += 0.12 + 0.03 * min(qual.x - 3.0, 3.0);
-	} else {
-	if ((qual.x > 9.5 && qual.x < 10.5) || (qual.x > 11.5 && qual.x < 12.5)) {  // risco e caco: tombados
-		vec2 g = VERTEX.xy - vec2(0.0, 0.5);
-		VERTEX.xy = vec2(cos(qual.y) * g.x - sin(qual.y) * g.y, sin(qual.y) * g.x + cos(qual.y) * g.y) + vec2(0.0, 0.5);
-	}
-	mat4 vira = mat4(INV_VIEW_MATRIX[0], vec4(0.0, 1.0, 0.0, 0.0), INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
-	vira[0] *= length(MODEL_MATRIX[0].xyz);
-	vira[1] *= length(MODEL_MATRIX[1].xyz);
-	MODELVIEW_MATRIX = VIEW_MATRIX * vira;
-	MODELVIEW_MATRIX[3].z += qual.x > 1.5 ? 0.05 : 0.8;
-	}
-}
-float lingua(vec2 p, float x, float alto, float grossa, float fase) {
-	float y = clamp(p.y / alto, 0.0, 1.0);
-	float torce = sin(TIME * 7.0 + fase + y * 4.0) * 0.13 * y;
-	float meia = grossa * (1.0 - y) * (0.55 + 0.9 * sqrt(y + 0.05));
-	return p.y > alto ? -1.0 : 1.0 - abs(p.x - x - torce) / max(meia, 0.001);
-}
-float cristal(vec2 p, float x, float alto, float grossa, float deita) {
-	float y = clamp(p.y / alto, 0.0, 1.0);
-	float meia = grossa * min((1.0 - y) * 1.7, 1.0);
-	return p.y > alto ? -1.0 : 1.0 - abs(p.x - x - deita * y) / max(meia, 0.001);
-}
-float grao(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	vec4 h = fract(sin(vec4(dot(i, vec2(12.7, 31.1)), dot(i + vec2(1.0, 0.0), vec2(12.7, 31.1)), dot(i + vec2(0.0, 1.0), vec2(12.7, 31.1)), dot(i + vec2(1.0), vec2(12.7, 31.1)))) * 437.58);
-	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
-}
-vec3 brasa(float q) {  // de vermelho fundo a quase branco
-	return mix(mix(vec3(0.72, 0.09, 0.01), vec3(1.0, 0.40, 0.05), smoothstep(0.0, 0.4, q)), vec3(1.0, 0.80, 0.30), smoothstep(0.45, 1.15, q));
-}
-void fragment() {
-	vec2 p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);
-	float d;
-	vec3 dentro; vec3 borda;
-	if (qual.x < 0.5) {
-		float pulo = 0.1 * sin(TIME * 9.0 + qual.y);
-		d = max(max(lingua(p, -0.42, 0.66 - pulo, 0.34, qual.y), lingua(p, 0.42, 0.6 + pulo, 0.34, qual.y + 2.0)), lingua(p, 0.0, 0.92 + pulo * 0.5, 0.42, qual.y + 4.0));
-		dentro = mix(vec3(1.0, 0.94, 0.74), vec3(1.0, 0.72, 0.22), p.y); borda = vec3(0.92, 0.30, 0.08);
-	} else if (qual.x > 13.5) {  // o raio da Corrente: uma linha quebrada, com farpas. y = semente, w = comprido (m)
-		float em = p.y * qual.w * 2.2;
-		float passo = floor(em);
-		float x0 = (fract(sin(passo * 12.99 + qual.y) * 437.5) - 0.5) * 0.9;
-		float x1 = (fract(sin((passo + 1.0) * 12.99 + qual.y) * 437.5) - 0.5) * 0.9;
-		float pontas = smoothstep(0.0, 0.12, p.y) * (1.0 - smoothstep(0.88, 1.0, p.y));
-		float t = fract(em);
-		float fio = abs(p.x - mix(x0, x1, t) * pontas);
-		float farpa = abs(p.x - x0 * pontas - (x0 > 0.0 ? 1.0 : -1.0) * t * 0.55) + step(0.75, t) * 9.0 + step(0.12, abs(x0) * -1.0 + 0.3) * 9.0;
-		float miolo = max(1.0 - smoothstep(0.05, 0.11, fio), (1.0 - smoothstep(0.02, 0.06, farpa)) * 0.8);
-		float halo = 1.0 - smoothstep(0.08, 0.42, fio);
-		ALBEDO = mix(vec3(0.42, 0.22, 0.95), vec3(1.0, 0.98, 1.0), miolo);
-		ALPHA = clamp(miolo + halo * 0.6, 0.0, 1.0) * qual.z;
-	} else if (qual.x > 12.5) {  // o fumo de uma chama que se apagou: um rolo que sobe e se abre
-		vec2 v = vec2(p.x + (grao(vec2(p.y * 3.0 - TIME * 1.6, qual.y)) - 0.5) * 0.9 * p.y, p.y);
-		float meia = 0.14 + 0.5 * p.y;
-		float q = 1.0 - abs(v.x) / meia;
-		float n = grao(vec2(v.x * 3.0 + qual.y, p.y * 4.0 - TIME * 2.4));
-		vec3 escuro = mix(vec3(0.16, 0.15, 0.17), vec3(0.62, 0.6, 0.62), n * 0.8 + 0.2 * q);
-		ALBEDO = mix(mix(vec3(0.5, 0.5, 0.53), vec3(0.93, 0.93, 0.95), n * 0.8 + 0.2 * q), escuro, qual.w);  // w = 0: o fumo claro do Apagar
-		ALPHA = smoothstep(0.0, 0.5, q + (n - 0.5) * 0.7) * smoothstep(0.0, 0.1, p.y) * (1.0 - smoothstep(0.55, 1.0, p.y)) * qual.z * 0.85;
-	} else if (qual.x > 11.5) {  // caco: um triângulo de gelo, ou uma lasca de osso (w = 1)
-		float meia = 0.42 * (1.0 - p.y) * smoothstep(0.0, 0.25, p.y);
-		float q = 1.0 - abs(p.x) / max(meia, 0.001);
-		vec3 gelo = p.x > 0.0 ? vec3(0.98, 1.0, 1.0) : vec3(0.5, 0.74, 1.0);
-		vec3 osso = p.x > 0.0 ? vec3(1.0, 0.97, 0.86) : vec3(0.72, 0.66, 0.52);
-		ALBEDO = mix(gelo, osso, qual.w);
-		ALPHA = smoothstep(0.0, 0.12, q) * step(0.02, meia) * qual.z;
-	} else if (qual.x > 10.5) {  // o sopro no chão: um leque de frio que corre para a frente. y = até onde já foi, w = cosseno da meia abertura
-		vec2 v = vec2(p.x, p.y * 2.0 - 1.0);  // a frente dele (+Z) é v.y para cima
-		float r = length(v);
-		float a = v.y / max(r, 0.001);
-		float dentro_dele = smoothstep(qual.w, qual.w + 0.05, a) * (1.0 - smoothstep(qual.y - 0.02, qual.y, r)) * smoothstep(0.06, 0.16, r);
-		float ang = atan(v.x, v.y);
-		float raias = grao(vec2(ang * 13.0, r * 3.0 - TIME * 5.0));
-		float frente = smoothstep(qual.y - 0.22, qual.y - 0.03, r);
-		float beira = 1.0 - smoothstep(qual.w, qual.w + 0.12, a);
-		float luz = max(max(smoothstep(0.42, 0.8, raias) * 0.8, frente), beira * 0.8);
-		ALBEDO = qual.z < 0.0 ? brasa(0.5 + luz * 0.6) : mix(vec3(0.16, 0.45, 0.92), vec3(0.8, 0.95, 1.0), luz);  // força negativa: de brasa
-		ALPHA = dentro_dele * ((qual.z < 0.0 ? 0.06 : 0.34) + 0.6 * luz) * abs(qual.z);  // o de brasa é só línguas e frente: chão vermelho cheio é aviso de inimigo
-	} else if (qual.x > 9.5) {  // risco claro que atravessa quem sangra
-		float meia = 0.075 * (1.0 - pow(abs(p.y * 2.0 - 1.0), 2.0));
-		float q = 1.0 - abs(p.x) / max(meia, 0.001);
-		ALBEDO = vec3(1.0, 0.99, 0.94);
-		ALPHA = smoothstep(0.0, 0.35, q) * qual.z;
-	} else if (qual.x > 8.5) {  // lascas brancas e pó que caem dele: z = quantas
-		ALPHA = 0.0;
-		ALBEDO = vec3(1.0, 0.98, 0.9);
-		for (int i = 0; i < 9; i++) {
-			float s = fract(sin(float(i) * 12.99 + qual.y) * 437.5);
-			float s2 = fract(s * 91.7);
-			if (s2 > qual.z) continue;
-			float t = fract(TIME * (0.8 + 0.5 * s) + s * 7.0);
-			vec2 em = vec2((s - 0.5) * (0.9 + 0.9 * t), 0.78 - 0.76 * t * t - 0.05 * s2);
-			vec2 g = p - em;
-			float vira = s * 9.0 + TIME * (4.0 + 5.0 * s2);
-			g = vec2(cos(vira) * g.x - sin(vira) * g.y * 1.9, sin(vira) * g.x + cos(vira) * g.y * 1.9);
-			float lasca = 1.0 - (abs(g.x) * 2.6 + abs(g.y)) / 0.17;
-			ALPHA = max(ALPHA, smoothstep(0.0, 0.2, lasca) * (1.0 - smoothstep(0.8, 1.0, t)));
-		}
-		float po = grao(vec2(p.x * 7.0 + qual.y, p.y * 5.0 + TIME * 3.0)) * (1.0 - abs(p.x) * 1.6) * (0.8 - p.y);
-		ALPHA = max(ALPHA, smoothstep(0.3, 0.7, po) * 0.55 * qual.z);
-	} else if (qual.x > 7.5) {  // a casca de gelo: um bloco facetado em volta dele. z = quanto já fechou, w = quase a partir
-		float alto = p.x < -0.2 ? 0.86 + p.x * 0.25 : (p.x < 0.35 ? 1.0 - abs(p.x - 0.1) * 0.35 : 0.98 - p.x * 0.3);
-		float meia = 0.86 - 0.16 * abs(p.y - 0.4);
-		float bordo = min(min((meia - abs(p.x)) * 1.0, (alto - p.y) * 1.6), (p.y + 0.02) * 2.0);
-		float veia = min(min(abs(p.x + 0.34 - p.y * 0.22), abs(p.x - 0.42 + p.y * 0.12)), abs(p.y - 0.62 - p.x * 0.3) + step(0.42, abs(p.x)) * 9.0);
-		float linha = max(1.0 - smoothstep(0.0, 0.1, bordo), 1.0 - smoothstep(0.015, 0.05, veia));
-		float lado = p.x + 0.34 - p.y * 0.22 < 0.0 ? 0.34 : (p.x - 0.42 + p.y * 0.12 > 0.0 ? 0.18 : 0.8);
-		float brilho = smoothstep(0.02, 0.0, abs(fract(p.x * 0.7 + p.y * 0.9 + 0.2) - 0.5) - 0.06) * 0.4;
-		float racha = qual.w * (1.0 - smoothstep(0.0, 0.05, abs(grao(p * vec2(4.0, 7.0)) - 0.5)));
-		ALBEDO = mix(mix(vec3(0.35, 0.6, 0.93), vec3(0.8, 0.92, 1.0), lado), vec3(1.0), clamp(linha + brilho + racha, 0.0, 1.0));
-		ALPHA = smoothstep(0.0, 0.02, bordo) * clamp(0.42 + 0.14 * lado + linha * 0.55 + brilho * 0.4 + racha * 0.5, 0.0, 0.97) * step(p.y, qual.z);
-	} else if (qual.x > 6.5) {  // brasa que sobe; com w, pingo de cera
-		float r = length(UV * 2.0 - 1.0);
-		ALBEDO = mix(brasa(1.15 - r * 0.9), vec3(1.0, 0.93, 0.78), qual.w);
-		ALPHA = (1.0 - smoothstep(0.55, 1.0, r)) * qual.z;
-	} else if (qual.x > 5.5) {  // coluna de chamas: z apaga-a por rasgões, de cima para baixo
-		float q = grao(vec2(p.x * 1.7 + qual.y, p.y * 2.6 - TIME * 5.0)) * 0.65 + grao(vec2(p.x * 4.1 - qual.y, p.y * 6.0 - TIME * 8.5)) * 0.35;
-		float meia = mix(0.78, 0.16, pow(p.y, 1.3)) * (0.7 + 0.3 * smoothstep(0.0, 0.16, p.y));
-		float q2 = 1.0 - abs(p.x + (q - 0.5) * 0.75 * p.y) / meia;
-		float calor = q2 * 1.15 + (q - 0.5) * 1.1 - p.y * 0.5 - (1.0 - qual.z) * (0.35 + 0.9 * p.y + 0.4 * q);
-		ALBEDO = brasa(calor * 1.25);
-		ALPHA = smoothstep(0.0, 0.34, calor) * smoothstep(0.0, 0.14, p.y) * 0.95 * smoothstep(0.0, 0.12, qual.z);
-	} else if (qual.x > 4.5) {  // a onda: beira acesa e o calor atrás dela
-		vec2 v = UV * 2.0 - 1.0;
-		float r = length(v) + (grao(v * 9.0 + qual.y) - 0.5) * 0.07;
-		float beira = smoothstep(0.72, 0.9, r) * (1.0 - smoothstep(0.92, 0.98, r));
-		float atras = smoothstep(0.25, 0.9, r) * (1.0 - smoothstep(0.9, 0.96, r)) * 0.6;
-		float cinza = smoothstep(0.3, 0.74, r) * (1.0 - smoothstep(0.76, 0.97, r)) * (0.45 + 0.75 * grao(v / max(r, 0.01) * 6.0 + r * 5.0 + TIME * 4.0));  // w = 0: cinza que se recolhe, sem beira nem lume
-		ALBEDO = mix(vec3(0.66, 0.66, 0.69), brasa(beira * 0.9 + 0.15), qual.w);
-		ALPHA = mix(cinza * 0.8, max(beira, atras), qual.w) * qual.z;
-	} else if (qual.x > 3.5) {  // o chão queimado: z = calor que ainda tem, w = quanto se vê
-		vec2 v = UV * 2.0 - 1.0;
-		float g = grao(v * 6.0 + 3.0);
-		float r = length(v) + (g - 0.5) * 0.28;
-		float veio = (1.0 - smoothstep(0.0, 0.055, abs(grao(v * 8.0 + 11.0 + g) - 0.5))) * smoothstep(0.25, 0.7, grao(v * 13.0));
-		float aceso = max(veio, smoothstep(0.72, 0.9, r) * (0.25 + 0.6 * g)) * qual.z;
-		ALBEDO = mix(vec3(0.035, 0.028, 0.026), brasa(aceso), smoothstep(0.05, 0.4, aceso));
-		ALPHA = (1.0 - smoothstep(0.8, 0.96, r)) * qual.w * (0.4 + 0.25 * g + 0.35 * aceso);
-	} else if (qual.x > 2.5) {
-		float r = length(UV * 2.0 - 1.0);
-		float beira = smoothstep(0.86, 0.95, r) * (1.0 - smoothstep(0.96, 1.0, r));
-		float luz = (1.0 - smoothstep(0.0, 1.0, r)) * 0.55;
-		ALBEDO = mix(vec3(1.0, 0.42, 0.1), vec3(1.0, 0.86, 0.55), clamp(luz * qual.z + beira * 0.3, 0.0, 1.0));
-		ALPHA = clamp((luz * (0.92 + 0.08 * sin(TIME * 11.0)) + beira * 0.75) * qual.z, 0.0, 0.95);
-	} else if (qual.x > 1.5) {
-		float cera = step(abs(p.x), 0.2) * step(p.y, 0.46);
-		float fogo = lingua(p - vec2(0.0, 0.42), 0.0, 0.56 + 0.05 * sin(TIME * 10.0 + qual.y), 0.44, qual.y) * step(0.42, p.y) * step(0.02, qual.z);
-		float halo = (1.0 - smoothstep(0.0, 0.42, length((p - vec2(0.0, 0.6)) * vec2(0.5, 1.0)))) * 0.45 * qual.z;
-		float chama = smoothstep(0.0, 0.12, fogo) * qual.z;
-		vec3 da_chama = mix(vec3(1.0, 0.45, 0.1), vec3(1.0, 0.95, 0.75), smoothstep(0.15, 0.55, fogo));
-		vec3 da_cera = mix(vec3(0.34, 0.32, 0.33), vec3(1.0, 0.86, 0.62), qual.z * (0.55 + p.y)) * (1.0 - 0.35 * smoothstep(0.08, 0.2, abs(p.x)));
-		ALBEDO = mix(mix(vec3(1.0, 0.55, 0.18), da_cera, cera), da_chama, chama);
-		ALPHA = max(max(cera, chama), halo);
-	} else {
-		d = max(max(cristal(p, -0.45, 0.62, 0.17, -0.3), cristal(p, 0.45, 0.56, 0.17, 0.3)), max(cristal(p, -0.12, 0.95, 0.2, -0.05), cristal(p, 0.2, 0.74, 0.17, 0.12)));
-		dentro = vec3(0.95, 0.98, 1.0); borda = vec3(0.42, 0.66, 0.98);
-	}
-	if (qual.x < 1.5) {
-		ALBEDO = mix(borda, dentro, smoothstep(0.18, 0.5, d));
-		ALPHA = smoothstep(0.0, 0.1, d) * 0.92 * smoothstep(0.0, qual.x < 0.5 ? 0.14 : 0.12, p.y);
-	}
-}
-"""
 		_tinta = ShaderMaterial.new()
-		_tinta.shader = s
+		_tinta.shader = load("res://arte/elementos.gdshader")
+		_tinta.set_shader_parameter("fogo", load("res://arte/folhas/fogo.png"))
+		_tinta.set_shader_parameter("marcas", load("res://arte/folhas/marcas.png"))
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE
 	q.center_offset = Vector3(0, 0.5, 0)
@@ -213,76 +61,242 @@ void fragment() {
 	extra_cull_margin = 500.0
 	add_child(trevas)
 	add_child(habilidades)
+	add_child(pancadas)
+	add_child(pedras)
 	process_priority = 12  # depois da pose e do rastro
 	Eventos.estado_pegou.connect(func(quem: Node3D, _e: String) -> void: _gente[quem.get_instance_id()] = weakref(quem))
-	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _gente.clear())
+	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void:
+		_gente.clear()
+		pancadas.calar())
 
 
-## Uma chama e um cristal, na tela de carregamento.
+## Uma folha e uma pedra bastam: cada desenho tem um sombreador só. Na tela de carregamento.
 func ensaiar(onde: Vector3) -> void:
 	ensaio = true
-	_por(0, onde, 1.0, 1.0, FOGO)
-	_por(1, onde + Vector3(0.6, 0, 0), 1.0, 0.6, FRIO)
-	_por(2, onde, 0.6, 1.1, TrevasAVista.VELA)
-	_por(3, onde, 2.0, 1.0, TrevasAVista.CHAO)
-	_por(4, onde, 2.0, 1.0, TrevasAVista.QUEIMADO)
-	_por(5, onde, 2.0, 1.0, TrevasAVista.ONDA)
-	_por(6, onde, 1.0, 2.0, TrevasAVista.COLUNA)
-	_por(7, onde + Vector3(0, 1, 0), 0.2, 0.2, TrevasAVista.FAGULHA)
-	for i in range(8, 15):  # as formas de HabilidadesAVista, uma de cada
+	for i in 23:
 		_por(i, onde, 1.0, 1.6, float(i), 0.5)
-	multimesh.visible_instance_count = 15
+	multimesh.visible_instance_count = 23
 	show()
+	pedras.limpar()
+	pedras.espetar(onde, 0.0, 0.2, 0.3, 0.8)
+	pedras.mostrar()
 
 
 func descansar() -> void:
 	ensaio = false
 	multimesh.visible_instance_count = 0
+	pedras.limpar()
+	pedras.mostrar()
 
 
 func _por(i: int, onde: Vector3, largo: float, alto: float, forma: float, fase := i * 1.7, forca := 1.0, mais := 1.0, virado := 0.0) -> void:
-	var deitado := forma >= TrevasAVista.CHAO and forma <= TrevasAVista.ONDA or forma == HabilidadesAVista.LEQUE
-	var comprido := alto if forma == HabilidadesAVista.RAIO else largo
-	multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, virado) * Basis.from_scale(Vector3(largo, alto, comprido if deitado else 1.0)), onde))
+	var fundo := 1.0
+	if forma in DEITADAS:
+		fundo = alto if forma == 14.0 else largo  # o raio da Corrente é comprido
+	multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, virado) * Basis.from_scale(Vector3(largo, alto, fundo)), onde))
 	multimesh.set_instance_custom_data(i, Color(forma, fase, forca, mais))
+
+
+## Uma peça [onde, tamanho, forma, fase, força, mais, virado] vai para o desenho dela. Devolve o lugar livre a seguir.
+func _pousar(n: int, p: Array) -> int:
+	var onde: Vector3 = p[0]
+	var t: Vector2 = p[1]
+	var forma: float = p[2]
+	var fase: float = p[3]
+	var forca: float = p[4]
+	var mais: float = p[5] if p.size() > 5 else 1.0
+	match forma:
+		FRIO:  # um molho de cristais
+			pedras.espetar(onde, fase, 0.1, t.x * 0.34, t.y * forca)
+			for i in 2:
+				var a := (i * 2.6 + 1.0) + fase
+				pedras.espetar(onde + Vector3(sin(a), 0, cos(a)) * t.x * 0.2, a, 0.55, t.x * 0.24, t.y * (0.5 + 0.2 * i) * forca)
+			return n
+		HabilidadesAVista.CACO:
+			pedras.atirar(onde + Vector3(0, t.y * 0.5, 0), Vector3(fase * 0.7, fase * 1.3, fase), t.x * 0.4, t.y * clampf(forca, 0.0, 1.0), mais)
+			return n
+		HabilidadesAVista.GELO:
+			_congelado(onde, t, mais)
+			return n
+		FOGO:  # a chama ocupa menos de metade da folha dela
+			t = Vector2(maxf(t.x * 1.7, t.y * 0.62), t.y * 1.45)
+		TrevasAVista.COLUNA:
+			t = Vector2(maxf(t.x * 1.45, t.y * 0.42), t.y * 1.12)
+	if n >= CABEM or forca == 0.0:
+		return n
+	_por(n, onde, t.x, t.y, forma, fase, forca, mais, p[6] if p.size() > 6 else 0.0)
+	return n + 1
+
+
+## O gelo cresce-lhe à volta, dos pés ao peito; do lado da câmara é mais baixo, para se ver quem está preso.
+func _congelado(onde: Vector3, t: Vector2, racha: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var para_a_camera := camera.global_basis.z if camera else Vector3.BACK
+	for i in 11:
+		var a := TAU * i / 11.0 + 0.5 * sin(i * 2.1) + onde.x
+		var lado := Vector3(sin(a), 0, cos(a))
+		var frente := smoothstep(-0.35, 0.7, lado.dot(para_a_camera))
+		var alto := t.y * lerpf(0.72, 0.27, frente) * (0.65 + 0.4 * absf(sin(i * 1.7 + onde.z)))
+		var treme := Vector3(sin(i * 7.0 + racha * 60.0), 0, cos(i * 5.0 + racha * 70.0)) * 0.02 * racha
+		pedras.espetar(onde + lado * t.x * (0.27 + 0.05 * sin(i * 3.3)) + treme, a, 0.12 + 0.14 * absf(sin(i * 2.7)), t.x * (0.2 + 0.06 * sin(i * 4.1)), alto, 0.0, 1.0, racha)
+
+
+## O mundo e a multidão: quem recebe a luz dos efeitos.
+func _com_luz() -> Array[ShaderMaterial]:
+	var saida: Array[ShaderMaterial] = Assado.tintas()
+	if frade is Frade and is_instance_valid(frade) and (frade as Frade).partida is Jornada and ((frade as Frade).partida as Jornada).blocos:
+		saida.append_array(((frade as Frade).partida as Jornada).blocos.com_luz())
+	return saida
 
 
 func _process(delta: float) -> void:
 	if ensaio:
 		return
 	var n := 0
+	pedras.limpar()
+	lumes.limpar()
+	var agora := Time.get_ticks_msec() * 0.001
+	var chao: Array[Array] = []
+	var altas: Array[Array] = []
 	trevas.passo(delta)
-	for p in trevas.pecas():  # primeiro: a luz do chão fica por baixo de quem arde
-		if n < CABEM - 2:
-			_por(n, p[0], (p[1] as Vector2).x, (p[1] as Vector2).y, p[2], p[3], p[4], p[5] if p.size() > 5 else 1.0)
-			n += 1
 	habilidades.passo(delta)
+	pancadas.passo(delta)
+	pancadas.pecas(chao, altas, pedras, lumes)
+	_da_gente(chao, altas, agora)
+	_da_arma(altas, agora)
+	for p in chao:  # primeiro: o que está no chão fica por baixo de tudo
+		n = _pousar(n, p)
+	for p in trevas.pecas():
+		n = _pousar(n, p)
 	for p in habilidades.pecas():
-		if n < CABEM - 30:  # quem arde ou está lento tem sempre lugar
-			_por(n, p[0], (p[1] as Vector2).x, (p[1] as Vector2).y, p[2], p[3], p[4], p[5] if p.size() > 5 else 1.0, p[6] if p.size() > 6 else 0.0)
-			n += 1
-	if frade is Frade and is_instance_valid(frade) and frade.vivo():
-		var e := (frade as Frade).comando.heroi.elemento_da_arma()
-		if e != "" and (frade as Frade).velas_acesas == 0:
-			_por(n, (frade as Frade).ponto("cajado") - Vector3(0, 0.12, 0), 0.4, 0.62 if e == "fogo" else 0.46, FOGO if e == "fogo" else FRIO)
-			n += 1
+		n = _pousar(n, p)
+	for p in altas:
+		n = _pousar(n, p)
+	_das_outras_luzes(agora)
+	multimesh.visible_instance_count = n
+	visible = n > 0 or pedras.quantos() > 0
+	pedras.mostrar()
+	lumes.mandar(_com_luz())
+
+
+static func treme(agora: float, fase: float) -> float:
+	return 0.82 + 0.13 * sin(agora * 11.0 + fase) + 0.09 * sin(agora * 17.3 + fase * 2.0)
+
+
+## Quem arde, quem tem frio, quem está preso no gelo e quem sangra.
+func _da_gente(chao: Array[Array], altas: Array[Array], agora: float) -> void:
+	var ardem := 0
+	var menos := lerpf(1.0, 0.52, smoothstep(6.0, 24.0, float(_ardiam)))  # uma multidão a arder são chamas baixas, para se ver quem lá está
 	for id: int in _gente.keys():
 		var c: Campones = (_gente[id] as WeakRef).get_ref()
 		if c == null or not c.vivo() or not c.is_inside_tree() or c.estados.vazio():
+			if c and c.ator is AtorDeLote:
+				(c.ator as AtorDeLote).estado = 0
 			_gente.erase(id)
 			continue
-		if c.estados.esta("queimadura") and n < CABEM:
-			_por(n, c.global_position + Vector3(0, 0.12, 0), 0.8, 1.25, FOGO)
-			n += 1
-		if c.estados.esta("lentidao") and n < CABEM:
-			_por(n, c.global_position + Vector3(0, 0.02, 0), 1.15, 0.62, FRIO)
-			n += 1
-		if c.estados.esta("congelamento") and n < CABEM:
+		var fase := float(id % 97)
+		var onde := c.global_position
+		var vezes: float = c.ator.scale.x
+		var pele := 0
+		if c.estados.esta("queimadura"):
+			pele = 1
+			ardem += 1
+			var arde := clampf(c.estados.resta("queimadura") * 2.5, 0.35, 1.0)
+			altas.append([onde + Vector3(0, 0.02, 0), Vector2(1.9, 2.85) * vezes * menos, POR_TRAS, fase, arde * lerpf(0.75, 1.0, menos)])
+			if ardem <= COM_FUMO:
+				altas.append([onde + Vector3(0, -0.02, 0), Vector2(1.0, 2.2) * vezes, CORPO, fase, arde * 0.82])
+			lumes.por(onde + Vector3(0, 0.8, 0), 3.0, PancadasAVista.LUZ[0.0], 0.8 * menos * treme(agora, fase))
+			if ardem <= COM_FUMO:
+				for i in 3:
+					var f := fposmod(agora * (0.55 + 0.12 * i) + fase * 0.37 + i * 0.33, 1.0)
+					altas.append([onde + Vector3(sin(fase + i * 2.1 + f * 3.0) * 0.38, 0.7 + 1.9 * f, cos(fase * 1.3 + i * 2.6) * 0.3), Vector2.ONE * 0.13, TrevasAVista.FAGULHA, fase, (1.0 - f) * minf(f * 6.0, 1.0), 0.0])
+				var g := fposmod(agora * 0.62 + fase * 0.21, 1.0)
+				altas.append([onde + Vector3(0.15 * g, 1.2 + 1.0 * g, 0) * vezes, Vector2.ONE * (0.8 + 0.7 * g), HabilidadesAVista.FUMO, fase, (1.0 - g) * minf(g * 5.0, 1.0) * 0.7, 1.0])
+		if c.estados.esta("lentidao"):
+			pele = maxi(pele, 3) if pele == 0 else pele
+			var quanto := clampf(c.estados.resta("lentidao") * 2.5, 0.0, 1.0)
+			chao.append([onde + Vector3(0, 0.05, 0), Vector2.ONE * 1.7 * vezes, GEADA, fase, 0.9 * quanto, 1.0])
+			for i in 4:
+				var a := fase + i * 1.7
+				pedras.espetar(onde + Vector3(sin(a), 0, cos(a)) * 0.36 * vezes, a, 0.5, 0.13, (0.24 + 0.14 * absf(sin(a * 2.0))) * quanto)
+			altas.append([onde + Vector3(0, -0.35, 0), Vector2.ONE * 1.25 * vezes, NEVOA, fase + agora * 0.4, 0.34 * quanto, 1.0])
+		if c.estados.esta("congelamento"):
+			pele = 2
 			var resta := c.estados.resta("congelamento")
-			_por(n, c.global_position + Vector3(0, -0.02, 0), 1.35 * c.ator.scale.x, 2.1 * c.ator.scale.x, HabilidadesAVista.GELO, 0.0, 1.0, clampf(1.0 - resta / 0.45, 0.0, 1.0))
-			n += 1
-		if c.estados.esta("sangramento") and n < CABEM:
-			_por(n, c.global_position + Vector3(0, 0.05, 0), 1.3, 1.75, HabilidadesAVista.LASCAS, float(id % 97), 1.0 if c.a_mexer() else 0.5)
-			n += 1
-	multimesh.visible_instance_count = n
-	visible = n > 0
+			chao.append([onde + Vector3(0, 0.05, 0), Vector2.ONE * 2.5 * vezes, GEADA, fase, 1.0, 1.05])
+			_congelado(onde, Vector2(1.35, 2.0) * vezes, clampf(1.0 - resta / 0.45, 0.0, 1.0))
+			lumes.por(onde + Vector3(0, 0.7, 0), 2.6, PancadasAVista.LUZ[1.0], 0.55)
+			altas.append([onde + Vector3(0, -0.3, 0), Vector2.ONE * 1.5 * vezes, NEVOA, fase + agora * 0.3, 0.3, 1.0])
+		if c.estados.esta("sangramento"):
+			altas.append([onde + Vector3(0, 0.05, 0), Vector2(1.3, 1.75) * vezes, HabilidadesAVista.LASCAS, fase, 1.0 if c.a_mexer() else 0.55])
+		if c.ator is AtorDeLote:
+			(c.ator as AtorDeLote).estado = pele
+	_ardiam = ardem
+
+
+## O elemento na ponta da arma dele, e o que se junta ali antes de um golpe ou de uma habilidade sair.
+func _da_arma(altas: Array[Array], agora: float) -> void:
+	if not (frade is Frade and is_instance_valid(frade) and frade.is_inside_tree() and frade.vivo()):
+		return
+	var f := frade as Frade
+	var e := f.comando.heroi.elemento_da_arma()
+	var ponta := f.ponto("cajado")
+	var falta := f.ator.falta_para_o_impacto()
+	var junta := clampf(1.0 - falta / 0.32, 0.0, 1.0) if falta > 0.0 and falta < 0.32 else 0.0
+	var cor := 0.0 if e == "fogo" else (1.0 if e == "frio" or f.ator.acao == "breath" else 2.0)
+	if e != "" and f.velas_acesas == 0:
+		if e == "fogo":
+			altas.append([ponta - Vector3(0, 0.14, 0), Vector2(0.4, 0.62) * (1.0 + 0.45 * junta), FOGO, 0.0, 1.0])
+			for i in 3:
+				var g := fposmod(agora * 0.9 + i * 0.33, 1.0)
+				altas.append([ponta + Vector3(sin(i * 2.0 + g * 4.0) * 0.14, 0.15 + 0.8 * g, cos(i * 3.0) * 0.1), Vector2.ONE * 0.09, TrevasAVista.FAGULHA, 0.0, 1.0 - g, 0.0])
+		else:
+			for i in 5:
+				var a := i * 1.257
+				pedras.espetar(ponta + Vector3(0, -0.08, 0), a, 0.62 if i > 0 else 0.0, 0.075, (0.3 if i > 0 else 0.44) * (1.0 + 0.3 * junta))
+			altas.append([ponta - Vector3(0, 0.35, 0), Vector2.ONE * 0.75, FRIO_LUZ, 0.0, 0.8])
+			altas.append([ponta - Vector3(0, 0.55, 0), Vector2.ONE * 0.8, NEVOA, agora * 0.5, 0.35, 1.0])
+		lumes.por(ponta, 3.2 if e == "fogo" else 2.4, PancadasAVista.LUZ[cor], (0.75 * treme(agora, 0.0) if e == "fogo" else 0.4) + 0.5 * junta)
+	for m: Node3D in get_tree().get_nodes_in_group(VOAM):
+		_do_que_voa(altas, m)
+	if junta > 0.0:  # antecipação: a luz fecha-se na ponta
+		altas.append([ponta - Vector3(0, 0.45, 0), Vector2.ONE * lerpf(1.5, 0.8, junta), CLARAO, 1.0, 0.55 * junta, cor])
+		for i in 5:
+			var a := i * 1.257 + agora * 2.0
+			var longe := Vector3(sin(a), 0.5 * cos(a * 1.7), cos(a)) * 0.95 * (1.0 - junta)
+			pancadas._risca(altas, ponta + longe, -longe.normalized(), 0.35, 0.06, junta, cor)
+
+
+## A bola do cajado, a lâmina de gelo e a lasca de osso: cada uma é um nó vazio no grupo VOAM, com {cor, que} em `meta`.
+func _do_que_voa(altas: Array[Array], m: Node3D) -> void:
+	var onde := m.global_position
+	var frente := m.global_basis.z.normalized()
+	var cor: float = m.get_meta("cor")
+	var comprido := clampf(m.global_basis.z.length(), 0.15, 1.0)
+	lumes.por(onde, 2.8, PancadasAVista.LUZ[cor], 0.95)
+	match String(m.get_meta("que")):
+		"bola":
+			for i in 4:  # o rasto: farrapos que ficam para trás e encolhem
+				pancadas._risca(altas, onde - frente * (0.35 + 0.42 * i) * comprido + Vector3(0, 0.07 * sin(i * 2.4 + onde.x * 3.0), 0), frente, 1.1 * comprido, 0.34 - 0.06 * i, 0.9 - 0.2 * i, cor)
+			altas.append([onde - Vector3(0, 0.62, 0), Vector2.ONE * 1.25, CLARAO, onde.x * 2.0, 0.95, cor])
+			altas.append([onde - Vector3(0, 0.27, 0), Vector2.ONE * 0.54, REBENTA, onde.z, 0.86, cor])
+		"lamina":
+			for i in 3:
+				var lado := m.global_basis.x.normalized() * (0.24 * (i - 1))
+				pedras.por(Transform3D(m.global_basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.2, 1.15 if i == 1 else 0.75, 0.2)), onde + lado - frente * 0.2), 0.0, i * 2.0)
+				pancadas._risca(altas, onde + lado * 1.3 - frente * 0.75, frente, 1.3, 0.2, 0.75, cor)
+			altas.append([onde - frente * 0.5 - Vector3(0, 0.5, 0), Vector2.ONE, NEVOA, onde.x, 0.55, cor])
+		"lasca":
+			pedras.por(Transform3D(m.global_basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.17, 1.25, 0.14)), onde - frente * 0.3), 1.0, 1.0, 1.25)
+			for i in 2:
+				pedras.por(Transform3D(m.global_basis.orthonormalized() * Basis(Vector3.UP, 0.5 - i) * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.1, 0.55, 0.1)), onde - frente * 0.35), 1.0, 2.0, 1.1)
+			for i in 3:
+				pancadas._risca(altas, onde - frente * (0.6 + 0.6 * i) * comprido, frente, 1.4 * comprido, 0.24 - 0.06 * i, 0.9 - 0.25 * i, cor)
+
+
+## As luzes de quem não diz a sua: velas cravadas, chão em brasa, sopro, trevas.
+func _das_outras_luzes(agora: float) -> void:
+	for l in habilidades.luzes(agora):
+		lumes.por(l[0], l[1], l[2], l[3])
+	for l in trevas.luzes(agora):
+		lumes.por(l[0], l[1], l[2], l[3])

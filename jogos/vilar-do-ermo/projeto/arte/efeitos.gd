@@ -10,6 +10,11 @@ const VIDA := Color(1.0, 0.25, 0.22)
 const MANA := Color(0.3, 0.6, 1.0)
 const TERRA := Color(0.33, 0.26, 0.2)
 
+## Cada nome de `_soltar`, em `PancadasAVista`: o que é, e com quê. Os que faltam são ainda nuvens (`_nuvem`).
+const QUE_SALTA := {
+	"faisca": ["golpe", {}], "dor": ["dor", {"cor": 1.0}], "ossos": ["ossos", {}], "lascas": ["estilhaco", {}], "clarao": ["clarao", {}], "terra": ["poeira", {}],
+	"cova": ["cova", {"raio": 0.9}], "alma": ["alma", {}], "pira": ["rebenta", {"cor": 0.0, "raio": 2.0}], "tiro": ["golpe", {}]}
+
 var camera: CameraJogo
 var frade: Lutador:
 	set(q):
@@ -46,18 +51,9 @@ var _tweens: Array[Tween] = []
 
 func _ready() -> void:
 	_mota.size = Vector2.ONE
-	_nuvem("faisca", 10, 0.28, 0.09, 3.6, BRASA, true, 4)
-	_nuvem("ossos", 26, 0.6, 0.17, 6.0, Color(0.86, 0.82, 0.7), false)
-	_nuvem("clarao", 18, 0.42, 0.15, 5.2, Color(1.0, 0.86, 0.5), true)
-	_nuvem("terra", 16, 0.7, 0.2, 2.6, TERRA, false)
-	_nuvem("cova", 22, 0.9, 0.24, 2.3, TERRA * 0.85, false, 3)
-	_nuvem("alma", 16, 0.9, 0.13, 1.5, VERDE, true)
-	_nuvem("dor", 9, 0.35, 0.1, 3.0, Color(0.62, 0.75, 1.0), true)
-	_nuvem("pira", 30, 0.6, 0.42, 5.0, Color(1.0, 0.55, 0.18), true)
+	# o resto do que salta é de `PancadasAVista`, num desenho só para todos
 	_nuvem("vida", 20, 0.8, 0.15, 1.6, VIDA, true, 1)
 	_nuvem("cura", 14, 0.8, 0.15, 1.7, CURA, true, 3)
-	_nuvem("tiro", 14, 0.32, 0.2, 4.2, Color.WHITE, true, 3)
-	_nuvem("lascas", 16, 0.45, 0.12, 5.0, Color(1.0, 0.97, 0.84), false, 3)
 	_clarao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_clarao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_clarao.albedo_color = Color(1.0, 0.9, 0.75, 0.45)
@@ -69,8 +65,7 @@ func _ready() -> void:
 	add_child(_faixa)
 	add_child(_das_elites)
 	Eventos.area_rebentou.connect(func(onde: Vector3, raio: float) -> void:
-		_soltar("pira", onde + Vector3(0, 0.4, 0))
-		_soltar("terra", onde + Vector3(0, 0.3, 0))
+		_soltar("pira", onde + Vector3(0, 0.6, 0), Color.TRANSPARENT, {"raio": raio})
 		_abrir_onda(onde, raio, 0.3, Color(1.0, 0.5, 0.2))
 		camera.tremer(float(_r["tremor_estalo"])))
 	Eventos.muro_subiu.connect(func(onde: Vector3) -> void: _soltar("terra", onde + Vector3(0, 0.2, 0)))
@@ -91,11 +86,11 @@ func _ready() -> void:
 			luz["cor"] = Dados.tabela("elementos")["elementos"][h.elemento_da_arma()]["borda"]
 		_rastros[0].seguir(quem as Lutador, luz))
 	Eventos.cova_abriu.connect(func(onde: Vector3) -> void:
-		_soltar("cova", onde + Vector3(0, 0.1, 0))
-		_soltar("terra", onde + Vector3(0, 0.1, 0)))
-	Eventos.cova_puxou.connect(func(onde: Vector3, raio: float) -> void: _abrir_onda(onde, raio, 0.35, VERDE, true))
+		_soltar("cova", onde + Vector3(0, 0.1, 0), Color.TRANSPARENT, {"raio": 1.5}))
+	Eventos.cova_puxou.connect(func(onde: Vector3, raio: float) -> void:
+		_elementos.pancadas.soltar("puxa", onde, {"raio": raio}))
 	Eventos.pira_acendeu.connect(func(onde: Vector3, raio: float) -> void:
-		_soltar("pira", onde + Vector3(0, 0.4, 0))
+		_soltar("pira", onde + Vector3(0, 0.6, 0), Color.TRANSPARENT, {"raio": raio})
 		_abrir_onda(onde, raio, 0.4, Color(1.0, 0.5, 0.14)))
 	Eventos.vela_apagou.connect(func(onde: Vector3, _n: int, raio: float) -> void:
 		_abrir_onda(onde, raio, 0.32, BRASA)
@@ -114,7 +109,9 @@ func _ready() -> void:
 		var livre: Rastro = _rastros.pop_at(1)
 		_rastros.append(livre)
 		livre.seguir(quem as Lutador, Dados.tabela("regras")["lacaio"]["rastro"]))
-	Eventos.habilidade_saiu.connect(func(_n: String, onde: Vector3) -> void: _soltar("alma", onde))
+	Eventos.habilidade_saiu.connect(func(n: String, onde: Vector3) -> void:
+		if n != "sopro":  # o sopro traz a sua névoa
+			_soltar("alma", onde))
 	_montar_marca()
 	_montar_ordem()
 	_montar_praca()
@@ -147,11 +144,12 @@ func _ready() -> void:
 		camera.tremer(float(_r["tremor_golpe"])))
 	Eventos.exercito_avancou.connect(_mostrar_ordem)
 	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void:
-		_soltar("ossos", onde + Vector3(0, 0.9, 0))
-		_soltar("clarao", onde + Vector3(0, 0.9, 0))
+		_elementos.pancadas.soltar("rebenta", onde + Vector3(0, 0.75, 0), {"raio": raio, "cor": PancadasAVista.OSSO})
 		_abrir_onda(onde, raio, 0.3)
 		camera.tremer(float(_r["tremor_estalo"])))
-	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void: _abrir_onda(onde, raio, 0.7))
+	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void:
+		_elementos.pancadas.soltar("cortejo", onde, {"raio": raio})
+		_abrir_onda(onde, raio, 0.7))
 	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("faisca", alvo.global_position + Vector3(0, 1.0, 0)))
 	Eventos.roubou_vida.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, VIDA))
 	Eventos.abate_deu_mana.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, MANA))
@@ -162,12 +160,12 @@ func _ready() -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.1, 0)))
 	Eventos.bola_saiu.connect(func(onde: Vector3, cor: Color) -> void: _soltar("tiro", onde, cor))
 	Eventos.bola_rebentou.connect(func(onde: Vector3, raio: float, cor: Color) -> void:
-		_soltar("tiro", onde, cor)
 		if raio > 0.0:
-			_abrir_onda(onde, raio, 0.3, cor))
-	Eventos.estilhaco_pegou.connect(func(onde: Vector3, _r: Vector3) -> void:
-		_soltar("lascas", onde)
-		_soltar("clarao", onde))
+			_elementos.pancadas.soltar("rebenta", onde - Vector3(0, 0.25, 0), {"raio": raio, "cor": _de_que(cor), "pequeno": true})
+			_abrir_onda(onde, raio, 0.3, cor)
+		else:
+			_soltar("tiro", onde, cor))
+	Eventos.estilhaco_pegou.connect(func(onde: Vector3, rumo: Vector3) -> void: _soltar("lascas", onde, Color.TRANSPARENT, {"rumo": rumo}))
 	Eventos.golpe_acertou.connect(_golpe)
 	Eventos.lamina_presa.connect(func(onde: Vector3) -> void:
 		_soltar("terra", onde + Vector3(0, 0.1, 0))
@@ -211,10 +209,6 @@ func ensaiar(quem: Campones) -> void:
 		aro.set_meta("passageiro", true)
 		add_child(aro)
 		aro.position = onde + Vector3(0, 0.05, 0)
-	for voa: MeshInstance3D in [LaminaFria.desenho(), Estilhaco.desenho_da_lasca(), BolaDoCajado.desenho_da_bola()]:
-		voa.position = onde + Vector3(0, 1.0, 0.5)
-		voa.set_meta("passageiro", true)
-		add_child(voa)
 
 
 ## Fim do ensaio: nada em cena e nada pela metade.
@@ -251,7 +245,14 @@ func vestir_quem_chega(no: Node) -> void:
 func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	var no_jogador := alvo == frade
 	var dele := quem == frade
-	_soltar_depois("dor" if no_jogador else "faisca", alvo.global_position + Vector3(0, 1.15, 0))
+	var rumo := alvo.global_position - quem.global_position if is_instance_valid(quem) else Vector3.ZERO
+	rumo.y = 0.0
+	var com := {"rumo": rumo.normalized()}
+	if dele:
+		com["cor"] = {"fogo": PancadasAVista.FOGO, "frio": PancadasAVista.FRIO}.get((frade as Frade).comando.heroi.elemento_da_arma() if frade is Frade else "", PancadasAVista.OSSO)
+	elif not no_jogador:
+		com["que"] = "bate"
+	_soltar_depois("dor" if no_jogador else "faisca", alvo.global_position + Vector3(0, 1.15, 0), com)
 	if not no_jogador and not dele:
 		return
 	var ferido := alvo as Lutador
@@ -481,8 +482,8 @@ func _process(delta: float) -> void:
 	_relogio += delta
 	for nome: String in _por_soltar:
 		var onde: Array = _por_soltar[nome]
-		for o: Vector3 in onde.slice(-(_nuvens[nome] as Array).size()):
-			_soltar(nome, o)
+		for o: Array in onde.slice(-6):
+			_soltar(nome, o[0], Color.TRANSPARENT, o[1])
 	_por_soltar.clear()
 	if _marcada == null:
 		return
@@ -543,11 +544,15 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE, fecha :=
 
 ## `cor` muda a tinta da nuvem inteira: só para as que têm uma cor de cada vez.
 ## No quadro em que se vão ver, e só as que cabem: num golpe em vinte, dezasseis das nuvens recomeçavam para nada.
-func _soltar_depois(nome: String, onde: Vector3) -> void:
-	(_por_soltar.get_or_add(nome, []) as Array).append(onde)
+func _soltar_depois(nome: String, onde: Vector3, com := {}) -> void:
+	(_por_soltar.get_or_add(nome, []) as Array).append([onde, com])
 
 
-func _soltar(nome: String, onde: Vector3, cor := Color.TRANSPARENT) -> void:
+func _soltar(nome: String, onde: Vector3, cor := Color.TRANSPARENT, com := {}) -> void:
+	if QUE_SALTA.has(nome):
+		var de_que: Dictionary = {"cor": _de_que(cor)} if cor.a > 0.0 else {}
+		_elementos.pancadas.soltar(QUE_SALTA[nome][0], onde, (QUE_SALTA[nome][1] as Dictionary).merged(de_que, true).merged(com, true))
+		return
 	var par: Array = _nuvens[nome]
 	var n: CPUParticles3D = par.pop_front()
 	par.append(n)
@@ -606,6 +611,13 @@ func _brilho(cor: Color, redondo: bool) -> StandardMaterial3D:
 	else:
 		m.albedo_color = cor
 	return m
+
+
+## De que é feita uma cor: a luz da bola e do golpe diz-se em `PancadasAVista` por elemento.
+func _de_que(cor: Color) -> float:
+	if cor.r > cor.b * 1.5:
+		return PancadasAVista.FOGO if cor.g < 0.62 else PancadasAVista.OSSO
+	return PancadasAVista.FRIO if cor.b > cor.g else PancadasAVista.ALMA
 
 
 func _poeira() -> StandardMaterial3D:

@@ -4,14 +4,11 @@ extends LaminaFria
 ## Só quem ela atinge é empurrado e interrompido; os que estão à volta levam uma parte.
 
 const ENTRA_NA_LINHA_S := 0.12
-const NUCLEO := 0.22
 const COR := Color("#2fe8b4")
 var cor := COR
-var _desenho: MeshInstance3D
+var _desenho: Node3D
 var _ponta := Vector3.ZERO
 var _t := 0.0
-static var _formas: Dictionary = {}
-static var _tinta_da_bola: StandardMaterial3D
 
 
 static func atirar(palco: Palco, quem: Frade, golpe: Dictionary, vezes: float, critico: bool) -> BolaDoCajado:
@@ -19,7 +16,7 @@ static func atirar(palco: Palco, quem: Frade, golpe: Dictionary, vezes: float, c
 	b._preparar(palco, quem, golpe["tiro"].merged({"alvos": golpe["alvos"], "empurra_m": golpe["empurra_m"], "empurra_na_queda_m": golpe["empurra_na_queda_m"]}), vezes, critico)
 	b._elemento = quem.comando.heroi.elemento_da_arma()
 	b.cor = Color(String(golpe["tiro"]["cor"])) if b._elemento == "" else Color(String(Dados.tabela("elementos")["elementos"][b._elemento]["borda"]))
-	b._desenho = desenho_da_bola(b.cor)
+	b._desenho = desenho("bola", {"fogo": 0.0, "frio": 1.0}.get(b._elemento, 2.0))
 	b.add_child(b._desenho)
 	return b
 
@@ -37,56 +34,6 @@ func _process(delta: float) -> void:
 	_t += delta
 	_desenho.position = _ponta * clampf(1.0 - _t / ENTRA_NA_LINHA_S, 0.0, 1.0)
 	_desenho.scale = Vector3(1, 1, clampf(_t * 6.0, 0.15, 1.0))
-
-
-## Miolo quase branco, um halo da cor e o rasto que afina para trás. Um desenho só; lê-se a 14 m.
-static func desenho_da_bola(de_cor := COR) -> MeshInstance3D:
-	if _tinta_da_bola == null:
-		_tinta_da_bola = StandardMaterial3D.new()
-		_tinta_da_bola.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_tinta_da_bola.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_tinta_da_bola.vertex_color_use_as_albedo = true
-		_tinta_da_bola.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if not _formas.has(de_cor):
-		_formas[de_cor] = _montar(de_cor)
-	var no := MeshInstance3D.new()
-	no.mesh = _formas[de_cor]
-	no.material_override = _tinta_da_bola
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return no
-
-
-static func _montar(de_cor: Color) -> ArrayMesh:
-	var s := SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# rasto: duas fitas cruzadas, largas na bola e sumindo atrás
-	for lado: Vector3 in [Vector3(0.3, 0, 0), Vector3(0, 0.26, 0)]:
-		var fim := Vector3(0, 0, -2.4)
-		for v: Array in [[-lado, 0.9], [lado, 0.9], [fim, 0.0]]:
-			s.set_color(Color(de_cor, v[1]))
-			s.add_vertex(v[0])
-	# halo: três discos cruzados, cheios no meio e nada na borda
-	for eixo: Array in [[Vector3.RIGHT, Vector3.BACK], [Vector3.RIGHT, Vector3.UP], [Vector3.UP, Vector3.BACK]]:
-		for i in 12:
-			var a := TAU * i / 12.0
-			var b := TAU * (i + 1) / 12.0
-			s.set_color(Color(de_cor, 0.95))
-			s.add_vertex(Vector3.ZERO)
-			for g: float in [a, b]:
-				s.set_color(Color(de_cor, 0.0))
-				s.add_vertex(((eixo[0] as Vector3) * cos(g) + (eixo[1] as Vector3) * sin(g)) * 0.6)
-	# miolo: uma bola de poucas faces, quase branca
-	for y in 4:
-		for x in 8:
-			var q: Array[Vector3] = []
-			for c: Array in [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]:
-				var alto := PI * int(c[1]) / 4.0
-				var volta := TAU * int(c[0]) / 8.0
-				q.append(Vector3(sin(alto) * cos(volta), cos(alto), sin(alto) * sin(volta)) * NUCLEO)
-			for k: int in [0, 1, 2, 0, 2, 3]:
-				s.set_color(de_cor.lerp(Color.WHITE, 0.9))
-				s.add_vertex(q[k])
-	return s.commit()
 
 
 func _pegar(c: Campones) -> bool:
