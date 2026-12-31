@@ -285,12 +285,27 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 
 \* ainda não está no jogo.
 
-**Passo 4. Tormento 1 a 3.** Linhas de dificuldade, abertura por degrau, seletores com filtro, `nivel_previsto`, Poder e raridade por linha, Ferreiro e loja com o teto certo, degraus a pagar pela faixa.
+**Passo 4. Tormento 1 a 3.** Linhas de dificuldade, abertura por degrau, seletores com filtro, `nivel_previsto`, Poder e raridade por linha, Ferreiro e loja com o teto certo, degraus a pagar pela faixa. **Feito**, com os números da secção 2. Abre-se da entrada das Ondas, de Missões, das Opções e do aviso, que vem uma vez por Tormento.
 - Dificuldade fechada não se liga pela tela nem por um save alterado.
 - T3 não larga peça acima de 50 nem abaixo de 30; o Normal continua em 30.
 - Um herói com a vida prevista e sem armadura não cai de um golpe só.
 - Mudar de Tormento não devolve nenhuma cidade.
 - Em 20 min de T1, T2 e T3 no nível previsto, o piloto cai entre 1 e 4 vezes e os lacaios fazem ao menos metade da parte do dano que faziam no Normal.
+
+**Medido no passo 4.** Dois modos: só o campo, 20 min, quatro árvores, já no nível previsto e com o Poder 5 abaixo do teto; e uma carreira do 13 ao 30 com três árvores (uma partida das Ondas, 5 min de campo no maior Tormento aberto, e outra vez; 1 min de telas por partida).
+
+| | Normal | T1 | T2 | T3 | Ondas |
+|---|---|---|---|---|---|
+| Quedas em 20 min, só campo | 0 | **0,25** | **0,5** | **0,75** | |
+| Quedas em 20 min, na carreira | | 1,2 | 1,6 | 0,8 | 2,4 |
+| Experiência por minuto, só campo | 144 | 184 | 220 | 232 | |
+| Experiência por minuto, na carreira | | 185 | 203 | 249 | 565 |
+| Lendárias por hora | 0,8 | 2,0 | 2,5 | 1,5 | 3,4 |
+
+- **As quedas não cumprem a prova no nível previsto.** Três das quatro árvores não caem no campo; só a que queima. Na carreira, com o nível e as peças com que se chega mesmo, dá 0,9 em 20 min. Tentado e desfeito: dano até 2,4, teto do golpe 55, mais um atacante, uma elite em cada dois bandos. O dano sobe, ele bebe mais, e só cai mais a árvore que já caía. Quem derruba é a multidão das Ondas: o que falta ao campo é gente, não força.
+- **Parte dos lacaios no dano:** cumpre. Fica quase igual à do Normal em cada árvore.
+- **Do 13 ao 30:** 3 h 12, 3 h 18 e 3 h 46. Com o 8 ao 13 *(conta)* são cerca de 4 h; o desenho dizia perto de 5. As Ondas dão mais do dobro do campo.
+- **Lendárias:** 2,5 por hora na carreira, abaixo das 3 a 5 da secção 4. Metade vem do baú.
 
 **Passo 5. O que puxa de volta.** As três metas em Missões, o recado do vale tomado e o acerto dos números com o que os passos 1 a 4 mediram.
 - Missões nunca está vazia, com qualquer save.
