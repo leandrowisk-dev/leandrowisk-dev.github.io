@@ -31,7 +31,7 @@ func passo(delta: float, ocupado: bool) -> void:
 func _draw() -> void:
 	var ev := jornada.regente.agora if is_instance_valid(jornada) else null
 	if ev == null:
-		_escrever("A Maré dos mortos: 0123456789 nomes", 24, 28, COR)
+		_escrever("A Maré Negra: 0123456789 nomes", 24, 28, COR)
 		return
 	var t := ev as Transbordo
 	_escrever("%s  %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)], 24, 28, Estilo.TEXTO)

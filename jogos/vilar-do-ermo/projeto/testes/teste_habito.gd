@@ -90,7 +90,7 @@ func teste_a_conta_separa_golpe_lacaio_e_estouro() -> void:
 
 
 func teste_a_resposta_bate_com_a_frase() -> void:
-	for caso: Array in [["lacaios", "miliciano", "Vêm aos ossos primeiro"], ["golpe", "corredeira", "Vêm atrás do frade"]]:
+	for caso: Array in [["lacaios", "miliciano", "Vêm aos ossos primeiro"], ["golpe", "corredeira", "Vêm atrás de você"]]:
 		await _abrir()
 		_tomar(CASAL, {})
 		igual(j.mundo.habito, "", "sem dano, sem hábito")

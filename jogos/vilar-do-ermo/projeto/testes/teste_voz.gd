@@ -92,7 +92,7 @@ func teste_so_as_licoes_do_aperto_falam_no_meio_da_luta() -> void:
 	_falas.dizer("sino")
 	igual(await _ver(1.0), [Conselhos.TEXTOS["sino"][0]] as Array[String], "só a do sino")
 	for qual in Conselhos.NA_LUTA:
-		confere(Conselhos.TEXTOS.has(qual), "não existe: " + qual)
+		confere(not Conselhos.texto(qual).is_empty(), "não existe: " + qual)
 	await _tirar()
 
 

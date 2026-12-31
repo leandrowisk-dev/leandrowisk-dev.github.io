@@ -4,7 +4,7 @@ extends RefCounted
 ## limite vira hábito, e as cidades livres respondem a ela. É incômodo, nunca proibição.
 
 const FONTES: Array[String] = ["estalar", "lacaios", "golpe"]
-const FRASES := {"estalar": "Já sabem dos ossos que estalam", "lacaios": "Vêm aos ossos primeiro", "golpe": "Vêm atrás do frade"}
+const FRASES := {"estalar": "Já sabem dos ossos que estalam", "lacaios": "Vêm aos ossos primeiro", "golpe": "Vêm atrás de você"}
 ## Quem pode dar lugar a um dos que respondem.
 const COMUNS: Array[String] = ["vizinha", "ajudante", "restolha"]
 

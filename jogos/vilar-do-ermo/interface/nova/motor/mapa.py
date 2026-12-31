@@ -1,5 +1,5 @@
 """O mapa para o motor: a mesa com o pergaminho sem marca nenhuma, e os lacres e pregos soltos, com a sombra que fazem.
-python3 motor/mapa.py fundo|missoes|pecas   -> $NOVA_TMP/motor/mapa_fundo.png (1280 x 960: numa tela alta vê-se mais mesa) e mapa_pecas.png
+python3 motor/mapa.py fundo|canto|missoes|pecas   -> $NOVA_TMP/motor/mapa_fundo.png (1280 x 960: numa tela alta vê-se mais mesa) e mapa_pecas.png
 Quem põe as marcas é o jogo (`mundo/folha_do_mapa.gd`), nas mesmas contas de `fonte/mapa.py`. A tinta é $NOVA_TMP/mapa_tinta.png, de
 `fonte/desenho_mapa.py` (fotografado a 2624 x 1728 por `fonte/tiro.js`): refaz-se tudo quando `mundo.json` mudar de lugar alguma coisa."""
 import sys, os, json; A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A + "/../fonte")
@@ -56,8 +56,19 @@ def fundo():
     vela(M3(938, 118), 0.17, 0.62, m_cera_clara(luzd=1.2), 21, luzw=0, alt_chama=0.5); vela(M3(988, 84), 0.13, 0.36, m_cera_clara("c2", 1.2), 4, alt_chama=0.42); disco(938, 120, 0.33, 0.05, m_cera_clara("poca"), 2)
     luz("POINT", M3(944, 118, 1.2), forca=48, cor=(1.0, 0.60, 0.30), tam=0.12)
     if VISTA == "missoes": return
-    lo, la = lacaio(); cr = centrar(parte(lo, ["Head"]), 1.0); lo.hide_render = la.hide_render = True; cr.materials.clear(); cr.materials.append(m_osso("osso_mesa", 0.85, 1.0))
-    q = bpy.data.objects.new("cr", cr); s.collection.objects.link(q); q.matrix_world = Matrix.Translation(M3(60, 580, 0.42)) @ Matrix.Rotation(math.radians(38), 4, "Z") @ Matrix.Rotation(math.radians(-24), 4, "X") @ Matrix.Scale(0.95, 4)
+    # uma pedra do rio segura o canto: o mapa é de qualquer classe
+    v, f = [], []; nu, nv = 48, 28
+    for j in range(nv + 1):
+        for i in range(nu):
+            a, b = i / nu * 2 * math.pi, j / nv * math.pi; d = Vector((math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b)))
+            r = 1 + 0.10 * math.sin(d.x * 2.3 + 1.1) * math.cos(d.y * 2.9) + 0.05 * math.sin(d.y * 5 + d.z * 3) + 0.02 * math.sin(d.x * 11 + d.y * 7); v.append(Vector((d.x * 0.47 * r, d.y * 0.38 * r, d.z * 0.23 * r)))
+    for j in range(nv):
+        for i in range(nu): f.append((j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i))
+    k = N("seixo"); fino = k.ruido(9, 9, 0.72); man = k.ruido(1.7, 6, 0.6, dist=0.8)
+    cor = k.mistura(k.rampa(man, (0.36, 0.0), (0.66, 1.0)), (0.17, 0.158, 0.14), (0.33, 0.305, 0.265)); cor = k.mistura(k.rampa(fino, (0.40, 0.55), (0.62, 0.0)), cor, (0.055, 0.052, 0.050))
+    k.poe(cor=cor, rug=0.62, nrm=k.relevo(fino, 0.45, 0.015, k.relevo(man, 0.4, 0.05)), espec=0.35)
+    q = malha("seixo", v, f, k.m); q.matrix_world = Matrix.Translation(M3(64, 576, 0.42)) @ Matrix.Rotation(math.radians(24), 4, "Z")
+    for pl in q.data.polygons: pl.use_smooth = True
 
 
 def pecas():
@@ -82,4 +93,6 @@ def pecas():
 s = limpar(AM, *((800, 180) if VISTA == "pecas" else (1280, 960)), escala=2 if VISTA == "pecas" else ESC, transparente=VISTA == "pecas", camera=False)
 camera(800 if VISTA == "pecas" else 1280); pecas() if VISTA == "pecas" else fundo()
 mundo(0.06 if VISTA != "pecas" else .10, cor=(0.4, 0.5, 0.65)); luz("AREA", (-7.5, 6.0, 7.5), (-0.8, 0, 0), 1250, (1.0, 0.86, 0.68), 1.2); luz("AREA", (7, -4, 5), (0, 0, 0), 60, (0.45, 0.62, 1.0), 2.5)
+if VISTA == "canto":  # só o canto da pedra; `python3 motor/mapa.py canto` e depois `levar_canto.py`
+    s.render.use_border = True; s.render.use_crop_to_border = False; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0, 0.16, 0.05, 0.34
 render(f"{SAI}/mapa_{VISTA}.png")

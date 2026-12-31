@@ -68,8 +68,8 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 			"diz": "" if feitos < total else "Falta quem manda lá.", "ganha": [["bau", "Escolha 1 de 3 peças"], ["vela", "Ponto de viagem"]]})
 	if j.atividades.ondas.aberta():
 		var recorde := int(j.heroi.recordes.get("ondas_almas", 0))
-		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Degrau %d" % j.atividades.ondas.degrau_aberto(), "relogio": "recorde de %d Almas" % recorde if recorde > 0 else "ainda por jogar",
-			"diz": "Vencer abre o degrau %d. Cair não tira nada." % (j.atividades.ondas.degrau_aberto() + 1), "ganha": [["bau", "Quatro baús para abrir com Almas"], ["suprema", "Uma peça Lendária por partida"]]})
+		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Degrau %d" % j.atividades.ondas.degrau_aberto(), "relogio": "recorde de %d Brasas" % recorde if recorde > 0 else "ainda por jogar",
+			"diz": "Vencer abre o degrau %d. Cair não tira nada." % (j.atividades.ondas.degrau_aberto() + 1), "ganha": [["bau", "Quatro baús para abrir com Brasas"], ["suprema", "Uma peça Lendária por partida"]]})
 	var ev := j.regente.agora
 	if ev:
 		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDosEventos.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev).slice(1)), "ganha": TextosDosEventos.ganha(ev)})
@@ -145,11 +145,11 @@ func _desenhar() -> void:
 		if _missoes[i]["id"] == Ondas.ID:
 			TelaDasOndas.icone(_mesa, "s_fogo", no_canto, 112.0 * m, TelaDasOndas.ALMA)
 		else:
-			Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m)
+			Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m, Estilo.DESTAQUE if t[0] == "mare" else Color.WHITE)
 		if _missoes[i].has("de"):
 			_barra(Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i])
 		if _missoes[i]["id"] == _seguida:
-			Folhas.no_meio(_mesa, "luta", "s_marcador", Vector2(r.end.x - 42.0 * m, r.position.y + 38.0 * m), 28.0, FolhaDoMapa.ESCRITO_VERDE)
+			Folhas.no_meio(_mesa, "luta", "s_marcador", Vector2(r.end.x - 42.0 * m, r.position.y + 38.0 * m), 28.0, FolhaDoMapa.ESCRITO_ACESO)
 	if not _missoes.is_empty():
 		Estilo.moldura("cantos").por(_mesa.get_canvas_item(), _tira(_escolhida).grow(3))
 	for i in 3:
@@ -163,7 +163,7 @@ func _desenhar() -> void:
 		var segue: bool = q["id"] == _seguida
 		var larg_segue := 0.0
 		if segue and not em_pe:
-			larg_segue = _escrever("Seguindo", Vector2(fim - 20.0, r.position.y + 45.0 * m), 1, 22, Estilo.texto(), FolhaDoMapa.ESCRITO_VERDE, 200.0) + 40.0
+			larg_segue = _escrever("Seguindo", Vector2(fim - 20.0, r.position.y + 45.0 * m), 1, 22, Estilo.texto(), FolhaDoMapa.ESCRITO_ACESO, 200.0) + 40.0
 		elif segue:
 			larg_segue = 44.0
 		var meio := r.get_center().y + (-4.0 if q.has("de") else 4.0) * m
@@ -179,7 +179,7 @@ func _barra(r: Rect2, m: Dictionary) -> void:
 	for k in n:
 		var casa := Rect2(r.position.x + k * (larg + 6.0), r.position.y, larg, r.size.y)
 		Folhas.liso(_mesa, "telas", casa, FolhaDoMapa.ESCRITO)
-		Folhas.liso(_mesa, "telas", casa.grow(-2.0), Color("0e6b4c") if k < int(m["feitos"]) else Color("b59468"))
+		Folhas.liso(_mesa, "telas", casa.grow(-2.0), FolhaDoMapa.ESCRITO_MELHOR if k < int(m["feitos"]) else Color("b59468"))
 
 
 func _escrever(texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:

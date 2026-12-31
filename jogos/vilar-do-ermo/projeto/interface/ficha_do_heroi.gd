@@ -1,21 +1,24 @@
 class_name FichaDoHeroi
 extends Control
-## A página Herói do Livro: a cripta com ele de pé, as peças dele nos nichos, a bolsa de couro e a peça tocada. Responde a uma pergunta:
+## A página Herói do Livro: o muro com ele de pé debaixo do arco, as peças dele nas prateleiras, a bolsa de couro e a peça tocada. Responde a uma pergunta:
 ## visto isto ou não? A peça tocada já aparece no corpo, e os números dizem o que sobe e o que desce. Tocar nos números de baixo mostra todos.
 
 const NOMES_DE_ENCAIXE := {"arma": "Arma", "cabeca": "Cabeça", "peito": "Peito", "bracos": "Braços", "pernas": "Pernas", "pes": "Pés"}
-## Os nichos na pintura da cripta (1280 x 720): três de cada lado do arco, e onde ele pousa os pés.
-const NICHOS := {"cabeca": Vector2(436, 230), "peito": Vector2(436, 336), "bracos": Vector2(436, 442), "arma": Vector2(832, 230), "pernas": Vector2(832, 336), "pes": Vector2(832, 442)}
+## As prateleiras na pintura do muro (1280 x 720): três de cada lado do arco, e onde ele pousa os pés.
+const NICHOS := {"cabeca": Vector2(446, 230), "peito": Vector2(446, 336), "bracos": Vector2(446, 442), "arma": Vector2(818, 230), "pernas": Vector2(818, 336), "pes": Vector2(818, 442)}
 const PES := Vector2(634, 594)
 const PINTURA := Vector2(1280, 720)
-## O que não é a cripta apaga-se para esta cor.
+## O que se vê dentro do arco é da classe (`cara.arco`), e o emblema dela é a pedra de fecho.
+const ARCO := Rect2(482, 130, 300, 415)
+const FECHO := Vector2(632, 106)
+## O que não é o muro apaga-se para esta cor.
 const BREU := Color(0.018, 0.015, 0.013)
 ## As duas bolsas pintadas: de bolso a bolso, margem de cima e do lado, tamanho.
 const DEITADA := {"imagem": "bolsa_6x4.png", "colunas": 6, "passo": 61.0, "canto": Vector2(13, 26), "tamanho": Vector2(392, 283)}
 const DE_PE := {"imagem": "bolsa_8x3.png", "colunas": 8, "passo": 69.0, "canto": Vector2(10, 26), "tamanho": Vector2(572, 245)}
 
 var heroi: Heroi
-var _cripta := Control.new()
+var _muro := Control.new()
 var _boneco := Boneco.new()
 ## O nível e os quatro números do alto, por baixo dele. Tocar mostra todos.
 var _numeros := BotaoToque.new("")
@@ -61,10 +64,10 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_cripta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_cripta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cripta.draw.connect(_desenhar_a_cripta)
-	add_child(_cripta)
+	_muro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_muro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_muro.draw.connect(_desenhar_o_muro)
+	add_child(_muro)
 	_boneco.da_cripta = true
 	add_child(_boneco)
 	var vestidas: Array[CelaDeItem] = []
@@ -360,17 +363,21 @@ func _desenhar_a_cabeca() -> void:
 	_cabeca.draw_string(num, o + Vector2(44, 18), str(int(sai["poder"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Estilo.TEXTO)
 
 
-## A cripta, e o breu que a come: à esquerda onde se lê, em cima atrás das abas, embaixo atrás dos números.
-func _desenhar_a_cripta() -> void:
-	_cripta.draw_rect(Rect2(Vector2.ZERO, _cripta.size), BREU)
+## O muro, e o breu que o come: à esquerda onde se lê, em cima atrás das abas, embaixo atrás dos números.
+func _desenhar_o_muro() -> void:
+	_muro.draw_rect(Rect2(Vector2.ZERO, _muro.size), BREU)
 	var r := Rect2(_canto, PINTURA * _vezes)
-	_cripta.draw_texture_rect(Folhas.imagem("cripta.jpg"), r, false, Color(1.12, 1.1, 1.08) if _bolsa.visible else Color(0.35, 0.35, 0.35))
+	var claro := Color.WHITE if _bolsa.visible else Color(0.32, 0.32, 0.32)
+	_muro.draw_texture_rect(Folhas.imagem("muro.jpg"), r, false, claro)
+	_muro.draw_texture_rect(Folhas.imagem(Classe.atual()["cara"]["arco"]), Rect2(r.position + ARCO.position * _vezes, ARCO.size * _vezes), false, claro)
+	if _bolsa.visible:  # a luz dela escorre do arco para as pedras
+		Folhas.por(_muro, "telas", "halo", Rect2(r.position + (ARCO.position - Vector2(130, 90)) * _vezes, (ARCO.size + Vector2(260, 150)) * _vezes), Color(Estilo.luz(), 0.13))
 	var some := func(a: Rect2, de: float, ate: float, deitado: bool) -> void:
 		var p := PackedVector2Array([a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)])
 		var x := Color(BREU, de)
 		var y := Color(BREU, ate)
-		_cripta.draw_polygon(p, PackedColorArray([x, y, y, x] if deitado else [x, x, y, y]))
-	var s := _cripta.size
+		_muro.draw_polygon(p, PackedColorArray([x, y, y, x] if deitado else [x, x, y, y]))
+	var s := _muro.size
 	some.call(Rect2(0, 0, s.x, Livro.alto(s) * 1.25), 0.92, 0.0, false)
 	some.call(Rect2(r.position.x, r.position.y, r.size.x, 60), 1.0, 0.0, false)
 	if s.x > s.y:
@@ -381,11 +388,14 @@ func _desenhar_a_cripta() -> void:
 		some.call(Rect2(0, _numeros.position.y - 26.0, s.x, s.y - _numeros.position.y + 26.0), 0.0, 0.94, false)
 	else:
 		some.call(Rect2(0, _numeros.position.y - 40.0, s.x, 60), 0.0, 1.0, false)
-		_cripta.draw_rect(Rect2(0, _numeros.position.y + 20.0, s.x, s.y), BREU)
+		_muro.draw_rect(Rect2(0, _numeros.position.y + 20.0, s.x, s.y), BREU)
 	if r.end.y < s.y:
 		some.call(Rect2(0, r.end.y - 90.0, s.x, 90), 0.0, 1.0, false)
-	if _bolsa.visible:  # a sombra dele no chão
-		Folhas.por(_cripta, "telas", "halo", Rect2(_canto + PES * _vezes - Vector2(150, 30), Vector2(300, 60)), Color(0, 0, 0, 0.95))
+	if _bolsa.visible:
+		var em_pe := s.y > s.x  # em pé as abas passam por cima da pedra de fecho: o emblema desce
+		Folhas.no_meio(_muro, Folhas.da_classe(), "emblema", r.position + (FECHO + Vector2(0, 16.0 if em_pe else 0.0)) * _vezes, (60.0 if em_pe else 78.0) * _vezes)
+		# a sombra dele no chão
+		Folhas.por(_muro, "telas", "halo", Rect2(_canto + PES * _vezes - Vector2(150, 30), Vector2(300, 60)), Color(0, 0, 0, 0.95))
 
 
 func _desenhar_os_numeros() -> void:
@@ -429,7 +439,7 @@ func _arrumar() -> void:
 	_boneco.size = Vector2(400, 500) * _vezes
 	_boneco.position = _canto + PES * _vezes - Vector2(_boneco.size.x / 2.0, _boneco.size.y - 26.0 * _vezes)
 	_por_grade()
-	_cripta.queue_redraw()
+	_muro.queue_redraw()
 	_couro.queue_redraw()
 	_pagina.colunas(2 if size.y > size.x else 4)
 
@@ -465,7 +475,7 @@ func _em_pe(alto: float) -> void:
 	var w := size.x
 	var fim := size.y - 24.0
 	_vezes = 1.0
-	_canto = Vector2(w / 2.0 - PES.x, alto - 118.0)
+	_canto = Vector2(w / 2.0 - PES.x, alto - 98.0)
 	_forma = DE_PE
 	var k := minf((w - 16.0) / (_forma["tamanho"] as Vector2).x, 1.2)
 	_couro.size = (_forma["tamanho"] as Vector2) * k

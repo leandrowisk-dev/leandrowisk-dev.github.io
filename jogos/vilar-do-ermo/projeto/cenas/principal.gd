@@ -1708,7 +1708,7 @@ func ofertas_em_vigor() -> int:
 
 
 func noticia_na_tela() -> bool:
-	return hud.conselho().begins_with("O morto contou")
+	return hud.conselho().begins_with("Correu a notícia")
 
 
 ## Em que ponto está o lugar do campo em que ele está: "livre", "andando", "fechada", "feita" ou "".

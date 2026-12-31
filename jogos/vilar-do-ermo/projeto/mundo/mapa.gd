@@ -150,7 +150,7 @@ func _legenda() -> void:
 			onde.append(Vector2(x, y + alto / 2.0))
 			x += 62.0 + Estilo.texto().get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	for i in pares.size():
-		Folhas.no_meio(_veu, "telas", pares[i][0], onde[i], pares[i][2])
+		Folhas.no_meio(_veu, "telas", pares[i][0], onde[i], pares[i][2], Estilo.DESTAQUE if pares[i][0] == "mare" else Color.WHITE)
 	for i in pares.size():
 		_veu.draw_string(Estilo.texto(), onde[i] + Vector2(23, 6), pares[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO)
 
@@ -251,7 +251,7 @@ func escolher(id: String) -> void:
 		_textos(ev["linhas"])
 		_ganha("Você ganha", ev.get("ganha", []))
 	elif id == "mosteiro":
-		_cabeca("São Romão do Ermo", "Sua casa", Estilo.DESTAQUE)
+		_cabeca("São Romão do Ermo", String(Classe.atual()["cara"]["casa"]), Estilo.DESTAQUE)
 		_titulo("Lá você encontra")
 		_os_de_casa()
 		_textos(do_mosteiro)
@@ -286,7 +286,7 @@ func _das_ondas() -> void:
 	var degrau := int(das_ondas["degrau"])
 	_rolo.dentro.add_child(Cartao.linha("fogo", "Degrau %d" % degrau, Estilo.DESTAQUE, 26))
 	if int(das_ondas["recorde"]) > 0:
-		_rolo.dentro.add_child(Cartao.linha("suprema", "Recorde: %d Almas" % int(das_ondas["recorde"]), Estilo.OURO))
+		_rolo.dentro.add_child(Cartao.linha("suprema", "Recorde: %d Brasas" % int(das_ondas["recorde"]), Estilo.OURO))
 	_textos(["Vencer abre o degrau %d." % (degrau + 1)])
 	var c: Dictionary = do_campo.get(das_ondas["id"], {})
 	if not c.is_empty() and not c["feito"]:  # a Ermida ainda tem o que é dela
@@ -324,7 +324,7 @@ func _da_fortaleza(l: Planta, chega: Dictionary) -> void:
 		if not linha.ends_with("?"):
 			sabe.append(linha)
 	if not sabe.is_empty():
-		_titulo("Os mortos contaram")
+		_titulo("Correu a notícia")
 		_textos(sabe)
 
 

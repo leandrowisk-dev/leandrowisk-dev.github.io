@@ -1,7 +1,7 @@
 class_name Ondas
 extends Atividade
 ## As Ondas no adro da Ermida (`dados/ondas.json`): cinco ondas com relógio e um chefe sem ele, uma escolha entre cada duas e os baús no
-## fim. Só a regra: quem entra, quando param, as Almas e as ofertas. O que os baús dão e a volta de quem cai são da `Jornada`; o que se vê
+## fim. Só a regra: quem entra, quando param, as Brasas e as ofertas. O que os baús dão e a volta de quem cai são da `Jornada`; o que se vê
 ## é do HUD. O que fica escrito no herói (`Heroi.ondas`) basta para pagar, uma vez só, a quem fechou o jogo no meio.
 
 enum Fase { FORA, ONDA, RESPIRO, ESCOLHA, CHEFE, VITORIA, BAUS }
@@ -148,7 +148,7 @@ static func do_degrau(d: int) -> Dictionary:
 	return {"vida": pow(float(r["vida_por"]), subiu), "dano": float(Dados.tabela("ondas")["dano_deles"]) * pow(float(r["dano_por"]), subiu), "teto_pct": minf(teto, float(r["teto_ate_pct"]))}
 
 
-## As Almas a mais que o chefe dá neste degrau.
+## As Brasas a mais que o chefe dá neste degrau.
 static func almas_do_degrau(d: int) -> int:
 	var r: Dictionary = Dados.tabela("ondas")["degraus"]
 	return mini((d - 1) * int(r["almas_por"]), int(r["almas_ate"]))
@@ -520,7 +520,7 @@ func _dispersar() -> void:
 
 # --- a escolha ---
 
-## Uma de Almas, uma de ajuda e outra qualquer; acabadas as de um tipo, as que houver. Nenhuma volta.
+## Uma de Brasas, uma de ajuda e outra qualquer; acabadas as de um tipo, as que houver. Nenhuma volta.
 func sortear_ofertas(sorte := luta.sorte) -> Array[String]:
 	var livres: Array = (_r["ofertas"] as Dictionary).keys().filter(func(o: String) -> bool: return o not in ofertas)
 	var saida: Array[String] = []
@@ -554,7 +554,7 @@ func escolher(i: int) -> void:
 
 # --- o fim ---
 
-## Vencida, as Almas ficam todas; de outro modo, metade. A partida passa a dever os baús.
+## Vencida, as Brasas ficam todas; de outro modo, metade. A partida passa a dever os baús.
 func acabar_partida(como: String) -> void:
 	if not andando():
 		return
@@ -576,7 +576,7 @@ func _metade(quantas_almas: int) -> int:
 	return floori(quantas_almas * float(_r["caiu_parte"]))
 
 
-## Ninguém fica e nada do que marcaram no chão; as Almas não se tocam.
+## Ninguém fica e nada do que marcaram no chão; as Brasas não se tocam.
 func largar() -> void:
 	for b in chamados:
 		b.dormir_de_novo()
@@ -621,7 +621,7 @@ func falta_para_o_bau(qual: String) -> String:
 		return "Só abre para quem vence o chefe"
 	if b.get("um_por_partida", false) and qual in ((_heroi().ondas["partida"] as Dictionary).get("abertos", []) as Array):
 		return "Já abriu o desta partida"
-	return "Faltam %d Almas" % (int(b["almas"]) - almas) if almas < int(b["almas"]) else ""
+	return "Faltam %d Brasas" % (int(b["almas"]) - almas) if almas < int(b["almas"]) else ""
 
 
 ## Paga o baú. O que ele dá é com quem chama, no mesmo instante: o save leva os dois ou nenhum.

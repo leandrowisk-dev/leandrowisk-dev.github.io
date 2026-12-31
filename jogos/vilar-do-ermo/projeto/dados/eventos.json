@@ -20,7 +20,7 @@
   },
   "eventos": {
     "transbordo": {
-      "nome": "A Maré dos mortos", "ligado": true, "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "raio_m": 60, "covas": [20, 20, 40, 40, 60],
+      "nome": "A Maré Negra", "ligado": true, "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "raio_m": 60, "covas": [20, 20, 40, 40, 60],
       "raridade_da_cova": {"20": "magico", "40": "magico", "60": "raro"}, "raridade_repetido": "comum",
       "nomes_por_queda": 3, "espanto": {"por_queda": 3, "onda_em": [0.33, 0.66], "cheio": 60, "cacada_vale": 30},
       "gente": [12, 16], "onda": 36, "premio_de": [5, 6], "cacada": ["capataz", "miliciano", "miliciano", "garca"], "vem_de_m": 15.0, "respiro_s": 5.0, "respiro_com_nomes_s": 14.0,
