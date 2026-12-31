@@ -83,6 +83,8 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 
 **Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** ter as três cidades ao mesmo tempo, uma vez; ou vencer a Masmorra de degrau 3 × (número do nível); ou calar o vale uma vez (`resistencia.md`, 3.5). Ninguém é obrigado a subir: em cada nível as vagas continuam. Cidade que cai depois não fecha nada. Pode voltar a um mais baixo quando quiser.
 
+**O 1, o 2 e o 3 estão no jogo com os números de `sem-fim.md` (secção 2) e de `tormento.json`, e abrem pelos degraus das Ondas; mudar de um para outro não mexe nas cidades.** A tabela e as regras abaixo são o desenho antigo, que fica para o 4 em diante.
+
 | Tormento | Nível dele esperado | Vida deles | Dano nele | Dano no lacaio | Poder da peça | Raro / Lendário | Experiência | Entra |
 |---|---|---|---|---|---|---|---|---|
 | Vale, no Normal | 1 a 9 | 1 | 1 | 1 | 10 a 30 | 10 / 2% | 1 | |
