@@ -13,8 +13,8 @@
     },
     "programador": {
       "inicio": "2026-12-31T14:29:33+00:00",
-      "estado": "em_andamento",
-      "nota": "Nível 30 pronto; agora os Tormentos 1 a 3."
+      "estado": "pendente",
+      "nota": "Tormentos em pausa: primeiro o visual que sirva às seis classes."
     },
     "combate": {
       "inicio": "2026-12-31T11:52:52+00:00",
@@ -46,11 +46,10 @@
       "fim": "2026-12-31T02:07:30+00:00"
     },
     "interface": {
-      "inicio": "2026-12-31T04:26:38+00:00",
-      "estado": "concluido",
-      "nota": "Todas as telas refeitas: luta, inventário, habilidades, mapa e missões.",
-      "fim": "2026-12-31T06:35:53+00:00"
+      "inicio": "2026-12-31T15:28:59+00:00",
+      "estado": "em_andamento",
+      "nota": "Novo visual do jogo para as seis classes, e não só para o necromante."
     }
   },
-  "atualizado": "2026-12-31T14:29:33+00:00"
+  "atualizado": "2026-12-31T15:28:59+00:00"
 }
