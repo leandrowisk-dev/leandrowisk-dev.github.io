@@ -10,7 +10,7 @@ signal feita(qual: Atividade)
 enum Estado { LIVRE, ANDANDO, FECHADA, FEITA }
 
 const CONVITE := Color(1.0, 0.8, 0.42)
-const CERTO := Color(0.3, 1.0, 0.72)
+const CERTO := Estilo.MELHOR
 const ERRADO := Color(1.0, 0.27, 0.16)
 
 var luta: Luta

@@ -1,0 +1,12 @@
+{
+  "_leia": "A sala onde se escolhe quem desce sobre a vila, na ordem dos pendões de pendoes.jpg. nome = em duas linhas, por baixo do pendão. luz = a cor da classe que ainda não tem ficha; a de quem já tem vem de dados/classes/<id>.json. Quem tem ficha escolhe-se; os outros dizem Em breve. centro, passo e as medidas são da imagem de 1280 x 592.",
+  "centro": 86, "passo": 138, "pano": [128, 106, 358], "largo": 842,
+  "quem": [
+    {"id": "necromante", "nome": ["Necromante", ""], "luz": "2fe0b0"},
+    {"id": "cavaleiro", "nome": ["Cavaleiro", "da Morte"], "luz": "7a4cff"},
+    {"id": "aguas", "nome": ["Bruxa", "das Águas"], "luz": "23a3b8"},
+    {"id": "fogo", "nome": ["Bruxa", "do Fogo"], "luz": "db1742"},
+    {"id": "clerigo", "nome": ["Clérigo", "Sombrio"], "luz": "b92dbb"},
+    {"id": "cacador", "nome": ["Caçador", "Sombrio"], "luz": "e7f2fa"}
+  ]
+}

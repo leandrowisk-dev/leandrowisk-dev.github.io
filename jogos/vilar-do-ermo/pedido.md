@@ -22,7 +22,7 @@ o avanço deixa de ser bairro por bairro e passa a ser um mundo aberto de cidade
 (2026-12-23. Regra gravada no `CLAUDE.md`. Encomendas em `encomendas.md`.)
 
 ## Conceito
-RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é Venâncio Cardo: anda livre pelo mundo, conquista cidade por cidade e espalha a corrupção, enquanto o mundo reage cada vez mais forte.
+RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você escolhe um de seis vilões, começando pelo necromante, anda livre pelo mundo, vence cidade por cidade e enfrenta hordas que não acabam, enquanto o mundo reage cada vez mais forte.
 
 ## Premissas
 - É o mesmo jogo crescendo: luta, lacaios, erguer e colher continuam. Vilar do Ermo é a primeira vila; o nome do jogo segue provisório.
@@ -118,3 +118,4 @@ Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas
 - 2026-12-24: DPS e defesa do livro fechados em conta. 17 builds entre 85 e 120% em dano, nenhuma abaixo de 76% do meio em defesa. Pior combinação: 146% da melhor build bem vestida em dano, 143% em defesa (272% e 427% do meio). Regras novas: uma proteção de cada vez; numa pancada só conta a maior redução. Diretor aceitou o limite de 1,5 vez a melhor vestida, provisório até o piloto jogar as piores. Fio novo fica com 2 graus: os pontos a mais voltam soltos e o piloto confere na fatia 1 se o vale não piora.
 - 2026-12-24: Fatia 0 pronta e conferida pelo Diretor: 267 testes sem falha, 34 roteiros nas 3 telas, página de 41,3 MB abrindo no Chromium. Piloto igual ao de antes em 48 jornadas. Falta celular de verdade. Decidido: teto de menos dano recebido passa a 25%, como no livro. Lançada a G1, a guerra viva.
 - 2026-12-25: G1, a guerra viva, pronta. O Programador mediu seis perfis: a última cidade nunca cai e quem ignora tudo fica com uma ou duas. Quatro metas do piloto falharam; a que importa: reconquistar rende 0,84 a 0,93 do que rende apagar fogos (meta até 0,8). Aceitas as quatro decisões dele (seta só se marcada, guarda parada durante a trama, cidade não muda de dono com ele a menos de 30 m, vale cala-se sozinho com menos de 3). Próximo: acertos da guerra, avisos amontoados, golpes novos e linha Do Claustro.
+- 2026-12-31: Usuário: "Vc tem que entender que o jogo não é só do necromante então o design do jogo não pode ser inspirado nele". As telas passam a ter uma camada comum (o vale) e uma camada por classe: `interface/identidade/direcao.md`.

@@ -73,7 +73,7 @@ func _draw() -> void:
 	if o == null:
 		return
 	if ensaio:
-		_tempo("Onda 0123456789 de 5", 0.5, "0:00 Volte ao adro", Estilo.VERDE)
+		_tempo("Onda 0123456789 de 5", 0.5, "0:00 Volte ao adro", Estilo.DESTAQUE)
 		for q: String in o.regra()["ofertas"]:
 			TelaDasOndas.icone(self, o.regra()["ofertas"][q]["icone"], Vector2(210, 100), 40.0)
 	elif o.onda <= o.quantas():
@@ -81,7 +81,7 @@ func _draw() -> void:
 		if _fora > 0.0:
 			_tempo("Volte ao adro", _fora / float(o.regra()["limite"]["volta_s"]), "%d s" % ceili(_fora), Estilo.VIDA_BAIXA)
 		else:
-			_tempo("Onda %d de %d" % [o.onda, o.quantas()], o.resta / float(o.regra()["onda_s"]), "%d s" % s, Estilo.AVISO if s <= 5 else Estilo.VERDE)
+			_tempo("Onda %d de %d" % [o.onda, o.quantas()], o.resta / float(o.regra()["onda_s"]), "%d s" % s, Estilo.AVISO if s <= 5 else Estilo.DESTAQUE)
 	elif _fora > 0.0:
 		var fonte := Estilo.titulo()
 		draw_string_outline(fonte, Vector2(0, DAS_ALMAS_Y + 32.0), "Volte ao adro: %d s" % ceili(_fora), HORIZONTAL_ALIGNMENT_CENTER, size.x, 27, 8, Color(0.02, 0.02, 0.02, 0.9))

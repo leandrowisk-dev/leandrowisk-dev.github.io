@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=../../nova/fonte/comum.css><link rel=stylesheet href=ident.css>
+<style>.j{overflow:hidden}</style><body><div style="inset:0;background:linear-gradient(#0b0908c0,#0b0908e0),url(T/tex/dark_wood_cor.jpg) 0 0/640px"></div><div id=t></div><script src=classes.js></script><script src=comum.js></script><script>
+// cada faixa vem da tela inteira (1a, 1b, 1c): à esquerda o herói, no meio a barra de perto, à direita o arco dos botões
+const Z={necromante:[584,338],cavaleiro:[566,340],fogo:[562,344]},F={necromante:'a_necro',cavaleiro:'d_cav',fogo:'d_fogo'};
+t.innerHTML=['necromante','cavaleiro','fogo'].map((q,i)=>{const y=198*i,c=K[q],[X,Y]=Z[q],e=1.38,b=.97,r=.447;
+return `<div class=j style="left:0;top:${y}px;width:1280px;height:196px">
+<div style="left:200px;top:-90px;width:760px;height:380px;background:radial-gradient(50% 50%,${c.luz}55,#0000);mix-blend-mode:screen"></div>
+<div class=j style="left:0;top:0;width:318px;height:196px;-webkit-mask:linear-gradient(90deg,#000 84%,#0000)"><img src="T/luta/${F[q]}.png" style="left:${150-X*e}px;top:${104-Y*e}px;width:${1280*e}px"></div>
+${emb(q,344,44,62)}<div class=som style="left:384px;top:20px;font:400 40px/46px Fell;white-space:nowrap">${c.nome}</div>
+<div class=j style="left:296px;top:78px;width:${612*b}px;height:${118*b}px;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000)"><img src="T/s/luta_${q}.png" style="left:${-326*b}px;top:${-474*b}px;width:${1280*b}px"></div>
+<div class=j style="left:${1280-880*r}px;top:0;width:${880*r}px;height:196px;-webkit-mask:linear-gradient(90deg,#0000,#000 7%)"><img src="T/s/luta_${q}.png" style="left:${-400*r}px;top:${196-592*r}px;width:${1280*r}px"></div>
+</div>${i?`<div style="left:0;top:${y-2}px;width:1280px;height:2px;background:linear-gradient(90deg,#8d7b5c22,#8d7b5c,#8d7b5c22)"></div>`:''}`}).join('')</script>

@@ -44,11 +44,11 @@ func _ready() -> void:
 	janela.draw.connect(func() -> void:
 		var h := minf(janela.size.y * 0.52, 430.0)
 		var r := Rect2(janela.size.x / 2.0 - h * 0.34, janela.size.y * 0.44 - h * 0.56, h * 0.68, h)
-		Folhas.por(janela, "luta", "halo", r, Color(0.12, 0.68, 0.54, 0.6))
+		Folhas.por(janela, "luta", "halo", r, Color(Estilo.luz(), 0.4))
 		janela.draw_texture_rect(Folhas.imagem("amendoa.png"), r, false)
-		Folhas.no_meio(janela, "luta", "cranio", r.get_center(), h * 0.36))
+		Folhas.no_meio(janela, Folhas.da_classe(), "emblema", r.get_center(), h * 0.42))
 	_fundo.add_child(janela)
-	for par: Array in [[Estilo.nome("Vilar do Ermo", 54), 0.75], [Estilo.rotulo("Acordando os mortos…", 24, Estilo.TEXTO_FRACO), 0.94]]:
+	for par: Array in [[Estilo.nome("Vilar do Ermo", 54), 0.75], [Estilo.rotulo("Abrindo o vale…", 24, Estilo.TEXTO_FRACO), 0.94]]:
 		var l: Label = par[0]
 		_fundo.add_child(l)
 		l.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
@@ -57,7 +57,7 @@ func _ready() -> void:
 		l.offset_top = -30.0
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_trilho.color = Color("0a0d0d")
-	_barra.color = Estilo.VERDE
+	_barra.color = Estilo.DESTAQUE
 	_fundo.add_child(_trilho)
 	_trilho.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_trilho.anchor_top = 0.85
@@ -277,7 +277,7 @@ func _sinais() -> void:
 ## Com um evento de ensaio.
 func _mapa() -> void:
 	var c := partida.regiao.inicio
-	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "nome": "A Maré dos mortos", "relogio": "0123456789:", "tinta": Color.WHITE}
+	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "nome": "A Maré Negra", "relogio": "0123456789:", "tinta": Color.WHITE}
 	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 
 

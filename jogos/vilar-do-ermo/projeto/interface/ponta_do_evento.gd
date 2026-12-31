@@ -2,7 +2,7 @@ class_name PontaDoEvento
 extends AlvoDeFora
 ## Para que lado está o evento de agora, quanto falta e a quantos metros. Só com sossego, e só com ele fora da zona.
 
-const COR_DELE := Color(0.33, 0.95, 0.72)
+const COR_DELE := Estilo.DESTAQUE
 const LETRA := 27
 
 var jornada: Jornada
@@ -27,7 +27,7 @@ func _centro() -> Vector2:
 
 func _alvo() -> Vector3:
 	if ensaio:
-		_texto = "A Maré dos mortos em 0123456789: m"
+		_texto = "A Maré Negra em 0123456789: m"
 		return frade.global_position + Vector3(-200, 0, 60)
 	if not is_instance_valid(jornada) or jornada.regente.agora == null or jornada.sem_luta < 1.0:
 		return Vector3.INF

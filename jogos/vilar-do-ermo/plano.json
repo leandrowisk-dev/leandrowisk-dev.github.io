@@ -120,7 +120,7 @@
   {
    "nome": "Jogo sem fim",
    "estado": "em_andamento",
-   "texto": "Já no jogo: as Ondas, com degraus que não acabam, dez ofertas e quatro chefes. A seguir: nível 30 e Tormento 1 a 3."
+   "texto": "Já no jogo: Ondas com degraus que não acabam e nível 30. A seguir: Tormento 1 a 3."
   },
   {
    "nome": "Sempre o que fazer",
@@ -161,28 +161,32 @@
   }
  ],
  "telas": {
-  "titulo": "Telas novas",
-  "texto": "O desenho que guiou as telas novas. Luta, inventário, habilidades, mapa e missões já estão no jogo. Toque para ver em tamanho cheio.",
+  "titulo": "Visual das seis classes",
+  "texto": "O desenho para onde o jogo vai agora. Ainda não está no jogo. O mundo é igual para todos, e cada classe entra com a sua luz e o seu emblema. Toque para ver em tamanho cheio.",
   "imagens": [
    {
-    "arquivo": "../nova/1-luta.jpg",
-    "nome": "Luta"
+    "arquivo": "../identidade/1-luta-tres-classes.jpg",
+    "nome": "A mesma tela de luta em três classes"
    },
    {
-    "arquivo": "../nova/2-inventario.jpg",
-    "nome": "Inventário"
+    "arquivo": "../identidade/2-emblemas.jpg",
+    "nome": "As seis classes"
    },
    {
-    "arquivo": "../nova/3-arvore.jpg",
-    "nome": "Árvore de habilidades"
+    "arquivo": "../identidade/4-inicio.jpg",
+    "nome": "Escolha da classe"
    },
    {
-    "arquivo": "../nova/3b-ramo.jpg",
-    "nome": "De perto: as escolhas de uma habilidade"
+    "arquivo": "../identidade/3-arvore.jpg",
+    "nome": "Habilidades"
    },
    {
-    "arquivo": "../nova/4-mapa.jpg",
-    "nome": "Mapa"
+    "arquivo": "../identidade/5-heroi.jpg",
+    "nome": "Tela do herói"
+   },
+   {
+    "arquivo": "../identidade/6-capa.jpg",
+    "nome": "Capa"
    }
   ]
  }

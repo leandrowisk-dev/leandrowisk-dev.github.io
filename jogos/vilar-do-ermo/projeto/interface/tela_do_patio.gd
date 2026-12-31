@@ -276,7 +276,7 @@ func _por_a_comparacao() -> void:
 	_compara.por("No corpo", "Com esta", c[0], _baixa())
 	var melhor := FichaDoHeroi.melhora(heroi, escolhida)
 	if melhor:
-		_dizer_o_estado("sobe", "Melhor que a sua", Estilo.VERDE)
+		_dizer_o_estado("sobe", "Melhor que a sua", Estilo.MELHOR)
 	if not (c[1] as Array).is_empty():
 		_texto.text = "Com ela: " + ", ".join(c[1]) + "."
 
@@ -335,7 +335,7 @@ func _desenhar_o_preco() -> void:
 		var larg := Estilo.numero().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x
 		var x := 12.0 + i * w + (w - larg - 36.0) / 2.0
 		(partes[i][1] as Callable).call(_preco, Vector2(x + 14.0, _preco.size.y / 2.0), 13.0)
-		_preco.draw_string(Estilo.numero(), Vector2(x + 36.0, _preco.size.y / 2.0 + letra * 0.35), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, Estilo.VERDE if _recebe else partes[i][2])
+		_preco.draw_string(Estilo.numero(), Vector2(x + 36.0, _preco.size.y / 2.0 + letra * 0.35), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, Estilo.MELHOR if _recebe else partes[i][2])
 
 
 ## "Faltam 30 de ouro e 2 de Ferro". "" = chega.

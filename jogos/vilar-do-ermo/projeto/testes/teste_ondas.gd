@@ -332,7 +332,7 @@ func teste_os_quatro_baus() -> void:
 	j.despojos.ficar_com(0)
 	igual(h.bolsa[-1]["raridade"], "lendario", "ficou com uma")
 	igual(o.falta_para_o_bau("lendario"), "Já abriu o desta partida", "e só uma por partida")
-	confere(not j.abrir_bau_das_ondas("pecas") or o.almas == 0, "faltam Almas para mais")
+	confere(not j.abrir_bau_das_ondas("pecas") or o.almas == 0, "faltam Brasas para mais")
 	await _fechar()
 
 
@@ -681,7 +681,7 @@ func teste_saves_de_2_a_12_abrem_no_13() -> void:
 func teste_partida_estragada_no_save_vira_nenhuma() -> void:
 	for p: Variant in [{"onda": "x"}, [], 7, {"degrau": 1, "onda": 2}]:
 		igual(Heroi._ondas_de({"partida": p})["partida"], {}, "partida %s" % [p])
-	igual(Heroi._ondas_de({"partida": {"degrau": 1.0, "onda": 3.0, "almas": -4.0}})["partida"], {"degrau": 1, "onda": 3, "almas": 0}, "Almas nunca negativas")
+	igual(Heroi._ondas_de({"partida": {"degrau": 1.0, "onda": 3.0, "almas": -4.0}})["partida"], {"degrau": 1, "onda": 3, "almas": 0}, "Brasas nunca negativas")
 
 
 ## Sem peça, fuga e golpe: quem larga tudo no fim da onda não é tocado.

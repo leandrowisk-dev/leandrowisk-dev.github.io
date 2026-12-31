@@ -38,12 +38,12 @@ func _draw() -> void:
 	var a := Rect2(0, 0, size.x * 0.54, _alto)
 	var b := Rect2(size.x * 0.54 + 40.0, 0, size.x * 0.46 - 40.0, _alto)
 	draw_string(Estilo.titulo(), Vector2(a.position.x, 24), _titulos[0], HORIZONTAL_ALIGNMENT_CENTER, a.size.x, 24, Estilo.TEXTO_FRACO)
-	draw_string(Estilo.titulo(), Vector2(b.position.x, 24), _titulos[1], HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 24, Estilo.VERDE)
+	draw_string(Estilo.titulo(), Vector2(b.position.x, 24), _titulos[1], HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 24, Estilo.DESTAQUE)
 	for i in _linhas.size():
 		for r: Rect2 in [a, b]:
 			Folhas.liso(self, "telas", Rect2(r.position + Vector2(0, DO_TITULO + i * (_alto + _vao)), r.size), Color(0, 0, 0, 0.5))
 	var meio := DO_TITULO + _linhas.size() * (_alto + _vao) / 2.0 - 3.0
-	draw_colored_polygon(PackedVector2Array([Vector2(a.end.x + 12.0, meio - 16.0), Vector2(a.end.x + 29.0, meio), Vector2(a.end.x + 12.0, meio + 16.0)]), Estilo.VERDE)
+	draw_colored_polygon(PackedVector2Array([Vector2(a.end.x + 12.0, meio - 16.0), Vector2(a.end.x + 29.0, meio), Vector2(a.end.x + 12.0, meio + 16.0)]), Estilo.DESTAQUE)
 	var letra := 27 if _alto > 40.0 else 24
 	for i in _linhas.size():
 		var l := _linhas[i]
@@ -52,7 +52,7 @@ func _draw() -> void:
 		var cabe := a.size.x - largo - 34.0
 		draw_string(fonte, Vector2(12, y), l[0], HORIZONTAL_ALIGNMENT_LEFT, cabe, Estilo.que_caiba(l[0], 22, cabe), Estilo.TEXTO_FRACO)
 		draw_string(num, Vector2(a.end.x - largo - 11.0, y), l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, letra, Estilo.TEXTO)
-		var cor := Estilo.TEXTO_FRACO if l[3] == 0.0 else Estilo.VERDE if l[3] > 0.0 else Estilo.PIOR
+		var cor := Estilo.TEXTO_FRACO if l[3] == 0.0 else Estilo.MELHOR if l[3] > 0.0 else Estilo.PIOR
 		var dif: String = "=" if l[3] == 0.0 else l[4]
 		var da_dif := num.get_string_size(dif, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		draw_string(num, Vector2(b.end.x - da_dif - 11.0, y - 1.0), dif, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, cor)

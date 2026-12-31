@@ -260,3 +260,16 @@ func teste_nas_ondas_o_tormento_nao_multiplica_os_inimigos() -> void:
 	confere(absf(float(vida[[7, "normal"]][0]) / float(vida[[1, "normal"]][0]) - pow(1.12, 6)) < 0.05, "vida do 7: só o degrau %s" % [vida])
 	confere(absf(float(vida[[7, "normal"]][2]) / float(vida[[1, "normal"]][2]) - 1.7) < 0.01, "experiência do 7: a do Tormento 2")
 	await _fechar()
+
+
+## A sala dos pendões mostrava os Tormentos a quem começa.
+func teste_o_heroi_novo_nao_ve_tormentos_na_sala_dos_pendoes() -> void:
+	var sala := SalaDosPendoes.new()
+	add_child(sala)
+	sala.abrir(true, "normal")
+	var s := sala.find_children("*", "Seletor", true, false)
+	igual(s.size(), 1, "um seletor")
+	if s.size() == 1:
+		igual((s[0] as Seletor)._botoes.keys(), Dificuldade.de_sempre(), "só as de sempre")
+	sala.queue_free()
+	await get_tree().process_frame

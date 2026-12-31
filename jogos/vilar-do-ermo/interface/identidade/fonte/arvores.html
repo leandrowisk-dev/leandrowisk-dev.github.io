@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=../../nova/fonte/comum.css><link rel=stylesheet href=ident.css>
+<style>.j{overflow:hidden}</style><body><div id=t></div><script src=classes.js></script><script src=comum.js></script><script>
+// a mesma porta duas vezes: só mudam a cor da luz e o que está nos aros
+const e=.735;t.innerHTML=['necromante','cavaleiro'].map((q,i)=>`<div class=j style="left:${642*i}px;top:0;width:638px;height:${592*e}px"><img src="T/s/arvore_${q}.png" style="left:0;top:0;width:${1280*e}px"></div>
+<div style="left:${642*i}px;top:${592*e}px;width:638px;height:${592-592*e}px;background:radial-gradient(70% 120% at 18% 50%,${K[q].luz}3a,#0000),linear-gradient(#0b0908,#141110)"></div><img src="T/classe/medalha_${q}.png" style="left:${642*i+22}px;top:447px;width:132px;height:132px;filter:drop-shadow(0 4px 8px #000)">
+<div class=som style="left:${642*i+172}px;top:452px;font:400 38px/42px Fell;white-space:nowrap">${K[q].nome}</div><div class="c som" style="left:${642*i+172}px;top:496px;width:440px;font-size:22px;color:#D5C9B2">${['Mesma porta, mesmos doze lugares.<br>A luz dele passa pelas frestas.','A única imagem que muda é a dos ícones.<br>A cor entra por código.'][i]}</div>`).join('')</script>

@@ -3,8 +3,7 @@ extends Node
 ## A cara dos botões da luta e os sinais dos estados, tirados da folha da luta. Uma folha só: os botões inteiros saem juntos.
 
 const NOMES := {"atacar": "Atacar", "corpo": "Corpo", "esquivar": "Esquiva", "beber": "Poção"}
-const CORES := {"atacar": Estilo.TEXTO, "corpo": Estilo.VERDE, "esquivar": Color(0.8, 0.86, 0.9), "beber": Color(1.0, 0.45, 0.4)}
-const COR_DA_ULTIMATE := Estilo.LUZ
+const CORES := {"atacar": Estilo.TEXTO, "esquivar": Color(0.8, 0.86, 0.9), "beber": Color(1.0, 0.45, 0.4)}
 const COR_DE_HABILIDADE := Color("cfd8d6")
 ## Ação -> o ícone dela. O que não está aqui e não tem figura própria mostra a caveira.
 const FIGURAS := {"atacar": "atacar", "corpo": "ergue", "esquivar": "esquiva", "beber": "pocao", "estilhaco": "estilhaco", "avancar": "avancar", "estalar": "estalar",
@@ -13,7 +12,7 @@ const FIGURAS := {"atacar": "atacar", "corpo": "ergue", "esquivar": "esquiva", "
 const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45),
 	"sangramento": Color(0.97, 0.95, 0.88), "congelamento": Color(0.86, 0.95, 1.0)}
 const SINAIS := {"queimadura": "s_fogo", "lentidao": "s_gelo", "atordoamento": "s_grupo", "vulneravel": "s_desmancha", "sangramento": "s_mana", "congelamento": "s_gelo"}
-## Quanto a imagem de cada aro passa do que se toca (a suprema leva as garras), e quanto disso o desenho enche.
+## Quanto a imagem de cada aro passa do que se toca (a suprema leva os cravos), e quanto disso o desenho enche.
 const SOBRA := {"atacar": 1.078, "redondo": 1.071, "suprema": 1.52}
 const ICONE := 0.735
 
@@ -28,7 +27,7 @@ static func nome(acao: String) -> String:
 
 
 static func cor(acao: String) -> Color:
-	return COR_DA_ULTIMATE if Classe.e_suprema(acao) else CORES.get(acao, COR_DE_HABILIDADE)
+	return Estilo.luz_clara() if Classe.e_suprema(acao) or acao == "corpo" else CORES.get(acao, COR_DE_HABILIDADE)
 
 
 static func figura(acao: String) -> String:

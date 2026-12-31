@@ -755,8 +755,8 @@ func _luta_cheia(lugar: String, vivos := 40) -> void:
 
 func _avisos() -> void:
 	var textos: Array[String] = TextosDosLugares.frases()
-	for k: String in Conselhos.TEXTOS:
-		textos.append_array(Conselhos.TEXTOS[k])
+	for k: String in Conselhos.TEXTOS.keys() + (Classe.atual()["cara"]["conselhos"] as Dictionary).keys():
+		textos.append_array(Conselhos.texto(k))
 	for vez in [1, 2]:
 		var fila := textos.duplicate()
 		await _passo("Avisos e nomes na tela", vez, func() -> void: _por_quadro = func() -> void:

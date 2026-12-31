@@ -42,7 +42,7 @@ func _init(separa := 6) -> void:
 	mais.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	mais.draw.connect(func() -> void:  # a seta diz para que lado
 		var r := Rect2(mais.size.x - 24.0, mais.size.y / 2.0 - 9.0, 20, 20)
-		Folhas.por(mais, "telas", "sobe", r if _no_fim() else Rect2(r.position, Vector2(r.size.x, -r.size.y)), Estilo.VERDE))
+		Folhas.por(mais, "telas", "sobe", r if _no_fim() else Rect2(r.position, Vector2(r.size.x, -r.size.y)), Estilo.DESTAQUE))
 	mais.tocado.connect(_virar)
 	mais.hide()
 	add_child(mais)

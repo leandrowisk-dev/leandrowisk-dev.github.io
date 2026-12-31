@@ -6,7 +6,7 @@ extends RefCounted
 const PISTAS := {"casal": "No Souto, uma corre e todos vêm", "vila_de_ponte": "Pela ponte ninguém passa de frente", "vila_de_mercado": "Se a feira está vazia, não entre"}
 const DE_LONGE := {"casal": "Um ferro pende na eira do Souto", "vila_de_ponte": "Lanternas em fila na boca da ponte. Pegadas vão ao passadiço", "vila_de_mercado": "Há janelas apagadas em Pedralva, só numas ruas"}
 const SURPRESAS := {"casal": "Quem bate no ferro da eira chama mais gente. Ela cai com um golpe", "vila_de_ponte": "Há outra linha atrás da primeira. Pelo passadiço se chega pelas costas",
-	"vila_de_mercado": "Rua apagada, com carro de mão nas pontas: mande os mortos na frente"}
+	"vila_de_mercado": "Rua apagada, com carro de mão nas pontas: não entre correndo"}
 
 var conquistas: Dictionary
 var mundo: EstadoDoMundo
@@ -36,7 +36,7 @@ func contar(encontro: String, de_onde: Vector3) -> String:
 	if id == "":
 		return ""
 	sabidos[id] = int(sabidos.get(id, 0)) + 1
-	return "O morto contou: %s" % linha(id, int(sabidos[id]) - 1)
+	return "Correu a notícia: %s" % linha(id, int(sabidos[id]) - 1)
 
 
 func _falta_saber(id: String) -> bool:
@@ -114,7 +114,7 @@ func no_mapa(id: String) -> Array[String]:
 			texto = {"quantos": "entre %d e %d" % [f.x, f.y], "como": PISTAS.get(c.planta.tipo, "?"), "quem": _quem(c)}[fato]
 		linhas.append("%s: %s" % [titulos[fato], texto])
 	if c.defesa.surpreendeu:
-		linhas.append(SURPRESAS.get(c.planta.tipo, ""))
+		linhas.append((Classe.atual()["cara"]["noticias"] as Dictionary).get(c.planta.tipo, SURPRESAS.get(c.planta.tipo, "")))
 	if mundo.conquistas() > 0:
 		linhas.append("Chegou gente de %s." % mundo.regiao.lugar(mundo.forcas_tomadas.keys()[-1]).nome)
 	if mundo.habito != "":

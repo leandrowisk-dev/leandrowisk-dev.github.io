@@ -109,8 +109,8 @@ static func marca_da_mo() -> Node3D:
 	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0, 0.78, 0.6)), Vector3(0.2, 0.06, 0.96), Color(1.0, 0.8, 0.36))
 	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0, 0.62, 1.1)), Vector3(0.24, 0.3, 0.06), Color(1.0, 0.8, 0.36))
 	p.entregar(roda)
-	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0.36, 0.72, 1.24)), Vector3(0.09, 0.09, 0.4), Color(0.3, 1.0, 0.72))
-	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(-0.36, 0.72, 1.24)), Vector3(0.09, 0.09, 0.4), Color(0.3, 1.0, 0.72))
+	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0.36, 0.72, 1.24)), Vector3(0.09, 0.09, 0.4), Estilo.MELHOR)
+	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(-0.36, 0.72, 1.24)), Vector3(0.09, 0.09, 0.4), Estilo.MELHOR)
 	p.entregar(no)
 	return no
 

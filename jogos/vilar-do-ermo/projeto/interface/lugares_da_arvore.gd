@@ -1,10 +1,11 @@
 class_name LugaresDaArvore
 extends RefCounted
-## Onde cada nó pousa na pintura da árvore e na do ramo, e que galhos acende. Medido na pintura de 1280 x 592 (`interface/nova/motor/arvore.py`).
-## Habilidade nova: um galho na pintura e uma linha aqui. Sem lugar, aparece no pé da árvore, e o teste acusa.
+## Onde cada nó pousa na porta ferrada e na ferragem de uma habilidade, e que caminhos acende. Medido na pintura de 1280 x 592
+## (`interface/identidade/fonte/motor_porta.py`). Os lugares são os mesmos para todas as classes. Habilidade nova: um caminho de ferro e uma linha
+## aqui. Sem lugar, aparece no pé da porta, e o teste acusa.
 
 const PINTURA := Vector2(1280, 592)
-## O que é árvore na pintura; o resto é o escuro onde se lê.
+## O que é porta na pintura; o resto é a ombreira de pedra, onde se lê.
 const LARGO := 880.0
 ## Na ordem da folha "de quem é cada ponto".
 const ARVORE := {"golpe": Vector2(442, 432), "estilhaco": Vector2(262, 468), "corrente": Vector2(104, 410), "erguer": Vector2(318, 318), "avancar": Vector2(128, 262), "cortejo": Vector2(232, 170),

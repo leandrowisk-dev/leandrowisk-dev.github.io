@@ -27,9 +27,9 @@ const ABERTOS := Rect2(44.0 / 1280.0, 230.0 / 960.0, 840.0 / 1280.0, 536.0 / 960
 ## Em pé, o que se lê reserva ao menos esta parte da altura: marcar outra folha não faz os botões saltarem.
 const MENOS_QUE_ISTO := 0.13
 const PERIGO_NA_FOLHA := Color("7a1407")
-const ALMA := Estilo.LUZ
+const ALMA := Estilo.DESTAQUE
 ## As duas folhas de baixo da entrada; a de cima é a do degrau.
-const ENTRADA: Array[Array] = [["s_relogio", "Cinco ondas e um chefe", "Entre elas, escolha uma oferta com o seu perigo"], ["s_bau", "No fim, os baús", "As Almas compram ouro, ferro e peças"]]
+const ENTRADA: Array[Array] = [["s_relogio", "Cinco ondas e um chefe", "Entre elas, escolha uma oferta com o seu perigo"], ["s_bau", "No fim, os baús", "As Brasas compram ouro, ferro e peças"]]
 
 var modo := Modo.ENTRADA
 var _ondas: Ondas
@@ -226,14 +226,14 @@ func _da_entrada() -> void:
 	_titulo("Ondas", NoDaArvore.PODE, "No adro da Ermida da Charneca")
 	var recorde := int(_heroi.recordes.get("ondas_almas", 0))
 	if recorde > 0:
-		_coluna.add_child(Cartao.linha("suprema", "Recorde: %s%d Almas" % ["degrau %d, " % int(_heroi.recordes["ondas_degrau"]) if int(_heroi.recordes.get("ondas_degrau", 0)) > 0 else "", recorde], Estilo.OURO))
+		_coluna.add_child(Cartao.linha("suprema", "Recorde: %s%d Brasas" % ["degrau %d, " % int(_heroi.recordes["ondas_degrau"]) if int(_heroi.recordes.get("ondas_degrau", 0)) > 0 else "", recorde], Estilo.OURO))
 	if _degrau == _ondas.degrau_aberto():
 		var abre := Dificuldade.proxima(_degrau)
 		_coluna.add_child(Cartao.linha("sobe", "Vencer abre o degrau %d%s" % [_degrau + 1, " e o " + Dificuldade.nome(abre) if abre != "" and Dificuldade.pede(abre) == _degrau else ""], ALMA))
 		_coluna.add_child(Cartao.linha("relogio", _do_salto(), ALMA))
 	else:
 		_coluna.add_child(Cartao.linha("certo", "Já vencido" if _degrau <= int(_heroi.recordes.get("ondas_degrau", 0)) else "Saltado: conta como vencido", ALMA))
-	_coluna.add_child(Cartao.linha("cova", "Cair só tira metade das Almas", Estilo.VERDE))
+	_coluna.add_child(Cartao.linha("cova", "Cair só tira metade das Brasas", Estilo.DESTAQUE))
 	if _impede != "":
 		_coluna.add_child(Cartao.linha("cadeado", _impede, Estilo.PIOR, 24, Estilo.PIOR))
 	_forte.text = "Jogar"
@@ -280,8 +280,8 @@ func _da_oferta() -> void:
 		_titulo("Escolha uma oferta", Estilo.TEXTO, "Vale até o fim da partida")
 	else:
 		_titulo(qual["nome"], NoDaArvore.PODE, "Vale até o fim da partida")
-		_coluna.add_child(Cartao.linha("mais", qual["ganha"], Estilo.VERDE, 25, Estilo.VERDE.lightened(0.35)))
-		_coluna.add_child(Cartao.linha("cranio", qual["perigo"], Cartao.BRASA, 25, Estilo.CALOR.lightened(0.3)))
+		_coluna.add_child(Cartao.linha("mais", qual["ganha"], Estilo.MELHOR, 25, Estilo.MELHOR.lightened(0.35)))
+		_coluna.add_child(Cartao.linha("laminas", qual["perigo"], Cartao.BRASA, 25, Estilo.CALOR.lightened(0.3)))
 	if not _ondas.ofertas.is_empty():
 		_coluna.add_child(FichaDoHeroi._divisor())
 		_coluna.add_child(Estilo.rotulo("Já valem", 22, Estilo.TEXTO_FRACO))
@@ -303,7 +303,7 @@ func _do_bau() -> void:
 	_titulo("Baú: %s" % b["nome"], Estilo.LENDARIO_ESCRITO if id == "lendario" else NoDaArvore.PODE)
 	for l: Array in _dentro(id, b):
 		_coluna.add_child(Cartao.linha(l[0], l[1], l[2]))
-	_coluna.add_child(Cartao.linha("fogo" if falta == "" or falta.begins_with("Faltam") else "cadeado", "Custa %d Almas" % int(b["almas"]) if falta == "" else falta, ALMA if falta == "" else Estilo.PIOR, 24, Estilo.TEXTO if falta == "" else Estilo.PIOR))
+	_coluna.add_child(Cartao.linha("fogo" if falta == "" or falta.begins_with("Faltam") else "cadeado", "Custa %d Brasas" % int(b["almas"]) if falta == "" else falta, ALMA if falta == "" else Estilo.PIOR, 24, Estilo.TEXTO if falta == "" else Estilo.PIOR))
 	_forte.text = "Abrir" if falta == "" or falta.begins_with("Faltam") else "Trancado"
 	_forte.disabled = falta != ""
 	var salto := _ondas.salto()
@@ -350,7 +350,7 @@ static func icone(em: CanvasItem, qual: String, centro: Vector2, lado: float, co
 	Folhas.no_meio(em, "luta", qual, centro, lado * (0.5 if qual.begins_with("s_") else 0.66), cor if qual.begins_with("s_") else Color.WHITE)
 
 
-## Quantas Almas, com o lume delas. Devolve a largura.
+## Quantas Brasas, com o lume delas. Devolve a largura.
 static func das_almas(em: CanvasItem, quantas: int, onde: Vector2, tam: int, cor := ALMA) -> float:
 	Folhas.no_meio(em, "luta", "s_fogo", onde + Vector2(tam * 0.42, -tam * 0.36), tam * 1.05, cor)
 	var texto := str(quantas)
@@ -385,11 +385,11 @@ func _desenhar() -> void:
 		Modo.ENTRADA:
 			_folha_do_degrau()
 			for i in ENTRADA.size():
-				_na_folha(i + 1, ENTRADA[i][0], ENTRADA[i][1], [[ENTRADA[i][2] if i == 0 or _degrau == 1 else "O chefe deste degrau dá +%d Almas" % Ondas.almas_do_degrau(_degrau), FolhaDoMapa.ESCRITO]])
+				_na_folha(i + 1, ENTRADA[i][0], ENTRADA[i][1], [[ENTRADA[i][2] if i == 0 or _degrau == 1 else "O chefe deste degrau dá +%d Brasas" % Ondas.almas_do_degrau(_degrau), FolhaDoMapa.ESCRITO]])
 		Modo.OFERTAS:
 			for i in _ondas.na_mesa.size():
 				var o := _oferta(i)
-				_na_folha(i, o["icone"], o["nome"], [[o["ganha"], FolhaDoMapa.ESCRITO_VERDE], [o["perigo"], PERIGO_NA_FOLHA]])
+				_na_folha(i, o["icone"], o["nome"], [[o["ganha"], FolhaDoMapa.ESCRITO_MELHOR], [o["perigo"], PERIGO_NA_FOLHA]])
 			if _marcado >= 0:
 				Estilo.moldura("cantos").por(_mesa.get_canvas_item(), _tira(_marcado).grow(3))
 		Modo.TORMENTOS:
@@ -496,7 +496,7 @@ func _desenhar_os_baus(toda: Rect2) -> void:
 		var x := r.get_center().x - todo / 2.0
 		_de_osso(_mesa, nome, Vector2(x, y), tam, -1, Estilo.LENDARIO_ESCRITO if id == "lendario" else Estilo.TEXTO)
 		das_almas(_mesa, int(b["almas"]), Vector2(x + larg + 14.0, y), tam, ALMA if falta == "" else Estilo.APAGADO)
-		if b.get("so_vencendo", false) and not _ondas.venceu():  # nem com Almas de sobra
+		if b.get("so_vencendo", false) and not _ondas.venceu():  # nem com Brasas de sobra
 			icone(_mesa, "s_cadeado", _da.canto + (ONDE[id] as Vector2) * _da.e - Vector2(0, 52) * _da.e, 84.0 * _da.e.x)
 
 

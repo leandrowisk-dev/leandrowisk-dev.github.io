@@ -28,7 +28,7 @@ func _ready() -> void:
 			dizer("O chefe vem", "", Estilo.CALOR.lightened(0.2))
 		else:
 			dizer("Onda %d" % n, "Aguente %d segundos" % int(Dados.tabela("ondas")["onda_s"]) if n == 1 else "", Estilo.TEXTO))
-	Eventos.ondas_onda_acabou.connect(func(n: int, almas: int, _o: Vector3) -> void: dizer("Onda %d vencida" % n, "", Estilo.VERDE.lightened(0.35), almas))
+	Eventos.ondas_onda_acabou.connect(func(n: int, almas: int, _o: Vector3) -> void: dizer("Onda %d vencida" % n, "", Estilo.DESTAQUE.lightened(0.35), almas))
 	Eventos.ondas_venceu.connect(func(_o: Vector3, d: int, abriu: int) -> void: dizer("Degrau %d vencido" % d, "Os baús são seus" if abriu == 0 else ("Abriu o degrau %d" % (d + 1) if abriu == 1 else "Abriu %d degraus" % abriu), Estilo.OURO))
 	Eventos.ondas_acabaram.connect(func(_c: String) -> void: _t = DURA_S)
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _t = DURA_S)

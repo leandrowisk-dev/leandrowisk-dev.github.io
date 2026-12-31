@@ -88,7 +88,7 @@ func abrir_santuario(opcoes: Array[String]) -> void:
 	_abrir("Santuário", "O que fazer aqui?")
 	for i in opcoes.size():
 		var c: Array = TextosDoSantuario.CARTAO[opcoes[i]]
-		_curto(i, c[0], c[1], Estilo.VERDE, {}, "", "mare" if opcoes[i] == "mare" else "vela")
+		_curto(i, c[0], c[1], Estilo.MELHOR, {}, "", "mare" if opcoes[i] == "mare" else "vela")
 	_curto(opcoes.size(), "Nada", "Voltar ao jogo", Estilo.TEXTO, {}, "", "fecha")
 	_arrumar()
 
@@ -175,8 +175,8 @@ func _se_serve(heroi: Heroi, id: String) -> Control:
 			Folhas.no_meio(s, "luta", "ic_" + muda + ("" if serve else "_cinza"), s.size / 2.0, 34.0))
 		h.add_child(s)
 	else:
-		h.add_child(Cartao.sinal("certo" if serve else "vela", Estilo.VERDE if serve else Estilo.APAGADO, 30.0))
-	var l := Cartao.quebra(Estilo.nome(SERVE if serve else heroi.porque_dorme(id).trim_suffix(" na barra"), 21, Estilo.VERDE if serve else Estilo.TEXTO_FRACO))
+		h.add_child(Cartao.sinal("certo" if serve else "vela", Estilo.MELHOR if serve else Estilo.APAGADO, 30.0))
+	var l := Cartao.quebra(Estilo.nome(SERVE if serve else heroi.porque_dorme(id).trim_suffix(" na barra"), 21, Estilo.MELHOR if serve else Estilo.TEXTO_FRACO))
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(l)

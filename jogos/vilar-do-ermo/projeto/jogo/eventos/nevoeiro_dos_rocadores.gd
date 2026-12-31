@@ -83,7 +83,7 @@ func _achou() -> void:
 func marcas() -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	if correndo() and toque != Vector3.INF:
-		saida.append({"c": toque, "raio": 1.2, "cor": Color(0.72, 1.0, 0.82, 0.9), "alto": 6.0})
+		saida.append({"c": toque, "raio": 1.2, "cor": Color(Estilo.QUINA, 0.9), "alto": 6.0})
 	return saida
 
 

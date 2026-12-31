@@ -47,4 +47,4 @@ func _draw() -> void:
 		var cor := Estilo.TEXTO if l[3] >= 0.0 else Estilo.PIOR
 		draw_string(num, Vector2(do_depois - 80.0, y), l[2], HORIZONTAL_ALIGNMENT_RIGHT, 80.0, Estilo.que_caiba(l[2], 24, 78.0, num), cor)
 		if l[3] != 0.0:
-			Folhas.por(self, "telas", "sobe", Rect2(size.x - 18.0, y - 17.0, 18, 18) if l[3] > 0.0 else Rect2(size.x - 18.0, y - 16.0, 18, -18), Estilo.VERDE if l[3] > 0.0 else Estilo.PIOR)
+			Folhas.por(self, "telas", "sobe", Rect2(size.x - 18.0, y - 17.0, 18, 18) if l[3] > 0.0 else Rect2(size.x - 18.0, y - 16.0, 18, -18), Estilo.MELHOR if l[3] > 0.0 else Estilo.PIOR)

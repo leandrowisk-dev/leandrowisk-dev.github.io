@@ -1,6 +1,7 @@
 class_name TelaDeInicio
 extends Control
-## A primeira tela: três janelas de costelas, uma por herói. Já vem escolhido o último jogado: um toque e continua.
+## A primeira tela: três janelas de ferro, uma por herói. Já vem escolhido o último jogado: um toque e continua. Um lugar livre abre a
+## sala dos pendões (`SalaDosPendoes`), onde se escolhe a classe e a dificuldade.
 ## Daqui se apaga (com certeza, e com a cópia oferecida antes) e se leva um herói para outro aparelho por um código.
 
 signal jogar(id: String, novo: bool, dificuldade: String)
@@ -27,6 +28,9 @@ var _ir := FichaDoHeroi.botao("Continuar", 40, Vector2(330, 100), true)
 var _opcoes := Livro._de_sinal("Opções", "engrenagem")
 var _dialogo := PanelContainer.new()
 var _veu := ColorRect.new()
+var _sala := SalaDosPendoes.new()
+## O herói que se via antes de abrir a sala: fechar volta a ele.
+var _de_antes := ""
 
 
 func _init() -> void:
@@ -64,7 +68,7 @@ func _ready() -> void:
 	_miolo.add_theme_constant_override("separation", 7)
 	_quadro.add_child(_miolo)
 	_apagar.add_theme_color_override("font_color", Estilo.PIOR)
-	_codigo.tocado.connect(func() -> void: _abrir_o_codigo() if _resumos.has(_qual) else _colar())
+	_codigo.tocado.connect(_abrir_o_codigo)
 	_apagar.tocado.connect(_abrir_o_apagar)
 	_ir.name = "Jogar"
 	_ir.tocado.connect(_ao_jogar)
@@ -74,6 +78,14 @@ func _ready() -> void:
 		b.resized.connect(Estilo.caber.bind(b))
 	for c: Control in [_codigo, _apagar, _ir, _opcoes]:
 		add_child(c)
+	_sala.comecar.connect(_ao_jogar)
+	_sala.quer_opcoes.connect(func() -> void: quer_opcoes.emit())
+	_sala.quer_codigo.connect(_colar)
+	_sala.quer_voltar.connect(func() -> void: _tocar(_de_antes if _resumos.has(_de_antes) else String(_resumos.keys()[0])))
+	_sala.quer_dificuldade.connect(func(id: String) -> void:
+		dificuldade = id
+		quer_dificuldade.emit(id))
+	add_child(_sala)
 	_veu.color = Color(0, 0, 0, 0.78)
 	_veu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_veu)
@@ -104,7 +116,7 @@ func atualizar(qual: String) -> void:
 	_arrumar()
 	for id: String in _bonecos:
 		var b: Boneco = _bonecos[id]
-		b.visible = _resumos.has(id)
+		b.visible = _resumos.has(id) and _resumos.has(_qual)
 		if b.visible:
 			var h := Heroi.new()
 			h.from_dict(_resumos[id]["heroi"])
@@ -123,34 +135,26 @@ func _tocar(id: String) -> void:
 	if _dialogo.visible:
 		return
 	Som.tocar("toque", -10.0)
+	if _resumos.has(_qual):
+		_de_antes = _qual
 	atualizar(id)
 
 
 func _dizer() -> void:
 	Cartao.esvaziar(_miolo)
 	var r: Dictionary = _resumos.get(_qual, {})
-	_miolo.add_child(Cartao.meio(Estilo.nome(r.get("nome", "Novo herói"), 34)))
+	for c: Control in _janelas.values() + _nomes.values() + [_titulo, _quadro, _ir, _codigo, _apagar, _opcoes]:
+		c.visible = not r.is_empty()
+	if r.is_empty():
+		_sala.abrir(not _resumos.is_empty(), dificuldade, _recado)
+		return
+	_sala.hide()
+	_miolo.add_child(Cartao.meio(Estilo.nome(r["nome"], 34)))
 	_miolo.add_child(FichaDoHeroi._divisor())
 	if _recado != "":
 		_miolo.add_child(Cartao.quebra(Estilo.rotulo(_recado, 22, Estilo.OURO)))
-	if r.is_empty():
-		_miolo.add_child(Cartao.meio(Estilo.rotulo("Quem você derruba se levanta e luta por você.", 23)))
-		var diz := Cartao.meio(Estilo.rotulo(TextosDaDificuldade.diz(dificuldade), 21, Estilo.TEXTO_FRACO))
-		var s := Seletor.novo("Dificuldade", Dificuldade.de_sempre().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), dificuldade, 22, 78.0)
-		s.add_theme_constant_override("separation", 3)
-		s.escolheu.connect(func(id: String) -> void:
-			dificuldade = id
-			quer_dificuldade.emit(id)
-			s.mostrar(id)
-			diz.text = Dificuldade.de(id)["diz"])
-		_miolo.add_child(s)
-		_miolo.add_child(diz)
-	else:
-		for l: Array in [["abadia", "Está em", r["onde"]], ["relogio", "Jogou", tempo(r["tempo"])], ["cranio", "Dificuldade", Dificuldade.nome(r["dificuldade"])], ["torre", "Fortalezas", "%d de 3" % r["vencidas"]]]:
-			_miolo.add_child(_linha(l[0], l[1], l[2]))
-	_ir.text = "Começar" if r.is_empty() else "Continuar"
-	_codigo.text = "Tenho um código" if r.is_empty() else "Código de cópia"
-	_apagar.visible = not r.is_empty()
+	for l: Array in [["abadia", "Está em", r["onde"]], ["relogio", "Jogou", tempo(r["tempo"])], ["laminas", "Dificuldade", Dificuldade.nome(r["dificuldade"])], ["torre", "Fortalezas", "%d de 3" % r["vencidas"]]]:
+		_miolo.add_child(_linha(l[0], l[1], l[2]))
 	for b: BotaoToque in [_ir, _codigo]:
 		Estilo.caber(b)
 	Estilo.crescer(_miolo, minf(Estilo.letra, 1.1))
@@ -177,7 +181,7 @@ static func tempo(segundos: float) -> String:
 
 
 func _ao_jogar() -> void:
-	if not _dialogo.visible:
+	if not _dialogo.visible and not (_sala.visible and _sala.fechada()):
 		jogar.emit(_qual, not _resumos.has(_qual), dificuldade)
 
 
@@ -274,12 +278,12 @@ func _desenhar_janela(j: BotaoToque, id: String) -> void:
 	var r := Rect2(Vector2.ZERO, j.size)
 	var escolhido := id == _qual
 	if escolhido:
-		Folhas.por(j, "telas", "halo", r, Color(0.12, 0.68, 0.54, 0.75))
+		Folhas.por(j, "telas", "halo", r, Color(Estilo.luz(), 0.42))
 	var img := Folhas.imagem("amendoa.png")
 	var lado := r.size
 	j.draw_texture_rect(img, Rect2((r.size - lado) / 2.0, lado), false, Color.WHITE if escolhido else Color(0.62, 0.62, 0.62))
 	if escolhido:
-		Folhas.no_meio(j, "telas", "cranio", Vector2(r.size.x / 2.0, (r.size.y - lado.y) / 2.0 + lado.y * 0.04), lado.y * 0.11)
+		Folhas.no_meio(j, Folhas.da_classe(), "emblema", Vector2(r.size.x / 2.0, (r.size.y - lado.y) / 2.0 + lado.y * 0.05), lado.y * 0.17)
 	if not _resumos.has(id):
 		var aro := minf(r.size.x * 0.46, 130.0)
 		Folhas.no_meio(j, "luta", "redondo", r.size / 2.0, aro, Color.WHITE if escolhido else Color(0.7, 0.7, 0.7))

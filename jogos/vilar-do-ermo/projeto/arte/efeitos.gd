@@ -4,7 +4,6 @@ extends Node3D
 ## Só escuta `Eventos`. Trocar a aparência aqui não mexe em regra nenhuma.
 
 const CURA := Color(0.78, 1.0, 0.35)
-const VERDE := Color(0.3, 1.0, 0.75)
 const OSSO := Color(1.0, 0.94, 0.78)
 const BRASA := Color(1.0, 0.62, 0.25)
 const VIDA := Color(1.0, 0.25, 0.22)
@@ -220,6 +219,9 @@ func ensaiar(quem: Campones) -> void:
 	for g in _gritos.size():
 		_gritar(quem, 1.5, 1.0, Color.WHITE, quem.estado)
 	_abrir_onda(onde, 1.5, 1.0)
+	_rugido.position = onde + Vector3(0, 0.07, 0)
+	_rugido.scale = Vector3.ONE * 1.5
+	_rugido.show()
 	_mostrar_ordem(onde, 1.5, 1.0)
 	mostrar_praca(onde, 1.5)
 	_voar(onde, 1, VIDA)
@@ -369,7 +371,7 @@ func _montar_onda() -> void:
 	_rugido.hide()
 	add_child(_rugido)
 	_onda.mesh = AnelDoCorpo._malha(1.0, 0.035)
-	_onda.material_override = _brilho(VERDE, false)
+	_onda.material_override = _brilho(Estilo.luz(), false)
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_onda.visible = false
 	add_child(_onda)
@@ -397,7 +399,7 @@ func _montar_ordem() -> void:
 ## O círculo da praça durante o dobre. A `Conquista` diz o raio; quem chama diz onde.
 func _montar_praca() -> void:
 	_praca.mesh = AnelDoCorpo._malha(1.0, 0.012)
-	_praca.material_override = _brilho(VERDE, false)
+	_praca.material_override = _brilho(Estilo.luz(), false)
 	_praca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_praca.hide()
 	add_child(_praca)
@@ -595,7 +597,7 @@ func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
 
 ## Um anel corre do centro até onde o efeito alcança: espanto, estouro, cortejo.
 ## `fecha`: o anel vem de fora para dentro, com quem ele arrasta.
-func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE, fecha := false) -> void:
+func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := Estilo.luz(), fecha := false) -> void:
 	if _tween_onda:
 		_tween_onda.kill()
 	_onda.position = Vector3(onde.x, 0.06, onde.z)

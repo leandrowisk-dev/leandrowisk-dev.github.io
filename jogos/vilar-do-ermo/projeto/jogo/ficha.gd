@@ -46,6 +46,8 @@ static func casas(id: String) -> int:
 
 
 static func nome(id: String) -> String:
+	if id == "exercito":  # cada classe tem a sua gente, e o seu nome para ela
+		return Classe.atual()["cara"]["tropa"]
 	if _f()["no_alto"].has(id):
 		return _f()["no_alto"][id]["nome"]
 	if id in _f()["primarios"]:
