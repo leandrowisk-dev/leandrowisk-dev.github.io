@@ -306,6 +306,7 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 - **Parte dos lacaios no dano:** cumpre. Fica quase igual à do Normal em cada árvore.
 - **Do 13 ao 30:** 3 h 12, 3 h 18 e 3 h 46. Com o 8 ao 13 *(conta)* são cerca de 4 h; o desenho dizia perto de 5. As Ondas dão mais do dobro do campo.
 - **Lendárias:** 2,5 por hora na carreira, abaixo das 3 a 5 da secção 4. Metade vem do baú. São poucas peças (26 em 10 h), e a linha da tabela junta as corridas com o dano mexido, que não muda a chance.
+- **Memória de vídeo, teto 155 MB:** no computador os baús passam, com 158 (sem a pele nova já davam 156); celular 153, em pé 149. Tormento 3 com 40 de pé: 151 no pior. Medir com a máquina folgada: carregada, a nitidez automática baixa a resolução e o número sai até 20 MB menor. Por fazer: soltar as memórias do 3D enquanto a mesa tapa tudo.
 
 **Passo 5. O que puxa de volta.** As três metas em Missões, o recado do vale tomado e o acerto dos números com o que os passos 1 a 4 mediram.
 - Missões nunca está vazia, com qualquer save.
