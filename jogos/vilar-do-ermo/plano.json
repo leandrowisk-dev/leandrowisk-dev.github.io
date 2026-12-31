@@ -157,7 +157,7 @@
  ],
  "telas": {
   "titulo": "Telas novas",
-  "texto": "O desenho para onde o jogo vai. A luta e o inventário estão em construção; no jogo ainda está a versão antiga. Toque para ver em tamanho cheio.",
+  "texto": "O desenho para onde o jogo vai. A luta e o inventário já estão no jogo. A árvore, o mapa e as missões estão em construção. Toque para ver em tamanho cheio.",
   "imagens": [
    {
     "arquivo": "../nova/1-luta.jpg",
