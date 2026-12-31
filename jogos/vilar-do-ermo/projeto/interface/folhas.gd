@@ -50,11 +50,18 @@ static func liso(em: CanvasItem, folha: String, onde: Rect2, cor: Color) -> void
 	por(em, folha, "branco", onde, cor, Rect2(0.3, 0.3, 0.4, 0.4))
 
 
-## Volta-se ao jogo: fica só a da luta.
+## Fica só a da luta.
 static func soltar() -> void:
 	for nome: String in _lidas.keys():
-		if nome not in ["luta", "itens"]:
+		if nome != "luta":
 			_lidas.erase(nome)
+
+
+## Volta-se ao jogo: a da luta, e a das peças, que podem cair a qualquer momento.
+static func para_jogar() -> void:
+	var pecas := imagem("itens")
+	soltar()
+	_lidas["itens"] = pecas
 
 
 static func lidas() -> Array:

@@ -1,13 +1,13 @@
 extends CasoDeJornada
 ## Mede uma partida de Ondas com o piloto: quedas por onda, Almas, experiência, tempo e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_ondas.tscn -- [--sementes=0-3] [--arvores=manda,...] [--teto=40]
-##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1]
+##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--chefe=caseira] [--dano=0.6]
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -18,6 +18,8 @@ func _ready() -> void:
 			Dados.tabela("ondas")[par[1]] = int(op[par[0]])
 	if op["dano"] != "":
 		Dados.tabela("ondas")["dano_deles"] = float(op["dano"])
+	if op["chefe"] != "":
+		Dados.tabela("ondas")["chefe"]["quem"] = [op["chefe"]]
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for a: String in op["arvores"].split(","):
 		for s in range(int(faixa[0]), int(faixa[1]) + 1):
@@ -33,7 +35,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.preparar(j, "misturar", s, 0.65, float(op["vagar"]))
 	add_child(piloto)
 	var o := j.atividades.ondas
-	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "almas_por_onda": []}
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "almas_por_onda": [], "chefe_s": 0.0, "parados": []}
 	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
 	Eventos.xp_ganha.connect(ganhou)
 	var dores := {}  # quem lhe bateu: [vezes, soma, o maior]
@@ -43,8 +45,14 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 		d[1] += q
 		d[2] = maxi(d[2], q)
 	Eventos.venancio_ferido.connect(doeu)
+	var acabou := func(como: String) -> void: conta["como"] = como
+	Eventos.ondas_acabaram.connect(acabou)
+	j.heroi.ondas["degrau_aberto"] = int(op["degrau"])
+	o.pedir_degrau()
 	j._comecar_ondas()
 	var parados := {}
+	var acaso := RandomNumberGenerator.new()
+	acaso.seed = s * 101 + 7
 	var t := 0.0
 	var tempos: Array = []
 	var onda := 0
@@ -57,17 +65,22 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 			antes = o.ganhas
 			onda = o.onda
 			tempos.append(roundi(t))
+		if o.fase == Ondas.Fase.CHEFE:
+			conta["chefe_s"] = snappedf(float(conta["chefe_s"]) + 1.0 / 60.0, 0.01)
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
 		if o.fase == Ondas.Fase.ESCOLHA:
-			var quer := o.na_mesa.find_custom(func(q: String) -> bool: return op["ofertas"] == "acaso" or o.regra()["ofertas"][q]["tipo"] == op["ofertas"])
-			o.escolher(maxi(quer, 0))
+			var quer := o.na_mesa.find_custom(func(q: String) -> bool: return o.regra()["ofertas"][q]["tipo"] == op["ofertas"])
+			o.escolher(maxi(quer, 0) if op["ofertas"] != "acaso" else acaso.randi() % o.na_mesa.size())
 		for c in j.camponeses:
-			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < 9.0 or c.golpeando() or c.estados.parado():
+			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < (13.0 if c.tipo == "vara" else 9.0) or c.golpeando() or c.estados.parado():
 				parados.erase(c)
 				continue
 			var p: Array = parados.get(c, [c.position, 0.0])
 			p = [p[0], p[1] + 1.0 / 60.0] if c.position.distance_to(p[0]) < 0.6 else [c.position, 0.0]
 			parados[c] = p
+			if p[1] > 4.0 and p[1] - 1.0 / 60.0 <= 4.0:
+				conta["parados"].append([roundi(t), c.tipo, Campones.Estado.keys()[c.estado], "ele", snappedf(c.distancia(j.frade), 0.1), "de", snappedf(c.position.x - o.centro.x, 0.1), snappedf(c.position.z - o.centro.z, 0.1),
+					"alvo", snappedf(c.distancia(j.vez.alvo_de(c)), 0.1) if j.vez.alvo_de(c) else -1.0, "anda", snappedf(c.velocidade, 0.1), "vagar", snappedf(c._vagar, 0.01), "acao", c.ator.acao, "poderes", c.poderes, "palicadas", (c.terreno as TerrenoMundo).estacas.values().map(func(m: Dictionary) -> float: return snappedf(c.position.distance_to(m["pontos"][1]), 0.1)), "ate_o_centro", c.terreno.em_reta(c.position, j.frade.position)])
 			if p[1] > float(conta["preso"]):
 				conta["preso"] = snappedf(p[1], 0.1)
 				conta["onde"] = [c.tipo, Campones.Estado.keys()[c.estado], snappedf(c.position.x - o.centro.x, 0.1), snappedf(c.position.z - o.centro.z, 0.1)]
@@ -75,9 +88,10 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	conta["almas_por_onda"].pop_front()
 	Eventos.xp_ganha.disconnect(ganhou)
 	Eventos.venancio_ferido.disconnect(doeu)
+	Eventos.ondas_acabaram.disconnect(acabou)
 	conta["dores"] = dores
 	conta["vida_maxima"] = j.frade.vida_maxima
-	conta.merge({"arvore": a, "s": s, "venceu": o.venceu(), "onda": o.onda, "quedas": o.quedas_por_onda, "ganhas": o.ganhas, "t": roundi(t), "comeca": tempos, "ofertas": o.ofertas, "vida": j.frade.vida, "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
+	conta.merge({"arvore": a, "s": s, "venceu": o.venceu(), "degrau": o.degrau, "chefe": j.heroi.ondas["ultimo_chefe"], "onda": o.onda, "quedas": o.quedas_por_onda, "ganhas": o.ganhas, "t": roundi(t), "comeca": tempos, "ofertas": o.ofertas, "vida": j.frade.vida, "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
 	piloto.queue_free()
 	await _fechar()
 	return conta

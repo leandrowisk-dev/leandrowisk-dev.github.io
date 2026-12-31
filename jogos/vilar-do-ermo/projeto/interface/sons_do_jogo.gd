@@ -150,7 +150,7 @@ func _ready() -> void:
 	Eventos.ondas_onda_acabou.connect(func(_n: int, _a: int, _o: Vector3) -> void:  # o sino da capela, grave, por cima de tudo o que para
 		Som.tocar("sino_rebate", 2.0, 0.0, 0.55)
 		Som.tocar("cortejo", -2.0, 0.0))
-	Eventos.ondas_venceu.connect(func(_o: Vector3) -> void:
+	Eventos.ondas_venceu.connect(func(_o: Vector3, _d: int, _a: int) -> void:
 		Som.tocar("estrondo", 0.0, 0.0, 0.8)
 		Som.tocar("vitoria", -2.0, 0.0))
 	Eventos.almas_mudaram.connect(func(_t: int, mais: int, _o: Vector3) -> void:

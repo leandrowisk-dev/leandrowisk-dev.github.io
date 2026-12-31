@@ -299,6 +299,8 @@
     "recuar_intervalo_s": 9.0,
     "sozinho_hesita_vezes": 2.0,
     "desistir_s": 5.0,
+    "_emperrado": "quem vai para bater e não sai do lugar por s segundos (gente à frente) dá a vez e espera espera_s",
+    "emperrado": {"s": 2.0, "espera_s": 1.5},
     "entra_de_longe": 2.8,
     "aviso_basta_s": 0.9
   },

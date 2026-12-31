@@ -26,7 +26,7 @@ Todos os números são de **primeira versão**. *(conta)* = calculado com os JSO
 
 | O quê | Papel | Jogo | Porquê |
 |---|---|---|---|
-| Dano deles no degrau 1 | × 1 | **× 0,6** | Com × 1 o piloto não vencia nenhuma partida. Conta depois do teto do golpe: antes dele quase todos já batiam no teto e nada mudava |
+| Dano deles no degrau 1 | × 1 | **× 0,6** | Conta depois do teto do golpe. Com × 1 quase todos já batem no teto de 45% da vida, e o + 6% por degrau não se sentia até ao 11 |
 | Fim de onda | nada | **vida cheia e +2 poções** | Cada onda começa do princípio, e o erro de uma não decide a seguinte |
 | Poderes da elite | 2 | **1 até à onda 3**, 2 depois | A Brasa com outro poder na onda 2 era a queda mais comum |
 | Arqueiras de pé | sem limite | **2** | Ficam atrás e sobram de cada grupo: juntavam-se e davam metade do dano |
@@ -42,7 +42,7 @@ Todos os números são de **primeira versão**. *(conta)* = calculado com os JSO
 
 - **Porquê:** cresce em gente e em tipos; as duas primeiras erguem o exército, as duas últimas cobram-no.
 - Elites entram aos 10 e aos 25 s, nunca mais de 3 vivas. Cada uma devolve uma poção, como hoje.
-- **Chefe:** Caseira, Estevão e Constança, Almotacé e Cravo ou Domingos, ao acaso e nunca o mesmo duas vezes seguidas. Vida × 2, porque sem isso cai em menos de 20 s. Não tem relógio.
+- **Chefe:** Caseira, Estevão e Constança, Almotacé e Cravo ou Domingos, ao acaso e nunca o mesmo duas vezes seguidas. Vida × 2 (Caseira × 2,2; Almotacé e Cravo × 1,4 cada), porque sem isso cai em menos de 20 s. Na dupla têm de cair os dois. Não tem relógio.
 
 **A escolha, no fim das ondas 1 a 4.** O jogo para e mostra 3 ofertas, que valem até o fim da partida, chefe incluído, e se somam. Uma é sempre de Almas, uma é sempre de ajuda e a terceira é qualquer uma. Oferta já escolhida não volta. Nenhuma dá dano: **o teto de dano fica intacto**.
 
@@ -70,6 +70,8 @@ Ajuda = `folego`, `campas_abertas`, `reza_alta`, `mira_de_longe`. O valor muda c
 | Elite | 3 |
 | Chefe | 15 |
 | Degrau | +2 por degrau acima do 1, até +20, ao cair o chefe |
+
+**Correção do passo 2:** as vitórias da tabela abaixo estão erradas para baixo. O piloto saía dos 22 m sem ler o aviso, e a partida contava como perdida. As Almas, as quedas e a experiência valem. A medida boa está em "Como sobe sem fim".
 
 **Medido** *(piloto, nível 10, seis Raras de Poder 30, dano × 0,6, 4 árvores, 32 partidas)*. As de teto 40 correram com 2 Almas por onda e 50% da experiência; o jogo ficou com 3 e 60%, e a última coluna é essa conta.
 
@@ -110,6 +112,21 @@ O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho nã
 | 4 a 6 | Tormento 1 | 14 | o 6 abre Tormento 2 |
 | 7 a 10 | Tormento 2 | 20 | o 10 abre Tormento 3 |
 | 11 em diante | Tormento 3 | 26 | recorde |
+
+**Medido no passo 2** *(piloto, quatro árvores, ofertas ao acaso; nível 10 até ao degrau 10, nível 12 depois)*:
+
+| Degrau | Nível | Venceu | Chefe |
+|---|---|---|---|
+| 1 | 10 | 22 de 22 | 16 a 66 s |
+| 6 | 10 | 8 de 8 | 32 a 158 s |
+| 10 | 10 | 7 de 8 | 64 a 110 s |
+| 14 | 12 | 2 de 8 | 46 a 115 s |
+| 20 | 12 | 0 de 8 | |
+| 29 | 12 | 0 de 8 | |
+
+Nas do degrau 6 os chefes ainda tinham todos vida × 2; nas outras a Caseira tinha × 2,6 ou × 2.
+
+A parede de quem acaba o vale fica entre os degraus 10 e 14. O alvo pedido era vencer o degrau 1 em 60% das partidas: o piloto vence quase todas. Para chegar aos 60% o dano teria de passar de × 1,3 (10 vitórias em 11), e aí todo golpe forte bate no teto. Fica × 0,6 e a dificuldade vem de subir.
 
 - O degrau manda sozinho: a dificuldade do mundo não o multiplica. **Exceção:** o Fácil alivia vida e dano nos degraus 1 a 3, e a poção segue sempre a dificuldade escolhida.
 - *(conta, dano do meio em 24)* Um inimigo comum pede 0,28 s de dano no degrau 1, 0,32 no 11, 0,71 no 20 e 1,25 no 25. A parede de uma build do meio no nível 30 deve ficar entre os degraus 20 e 25.
@@ -229,7 +246,7 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 - Fechar o jogo na onda 3 e reabrir paga uma vez só.
 - Saves das versões 2 a 12 que estão em `testes/` abrem sem perder nada.
 
-**Passo 2. Degraus sem fim.** Escolha de degrau, contas de vida e dano, recorde, as 10 ofertas, os 4 chefes, marca no Mapa e folha em Missões. Todos ainda pagam como Normal.
+**Passo 2. Degraus sem fim.** Escolha de degrau, contas de vida e dano, recorde, as 10 ofertas, os 4 chefes, marca no Mapa e folha em Missões. Todos ainda pagam como Normal. **Feito.** No Mapa, tocar na marca abre o cartão das Ondas e o lacre **Jogar** abre a entrada: a Ermida ainda tem as velas dela para fazer.
 - Vencer o degrau 1 abre o 2; cair não abre.
 - Os degraus 1, 10, 25 e 60 dão a vida da conta, sem erro nem número negativo.
 - Cada chefe luta fora da cidade dele, chama gente e acaba a partida ao cair.
@@ -261,8 +278,8 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 | 45 quedas por onda era palpite | **Medido:** 43 a 156 | Feito: 60% e "1 a cada 15" |
 | Aparelho com teto 24 ou 14 mata menos e ganha menos | **Medido:** 58 a 69, 63 a 69 e 65 a 72 Almas | Feito: 1 a cada 15, 5 e 3 |
 | A Ermida com 40 em cena pode passar de 150 desenhos ou de 250 mil triângulos | **Medido:** 80 a 87 desenhos e 146 a 167 mil triângulos com 40; pico do roteiro 120 e 172 mil; vídeo 130 a 138 MB | Nada a tirar |
-| A capela fecha o lado norte; gente presa atrás dela | **Medido:** em 32 partidas, duas passaram de 5 s (5,6 e 6,0) | Não entrar num arco de 60° ao norte. Ver esses dois casos no passo 2 |
-| Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | Passo 2, um a um | Ficam só os que funcionarem; Domingos basta para sair |
+| A capela fecha o lado norte; gente presa atrás dela | **Medido:** a capela não prende ninguém. Quem parava empurrava uma paliçada de frente, ou tinha gente à frente | Feito: contornam a paliçada, e quem não sai do lugar em 2 s dá a vez. O pior caso desceu de 6,0 para 4,6 s |
+| Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | **Provado:** os quatro chegam-se, acertam, pedem ajuda e acabam a partida | Ficam os quatro |
 | Do nível 12 ao 30 nada estreia | O usuário diz que subir não muda nada | A próxima etapa são os níveis de mestre, não mais pontos |
 | Dois golpes derrubam em todo Tormento: pode cansar | Mortes por elite no piloto (hoje é quem mais mata) | Baixar o teto do golpe para 45 |
 | Uma Lendária a cada 10 a 15 min pode encher as 6 peças em 2 h | Contar no passo 5 | Baú Lendário a 110 |

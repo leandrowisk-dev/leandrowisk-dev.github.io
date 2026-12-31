@@ -30,7 +30,8 @@ var escondido := false
 var espalha := Vector2.ZERO
 ## Evento repetido cedo demais ensina menos.
 var xp_vezes := 1.0
-var dano_vezes := 1.0
+## A regra do lugar por cima da dificuldade (`Campones.ser_do_lugar`).
+var do_lugar := {}
 var voz: Campones
 ## O que o bando ainda deve pelos que já caíram; `fim` = caiu o último. Quem paga são os `Despojos`.
 var conta := {"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}
@@ -488,8 +489,10 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	c.xp_vezes = float(m.get("xp_vezes", 1.0)) * xp_vezes
 	if m.has("elite"):
 		c.virar_elite(m["elite"])
-	if m.has("vida_vezes") or dano_vezes != 1.0:
-		c.engrossar(float(m.get("vida_vezes", 1.0)), dano_vezes)
+	if m.has("vida_vezes"):
+		c.engrossar(float(m["vida_vezes"]))
+	if not do_lugar.is_empty():
+		c.ser_do_lugar(do_lugar)
 	c.sequito_de.assign(m.get("sequito", []))
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)

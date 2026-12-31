@@ -66,7 +66,7 @@ func pagar_so_xp(c: Campones) -> void:
 ## O que um baú das Ondas dá. Peça e Lendária ficam à espera da escolha dele.
 func bau_das_ondas(qual: String, regra: Dictionary, forca: int) -> void:
 	if regra.has("eventos"):
-		luta.heroi.ganhar_ouro(Precos.da_queda("evento", forca, luta.medida(), luta.heroi) * float(regra["eventos"]))
+		luta.heroi.ganhar_ouro(Precos.da_queda("evento", forca, Ondas.paga_como(), luta.heroi) * float(regra["eventos"]))
 	if regra.has("ferro"):
 		luta.heroi.ganhar_ferro(int(regra["ferro"]))
 	if regra.has("outra"):
@@ -74,7 +74,7 @@ func bau_das_ondas(qual: String, regra: Dictionary, forca: int) -> void:
 	if regra.has("escolhe"):
 		pendente = {"evento": Ondas.ID, "raridade": regra["escolhe"]}
 	if qual == "lendario":
-		pendente = {"ondas": true, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, luta.dificuldade), luta.heroi.ja_tomou.size(), false)}
+		pendente = {"ondas": true, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, Dificuldade.padrao()), luta.heroi.ja_tomou.size(), false)}
 	luta.heroi.mudou.emit()
 
 

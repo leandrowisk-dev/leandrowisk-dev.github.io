@@ -443,7 +443,7 @@ func _escutar_ondas() -> void:
 			_soltar("alma", onde + Vector3(0, 0.4, 0)))
 	Eventos.ondas_onda.connect(func(_n: int, _de: int) -> void: _abrir_onda(frade.position, 13.0, 0.9, BRASA, true))
 	Eventos.ondas_onda_acabou.connect(func(_n: int, _a: int, onde: Vector3) -> void: _fechar_a_luta(onde, 0.22))
-	Eventos.ondas_venceu.connect(func(onde: Vector3) -> void: _fechar_a_luta(onde, 0.4))
+	Eventos.ondas_venceu.connect(func(onde: Vector3, _d: int, _a: int) -> void: _fechar_a_luta(onde, 0.4))
 
 
 func _fechar_a_luta(onde: Vector3, pausa: float) -> void:

@@ -7,10 +7,6 @@ signal quer_ir(id: String)
 
 ## tipo -> [peça que segura a folha, tamanho dela, o que é, cor de quem lê]
 const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.VERDE], "evento": ["mare", 112.0, "Acontece agora", Estilo.VERDE]}
-## As três folhas na pintura `missoes.jpg` (`interface/nova/motor/mapa.py missoes`), nas medidas da tela de 1280 x 592.
-const TIRA := Vector2(826, 156)
-const PASSO := 168.0
-const PRIMEIRA := Vector2(34, 76)
 
 var _missoes: Array[Dictionary] = []
 var _escolhida := 0
@@ -21,8 +17,7 @@ var _toques: Array[BotaoToque] = []
 var _cartao := PanelContainer.new()
 var _coluna := VBoxContainer.new()
 var _ir := FichaDoHeroi.botao("Ir até lá", 40, Vector2(336, 104), true)
-var _e := 1.0
-var _canto := Vector2.ZERO
+var _da := Mesa.new()
 
 
 func _init() -> void:
@@ -73,8 +68,8 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 			"diz": "" if feitos < total else "Falta quem manda lá.", "ganha": [["bau", "Escolha 1 de 3 peças"], ["vela", "Ponto de viagem"]]})
 	if j.atividades.ondas.aberta():
 		var recorde := int(j.heroi.recordes.get("ondas_almas", 0))
-		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Recorde", "relogio": "%d Almas" % recorde if recorde > 0 else "ainda nenhum",
-			"diz": "Cinco ondas e um chefe. Cair não tira nada.", "ganha": [["bau", "Quatro baús para abrir com Almas"], ["suprema", "Uma peça Lendária por partida"]]})
+		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Degrau %d" % j.atividades.ondas.degrau_aberto(), "relogio": "recorde de %d Almas" % recorde if recorde > 0 else "ainda por jogar",
+			"diz": "Vencer abre o degrau %d. Cair não tira nada." % (j.atividades.ondas.degrau_aberto() + 1), "ganha": [["bau", "Quatro baús para abrir com Almas"], ["suprema", "Uma peça Lendária por partida"]]})
 	var ev := j.regente.agora
 	if ev:
 		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDosEventos.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev).slice(1)), "ganha": TextosDosEventos.ganha(ev)})
@@ -131,17 +126,18 @@ func _escolher(i: int) -> void:
 
 
 func _folhas() -> Rect2:
-	return Rect2(_canto + PRIMEIRA * _e, Vector2(TIRA.x, PASSO * 2.0 + TIRA.y) * _e)
+	return _da.folhas()
 
 
 func _tira(i: int) -> Rect2:
-	return Rect2(_canto + (PRIMEIRA + Vector2(0, PASSO * i)) * _e, TIRA * _e)
+	return _da.tira(i)
 
 
 func _desenhar() -> void:
-	_mesa.draw_texture_rect(Folhas.imagem("missoes.jpg"), Rect2(_canto + FolhaDoMapa.PINTURA.position * _e, FolhaDoMapa.PINTURA.size * _e), false)
-	var pequena := size.y > size.x
-	var m := clampf(_e, 0.72, 1.3)
+	Mesa.pintar(_mesa, "missoes.jpg", _da.pintura(), size)
+	var em_pe := size.y > size.x
+	var m := _da.da_letra()
+	var pequena := m < 0.9
 	for i in _missoes.size():
 		var r := _tira(i)
 		var t: Array = TIPOS[_missoes[i]["tipo"]]
@@ -166,7 +162,7 @@ func _desenhar() -> void:
 		var fim := r.end.x - 40.0 * m
 		var segue: bool = q["id"] == _seguida
 		var larg_segue := 0.0
-		if segue and not pequena:
+		if segue and not em_pe:
 			larg_segue = _escrever("Seguindo", Vector2(fim - 20.0, r.position.y + 45.0 * m), 1, 22, Estilo.texto(), FolhaDoMapa.ESCRITO_VERDE, 200.0) + 40.0
 		elif segue:
 			larg_segue = 44.0
@@ -190,17 +186,19 @@ func _escrever(texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, c
 	return Cartao.tinta(_mesa, texto, onde, lado, tam, fonte, cor, cabe)
 
 
+## O que a coluna pede para se ler sem rolar.
+func _alto_do_texto() -> float:
+	var y := 0.0
+	for c: Control in _coluna.get_children():
+		y += (c as Rolo).dentro.get_combined_minimum_size().y + 12.0 if c is Rolo else c.get_combined_minimum_size().y
+	return maxf(y + 3.0 * _coluna.get_child_count(), 200.0)
+
+
 func _arrumar() -> void:
 	if size.x < 10.0:
 		return
 	var em_pe := size.y > size.x
-	if em_pe:
-		_e = size.x / (TIRA.x + 24.0)
-		_canto = Vector2(12.0 - PRIMEIRA.x, 0) * _e + Vector2(0, Livro.alto(size) + 4.0 - PRIMEIRA.y * _e)
-	else:
-		var p := FolhaDoMapa.PINTURA
-		_e = maxf(size.x / p.size.x, size.y / p.size.y)
-		_canto = Vector2(0, clampf((size.y - 592.0 * _e) / 2.0, size.y - p.end.y * _e, -p.position.y * _e))
+	_da = Mesa.das_folhas(size, Livro.alto(size) + 4.0)
 	for i in 3:
 		_toques[i].position = _tira(i).position
 		_toques[i].size = _tira(i).size
@@ -209,8 +207,8 @@ func _arrumar() -> void:
 	var fim := size.y - 14.0
 	if em_pe:
 		_ir.size = Vector2(372, 104)
-		_ir.position = Vector2(size.x - 14.0 - 372.0, fim - 104.0)
 		_cartao.position = Vector2(22, _folhas().end.y + 28.0)
+		_ir.position = Vector2((size.x - 372.0) / 2.0, minf(fim - 104.0, _cartao.position.y + _alto_do_texto() + 34.0))  # logo por baixo do que se lê
 		_cartao.size = Vector2(size.x - 44.0, _ir.position.y - _cartao.position.y - 12.0)
 		return
 	_ir.size = Vector2(372, 104)
