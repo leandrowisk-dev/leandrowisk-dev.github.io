@@ -201,10 +201,11 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `Besta extends Lutador`, equipe `frade`, em `Comando.besta` e **fora de `Palco.lacaios`**. `Palco.mortos()` = lacaios + bestas: é a lista em que a vila escolhe em quem bate. Quem só manda, cura ou separa lacaios continua em `lacaios`.
 - Gestos: `spawn` 1,5 s, depois `stomp` a partir de 2,533 s (`Ator.saltar_para`), acertos a 0,70 e 2,20 s do ciclo de 3 s: sete pisões, de 2,67 a 11,67 s. Os tempos vêm do `animacao.md` dela; `teste_besta.gd` confere os clipes.
 - O dano é da `Luta` (`besta_pisou`, `besta_desabou`), por `_em_volta_de`: quem foge nunca leva. Teto por uso em chefe e forte: `TetoPorUso`, o mesmo do Ofício.
+- **Rugido** (`ruge_m` 8, `ruge_s` 3): no urro do `spawn`, a 1,0 s, e com o primeiro pisão depois de meio do tempo. `Luta.besta_rugiu` chama `Campones.provocar(s, ela)`: comum e elite larga quem ia atacar e vai a ela (`quem_o_chama()`); golpe já no ar acaba; o chefe não ouve. Enquanto vale, cabem 12 em volta dela (`atacantes_a_rugir`). Jeito novo que escolha o alvo sozinho tem de perguntar por `quem_o_chama()`. O segundo rugido não tem gesto próprio.
 - Ocupa 3 lugares: os lacaios que saem ficam em `Besta.guardados` e voltam com a vida que tinham. `contas()` e o save contam-nos, com os de elite e os emprestados; a Besta em si não se grava, e a recarga volta inteira.
 - **Uma só Suprema:** `Classe.supremas()`, `Classe.e_suprema(id)`; `Frade.ultimate()` é a que ele tem na árvore. Escrever a outra devolve todos os pontos e passa a recarga em curso. A recarga começa quando a Besta cai (`Comando.suprema_em_curso`).
 - Fica pontilhada só com o Venâncio atrás dela. A pisar, o corpo desenhado fica a 30° ou mais de estar de lado para a câmara; a regra não sabe.
-- Eventos: `besta_ergueu`, `besta_tremeu`, `besta_pisou`, `besta_caiu`, `besta_desabou`. Robô: `pisadas` (-1 sem Besta), `suprema_dele`. Roteiro `besta.json`.
+- Eventos: `besta_ergueu`, `besta_rugiu`, `besta_tremeu`, `besta_pisou`, `besta_caiu`, `besta_desabou`. Robô: `pisadas` e `rugidos` (-1 sem Besta), `suprema_dele`. Roteiro `besta.json`.
 
 ### A Varinha e as posturas (`armas.json` → `varinha`; `posturas.json`; `jogo/tiro_da_varinha.gd`)
 - Tiro que persegue quem ele mirou; o quarto da série atravessa a fila. Sai de `ponta` (no osso da mão) aos 0,15 s. A atirar anda a 55%. O quarto empurra 1,2 m: é o que a deixa ficar longe.
@@ -543,6 +544,7 @@ Sai do chão marcado por uma elite: quem viu o aviso (`esquiva`), a tempo; quem 
 A saída diz com quem morreu, quem lhe tirou a vida nos últimos 5 s, quanto levou da vida cheia a zero e quanto tempo passou em cada sítio (`como_morreu` no JSON).
 `medir_armas.tscn` põe as armas lado a lado: dano por segundo em um, numa fila e numa roda, e a vida que ele perde a lutar parado ou a recuar (`--bando=almotace` ou `miliciano:brasa,vizinha`).
 `medir_supremas.tscn` joga a mesma luta com o Ofício, com a Besta, com ela sem ocupar lacaios e sem Suprema; compare aos pares, pelas sementes (`tempos`).
+`medir_ondas.tscn` aceita `--arma=varinha_de_osso` e `--suprema=ossario_aberto`.
 `medir_jornada.py --arma varinha_de_osso`: o vale inteiro com essa arma. Com ela o piloto recua enquanto atira.
 `medir_horda.tscn -- --alvos '--golpe=pa:{"alcance":2.4}'` mede uma arma com campos trocados.
 Joga melhor que gente: sabe a distância exata e nunca se perde.

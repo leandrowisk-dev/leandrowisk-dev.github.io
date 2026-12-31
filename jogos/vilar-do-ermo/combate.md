@@ -180,11 +180,21 @@ Piloto sem habilidades nem lacaios nas armas; 10 lutas por linha. Vida perdida j
 - **Varinha:** a melhor de longe num só; em bando demora mais um terço que o Cajado. O 4º tiro empurra 1,2 m, e não 0,5: no chefe perde 26 a 51% da vida, em vez de 74 a 131%, com o mesmo dano.
 - **O vale inteiro, Normal, 8 jornadas cada, até ao nível 8,6:** Varinha 0,8 mortes e 23,5 min; Cajado 0,6 e 18 min. Nenhuma travou. Em Pedralva a Varinha perde 57% da vida por luta e o Cajado 38%.
 - **Tentado e deixado:** andar mais depressa a atirar (0,7 a 0,9) não mudou nada além do acaso.
-- **Besta:** contra não usar Suprema, poupa 0,5 s num chefe e nada em comuns; o Ofício poupa 1,4 a 2,2 s e 0,5 a 0,7 s. Ocupar 3 lacaios custa 1,1 s: é preço a sério.
-- **Tentado e desfeito:** pisão a 24 passa dos 150% na pior combinação em grupo (151%); 2 lugares em vez de 3 não ajudou com clareza.
+- **Besta, a regra:** o Ofício mata, a Besta segura. Ruge ao entrar e a meio: comuns e elites a 8 m largam o herói e atacam-na por 3 s. O chefe não obedece. O pisão não mudou.
+
+| 30 lutas iguais, Besta menos Ofício | Tempo, nível 6 | Tempo, nível 12 | Vida perdida, nível 6 | Vida perdida, nível 12 |
+|---|---|---|---|---|
+| Roda de 24 comuns | −0,6 ±0,3 s | −0,2 ±0,3 s | −6 ±3 pontos | −2 ±1 |
+| Elite com guarda | −1,4 ±0,5 s | −1,0 ±1,2 s | −10 ±5 | −3 ±5 |
+| Chefe | +0,3 ±0,3 s | **+1,2 ±0,4 s** | +6 ±4 | +10 ±5 |
+
+- **O rugido por si:** na elite, menos 10 a 17 pontos de vida perdida do que a mesma Besta calada. O piloto passou a soltá-la com 4 a 7,5 m, e não a 5 m.
+- **Ondas, 8 partidas cada, nível 10, dano deles × 0,6:** no degrau 1 vencem todas. No 10, Cajado com Ofício 5, Varinha com Ofício 5, Cajado com Besta 6. Nenhuma proibida nem obrigatória.
+- **Pior combinação:** 148%, igual a antes. Está perto do teto: com 2,28 alvos por pisão em vez dos 2,18 medidos já dava 150%.
+- **Tentado e deixado:** encurtar o rugido até 1,2 s, ou o raio para 6 m, quase não muda o que o pisão apanha. Pisão a 24 passava do teto (151%).
 
 ## 7. Aberto
-- **A Besta rende menos que o Ofício nas mãos do piloto**, que não leva ninguém até aos pés dela. Só gente a jogar diz se chega.
+- **No chefe, a Besta fica atrás do Ofício no nível 12** (1,2 s). É a troca pedida: o chefe não ouve o rugido. Só gente a jogar diz se parece justa.
 - **Horda e elites (2026-12-27):** medidas em `revisao/d4/mapa.md`, "Equilíbrio da horda". Só o usuário responde: se as elites de Pedralva parecem duras ou injustas, e se o chão a arder se lê com 24 em cena.
 - **O iniciante ficou um pouco pior: 3,0 para 3,65 mortes por vale.** A diferença está no limite do acaso (erro de uns 0,4). Os novos quase não o matam; ele cai uma vez a mais antes de a folga agir.
   Se o usuário achar demais, `folga.sem_especiais_no_vale_com` 1 os tira na primeira morte.
