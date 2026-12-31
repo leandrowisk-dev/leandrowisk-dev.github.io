@@ -31,7 +31,7 @@ func passo(delta: float, ocupado: bool) -> void:
 func _draw() -> void:
 	var ev := jornada.regente.agora if is_instance_valid(jornada) else null
 	if ev == null:
-		_escrever("A Maré Negra: 0123456789 nomes", 24, 28, COR)
+		_escrever("A Maré Negra: 0123456789 gotas", 24, 28, COR)
 		return
 	var t := ev as Transbordo
 	_escrever("%s  %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)], 24, 28, Estilo.TEXTO)
@@ -44,7 +44,7 @@ func _draw() -> void:
 	for em: float in ev.regra["espanto"]["onda_em"]:  # onde vem uma onda
 		draw_rect(Rect2(b.position.x + b.size.x * em - 1.5, b.position.y - 3, 3, b.size.y + 6), Estilo.TEXTO)
 	var fonte := get_theme_default_font()
-	var texto := "%d nomes" % t.nomes
+	var texto := "%d gotas" % t.nomes
 	var onde := Vector2(b.size.x + 18.0, 54)
 	draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), 8, Color(0.03, 0.03, 0.04, 0.9))
 	draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), COR.lerp(Color.WHITE, _salto))
