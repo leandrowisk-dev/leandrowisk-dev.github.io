@@ -24,7 +24,7 @@ json.dump({n: [[[round(float(x), 1), round(float(y), 1), 9.0] for x, y in q]] fo
 
 
 def ferragem(fe):
-    livre = U([Point(x, y).buffer(r + 17) for x, y, r in [*NOS.values(), *LIVRE]])
+    livre = U([Point(x, y).buffer(11) for x, y, r in NOS.values()])      # o ferro entra por baixo do aro: em pé, a pintura estica e o aro não
     for n, q in FITA.items():
         a, b = GROSSO.get(n, (8.5, 6.5)); barra = E.traco(q, [a, (a + b) / 2, b], curva=False); m = len(q); cur = []
         for t, s in VOLTAS.get(n, ((.32, 1), (.44, -1), (.66, 1))):
@@ -51,7 +51,7 @@ def cena():
         forjado(box(-30, y - 13, XP - 6, y + 13), -.02, .10, 5, fe, 3)
         for k in range(14): torno([(0, .10), (.045, .085), (.07, .045), (.078, 0)], P(20 + k * 64, y, .07), fe, 18)
     ferragem(fe)
-    for x, y, r in [*NOS.values(), *LIVRE]: chapa(Point(x, y).buffer(r + (14 if r < 60 else 12), 48), .0, .12, .03, fe, 2)
+    for x, y, r in NOS.values(): torno([(0, .27), (.07, .25), (.13, .20), (.165, .12), (.17, .02)], P(x, y, .04), fe, 32)      # o remate de cada ponta: vê-se onde a habilidade não tem escolha
     if VISTA == "ramo":                                                            # o leme da dobradiça: o pino e os anéis, na beira
         for y, h in ((300, 26), (330, 30), (360, 26)): chapa(box(-20, y - h / 2, 26, y + h / 2), .1, .34, .10, fe, 4)
     pedra = m_foto("silhar", "dark_rock_02", .30, (.86, .82, .76), .5, .95, 1.1, .05, sat=.5, val=1.5, sujo=.7); y = -40; k = 0

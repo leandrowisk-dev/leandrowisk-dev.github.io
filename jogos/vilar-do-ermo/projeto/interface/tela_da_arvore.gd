@@ -1,7 +1,7 @@
 class_name TelaDaArvore
 extends Control
-## A página Habilidades, em duas vistas. "arvore": o castanheiro morto, uma habilidade em cada galho, três caminhos para o ponto e a barra.
-## "ramo": o galho de uma habilidade, com os graus, os dois ajustes e a transformação, e a leitura à direita. Tocar só mostra; quem gasta
+## A página Habilidades, em duas vistas. "arvore": a porta ferrada da vila, uma habilidade em cada ponta da ferragem, três caminhos para o ponto e a barra.
+## "ramo": a ferragem de uma habilidade, com os graus, os dois ajustes e a transformação, e a leitura à direita. Tocar só mostra; quem gasta
 ## o ponto é o lacre. Os nós são lugares de toque; o desenho sai todo de `_desenhar`, por camadas, para serem poucos lotes.
 
 const LADO := 356.0
@@ -414,6 +414,11 @@ func _peca(nome: String, onde: Vector2, lado: float, cor := Color.WHITE) -> void
 	Folhas.no_meio(_desenho, "telas", nome, onde, lado, cor)
 
 
+## "Tem" leva a luz da classe; as outras já trazem a sua cor.
+func _da_marca(qual: String) -> Color:
+	return Estilo.luz_clara() if qual == "tem" else Color.WHITE
+
+
 func _meio(n: Control) -> Vector2:
 	return n.position + n.size / 2.0
 
@@ -439,7 +444,7 @@ func _cravos(n: NoDaArvore) -> void:
 		var a := deg_to_rad(LugaresDaArvore.CRAVOS[i])
 		var p := c + Vector2(cos(a), -sin(a)) * raio
 		if heroi.tem(escolhas[i]):
-			_peca("cravo_tem", p, 34.0 * _m)
+			_peca("cravo_tem", p, 34.0 * _m, Estilo.luz_clara())
 		elif n.grau > 0 and heroi.nivel >= Arvore.nivel(escolhas[i]):
 			_peca("cravo_pode", p, 13.0 * _m)
 		else:
@@ -451,9 +456,9 @@ func _marca(n: NoDaArvore) -> void:
 	if m == "" or n.forma == "habilidade" and (_ramo != "" or m == "tem"):
 		return
 	if n.forma == "habilidade":
-		_peca("marca_" + m, _meio(n) - Vector2(0, 11.0 * _m if m == "falta" else 0.0), 30.0)
+		_peca("marca_" + m, _meio(n) - Vector2(0, 11.0 * _m if m == "falta" else 0.0), 30.0, _da_marca(m))
 	else:
-		_peca("marca_" + m, _meio(n) + Vector2.ONE * (34.0 if n.forma == "ajuste" else 40.0) * _m, 30.0)
+		_peca("marca_" + m, _meio(n) + Vector2.ONE * (34.0 if n.forma == "ajuste" else 40.0) * _m, 30.0, _da_marca(m))
 
 
 ## Quatro cantos à volta do que está escolhido; na árvore, à volta de quem o tem.
@@ -464,15 +469,15 @@ func _mira(n: NoDaArvore) -> void:
 	Estilo.moldura("cantos").por(_desenho.get_canvas_item(), Rect2(_meio(n) - lado / 2.0, lado))
 
 
-## Os nós de grau, no galho do meio.
+## Os nós de grau, na barra do meio.
 func _por_os_graus() -> void:
 	if _ramo == Arvore.ESPECIAL:
 		return
 	for i in int(Arvore.item(_ramo)["graus"]):
-		var p := _na_tela(LugaresDaArvore.GRAU + Vector2(i * LugaresDaArvore.ENTRE_GRAUS, -6.0 * sin(i * 0.8)))
+		var p := _na_tela(LugaresDaArvore.GRAU + Vector2(i * LugaresDaArvore.ENTRE_GRAUS, 0))
 		_peca("grau_no", p, 42.0 * minf(_m, _k.x * 1.12))
 		if i < heroi.grau(_ramo):
-			_peca("cravo_tem", p, 50.0 * minf(_m, _k.x * 1.12))
+			_peca("cravo_tem", p, 50.0 * minf(_m, _k.x * 1.12), Estilo.luz_clara())
 
 
 ## A raiz do tronco: uma luz por Especialização.
@@ -484,7 +489,7 @@ func _por_a_raiz() -> void:
 		var p := _na_tela(LugaresDaArvore.RAIZ) + Vector2((i - (quais.size() - 1) / 2.0) * 46.0, 0)
 		_peca("grau_no", p, 40.0)
 		if n.grau > 0:
-			_peca("cravo_tem", p, 48.0)
+			_peca("cravo_tem", p, 48.0, Estilo.luz_clara())
 		elif n.pode:
 			_peca("cravo_pode", p, 18.0)
 		else:
@@ -551,7 +556,7 @@ func _letras_soltas(por_fora: bool) -> void:
 			var x := 32.0
 			for par: Array in [["tem", "tem"], ["pode", "pode"], ["falta", "falta nível"]]:
 				if not por_fora:
-					_peca("marca_" + par[0], Vector2(x + 12.0, size.y - 25.0), 25.0)
+					_peca("marca_" + par[0], Vector2(x + 12.0, size.y - 25.0), 25.0, _da_marca(par[0]))
 				if por_fora:
 					_desenho.draw_string_outline(Estilo.texto(), Vector2(x + 30.0, size.y - 18.0), par[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 7, Color(0, 0, 0, 0.9))
 				else:
