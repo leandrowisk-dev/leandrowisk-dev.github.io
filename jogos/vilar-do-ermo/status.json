@@ -17,9 +17,9 @@
       "nota": "Degraus prontos; agora o nível 30."
     },
     "combate": {
-      "inicio": "2026-12-31T04:36:48+00:00",
+      "inicio": "2026-12-31T11:52:52+00:00",
       "estado": "em_andamento",
-      "nota": "Medindo se a varinha e a Besta estão fortes ou fracas demais."
+      "nota": "Varinha equilibrada; a Besta vai ganhar um rugido que atrai os inimigos."
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -51,5 +51,5 @@
       "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T11:06:25+00:00"
+  "atualizado": "2026-12-31T11:52:52+00:00"
 }

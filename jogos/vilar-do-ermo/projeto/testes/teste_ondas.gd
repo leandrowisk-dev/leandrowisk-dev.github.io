@@ -18,6 +18,13 @@ func _nas_ondas(com := {}) -> void:
 	await _passos(2)
 
 
+## Quem só serviu para comparar nunca entrou em cena: o corpo dele ainda anda solto e tem de ir com ele.
+func _largar(c: Campones) -> void:
+	if c.ator and c.ator.get_parent() == null:
+		c.ator.free()
+	c.free()
+
+
 func _calar_os_mortos() -> void:
 	for l in j.lacaios.duplicate():
 		j.perder_lacaio(l)
@@ -102,7 +109,7 @@ func teste_o_dano_deles_e_o_do_degrau() -> void:
 		var igual_a_ele := Campones.novo(j, c.tipo, o.centro, 3)
 		confere(absf(c.dano - igual_a_ele.dano * float(o.regra()["dano_deles"])) <= 1.0, "%s: %d de %d" % [c.tipo, c.dano, igual_a_ele.dano])
 		igual(c.vida_maxima, igual_a_ele.vida_maxima, "vida de " + c.tipo)
-		igual_a_ele.free()
+		_largar(igual_a_ele)
 	await _fechar()
 
 
@@ -344,7 +351,7 @@ func teste_cada_chefe_luta_pede_ajuda_e_acaba_a_partida() -> void:
 		var chefe: Campones = j.camponeses.filter(func(c: Campones) -> bool: return c.tipo == quem)[0]
 		var normal := Campones.novo(j, quem, o.centro, 3)
 		confere(absi(chefe.vida_maxima - roundi(float(o.regra()["chefe"]["vida_vezes"][quem]) * normal.vida_maxima)) <= 2, "%s: vida %d e %d" % [quem, chefe.vida_maxima, normal.vida_maxima])
-		normal.free()
+		_largar(normal)
 		j.frade.position = o.centro
 		var bateu := [false]
 		var ouve := func(q: Node3D, _a: Node3D, _d: int) -> void: bateu[0] = bateu[0] or q == chefe
@@ -478,7 +485,7 @@ func teste_os_degraus_dao_a_vida_da_conta() -> void:
 			var de_fora := Campones.novo(j, c.tipo, o.centro, 3)
 			confere(absf(c.vida_maxima - de_fora.vida_maxima * pow(1.12, d - 1)) <= pow(1.12, d - 1), "degrau %d, %s: %d de %d" % [d, c.tipo, c.vida_maxima, de_fora.vida_maxima])
 			confere(c.vida_maxima > 0 and c.dano > 0 and c.dano <= Campones.vida_prevista(3) * float(conta["teto_pct"]) / 100.0, "degrau %d, %s bate %d" % [d, c.tipo, c.dano])
-			de_fora.free()
+			_largar(de_fora)
 		await _fechar()
 
 
