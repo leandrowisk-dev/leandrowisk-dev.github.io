@@ -105,24 +105,24 @@ if __name__ == "__main__":
     saida = {}
     if not RAMO:
         ceu((-1.7, 1.2)); T = {k: tuple(v) for k, v in NOS.items()}; evita = [(x, y, r + 24) for x, y, r in T.values()]
-        tronco_vivo = m_casca(LUME, 2.8, ate=0.55, corre=(1.6, 0.36)); sombra = m_casca(tom=0.55)
+        tronco_vivo = m_casca(LUME, 2.8, corre=(1.6, 0.36)); sombra = m_casca(tom=0.55)
         tr = [(462, 680, 0), (450, 600, 0), (434, 528, 0), (446, 455, 0), (436, 390, 0), (452, 320, 0), (438, 250, 0), (449, 190, 0), (446, 128, 0)]
         g = {"tronco": galho(tr, 84, 15, tronco_vivo, nome="tronco", lados=56)}
         for i, (x, y, rr) in enumerate(((262, 640, 30), (330, 662, 26), (560, 668, 30), (668, 640, 26), (190, 628, 16), (740, 634, 15))): galho([(448, 545, 0.15), ((448 * 1.2 + x) / 2.2, 572 + 9 * (i % 3), 0.30), (x, y, 0.0)], rr, 8, tronco_vivo if i < 4 else casca)
         # a copa: galhos grossos por trás, que não são de tocar e fazem a árvore ser árvore
         for i, (x0, y0, x1, y1, x2, y2, ra) in enumerate(((440, 330, 330, 238, 172, 96, 21), (446, 300, 395, 190, 330, 62, 17), (452, 330, 560, 236, 742, 118, 21), (448, 270, 520, 176, 566, 60, 16), (436, 430, 300, 392, 40, 338, 19), (452, 430, 610, 392, 872, 318, 19), (440, 380, 250, 300, 60, 176, 17), (452, 380, 650, 312, 850, 178, 17), (444, 230, 470, 130, 500, 40, 12))):
             q = galho([(x0, y0, -.35), ((x0 + x1) / 2 + r0.uniform(-14, 14), (y0 + y1) / 2 + 12, -.55), (x1, y1, -.75), ((x1 + x2) / 2 + r0.uniform(-20, 20), (y1 + y2) / 2 + r0.uniform(-14, 14), -.85), (x2, y2, -.9)], ra, 2.6, sombra, r0.uniform(0, 6), "copa"); gravetos(q[0], q[1], sombra, 15, 135, 2, (), .18)
-        vivos = ("estilhaco", "erguer", "cortejo", "estalar")
+        vivos = ("estilhaco", "erguer", "estalar", "cova", "sopro")
         def lig(nome, pts, a, b): g[nome] = galho(pts, a, b, (viva_em_pe if nome == "cortejo" else viva) if nome in vivos else casca, r0.uniform(0, 6), nome, 30)
         lig("estilhaco", [(436, 512, .1), (385, 494, .18), (325, 504, .12), (262, 468, 0)], 34, 15); lig("corrente", [(300, 498, .1), (225, 507, .05), (165, 454, .05), (104, 410, 0)], 19, 11)
         lig("erguer", [(442, 408, .1), (408, 372, .2), (365, 358, .12), (318, 318, 0)], 32, 15); lig("avancar", [(345, 342, .1), (270, 347, .1), (200, 302, .05), (128, 262, 0)], 19, 10); lig("cortejo", [(330, 328, .1), (300, 262, .15), (268, 215, .05), (232, 170, 0)], 19, 11)
         lig("estalar", [(440, 516, .1), (500, 490, .2), (565, 502, .12), (640, 462, 0)], 35, 15); lig("cova", [(600, 484, .1), (680, 494, .05), (745, 442, .05), (800, 398, 0)], 20, 11)
         lig("sopro", [(444, 402, .1), (485, 362, .2), (530, 350, .12), (588, 312, 0)], 32, 15); lig("vela_posta", [(560, 332, .1), (635, 334, .1), (712, 287, .05), (784, 248, 0)], 19, 10); lig("apagar", [(575, 322, .1), (598, 262, .12), (628, 215, .05), (656, 170, 0)], 18, 10)
         for n, (q, rs) in g.items(): gravetos(q, rs, casca, 10 if n != "tronco" else 6, 95 if n != "tronco" else 80, 1, evita, 0.3 if n != "tronco" else 0.62)
-        estado = {"golpe": "ppppppp", "estilhaco": "ppppTpp", "corrente": "fffffff", "erguer": "ppppppp", "cortejo": "ppppppp", "avancar": "fffffff", "estalar": "Tpppfff"}      # T tem, p pode, f falta (nível ou habilidade por aprender)
+        estado = {"golpe": "ppppppp", "estilhaco": "ppppTpp", "corrente": "fffffff", "erguer": "ppppppp", "cortejo": "fffffff", "avancar": "fffffff", "estalar": "Tpppfff", "cova": "ppppfff", "sopro": "ppppfff", "trevas": "fffffff"}      # T tem, p pode, f falta (nível ou habilidade por aprender)
         for n, (x, y, r) in T.items():
             z = 0.95 if n == "golpe" else 0.42; coroa((x, y), r - 5, ltz if n == "trevas" else fe, z, estado.get(n, "fffffff"), 15, len(n))
-            if n in vivos + ("golpe",): luz("POINT", P(x, y + r + 26, z + .35), forca=1.6, cor=(.1, .9, .55), tam=.2)
+            if n in vivos + ("golpe", "trevas"): luz("POINT", P(x, y + r + 26, z + .35), forca=1.6, cor=(.1, .9, .55), tam=.2)
         for n, (q, rs) in g.items(): saida[n] = [[round(float(a), 1), round(float(b), 1)] for a, b, _ in q[::3]]
         json.dump({"nos": NOS, "galhos": saida}, open(os.path.dirname(os.path.abspath(__file__)) + "/arvore.json", "w"))
         for x, y in ((180, 566), (232, 582), (700, 572), (770, 584)):          # cruzes no monte
@@ -138,18 +138,18 @@ if __name__ == "__main__":
             luz("POINT", P(x, y - h * 100 - 14, 1.15), forca=2.6, cor=(1, .52, .2), tam=.05)
     else:
         ceu((-3.0, 1.6)); H = (170, 330); brasa = m_casca((1.0, 0.36, 0.05), 1.6, corre=(1.5, .42))
-        tr = galho([(-120, 480, -.2), (-20, 420, 0), (70, 368, .1), (170, 330, .1), (300, 322, .1), (430, 312, .1), (560, 318, .1)], 66, 30, m_casca(LUME, 2.8, corre=(0.36, 1.6)), lados=56)
+        tr = galho([(-120, 480, -.2), (-20, 420, 0), (70, 368, .1), (170, 330, .1), (300, 322, .1), (430, 312, .1), (560, 318, .05), (650, 326, -.15)], 66, 9, m_casca(LUME, 2.8, corre=(0.36, 1.6)), lados=56)
         g = {"meio": tr, "a1": galho([(268, 318, .1), (322, 262, .2), (330, 205, .15), (372, 146, .05)], 29, 17, viva_em_pe), "a1b": galho([(336, 200, .1), (420, 214, .1), (505, 176, .1), (590, 128, .05)], 18, 11, casca),
              "a2": galho([(300, 330, .1), (352, 388, .2), (356, 432, .15), (392, 478, .05)], 29, 17, brasa), "a2b": galho([(360, 430, .1), (440, 424, .1), (520, 452, .1), (606, 488, .05)], 18, 11, casca),
              "t1": galho([(520, 316, .1), (610, 292, .15), (690, 262, .1), (792, 160, .05)], 25, 14, casca), "t2": galho([(540, 318, .1), (640, 330, .15), (720, 326, .1), (828, 306, .05)], 25, 14, casca), "t3": galho([(530, 320, .1), (610, 356, .15), (690, 384, .1), (792, 456, .05)], 25, 14, casca)}
         F = {"a11": (372, 146, 38), "a12": (590, 128, 38), "a21": (392, 478, 38), "a22": (606, 488, 38), "t1": (792, 160, 44), "t2": (828, 306, 44), "t3": (792, 456, 44)}
         evita = [(x, y + 20, r + 62) for x, y, r in F.values()] + [(170, 330, 110), (380, 316, 60)]
         for n, (q, rs) in g.items(): gravetos(q, rs, casca, 7, 120, 1, evita, 0.15)
-        for i, (x0, y0, x1, y1, x2, y2, ra) in enumerate(((60, 372, 250, 210, 470, 20, 30), (200, 340, 420, 250, 700, 60, 26), (120, 400, 330, 470, 560, 610, 28), (330, 330, 560, 420, 760, 590, 22), (420, 320, 620, 220, 900, 90, 20))): q = galho([(x0, y0, -.8), ((x0 + x1) / 2, (y0 + y1) / 2 + 20, -1.1), (x1, y1, -1.3), ((x1 + x2) / 2, (y1 + y2) / 2 - 16, -1.4), (x2, y2, -1.5)], ra, 5, m_casca(tom=.5), i, "copa"); gravetos(q[0], q[1], casca, 12, 190, 2, (), .2)
+        for i, (x0, y0, x1, y1, x2, y2, ra) in enumerate(((60, 372, 250, 210, 470, 20, 30), (200, 340, 420, 250, 700, 60, 26), (120, 400, 330, 470, 560, 610, 28), (330, 330, 560, 420, 760, 590, 22), (420, 320, 620, 220, 900, 90, 20))): q = galho([(x0, y0, -.8), ((x0 + x1) / 2, (y0 + y1) / 2 + 20, -1.1), (x1, y1, -1.3), ((x1 + x2) / 2, (y1 + y2) / 2 - 16, -1.4), (x2, y2, -1.5)], ra, 1.0, m_casca(tom=.5), i, "copa"); gravetos(q[0], q[1], casca, 12, 190, 2, (), .2)
         coroa(H, 62, fe, .85, "Tpppfff", 19, 4, 6.5)
         for n, (x, y, r) in F.items(): aro((x, y), r, ltz if n[0] == "t" else fe, .30, 8 if n[0] == "t" else 0, hash(n) % 30, .085)
         for i in range(5):                # os graus: nós no galho, acesos até onde se comprou
-            x = 296 + i * 42; y = 322 - 6 * math.sin(i * .8); torno([(0, .16), (.05, .155), (.09, .12), (.115, .05), (.12, -.02)], P(x, y, .38), FLOR if i < 2 else MORTO, 32); torno([(.115, .10), (.13, .14), (.155, .13), (.165, .05), (.165, -.05)], P(x, y, .38), fe, 40)
+            x = 296 + i * 42; y = 322 - 6 * math.sin(i * .8); torno([(0, .16), (.05, .155), (.09, .12), (.115, .05), (.12, -.02)], P(x, y, .60), FLOR if i < 1 else MORTO, 32); torno([(.115, .10), (.13, .14), (.155, .13), (.165, .05), (.165, -.05)], P(x, y, .60), fe, 40)
         saida = {n: [[round(float(a), 1), round(float(b), 1)] for a, b, _ in q[::3]] for n, (q, rs) in g.items()}
         json.dump({"nos": F, "galhos": saida}, open(os.path.dirname(os.path.abspath(__file__)) + "/ramo.json", "w"))
     mundo(0.12, cor=(0.35, 0.45, 0.55)); luz("AREA", (-7.5, 6.5, 5.0), (-1.5, 0, 0), 1700, (0.74, 0.85, 1.0), 1.6); luz("AREA", (-1.0, 3.5, -4.0), (-1.5, 0, 0), 1500, (0.62, 0.78, 0.95), 2); luz("AREA", (6, -3, 5), (-1, 0, 0), 130, (1.0, 0.62, 0.32), 2)

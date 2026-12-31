@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=comum.css>
+<style>
+.t{color:#1d0f05;white-space:nowrap;text-shadow:0 0 3px #e0c596,0 0 3px #e0c596,0 0 5px #dcbf8c,0 0 8px #d8b983,0 0 10px #d8b983}
+.v{font:400 28px/30px Fell}.l{font:800 20px/21px Corpo;color:#2c1809}
+.k{font:700 23px/28px Corpo;color:#EDE3CC;white-space:nowrap}
+</style>
+<img src="T/mapa_cena.png" style="width:1280px;height:592px;filter:brightness(1.06) contrast(1.03)">
+<div style="inset:0;background:linear-gradient(#060403f0 0,#060403c0 44px,#0000 82px),linear-gradient(270deg,#060403d8 0,#060403b0 330px,#0000 430px)"></div>
+<!-- as velas voltam por cima da sombra -->
+<div style="inset:0;background:url(T/mapa_cena.png) 0 0/1280px 592px;-webkit-mask:radial-gradient(95px 85px at 958px 98px,#000 45%,#0000)"></div>
+<div class=abas id=ab></div><div id=no></div>
+<div class=som style="left:898px;top:160px;font:400 36px/40px Fell;white-space:nowrap;color:#FFE3AE">Vilar do Ermo</div>
+<div class="k som" style="left:898px;top:200px;color:#D5C9B2">Fortaleza por vencer, nível 7</div>
+<div class="k som" style="left:898px;top:228px;color:#D5C9B2">Chefe: <b class=n style="color:#EDE3CC">O Cepo</b></div>
+<div class=fio style="left:898px;top:266px;width:350px"></div>
+<div class="c f som" style="left:898px;top:275px">Prêmio, uma vez só</div>
+<div id=pr></div>
+<div class=fio style="left:898px;top:398px;width:350px"></div>
+<div class="c som" style="left:898px;top:408px;width:360px;line-height:25px;color:#D5C9B2">Você chega por <b class=n style="color:#EDE3CC">São Romão</b>. Dali são 145 m, seguindo o fio.</div>
+<div class=lacre>Viajar</div>
+<script src=comum.js></script><script>
+ab.innerHTML=barra('Mapa');
+const X=(x,y,c,t,s='')=>`<div class="t ${c}" style="left:${x}px;top:${y}px;${s}">${t}</div>`,C='transform:translateX(-50%);';
+let h=X(667,277,'v','Vilar do Ermo')+X(256,266,'v','Pedralva da Feira',C)+X(225,503,'v','Casal do Souto',C)+X(474,516,'v','São Romão');
+h+=X(576,186,'v','Maré dos mortos','color:#04392a')+`<div class="t l" style="left:576px;top:216px;color:#04392a"><svg width=18 height=18 viewBox="0 0 18 18" style="position:static;vertical-align:-3px;margin-right:6px"><circle cx=9 cy=9 r=7.4 fill=none stroke="#04392a" stroke-width=2.4 /><path d="M9 4.6V9L12 11" fill=none stroke="#04392a" stroke-width=2.4 stroke-linecap=round /></svg>acaba em 4:12</div>`;
+for(const [n,x,y,q] of [['Covas dos<br>Roçadores',452,408,'text-align:right;transform:translateX(-22px)'],['Moinho do Passadiço',342,421,C],['Carvoaria<br>do Cepo',736,502,''],['Pedreira da Ponte',748,340,C],['Anta da Moura',664,162,C],['Ermida da Charneca',398,170,C],['Arraial da Vigia',116,297,C]])h+=X(x,y,'l',n,q);
+// o lugar tocado
+h+=`<svg width=1280 height=592 style="left:0;top:0;filter:drop-shadow(0 0 5px #000a)"><path transform="translate(607 294)" d="M-52 -26V-48H-30M30 -48H52V-26M52 26V48H30M-30 48H-52V26" fill=none stroke="#FFF1D2" stroke-width=4 stroke-linecap=round stroke-linejoin=round /></svg>`;
+// você
+h+=`<svg width=44 height=52 viewBox="0 0 44 52" style="left:308px;top:438px;filter:drop-shadow(2px 4px 3px #0009)"><path d="M22 50C10 34 4 27 4 18A18 17 0 0 1 40 18C40 27 34 34 22 50Z" fill="#0d2a20" stroke="#7CF0C0" stroke-width=3 /><path d="M22 7L30 26L22 21.5L14 26Z" fill="#7CF0C0"/></svg>`+X(354,452,'l','você','font-size:21px;color:#04392a');
+// legenda: só o que não se adivinha
+const D=(x,g,t)=>`<svg width=26 height=26 viewBox="-13 -13 26 26" style="left:${x}px;top:558px">${g}</svg><div class="c som" style="left:${x+31}px;top:558px;white-space:nowrap;color:#EDE3CC">${t}</div>`;
+h+=`<div style="left:100px;top:548px;width:768px;height:44px;background:linear-gradient(90deg,#0000,#060403d9 8%,#060403d9 92%,#0000)"></div>`;
+h+=D(150,'<circle r=11.5 fill="#8f1713" stroke="#3d0605" stroke-width=1.5 /><path d="M-5 6V-2H-6V-6H-3V-4H-1.3V-6H1.3V-4H3V-6H6V-2H5V6Z" fill="#f3c9b8"/>','por vencer')+D(302,'<circle r=11.5 fill="#1c2422" stroke="#050706" stroke-width=1.5 /><path d="M0 -8C4 -3 4.5 0 4.5 2.5A4.5 4.5 0 0 1 -4.5 2.5C-4.5 0 -4 -3 0 -8Z" fill="#9dffd8"/>','seu')+D(394,'<circle r=8.5 fill="#0c3a2b" stroke="#7CF0C0" stroke-width=3.4 stroke-dasharray="5 2"/>','acontece agora')+D(588,'<circle r=7 fill="#C99A45" stroke="#3a2608" stroke-width=1.6 /><circle cx=-2 cy=-2.5 r=2 fill="#fff0c4"/>','por visitar')+D(738,'<circle r=7 fill="#1c2422" stroke="#8a8578" stroke-width=1.6 /><path d="M-3 0L-.8 2.4L3.4 -2.4" fill=none stroke="#EDE3CC" stroke-width=2 />','visitado');
+no.innerHTML=h;
+pr.innerHTML=[['<path d="M0 -10L10 0L0 10L-10 0Z" fill="#FF9A45" stroke="#1a0d02" stroke-width=1.5 />','Escolha 1 de 3 lendárias'],['<path d="M0 11C-7 2 -9 -1 -9 -4A9 8 0 0 1 9 -4C9 -1 7 2 0 11Z" fill=none stroke="#EDE3CC" stroke-width=2.6 /><circle cy=-3.5 r=2.6 fill="#EDE3CC"/>','Ponto de viagem e lojas'],['<path d="M-9 10V-1A9 9 0 0 1 9 -1V10M-3.5 10V2A3.5 3.5 0 0 1 3.5 2V10M-11 10H11" fill=none stroke="#EDE3CC" stroke-width=2.6 stroke-linecap=round />','Abre uma masmorra']].map(([g,t],i)=>`<svg width=28 height=28 viewBox="-14 -14 28 28" style="left:898px;top:${304+i*30}px">${g}</svg><div class="k som" style="left:936px;top:${304+i*30}px">${t}</div>`).join('');
+</script>

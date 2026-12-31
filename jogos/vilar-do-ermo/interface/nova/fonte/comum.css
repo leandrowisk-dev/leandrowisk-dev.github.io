@@ -9,3 +9,10 @@ body *{position:absolute}span,b,i,em{position:static!important;font-style:normal
 .som{text-shadow:0 0 3px #000,0 1px 2px #000,0 2px 8px #000}
 .f{color:var(--fraco)}.l{color:var(--lume)}.dir{text-align:right}.cen{text-align:center}
 .abas div{font:400 27px/34px Fell;letter-spacing:.3px;color:#A89C86;white-space:nowrap}.abas .a{color:var(--osso)}
+/* o mesmo em todas as telas: abas em cima à esquerda, fechar em cima à direita, um só botão de lacre em baixo à direita */
+.fio{position:absolute;height:1px;background:linear-gradient(90deg,#8d7b5c,#8d7b5c22)}
+.lacre{left:886px;top:472px;width:372px;height:108px;background:url(T/botao.png) center/100% 100%;filter:drop-shadow(0 6px 8px #000c);text-align:center;font:400 40px/106px Fell;color:#F7E9CF;text-shadow:0 -1px 1px #2a0202,0 2px 3px #1c0101,0 0 10px #2a0202}
+.ic{border-radius:50%;overflow:hidden;background:#050505}.ic img{left:-6%;top:-6%;width:112%;height:112%}
+.ic:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 5px 7px 11px #000d,inset 0 0 7px #000c}
+.ferro{height:62px;font:700 22px/62px Corpo;color:#E6DBC4;white-space:nowrap;text-align:center;filter:drop-shadow(0 3px 5px #000c)}
+.ferro:before{content:"";position:absolute;inset:0;border:31px solid;border-image:url(T/placa.png) 68 62 68 62 fill/34px 31px stretch;z-index:-1}

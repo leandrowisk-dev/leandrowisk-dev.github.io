@@ -1,0 +1,11 @@
+// o que é igual em todas as telas
+const barra = (qual, dir='') => ['Herói','Habilidades','Mapa','Missões'].map((n,i)=>`<div style="left:${[30,126,292,384][i]}px;top:16px" class="${n==qual?'a':''} som">${n}</div>`+(n==qual?`<div style="left:${[30,126,292,384][i]}px;top:52px;width:${[64,140,60,88][i]}px;height:2px;background:linear-gradient(90deg,#7CF0C0,#7CF0C000)"></div>`:'')).join('')
+ + (dir?`<div class="c som" style="right:112px;top:21px;color:#D5C9B2;white-space:nowrap">${dir}</div>`:'')
+ + `<svg style="left:1212px;top:12px" width=44 height=44 viewBox="0 0 44 44"><path d="M11 11L33 33M33 11L11 33" stroke="#000" stroke-width=8 stroke-linecap=round opacity=.6 /><path d="M11 11L33 33M33 11L11 33" stroke="#D9CDB4" stroke-width=4 stroke-linecap=round /></svg>`;
+// três estados sem depender de cor: tem = cheio com certo; pode = aro aberto com sinal de mais; falta = cadeado
+const estado = (x,y,e,t=13) => `<svg width=${2*t+6} height=${2*t+6} viewBox="${-t-3} ${-t-3} ${2*t+6} ${2*t+6}" style="left:${x-t-3}px;top:${y-t-3}px;filter:drop-shadow(0 1px 2px #000)">` +
+ (e=='T'?`<circle r=${t} fill="#7CF0C0" stroke="#04120c" stroke-width=2 /><path d="M${-t*.45} ${t*.02}L${-t*.1} ${t*.38}L${t*.5} ${-t*.36}" fill="none" stroke="#04241a" stroke-width=${t*.28} stroke-linecap=round stroke-linejoin=round />`
+ :e=='p'?`<circle r=${t} fill="#14110d" stroke="#FFE3AE" stroke-width=${t*.18} /><path d="M${-t*.42} 0H${t*.42}M0 ${-t*.42}V${t*.42}" stroke="#FFE3AE" stroke-width=${t*.24} stroke-linecap=round />`
+ :`<circle r=${t} fill="#14110d" stroke="#6e6558" stroke-width=${t*.12} /><rect x=${-t*.42} y=${-t*.1} width=${t*.84} height=${t*.62} rx=1.5 fill="#A89C86"/><path d="M${-t*.26} ${-t*.1}V${-t*.3}A${t*.26} ${t*.26} 0 0 1 ${t*.26} ${-t*.3}V${-t*.1}" fill="none" stroke="#A89C86" stroke-width=${t*.18} />`)+`</svg>`;
+const pontos = n => `<div style="left:30px;top:70px;white-space:nowrap" class=som><b class=n style="font:800 40px/40px Corpo;color:#FFE3AE">${n}</b><span class=c style="margin-left:10px;color:#D5C9B2">${n==1?'ponto':'pontos'} para usar</span></div>`;
+const legenda = `<div style="left:30px;top:556px" class="c som">`+[['T','tem',0],['p','pode',88],['f','falta nível',184]].map(([e,t,x])=>estado(x+12,13,e,11)+`<div style="left:${x+30}px;top:0;white-space:nowrap;color:#D5C9B2">${t}</div>`).join('')+`</div>`;

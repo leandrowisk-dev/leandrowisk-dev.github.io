@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=comum.css>
+<style>.nm{font:700 21px/22px Corpo;text-align:center;width:150px;color:#EDE3CC}.nm.o{color:#A89C86}</style>
+<img src="T/arvore_cena.png" style="width:1280px;height:592px">
+<div style="inset:0;background:linear-gradient(270deg,#05070af0 0,#05070ad9 330px,#0000 450px),linear-gradient(#05070ac0,#0000 80px),linear-gradient(0deg,#05070ad0,#0000 60px)"></div>
+<div class=abas id=ab></div><div id=no></div>
+<div class="m som" style="left:898px;top:74px;font-size:32px">Três caminhos</div>
+<div id=su></div><div id=bu></div>
+<div class=lacre>Usar 1 ponto</div>
+<script src=comum.js></script><script>
+ab.innerHTML=barra('Habilidades'); no.innerHTML='';
+const N={golpe:[442,462,44,'Golpe','a'],estilhaco:[262,468,38,'Estilhaço','a'],corrente:[104,410,38,'Corrente','p'],erguer:[318,318,38,'Erguer','a'],avancar:[128,262,38,'Avançar','p'],cortejo:[232,170,38,'Cortejo','p'],trevas:[446,128,46,'Ofício de trevas','a'],estalar:[640,462,38,'Estalar','a'],cova:[800,398,38,'Cova antiga','a'],sopro:[588,312,38,'Sopro frio','a'],vela_posta:[784,248,38,'Vela posta','p'],apagar:[656,170,38,'Apagar','p']};
+const E={estilhaco:'ppppTpp',estalar:'Tpppfff',golpe:'ppppppp',erguer:'ppppppp',cova:'ppppfff',sopro:'ppppfff',trevas:'fffffff'},G=[210,180,142,112,74,42,10];
+let h='';for(const [k,[x,y,r0,nome,e]] of Object.entries(N)){const r=r0-7;
+ h+=`<div class=ic style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px"><img src="T/ic/${k}.png" style="filter:${e=='a'?'brightness(1.12)':'grayscale(.85) brightness(.5)'}"></div>`;
+ if(E[k])[...E[k]].forEach((s,i)=>{if(s=='f')return;const a=G[i]*Math.PI/180,q=r0-5+17*.56,px=x+q*Math.cos(a),py=y-q*Math.sin(a);h+=s=='T'?`<div style="left:${px-8}px;top:${py-8}px;width:16px;height:16px;border-radius:50%;background:#b9ffe2;box-shadow:0 0 0 2px #04120c,0 0 12px 4px #37ffb0"></div>`:`<div style="left:${px-5}px;top:${py-5}px;width:10px;height:10px;border-radius:50%;border:2px solid #FFE3AE;background:#0b0907"></div>`});
+ if(e=='p')h+=estado(x,y,'p',14);
+ h+=`<div class="nm som ${e=='p'?'o':''}" style="left:${x-75}px;top:${y+r0+14}px">${nome}</div>`}
+// a sugestão escolhida mostra o seu nó na árvore
+h+=`<svg width=1280 height=592 style="left:0;top:0;filter:drop-shadow(0 0 6px #FF9A45)"><g fill=none stroke="#FFD9A0" stroke-width=4 stroke-linecap=round stroke-linejoin=round><path transform="translate(640 462)" d="M-62 -38V-62H-38M38 -62H62V-38M62 38V62H38M-38 62H-62V38"/></g></svg>`;
+no.innerHTML=h+pontos(1)+legenda;
+su.innerHTML=[['estalar','Alcança mais longe','Estalar: a que você mais usa','',0],['cova','A terra cede','Cova antiga: combina com Estalar','',0],['golpe','Bater protege','Você apanhou muito neste nível','',0]].map(([k,t,m],i)=>{const y=116+i*76,a=i==0;return (a?`<div style="left:886px;top:${y-4}px;width:372px;height:74px;background:linear-gradient(90deg,#ff9a4530,#ff9a4508);box-shadow:inset 3px 0 0 #FFD9A0"></div>`:'')+`<div class=ic style="left:900px;top:${y+3}px;width:60px;height:60px;box-shadow:0 0 0 2px #6e6558"><img src="T/ic/${k}.png" style="filter:brightness(1.1)"></div><div style="left:976px;top:${y+6}px;font:800 24px/28px Corpo;white-space:nowrap">${i==0?'Grupo dá mana':t}</div><div class=c style="left:976px;top:${y+35}px;color:#C9BDA6;white-space:nowrap">${m}</div>`}).join('');
+bu.innerHTML=`<div class=fio style="left:898px;top:352px;width:360px"></div><div class="m som" style="left:898px;top:362px;font-size:27px;white-space:nowrap">Minhas builds</div><div class="c f som" style="right:22px;top:366px;white-space:nowrap">trocar é grátis</div>`+[['Gelo e osso',882,150,1],['Brasa',1038,104,0],['+',1148,110,0]].map(([t,x,w,u])=>`<div class=ferro style="left:${x}px;top:400px;width:${w}px;${u?'color:#7CF0C0':''}">${t}</div>`+(u?`<div style="left:${x+30}px;top:447px;width:${w-60}px;height:3px;background:#7CF0C0"></div>`:'')).join('');
+</script>
