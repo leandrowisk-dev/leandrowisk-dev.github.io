@@ -25,7 +25,7 @@ const ABERTOS := Rect2(44.0 / 1280.0, 230.0 / 960.0, 840.0 / 1280.0, 536.0 / 960
 ## Em pé, o que se lê reserva ao menos esta parte da altura: marcar outra folha não faz os botões saltarem.
 const MENOS_QUE_ISTO := 0.13
 const PERIGO_NA_FOLHA := Color("7a1407")
-const ALMA := Estilo.LUZ
+const ALMA := Estilo.DESTAQUE
 ## As duas folhas de baixo da entrada; a de cima é a do degrau.
 const ENTRADA: Array[Array] = [["s_relogio", "Cinco ondas e um chefe", "Entre elas, escolha uma oferta com o seu perigo"], ["s_bau", "No fim, os baús", "As Almas compram ouro, ferro e peças"]]
 
@@ -210,7 +210,7 @@ func _da_entrada() -> void:
 		_coluna.add_child(Cartao.linha("relogio", _do_salto(), ALMA))
 	else:
 		_coluna.add_child(Cartao.linha("certo", "Já vencido" if _degrau <= int(_heroi.recordes.get("ondas_degrau", 0)) else "Saltado: conta como vencido", ALMA))
-	_coluna.add_child(Cartao.linha("cova", "Cair só tira metade das Almas", Estilo.VERDE))
+	_coluna.add_child(Cartao.linha("cova", "Cair só tira metade das Almas", Estilo.DESTAQUE))
 	if _impede != "":
 		_coluna.add_child(Cartao.linha("cadeado", _impede, Estilo.PIOR, 24, Estilo.PIOR))
 	_forte.text = "Jogar"
@@ -232,7 +232,7 @@ func _da_oferta() -> void:
 		_titulo("Escolha uma oferta", Estilo.TEXTO, "Vale até o fim da partida")
 	else:
 		_titulo(qual["nome"], NoDaArvore.PODE, "Vale até o fim da partida")
-		_coluna.add_child(Cartao.linha("mais", qual["ganha"], Estilo.VERDE, 25, Estilo.VERDE.lightened(0.35)))
+		_coluna.add_child(Cartao.linha("mais", qual["ganha"], Estilo.MELHOR, 25, Estilo.MELHOR.lightened(0.35)))
 		_coluna.add_child(Cartao.linha("cranio", qual["perigo"], Cartao.BRASA, 25, Estilo.CALOR.lightened(0.3)))
 	if not _ondas.ofertas.is_empty():
 		_coluna.add_child(FichaDoHeroi._divisor())

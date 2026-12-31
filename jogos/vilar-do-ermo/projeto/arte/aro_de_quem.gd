@@ -3,7 +3,6 @@ extends MeshInstance3D
 ## O aro aos pés de quem importa. Verde no herói, visto por cima de quem o tapa: no meio de vinte ele não se perde.
 ## Laranja em elite e chefe, e em mais ninguém: ver laranja no chão quer dizer sempre isso.
 
-const DO_HEROI := Color(0.22, 1.0, 0.75, 0.6)
 const DE_ELITE := Color(1.0, 0.42, 0.12, 0.85)
 
 static var _malhas: Dictionary = {}
@@ -32,7 +31,7 @@ static func _tinta(heroi: bool) -> StandardMaterial3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
-	m.albedo_color = DO_HEROI if heroi else DE_ELITE
+	m.albedo_color = Color(Estilo.luz(), 0.6) if heroi else DE_ELITE
 	m.no_depth_test = heroi
 	return m
 

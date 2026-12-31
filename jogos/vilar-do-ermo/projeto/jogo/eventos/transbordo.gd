@@ -268,7 +268,7 @@ func marcas() -> Array[Dictionary]:
 		for q in covas:
 			if not q["usada"]:
 				var da := nomes >= int(q["custo"])
-				saida.append({"c": Regiao.em3(q["c"]), "raio": 1.7, "cor": Color(0.35, 1.0, 0.76, 0.95 if da else 0.32), "alto": 8.0 if da else 0.0})
+				saida.append({"c": Regiao.em3(q["c"]), "raio": 1.7, "cor": Color(Estilo.DESTAQUE, 0.95 if da else 0.32), "alto": 8.0 if da else 0.0})
 	return saida
 
 

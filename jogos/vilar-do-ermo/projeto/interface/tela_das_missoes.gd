@@ -6,7 +6,7 @@ extends Control
 signal quer_ir(id: String)
 
 ## tipo -> [peça que segura a folha, tamanho dela, o que é, cor de quem lê]
-const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.VERDE], "evento": ["mare", 112.0, "Acontece agora", Estilo.VERDE]}
+const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.DESTAQUE], "evento": ["mare", 112.0, "Acontece agora", Estilo.DESTAQUE]}
 
 var _missoes: Array[Dictionary] = []
 var _escolhida := 0

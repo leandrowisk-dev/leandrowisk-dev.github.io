@@ -348,7 +348,7 @@ func _desenhar_a_cabeca() -> void:
 	var sai: Dictionary = heroi.equipado.get(item["encaixe"], {})
 	var d := int(item["poder"]) - int(sai.get("poder", 0))
 	if d != 0:
-		_cabeca.draw_string(num, Vector2(num.get_string_size(poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x + 8.0, 24), "%s%d" % ["+" if d > 0 else "−", absi(d)], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.VERDE if d > 0 else Estilo.PIOR)
+		_cabeca.draw_string(num, Vector2(num.get_string_size(poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x + 8.0, 24), "%s%d" % ["+" if d > 0 else "−", absi(d)], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.MELHOR if d > 0 else Estilo.PIOR)
 	var o := Vector2(33, h - 37.0) if h > 120.0 else Vector2(190, 38)  # em pé, ao lado do Poder: sobra lugar para as linhas
 	Folhas.no_meio(_cabeca, "luta", "conta", o, 74.0, Color(0.7, 0.7, 0.7))
 	if sai.is_empty():
@@ -395,7 +395,7 @@ func _desenhar_os_numeros() -> void:
 	if aberta:  # os números já estão no quadro
 		_numeros.draw_string(Estilo.texto(), Vector2(0, 40), "Voltar às peças", HORIZONTAL_ALIGNMENT_CENTER, _numeros.size.x, 26, Estilo.TEXTO)
 		_numeros.draw_set_transform(Vector2(_numeros.size.x / 2.0 - 110.0, 32), PI)
-		Folhas.no_meio(_numeros, "luta", "s_segue", Vector2.ZERO, 20.0, Estilo.VERDE)
+		Folhas.no_meio(_numeros, "luta", "s_segue", Vector2.ZERO, 20.0, Estilo.DESTAQUE)
 		_numeros.draw_set_transform(Vector2.ZERO)
 		return
 	var n := Ficha.numeros(heroi)
@@ -410,7 +410,7 @@ func _desenhar_os_numeros() -> void:
 	for i in pares.size():
 		_numeros.draw_string(Estilo.texto(), Vector2(i * w, 52), pares[i][1], HORIZONTAL_ALIGNMENT_CENTER, w, 20, Estilo.TEXTO_FRACO)
 	var c := Vector2(_numeros.size.x - 14.0, 33)
-	Folhas.no_meio(_numeros, "luta", "s_segue", c, 20.0, Estilo.VERDE)
+	Folhas.no_meio(_numeros, "luta", "s_segue", c, 20.0, Estilo.DESTAQUE)
 
 
 func _arrumar() -> void:

@@ -3,6 +3,11 @@
   "nome": "Necromante",
   "quem": "Venâncio Cardo",
   "slug": "venancio-cardo",
+  "cara": {
+    "_leia": "O que esta classe põe na interface, e mais nada: as telas são as mesmas para todas. luz = a cor do que é dele (caminho comprado, Suprema pronta, aro no chão, seta do minimapa); clara = a mesma para letra e traço fino. cor_do_recurso = o líquido do segundo globo. folha = classe_<folha>.png: ponta, coroa, globo, emblema e as peças do meio. arco = o que se vê dentro do arco da tela do herói. peca_do_meio = a cena entre os globos.",
+    "luz": "2fe0b0", "clara": "7eebce", "cor_do_recurso": "2360d8", "folha": "necromante", "arco": "arco_necromante.jpg", "peca_do_meio": "res://interface/meio/lacaios.tscn",
+    "frase": "Quem você derruba se levanta e luta por você.", "armas": "Cajado, varinha, foice e grimório", "casa": "Sua casa", "tropa": "Exército"
+  },
   "arma": "cajado",
   "atributo_principal": "saber",
   "dano_base": 15,

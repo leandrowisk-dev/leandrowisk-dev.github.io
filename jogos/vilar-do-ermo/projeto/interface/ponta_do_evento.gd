@@ -2,7 +2,7 @@ class_name PontaDoEvento
 extends AlvoDeFora
 ## Para que lado está o evento de agora, quanto falta e a quantos metros. Só com sossego, e só com ele fora da zona.
 
-const COR_DELE := Color(0.33, 0.95, 0.72)
+const COR_DELE := Estilo.DESTAQUE
 const LETRA := 27
 
 var jornada: Jornada

@@ -3,7 +3,7 @@ extends Node3D
 ## Os objetos do evento de agora: as covas do Transbordo, a batida no nevoeiro.
 ## Tudo numa malha por material, e as marcas de luz noutra: até 4 desenhos. Só mostra.
 
-const VERDE := Color(0.3, 1.0, 0.72)
+const ACESO := Estilo.DESTAQUE
 
 var regente: Regente
 var foco: Node3D
@@ -36,8 +36,8 @@ static func covas(pai: Node3D, quais: Array) -> void:
 		if q["usada"]:
 			p.caixa("terra", Transform3D(Basis(Vector3.UP, 0.1), o + Vector3(0, 0.12, 0)), Vector3(1.3, 0.28, 2.1), terra)
 		else:
-			p.caixa("luz", Transform3D(Basis.IDENTITY, o + Vector3(0, 0.03, 0)), Vector3(1.25, 0.03, 2.1), Color(0.02, 0.05, 0.045))
-			p.caixa("luz", Transform3D(Basis.IDENTITY, o + Vector3(0, 0.04, 0)), Vector3(0.75, 0.03, 1.5), Color(0.06, 0.34, 0.25))
+			p.caixa("luz", Transform3D(Basis.IDENTITY, o + Vector3(0, 0.03, 0)), Vector3(1.25, 0.03, 2.1), Color(0.05, 0.037, 0.02))
+			p.caixa("luz", Transform3D(Basis.IDENTITY, o + Vector3(0, 0.04, 0)), Vector3(0.75, 0.03, 1.5), Color(0.34, 0.23, 0.08))
 			for lado: float in [-1.0, 1.0]:
 				p.caixa("terra", Transform3D(Basis(Vector3.BACK, lado * 0.5), o + Vector3(lado * 0.85, 0.1, 0)), Vector3(0.55, 0.3, 2.4), terra * (1.0 + 0.1 * lado))
 			p.caixa("terra", Transform3D(Basis(Vector3.RIGHT, 0.5), o + Vector3(0, 0.08, 1.25)), Vector3(1.5, 0.26, 0.5), terra)
@@ -46,7 +46,7 @@ static func covas(pai: Node3D, quais: Array) -> void:
 		p.caixa("muro", Transform3D(Basis(Vector3.RIGHT, -0.06), o + Vector3(0, alto / 2.0, -1.4)), Vector3(1.0, alto, 0.22), Color(0.42, 0.43, 0.44))
 		if not q["usada"]:
 			for i in luzes:
-				p.caixa("luz", Transform3D(Basis(Vector3.BACK, PI / 4.0), o + Vector3(0, 0.62 + 0.38 * i, -1.24)), Vector3(0.22, 0.22, 0.06), VERDE)
+				p.caixa("luz", Transform3D(Basis(Vector3.BACK, PI / 4.0), o + Vector3(0, 0.62 + 0.38 * i, -1.24)), Vector3(0.22, 0.22, 0.06), ACESO)
 	p.entregar(pai)
 
 

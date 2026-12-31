@@ -132,7 +132,7 @@ func _draw() -> void:
 			por.call(n["onde"], "s_losango", 17.0, Estilo.RARIDADES["lendario"], true)
 	var ev := jornada.regente.agora
 	if ev:
-		por.call(ev.centro(), "s_suprema", 20.0, Estilo.VERDE, true)
+		por.call(ev.centro(), "s_suprema", 20.0, Estilo.DESTAQUE, true)
 	var id := jornada.o_que_importa()
 	if id != "":
 		var onde := jornada.onde_fica(id)
@@ -142,6 +142,6 @@ func _draw() -> void:
 	var aponta := Vector2(f.x, f.z).rotated(giro)
 	draw_set_transform(c, aponta.angle() + PI / 2.0)
 	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 32.0, TRACO)
-	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 24.0, Color("53f0c0"))
+	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 24.0, Estilo.luz_clara())
 	draw_set_transform(Vector2.ZERO)
 	Folhas.no_meio(self, "luta", "mapa_aro", c, size.x * 1.26)

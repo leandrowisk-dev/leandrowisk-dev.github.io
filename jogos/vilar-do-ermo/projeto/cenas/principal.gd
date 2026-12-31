@@ -121,10 +121,10 @@ func _aquecer() -> void:
 func _escutar() -> void:
 	Eventos.tiro_saiu.connect(func(_o: Vector3, _f: bool, _c: Color) -> void: _tiros += 1)
 	Eventos.quarteirao_caiu.connect(func(l: String, _q: int) -> void:
-		hud.anunciar("Quarteirão vencido" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.VERDE)
+		hud.anunciar("Quarteirão vencido" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.DESTAQUE)
 		_guardar())
 	Eventos.lugar_caiu.connect(func(l: String) -> void:
-		hud.anunciar("%s vencida" % partida.regiao.lugar(l).nome, Estilo.VERDE)
+		hud.anunciar("%s vencida" % partida.regiao.lugar(l).nome, Estilo.DESTAQUE)
 		_espera_escolha = 2.4
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)
@@ -142,7 +142,7 @@ func _escutar() -> void:
 		s.connect(func(_a: Variant = null, _b: Variant = null) -> void: _guardar.call_deferred())  # depois de a regra acabar o que estava a fazer
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		hud.voz.esquecer(Voz.Ordem.LUGAR, "Nível ")
-		hud.anunciar("Nível %d" % n, Estilo.VERDE))
+		hud.anunciar("Nível %d" % n, Estilo.DESTAQUE))
 	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome, Estilo.TEXTO, 1.9, NOME_ESPERA_S))
 	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar(_quem_derrubou(quem), Estilo.VIDA_BAIXA.lightened(0.25)))
 	Eventos.voltou.connect(func() -> void:
@@ -160,7 +160,7 @@ func _escutar() -> void:
 		_peca_dita = Itens.nome(i)
 		Eventos.aviso.emit(_peca_dita if cabe else "Bolsa cheia", 2.0))
 	Eventos.lugar_usado.connect(func(nome: String, premio: String) -> void:
-		hud.anunciar(premio.left(1).to_upper() + premio.substr(1), Estilo.VERDE, 3.2)
+		hud.anunciar(premio.left(1).to_upper() + premio.substr(1), Estilo.DESTAQUE, 3.2)
 		Eventos.aviso.emit("%s: feito" % nome, 4.0)
 		_guardar())
 	Eventos.jogo_salvo.connect(func() -> void: _salvo_ha = 0.0)
@@ -301,7 +301,7 @@ func _jogar(id: String, novo: bool, dificuldade: String) -> void:
 func _avisar_da_arvore() -> void:
 	partida.heroi.arvore_nova = false
 	_parar(Fase.PAUSA)
-	hud.painel.abrir("A árvore mudou", Estilo.VERDE, ["Os seus pontos voltaram: %s.\nTrocar é grátis." % TextosDaArvore.pontos(partida.heroi.pontos)] as Array[String],
+	hud.painel.abrir("A árvore mudou", Estilo.DESTAQUE, ["Os seus pontos voltaram: %s.\nTrocar é grátis." % TextosDaArvore.pontos(partida.heroi.pontos)] as Array[String],
 		[VER_A_ARVORE] as Array[String], ["Continuar"] as Array[String])
 	_guardar()
 
@@ -719,7 +719,7 @@ func _acabar_as_ondas(outra: bool) -> void:
 func _apresentar_ondas() -> void:
 	partida.heroi.ondas["apresentado"] = true
 	_parar(Fase.PAUSA)
-	hud.painel.abrir("As campas da Ermida se abriram", Estilo.VERDE, ["Cinco ondas, um chefe e quatro baús.", "Jogue quantas vezes quiser."] as Array[String], [IR_AS_ONDAS, "Continuar"] as Array[String])
+	hud.painel.abrir("As campas da Ermida se abriram", Estilo.DESTAQUE, ["Cinco ondas, um chefe e quatro baús.", "Jogue quantas vezes quiser."] as Array[String], [IR_AS_ONDAS, "Continuar"] as Array[String])
 	_guardar()
 
 
@@ -736,7 +736,7 @@ func _vencer() -> void:
 	if campas:
 		linhas.append("As campas da Ermida se abriram.")
 		botoes.push_front(IR_AS_ONDAS)
-	hud.painel.abrir("O Vale do Ermo é seu", Estilo.VERDE, linhas, botoes, ["Tela de início"] as Array[String])
+	hud.painel.abrir("O Vale do Ermo é seu", Estilo.DESTAQUE, linhas, botoes, ["Tela de início"] as Array[String])
 	_guardar()
 
 
@@ -819,7 +819,7 @@ func _dizer_onde() -> void:
 	if agora != _lugar:
 		_lugar = agora
 		if l and partida.tempo > 1.0:
-			hud.anunciar(l.nome, Estilo.VERDE if partida.mundo.tomado(l.id) else Estilo.TEXTO, 1.9, NOME_ESPERA_S)
+			hud.anunciar(l.nome, Estilo.DESTAQUE if partida.mundo.tomado(l.id) else Estilo.TEXTO, 1.9, NOME_ESPERA_S)
 	var conquista := partida.conquista_aqui()
 	if conquista and conquista.etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
 		efeitos.mostrar_praca(conquista.praca(), float(conquista.planta.regra["dobre"]["raio"]))

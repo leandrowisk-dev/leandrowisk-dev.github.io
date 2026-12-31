@@ -230,7 +230,7 @@ func _draw() -> void:
 	var sem_corpo := _quantos == 0 and _abre_em == 0
 	if _da_ultimate and _pronta():  # a luz dos mortos respira atrás dela, e um fio aceso em volta
 		var folego := sin(_relogio * 3.0)
-		Folhas.no_meio(self, "luta", "halo", meio, lado * (1.95 + 0.1 * folego), Color(Estilo.LUZ, 0.6 + 0.2 * folego))
+		Folhas.no_meio(self, "luta", "halo", meio, lado * (1.95 + 0.1 * folego), Color(Estilo.luz(), 0.6 + 0.2 * folego))
 	var acende := aceso and not espera and not falta_mana and not sem_corpo and _cargas != 0
 	if _cargas >= 0:  # a poção à mão está sempre a cores: cinza é não haver nenhuma
 		acende = _cargas > 0
@@ -238,7 +238,7 @@ func _draw() -> void:
 		acende = _usos[0] or _usos[1]
 	Caras.por(self, "%s-%s" % [cara if cara != "" else acao, "1" if acende else "0"], Rect2(Vector2.ZERO, size), Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
 	if _da_ultimate and _pronta():
-		Folhas.no_meio(self, "luta", "fio_aceso", meio, lado * 1.03, Color(Estilo.LUZ.lightened(0.25), 0.9))
+		Folhas.no_meio(self, "luta", "fio_aceso", meio, lado * 1.03, Color(Estilo.luz_clara(), 0.9))
 	if espera:
 		_fatia(meio, r, _recarga / _recarga_toda)
 	elif _cargas >= 0 and _recarga > 0.0:  # a próxima dose a encher
@@ -269,7 +269,7 @@ func _draw() -> void:
 		var tintas: Array[Color] = []
 		for i in 7:
 			quais.append(Estilo.chama(meio + Vector2.UP.rotated((i - 3) * 0.36) * size.x * 0.53, size.x * (0.09 if _na_arma < 7 else 0.12)))
-			tintas.append((Color("8fb4ff") if _de_frio else Caras.COR_DA_ULTIMATE) if i < _na_arma else Color(0.16, 0.15, 0.16))
+			tintas.append((Color("8fb4ff") if _de_frio else Estilo.luz_clara()) if i < _na_arma else Color(0.16, 0.15, 0.16))
 		_chamas(quais, tintas)
 	if _porque_s > 0.0:
 		var letras := Estilo.texto()
@@ -277,7 +277,7 @@ func _draw() -> void:
 		draw_string_outline(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 27, 8, Color(0.03, 0.03, 0.04, 0.95))
 		draw_string(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 27, Estilo.AVISO)
 	if _brilho > 0.0:
-		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(Estilo.LUZ, _brilho), 6.0, true)
+		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(Estilo.luz() if _da_ultimate else Estilo.QUINA, _brilho), 6.0, true)
 	if acao == "corpo" and _dedo >= 0 and _apertado > 0.06:
 		draw_arc(meio, size.x / 2.0 - 2.0, -PI / 2.0, -PI / 2.0 + TAU * minf(_apertado / _segurar_s, 1.0), 40, Color("6f9cff"), 9.0, true)
 

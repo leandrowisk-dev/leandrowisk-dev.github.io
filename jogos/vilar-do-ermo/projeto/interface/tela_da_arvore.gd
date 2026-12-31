@@ -257,21 +257,21 @@ func _acesos() -> Dictionary:
 	if _ramo == "":
 		for id: String in LugaresDaArvore.ARVORE:
 			if Arvore.existe(id) and heroi.grau(id) > 0:
-				saida[id] = GalhosDaArvore.TEM
+				saida[id] = Estilo.luz()
 		var alvo := LugaresDaArvore.ramo_de(_escolhido) if _escolhido != "" else ""
 		if LugaresDaArvore.ARVORE.has(alvo) and not saida.has(alvo) and heroi.falta_para(alvo, pode_refazer) == "":
 			saida[alvo] = GalhosDaArvore.PODE
 		return saida
 	var do_ramo := LugaresDaArvore.do_ramo(_ramo)
 	if _ramo == Arvore.ESPECIAL and do_ramo.any(heroi.tem) or _ramo != Arvore.ESPECIAL and heroi.grau(_ramo) > 0:
-		saida["meio"] = GalhosDaArvore.TEM
+		saida["meio"] = Estilo.luz()
 	for id in do_ramo:
 		var g := LugaresDaArvore.galho(id)
-		var cor := GalhosDaArvore.TEM if heroi.tem(id) else GalhosDaArvore.PODE
+		var cor := Estilo.luz() if heroi.tem(id) else GalhosDaArvore.PODE
 		if heroi.tem(id) or id == _escolhido and (_nos[id] as NoDaArvore).pode:
 			saida[g] = cor
 			var base := g.get_slice("_", 0)
-			if base != "t" and saida.get(base) != GalhosDaArvore.TEM:
+			if base != "t" and saida.get(base) != Estilo.luz():
 				saida[base] = cor
 	return saida
 
@@ -325,7 +325,7 @@ func _por_os_botoes() -> void:
 			_rolo.dentro.add_child(Cartao.linha("troca", troca, NoDaArvore.PODE, 22))
 		var par := Sugestoes.par(heroi, _escolhido)
 		if not par.is_empty():
-			_rolo.dentro.add_child(Cartao.linha("elo", "Combina com %s, %s." % [LugaresDaArvore.nome(par["com"]), par["porque"]], Estilo.VERDE, 22))
+			_rolo.dentro.add_child(Cartao.linha("elo", "Combina com %s, %s." % [LugaresDaArvore.nome(par["com"]), par["porque"]], Estilo.luz_clara(), 22))
 	_escrever.show()
 	_escrever.disabled = cheio or falta != ""
 	_escrever.text = "Já é sua" if cheio else (("Usar 1 ponto" if heroi.custo(_escolhido) > 0 else "Escolher") if falta == "" or heroi.pontos > 0 or _ramo != "" else "Sem ponto")
@@ -388,7 +388,7 @@ func _desenhar() -> void:
 		_peca("coroa_grande", _na_tela(LugaresDaArvore.CENTRO), TAMANHO["coroa_grande"] * _m)
 	for n in a_vista:  # o fundo de cada escolha: aceso, ao alcance ou escuro
 		if n.forma != "habilidade" and (n.grau > 0 or n.pode):
-			Folhas.no_meio(_desenho, "telas", "halo", _meio(n), 84.0 * _m, Color(0.1, 0.8, 0.5, 0.75) if n.grau > 0 else Color(0.75, 0.5, 0.22, 0.6))
+			Folhas.no_meio(_desenho, "telas", "halo", _meio(n), 84.0 * _m, Color(Estilo.luz(), 0.75) if n.grau > 0 else Color(0.75, 0.5, 0.22, 0.6))
 	for n in a_vista:  # as figuras
 		_figura(n)
 	if _ramo == Arvore.ESPECIAL:

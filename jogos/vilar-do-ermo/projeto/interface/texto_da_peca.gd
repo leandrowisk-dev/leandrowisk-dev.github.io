@@ -85,6 +85,6 @@ static func mudancas(em: RichTextLabel, heroi: Heroi, item: Dictionary) -> void:
 	em.add_text(no_lugar + (":" if not mudam.is_empty() else ": nada muda"))
 	em.pop()
 	for m in mudam:
-		em.push_color(Estilo.VERDE if m["fica"] > m["era"] else Estilo.VIDA_BAIXA.lightened(0.25))
+		em.push_color(Estilo.MELHOR if m["fica"] > m["era"] else Estilo.VIDA_BAIXA.lightened(0.25))
 		em.add_text("    " + Ficha.mudanca_escrita(m).replace(" ", "\u00a0"))  # cada número numa linha só
 		em.pop()

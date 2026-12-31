@@ -247,11 +247,11 @@ func escolher(id: String) -> void:
 		_da_fortaleza(l, chega)
 	elif do_evento.has(id):
 		var ev: Dictionary = do_evento[id]
-		_cabeca(ev["nome"], "Acontece agora", Estilo.VERDE)
+		_cabeca(ev["nome"], "Acontece agora", Estilo.DESTAQUE)
 		_textos(ev["linhas"])
 		_ganha("Você ganha", ev.get("ganha", []))
 	elif id == "mosteiro":
-		_cabeca("São Romão do Ermo", "Sua casa", Estilo.VERDE)
+		_cabeca("São Romão do Ermo", "Sua casa", Estilo.DESTAQUE)
 		_titulo("Lá você encontra")
 		_os_de_casa()
 		_textos(do_mosteiro)
@@ -261,7 +261,7 @@ func escolher(id: String) -> void:
 		for q in estado.regiao.locais.lista:
 			if q["id"] == id:
 				var c: Dictionary = do_campo.get(id, {"estado": "Já esteve lá" if estado.visitas[id] == EstadoDoMundo.Visita.VISITADO else "Visto de longe", "feito": false, "linhas": [] as Array[String], "ganha": []})
-				_cabeca(q["nome"], c["estado"], Estilo.VERDE if c["feito"] else Estilo.AVISO)
+				_cabeca(q["nome"], c["estado"], Estilo.MELHOR if c["feito"] else Estilo.AVISO)
 				_textos(c["linhas"], 24)
 				_ganha("Você ganha", c["ganha"])
 	if l == null and not chega.is_empty():
@@ -282,9 +282,9 @@ func escolher(id: String) -> void:
 
 ## O lugar das Ondas: a mesma marca diz o degrau, e o lacre abre a entrada.
 func _das_ondas() -> void:
-	_cabeca("Ondas na Ermida", "Jogue quantas vezes quiser", Estilo.VERDE)
+	_cabeca("Ondas na Ermida", "Jogue quantas vezes quiser", Estilo.DESTAQUE)
 	var degrau := int(das_ondas["degrau"])
-	_rolo.dentro.add_child(Cartao.linha("fogo", "Degrau %d" % degrau, Estilo.LUZ, 26))
+	_rolo.dentro.add_child(Cartao.linha("fogo", "Degrau %d" % degrau, Estilo.DESTAQUE, 26))
 	if int(das_ondas["recorde"]) > 0:
 		_rolo.dentro.add_child(Cartao.linha("suprema", "Recorde: %d Almas" % int(das_ondas["recorde"]), Estilo.OURO))
 	_textos(["Vencer abre o degrau %d." % (degrau + 1)])
@@ -305,7 +305,7 @@ func _nome_do_ponto(id: String) -> String:
 
 func _da_fortaleza(l: Planta, chega: Dictionary) -> void:
 	if estado.tomado(l.id):
-		_cabeca(l.nome, "Fortaleza vencida", Estilo.VERDE)
+		_cabeca(l.nome, "Fortaleza vencida", Estilo.MELHOR)
 		_titulo("Lá você encontra")
 		_os_de_casa()
 		return
@@ -315,7 +315,7 @@ func _da_fortaleza(l: Planta, chega: Dictionary) -> void:
 	var total := l.quarteiroes.size()
 	var feitos := total - estado.faltam(l.id)
 	if feitos > 0:
-		_rolo.dentro.add_child(Cartao.linha("certo", "Quarteirões vencidos: %d de %d" % [feitos, total], Estilo.VERDE, 22))
+		_rolo.dentro.add_child(Cartao.linha("certo", "Quarteirões vencidos: %d de %d" % [feitos, total], Estilo.MELHOR, 22))
 	_titulo("Prêmio, uma vez só")
 	for g: Array in [["bau", "Escolha 1 de 3 peças", Estilo.RARIDADES["raro"]], ["vela", "Ponto de viagem e lojas", Cartao.VELA]]:
 		_rolo.dentro.add_child(Cartao.linha(g[0], g[1], g[2]))

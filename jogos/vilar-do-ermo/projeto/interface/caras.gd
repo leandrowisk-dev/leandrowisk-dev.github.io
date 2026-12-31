@@ -3,8 +3,7 @@ extends Node
 ## A cara dos botões da luta e os sinais dos estados, tirados da folha da luta. Uma folha só: os botões inteiros saem juntos.
 
 const NOMES := {"atacar": "Atacar", "corpo": "Corpo", "esquivar": "Esquiva", "beber": "Poção"}
-const CORES := {"atacar": Estilo.TEXTO, "corpo": Estilo.VERDE, "esquivar": Color(0.8, 0.86, 0.9), "beber": Color(1.0, 0.45, 0.4)}
-const COR_DA_ULTIMATE := Estilo.LUZ
+const CORES := {"atacar": Estilo.TEXTO, "esquivar": Color(0.8, 0.86, 0.9), "beber": Color(1.0, 0.45, 0.4)}
 const COR_DE_HABILIDADE := Color("cfd8d6")
 ## Ação -> o ícone dela. O que não está aqui e não tem figura própria mostra a caveira.
 const FIGURAS := {"atacar": "atacar", "corpo": "ergue", "esquivar": "esquiva", "beber": "pocao", "estilhaco": "estilhaco", "avancar": "avancar", "estalar": "estalar",
@@ -28,7 +27,7 @@ static func nome(acao: String) -> String:
 
 
 static func cor(acao: String) -> Color:
-	return COR_DA_ULTIMATE if Classe.e_suprema(acao) else CORES.get(acao, COR_DE_HABILIDADE)
+	return Estilo.luz_clara() if Classe.e_suprema(acao) or acao == "corpo" else CORES.get(acao, COR_DE_HABILIDADE)
 
 
 static func figura(acao: String) -> String:

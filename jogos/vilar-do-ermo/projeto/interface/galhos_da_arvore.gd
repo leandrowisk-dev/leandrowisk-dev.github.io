@@ -3,7 +3,6 @@ extends Control
 ## A pintura da árvore, ou a de um ramo, com a seiva acesa só nos galhos que são dele. Quem acende é um sombreador: a seiva de cada galho
 ## sobe da raiz à ponta quando ele escreve. Laranja = o galho do que está escolhido e ainda não é dele.
 
-const TEM := Color(0.05, 0.86, 0.5)
 const PODE := Color(1.0, 0.42, 0.1)
 const SOBE_POR_S := 0.9
 const CHEIO := 1.2

@@ -52,7 +52,7 @@ func passo(delta: float) -> void:
 func _draw() -> void:
 	if _dobre >= 0.0:
 		var texto := TextosDoDobre.lacaios_na_praca(_no_circulo, _precisa)
-		_barra(texto, _dobre, _dobre, Estilo.VERDE if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.VIDA_BAIXA))
+		_barra(texto, _dobre, _dobre, Estilo.MELHOR if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.VIDA_BAIXA))
 	elif is_instance_valid(_chefe):
 		_barra(_chefe.nome.left(1).to_upper() + _chefe.nome.substr(1), _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)
 		_cambalear((_chefe as Campones).estados)

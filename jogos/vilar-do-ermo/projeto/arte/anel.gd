@@ -1,8 +1,6 @@
 class_name AnelDoCorpo
 extends Node3D
-## Anel verde-água em volta do corpo que ainda serve. Mais largo no Cepo, mais forte no corpo da mira. Todos num desenho só (`Juntos`).
-
-const COR := Color(0.2, 0.95, 0.68)
+## Anel, na luz da classe, em volta do corpo que ainda serve. Mais largo no Cepo, mais forte no corpo da mira. Todos num desenho só (`Juntos`).
 
 static var _tinta: StandardMaterial3D
 static var _quantos := 0
@@ -32,7 +30,7 @@ func _ready() -> void:
 		_tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_tinta.vertex_color_use_as_albedo = true
-		_tinta.albedo_color = COR
+		_tinta.albedo_color = Estilo.luz()
 	Juntos.por(get_parent().get_parent(), "AneisLargos" if _largo else "Aneis", self, _malha.bind(1.02, 0.17) if _largo else _malha.bind(0.82, 0.09), _tinta,
 		GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, _cor)
 

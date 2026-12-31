@@ -197,7 +197,7 @@ func _marco(id: String) -> void:
 	var l := estado.regiao.lugar(id)
 	if id == das_ondas.get("id", ""):
 		Folhas.no_meio(self, "luta", "halo", c + Vector2(3, 7) * m, 104.0 * m, Color(0.05, 0.02, 0.01, 0.75))
-		TelaDasOndas.icone(self, "s_fogo", c, 74.0 * m, Estilo.LUZ)
+		TelaDasOndas.icone(self, "s_fogo", c, 74.0 * m, Estilo.DESTAQUE)
 		return
 	if l == null and id != "mosteiro":
 		_peca("prego_feito" if id in feitos else "prego", c + Vector2(4, 0) * m, 76.0 * m)
@@ -244,10 +244,10 @@ func _ele(todos: Array[Array]) -> Vector2:
 			j = do_marco + (Vector2(-1, -0.35) if m[0] == "mosteiro" or j == do_marco else j - do_marco).normalized() * longe
 	var c := j - Vector2(0, 6)
 	Folhas.no_meio(self, "luta", "halo", c + Vector2(3, 6), 62.0, Color(0, 0, 0, 0.7))
-	Folhas.no_meio(self, "luta", "conta", c, 44.0, Color(0.3, 1.0, 0.75))
-	Folhas.no_meio(self, "luta", "conta", c, 37.0, Color(0.2, 0.42, 0.34))
+	Folhas.no_meio(self, "luta", "conta", c, 44.0, Estilo.luz())
+	Folhas.no_meio(self, "luta", "conta", c, 37.0, Color(Estilo.luz().darkened(0.68), 1.0))
 	draw_set_transform(c, Vector2(frente.x, frente.z).angle() + PI / 2.0)
-	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 27.0, Color("9dffd8"))
+	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 27.0, Estilo.luz_clara())
 	draw_set_transform(Vector2.ZERO)
 	return c
 

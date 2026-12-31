@@ -57,7 +57,7 @@ func _ready() -> void:
 		l.offset_top = -30.0
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_trilho.color = Color("0a0d0d")
-	_barra.color = Estilo.VERDE
+	_barra.color = Estilo.DESTAQUE
 	_fundo.add_child(_trilho)
 	_trilho.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_trilho.anchor_top = 0.85

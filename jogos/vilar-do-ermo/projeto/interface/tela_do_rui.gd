@@ -83,7 +83,7 @@ func _por_montes() -> void:
 				return ["", Estilo.OURO]
 			GRAVAR:
 				return ["", Estilo.OURO]
-		return ["!" if not Oficina.a_escolher(i).is_empty() else "", Estilo.VERDE]
+		return ["!" if not Oficina.a_escolher(i).is_empty() else "", Estilo.DESTAQUE]
 	var serve := Oficina.aceita_poder if aba == GRAVAR else Callable()
 	_vestidas.por("No corpo", Itens.ENCAIXES.map(func(e: String) -> Dictionary: return heroi.equipado.get(e, {})), escolhida, nota, serve)
 	_bolsa.por("Na bolsa", heroi.bolsa, escolhida, nota, serve)
@@ -105,7 +105,7 @@ func _por_a_peca() -> void:
 			_custa(0, Precos.desmancha(escolhida), true)
 			var guarda := TextoDaPeca.do_livro(heroi, escolhida)
 			if guarda != "":
-				_dizer_no_pe(guarda, Estilo.VERDE)
+				_dizer_no_pe(guarda, Estilo.MELHOR)
 			_botao("Desmanchar", "Está vestida" if heroi.vestida(escolhida) else ("Trancada: destranque para desmanchar" if Itens.trancada(escolhida) else ""))
 		MELHORAR:
 			_por_a_melhoria()
@@ -225,7 +225,7 @@ func _pontos() -> Control:
 	c.custom_minimum_size = Vector2(vezes * 34.0, 30)
 	c.draw.connect(func() -> void:
 		for i in vezes:
-			Folhas.no_meio(c, "luta", "s_losango", Vector2(i * 34.0 + 14.0, 16), 26.0, Estilo.VERDE if i < feitas else Color("4a4f52")))
+			Folhas.no_meio(c, "luta", "s_losango", Vector2(i * 34.0 + 14.0, 16), 26.0, Estilo.DESTAQUE if i < feitas else Color("4a4f52")))
 	return c
 
 
