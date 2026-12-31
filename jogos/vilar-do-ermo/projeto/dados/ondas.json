@@ -1,0 +1,194 @@
+{
+ "_leia": "Copiado de livro/dados/comum/jogo/ondas.json por testes/copiar_do_livro.py: mude lá e copie de novo.",
+ "ligado": true,
+ "lugar": "ermida_da_charneca",
+ "forca": 3,
+ "dano_deles": 0.6,
+ "onda_s": 45,
+ "ondas": [
+  {
+   "receitas": [
+    "ceifa",
+    "matilha"
+   ],
+   "em_cena": 18,
+   "elites": 0,
+   "elite_forca": 2
+  },
+  {
+   "receitas": [
+    "feira",
+    "ceifa"
+   ],
+   "em_cena": 22,
+   "elites": 1,
+   "elite_forca": 2
+  },
+  {
+   "receitas": [
+    "milicia",
+    "matilha"
+   ],
+   "em_cena": 26,
+   "elites": 1,
+   "elite_forca": 2
+  },
+  {
+   "receitas": [
+    "romaria",
+    "milicia"
+   ],
+   "em_cena": 32,
+   "elites": 2,
+   "elite_forca": 3
+  },
+  {
+   "receitas": [
+    "milicia",
+    "feira",
+    "romaria"
+   ],
+   "em_cena": 40,
+   "elites": 2,
+   "elite_forca": 3
+  }
+ ],
+ "elite_em_s": [
+  10,
+  25,
+  35
+ ],
+ "elites_vivas": 3,
+ "atiram": {
+  "tipo": "garca",
+  "no_maximo": 2,
+  "da_lugar_a": "ajudante"
+ },
+ "entrada": {
+  "de_cada_vez": 6,
+  "entre_s": 1.6,
+  "chega_a_m": 12.5,
+  "entradas_por_grupo": 2,
+  "nao_vem_graus": 60
+ },
+ "limite": {
+  "raio_m": 22,
+  "volta_s": 5
+ },
+ "comeca_a_m": 2.6,
+ "sossego_m": 40,
+ "fim_de_onda_pocoes": 2,
+ "fim_de_onda_vida_pct": 100,
+ "fim_de_onda_s": 2.4,
+ "vitoria_s": 3.2,
+ "foge_s": 2.0,
+ "guarda_do_toque_s": 0.5,
+ "almas": {
+  "quedas_por_alma": {
+   "40": 15,
+   "24": 5,
+   "14": 3
+  },
+  "das_quedas_ate": 5,
+  "onda": 3,
+  "elite": 3,
+  "chefe": 15
+ },
+ "xp": {
+  "parte": 0.6,
+  "quedas_que_pagam": 60
+ },
+ "chefe": {
+  "quem": [
+   "domingos"
+  ],
+  "ajudantes": 6,
+  "receita": "milicia",
+  "em_cena": 8,
+  "vida_vezes": 2.0,
+  "reforco": 4
+ },
+ "ofertas_na_mesa": 3,
+ "ofertas": {
+  "procissao": {
+   "nome": "Procissão",
+   "tipo": "almas",
+   "ganha": "Cada elite vale +2 Almas",
+   "perigo": "Vem mais uma elite por onda",
+   "icone": "ic_cortejo",
+   "elite_almas": 2,
+   "elites": 1
+  },
+  "chao_em_brasa": {
+   "nome": "Chão em brasa",
+   "tipo": "almas",
+   "ganha": "+4 Almas por onda vencida",
+   "perigo": "Toda elite acende o chão",
+   "icone": "ic_fogo",
+   "onda_almas": 4,
+   "elite_tem": "brasa"
+  },
+  "matilha_solta": {
+   "nome": "Matilha solta",
+   "tipo": "almas",
+   "ganha": "+5 Almas por onda vencida",
+   "perigo": "Um em cada três é lobo, e lobo não deixa corpo",
+   "icone": "ic_ossario",
+   "onda_almas": 5,
+   "lobo_um_em": 3
+  },
+  "visita_do_chefe": {
+   "nome": "Visita do chefe",
+   "tipo": "almas",
+   "ganha": "O chefe dá +18 Almas",
+   "perigo": "O chefe vem com uma elite",
+   "icone": "s_cranio",
+   "chefe_almas": 18,
+   "chefe_elite": true
+  },
+  "folego": {
+   "nome": "Fôlego",
+   "tipo": "ajuda",
+   "ganha": "Enche as poções agora",
+   "perigo": "Eles entram mais depressa",
+   "icone": "ic_pocao",
+   "enche_pocoes": true,
+   "entre_s": 1.2
+  },
+  "campas_abertas": {
+   "nome": "Campas abertas",
+   "tipo": "ajuda",
+   "ganha": "4 corpos no adro em cada onda",
+   "perigo": "Vêm mais 2 pessoas de cada vez",
+   "icone": "ic_cova",
+   "corpos": 4,
+   "a_mais": 2
+  }
+ },
+ "baus": {
+  "ouro": {
+   "nome": "Ouro",
+   "almas": 20,
+   "eventos": 3
+  },
+  "ferro": {
+   "nome": "Ferro",
+   "almas": 20,
+   "ferro": 12
+  },
+  "pecas": {
+   "nome": "Peças",
+   "almas": 35,
+   "escolhe": "raro",
+   "outra": "magico"
+  },
+  "lendario": {
+   "nome": "Lendário",
+   "almas": 90,
+   "um_por_partida": true,
+   "so_vencendo": true
+  }
+ },
+ "sobra_ouro": 5,
+ "caiu_parte": 0.5
+}

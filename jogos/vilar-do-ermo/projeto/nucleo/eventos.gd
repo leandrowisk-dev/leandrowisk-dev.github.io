@@ -191,6 +191,23 @@ signal fome_encheu
 ## Ele soltou um: vem assim que o vale lhe der a vez.
 signal evento_pedido(id: String)
 
+# as Ondas (sem-fim.md)
+## Tocou no meio do adro: a tela da entrada abre.
+signal ondas_abriram
+## Começa a onda `n` de `de`; n maior que `de` = o chefe.
+signal ondas_onda(n: int, de: int)
+## Aguentou a onda: quem sobrou foge. `almas` = quanto ela rendeu.
+signal ondas_onda_acabou(n: int, almas: int, onde: Vector3)
+## Há ofertas na mesa: o jogo espera por ele.
+signal ondas_escolha
+signal ondas_oferta(id: String)
+signal almas_mudaram(total: int, mais: int, onde: Vector3)
+## Fora do adro: segundos que lhe restam para voltar (0 = voltou).
+signal ondas_fora(segundos: float)
+## `como`: "venceu", "caiu" ou "saiu". O chefe cai antes disto: `ondas_venceu`.
+signal ondas_venceu(onde: Vector3)
+signal ondas_acabaram(como: String)
+
 # mundo
 signal sino_tocou(onde: Vector3)
 signal grupo_vencido(id: String)

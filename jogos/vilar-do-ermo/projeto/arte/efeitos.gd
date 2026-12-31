@@ -150,6 +150,7 @@ func _ready() -> void:
 		_soltar("alma", frade.position + Vector3(0, 0.6, 0))
 		_abrir_onda(frade.position, 3.0, 0.6))
 	Eventos.tranqueira_ferida.connect(func(_i: String, onde: Vector3, _p: float) -> void: _soltar("terra", onde + Vector3(randf_range(-1.2, 1.2), 0.8, randf_range(-0.4, 0.4))))
+	_escutar_ondas()
 	_escutar_defesas()
 	Eventos.golpe_anunciado.connect(_avisar_golpe)
 	Eventos.risco_anunciado.connect(func(quem: Node3D, de: float, ate: float, meia: float, trava: float, s: float) -> void:
@@ -433,6 +434,23 @@ func _no_lugar(que: String, onde: Vector3) -> void:
 		"veio_quebra":
 			_soltar("clarao", onde + Vector3(0, 0.6, 0))
 			_soltar("ossos", onde + Vector3(0, 0.6, 0))
+
+
+## As Ondas: o fim de cada uma sente-se nos pés, e quem deu Almas solta um lume.
+func _escutar_ondas() -> void:
+	Eventos.almas_mudaram.connect(func(_t: int, mais: int, onde: Vector3) -> void:
+		if mais > 0:
+			_soltar("alma", onde + Vector3(0, 0.4, 0)))
+	Eventos.ondas_onda.connect(func(_n: int, _de: int) -> void: _abrir_onda(frade.position, 13.0, 0.9, BRASA, true))
+	Eventos.ondas_onda_acabou.connect(func(_n: int, _a: int, onde: Vector3) -> void: _fechar_a_luta(onde, 0.22))
+	Eventos.ondas_venceu.connect(func(onde: Vector3) -> void: _fechar_a_luta(onde, 0.4))
+
+
+func _fechar_a_luta(onde: Vector3, pausa: float) -> void:
+	_abrir_onda(onde, 18.0, 1.5)
+	_soltar("cova", onde + Vector3(0, 0.1, 0))
+	camera.tremer(float(_r["tremor_queda"]) * 2.2)
+	frade.ator.congelar(pausa)
 
 
 func _escutar_defesas() -> void:

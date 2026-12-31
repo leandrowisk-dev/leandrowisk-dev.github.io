@@ -4,6 +4,8 @@
   {"tocar": "Continuar"},
   {"espera": 0.6, "conferir": "estado", "igual": "pausa"},
   {"tocar": "Continuar"},
+  {"espera": 0.4, "conferir": "estado", "igual": "pausa"},
+  {"tocar": "Continuar"},
   {"espera": 0.4, "conferir": "estado", "igual": "jogando"},
   {"conferir": "nivel", "igual": 9},
   {"conferir": "pecas_na_bolsa", "igual": 11},

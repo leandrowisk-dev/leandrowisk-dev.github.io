@@ -30,6 +30,7 @@ var escondido := false
 var espalha := Vector2.ZERO
 ## Evento repetido cedo demais ensina menos.
 var xp_vezes := 1.0
+var dano_vezes := 1.0
 var voz: Campones
 ## O que o bando ainda deve pelos que já caíram; `fim` = caiu o último. Quem paga são os `Despojos`.
 var conta := {"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}
@@ -50,6 +51,11 @@ var chama_vizinhos := true
 ## De que lado do herói entrou a última onda (radianos), e a quantos metros entram.
 var _lado := INF
 var _onda_a := 0.0
+## O que uma onda deste bando muda na regra de `horda.json` (0 = nada): quantos de cada vez e de quanto em quanto tempo.
+var de_cada_vez := 0
+var entre_s := 0.0
+## Lado por onde ninguém entra (uma parede grande): {de: Vector3, rumo: Vector3, graus}. Vazio = de todos.
+var nao_vem := {}
 ## Emboscada saindo: {portas, i, intervalo, costas}. Vazio = entrada comum.
 var _saida: Dictionary = {}
 
@@ -482,6 +488,8 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	c.xp_vezes = float(m.get("xp_vezes", 1.0)) * xp_vezes
 	if m.has("elite"):
 		c.virar_elite(m["elite"])
+	if m.has("vida_vezes") or dano_vezes != 1.0:
+		c.engrossar(float(m.get("vida_vezes", 1.0)), dano_vezes)
 	c.sequito_de.assign(m.get("sequito", []))
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)
@@ -634,11 +642,42 @@ func onda_de(lado: float, metros: float) -> void:
 	_onda_a = metros
 
 
+## O lado da onda que vem a seguir a esta, para o próximo bando continuar a volta.
+func proximo_lado() -> float:
+	return _lado + volta_da_onda()
+
+
+static func volta_da_onda() -> float:
+	return deg_to_rad(float(Dados.tabela("horda")["ondas"]["outro_lado_graus"]))
+
+
+## Quantos ainda não entraram, e quanto falta para os próximos. Quem junta bandos uns atrás dos outros é que manda esperar.
+func por_entrar() -> int:
+	return _faltam.size()
+
+
+## O mesmo, só de um tipo.
+func faltam_entrar_de(tipo: String) -> int:
+	return _faltam.filter(func(i: int) -> bool: return membros[i]["tipo"] == tipo).size()
+
+
+func falta_para_entrar() -> float:
+	return maxf(_proximo, 0.0)
+
+
+func esperar(segundos: float) -> void:
+	_proximo = segundos
+
+
+func _lado_fechado(q: Vector3) -> bool:
+	return not nao_vem.is_empty() and rad_to_deg((q - (nao_vem["de"] as Vector3)).angle_to(nao_vem["rumo"])) < float(nao_vem["graus"]) / 2.0
+
+
 ## Vários juntos, de fora da tela, cada vez de outro lado. Espera até caberem todos.
 func _entrar_em_onda() -> void:
 	var r: Dictionary = Dados.tabela("horda")["ondas"]
 	var de := luta.heroi_perto(posto).position
-	var n := mini(int(r["de_cada_vez"]), _faltam.size())
+	var n := mini(de_cada_vez if de_cada_vez > 0 else int(r["de_cada_vez"]), _faltam.size())
 	if luta.teto_de_vivos() - luta.camponeses.size() < n:
 		return
 	if _lado == INF:
@@ -650,7 +689,7 @@ func _entrar_em_onda() -> void:
 	for k in 9:  # parede desse lado: o mais perto dele, para um e para o outro
 		var tenta := lado + deg_to_rad(20.0) * ceilf(k / 2.0) * (1.0 if k % 2 else -1.0)
 		var q := de + Vector3.FORWARD.rotated(Vector3.UP, tenta) * longe
-		if t.livre(q, 0.45) and t.folga(q) > 0.8 and t.rumo(q, de) != q:
+		if not _lado_fechado(q) and t.livre(q, 0.45) and t.folga(q) > 0.8 and t.rumo(q, de) != q:
 			centro = q
 			lado = tenta
 			break
@@ -659,7 +698,7 @@ func _entrar_em_onda() -> void:
 		_lado = lado
 		return
 	_lado = wrapf(lado, -PI, PI)
-	_proximo = float(r["entre_s"])
+	_proximo = entre_s if entre_s > 0.0 else float(r["entre_s"])
 	var ao_lado := (centro - de).normalized().rotated(Vector3.UP, PI / 2.0)
 	for i in n:
 		var folga := float(r["entre_eles_m"])
@@ -729,7 +768,7 @@ func _por_onde_entra(i: int) -> Vector3:
 		return melhor
 	for k in 12:  # sem porta que sirva: chega andando de fora da vista
 		var q := de + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) * (fora + 1.5)
-		if (luta.terreno as TerrenoMundo).livre(q, 0.45) and (luta.terreno as TerrenoMundo).folga(q) > 0.45 and luta.terreno.rumo(q, de) != q:
+		if not _lado_fechado(q) and (luta.terreno as TerrenoMundo).livre(q, 0.45) and (luta.terreno as TerrenoMundo).folga(q) > 0.45 and luta.terreno.rumo(q, de) != q:
 			return q
 	return Vector3.INF
 

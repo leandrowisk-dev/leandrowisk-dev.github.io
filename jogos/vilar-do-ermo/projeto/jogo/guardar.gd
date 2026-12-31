@@ -25,7 +25,7 @@ const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
-	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0}
+	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0, "armas_vistas": [], "ondas": {}, "tormento_aberto": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "habito": "", "forcas": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
@@ -224,6 +224,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_10_para_11(d)
 	if _inteiro(d.get("versao"), 0) == 11 and d.get("herois") is Dictionary:
 		_de_11_para_12(d)
+	if _inteiro(d.get("versao"), 0) == 12 and d.get("herois") is Dictionary:
+		_de_12_para_13(d)
 	return d if _serve(d) else {}
 
 
@@ -400,6 +402,20 @@ static func _de_11_para_12(d: Dictionary) -> void:
 		h["espacos"] = fica.map(func(q: String) -> String: return q if q != "" and (nos.has(q) or Arvore.de_graca(q) > 0) else "")
 		h["arvore_nova"] = true
 	d["versao"] = 12
+
+
+## Chegam as Ondas e os Tormentos: só campos novos. Nada do que ele tem muda.
+static func _de_12_para_13(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if not h is Dictionary:
+			continue
+		if not h.get("ondas") is Dictionary:
+			h["ondas"] = Heroi.ondas_de_novo()
+		if not h.get("recordes") is Dictionary:
+			h["recordes"] = {}
+		(h["recordes"] as Dictionary).merge({"ondas_degrau": 0, "ondas_almas": 0})
+		h["tormento_aberto"] = maxi(_inteiro(h.get("tormento_aberto"), 0), 0)
+	d["versao"] = 13
 
 
 static func _nos_de_11(nos: Variant) -> Dictionary:

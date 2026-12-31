@@ -1,5 +1,5 @@
 """
-Copia do livro para o jogo só o que a leva de agora usa: as linhas das peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), e os poderes lendários (poderes.json).
+Copia do livro para o jogo só o que a leva de agora usa: as linhas das peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), os poderes lendários (poderes.json), e as Ondas (ondas.json).
 
     python3 jogos/vilar-do-ermo/projeto/testes/copiar_do_livro.py [--conferir]
 
@@ -78,6 +78,10 @@ ouro |= {k: v for k, v in OURO.items() if k not in ("_leia", "dificuldade", "med
 ouro["mosteiro"] = {k: v for k, v in ouro["mosteiro"].items() if not (isinstance(v, dict) and v.get("etapa", "B3") != "B3")}
 texto_ouro, alvo_ouro = json.dumps(ouro, ensure_ascii=False, indent=1) + "\n", DADOS / "ouro.json"
 texto_pecas, alvo_pecas = json.dumps(pecas_do_jogo, ensure_ascii=False, indent=1) + "\n", DADOS / "pecas.json"
+# --- as Ondas: vão inteiras, sem os recados de quem escreve ---
+ONDAS = ler("comum/jogo/ondas.json")
+ondas = {"_leia": "Copiado de livro/dados/comum/jogo/ondas.json por testes/copiar_do_livro.py: mude lá e copie de novo."} | {k: v for k, v in ONDAS.items() if not k.startswith("_")}
+texto_ondas, alvo_ondas = json.dumps(ondas, ensure_ascii=False, indent=1) + "\n", DADOS / "ondas.json"
 # --- os poderes lendários ---
 LEND = ler("comum/jogo/lendarios.json")
 todos = ler("comum/poderes.json")["itens"] | ler("necromante/poderes.json")["itens"]
@@ -104,6 +108,7 @@ if "--conferir" not in sys.argv:
     alvo_poderes.write_text(texto_poderes)
     alvo_pecas.write_text(texto_pecas)
     alvo_ouro.write_text(texto_ouro)
+    alvo_ondas.write_text(texto_ondas)
     print(len(linhas), "linhas de peça,", len(poderes), "poderes")
 
 erros = []
@@ -111,6 +116,8 @@ if alvo_pecas.read_text() != texto_pecas:
     erros.append("pecas.json não é a cópia do livro")
 if not alvo_ouro.exists() or alvo_ouro.read_text() != texto_ouro:
     erros.append("ouro.json não é a cópia do livro")
+if not alvo_ondas.exists() or alvo_ondas.read_text() != texto_ondas:
+    erros.append("ondas.json não é a cópia do livro")
 
 
 rpg = json.loads((DADOS / "rpg.json").read_text())["quedas"]["poder_por_nivel"]

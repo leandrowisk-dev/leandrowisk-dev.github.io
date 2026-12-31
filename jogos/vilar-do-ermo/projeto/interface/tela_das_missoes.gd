@@ -6,7 +6,7 @@ extends Control
 signal quer_ir(id: String)
 
 ## tipo -> [peça que segura a folha, tamanho dela, o que é, cor de quem lê]
-const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "evento": ["mare", 112.0, "Acontece agora", Estilo.VERDE]}
+const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.VERDE], "evento": ["mare", 112.0, "Acontece agora", Estilo.VERDE]}
 ## As três folhas na pintura `missoes.jpg` (`interface/nova/motor/mapa.py missoes`), nas medidas da tela de 1280 x 592.
 const TIRA := Vector2(826, 156)
 const PASSO := 168.0
@@ -71,6 +71,10 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 		var feitos := total - j.mundo.faltam(l.id)
 		saida.append({"id": l.id, "tipo": "fortaleza", "nome": "Vencer %s" % l.nome, "conta": "Quarteirões vencidos", "feitos": feitos, "de": total,
 			"diz": "" if feitos < total else "Falta quem manda lá.", "ganha": [["bau", "Escolha 1 de 3 peças"], ["vela", "Ponto de viagem"]]})
+	if j.atividades.ondas.aberta():
+		var recorde := int(j.heroi.recordes.get("ondas_almas", 0))
+		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Recorde", "relogio": "%d Almas" % recorde if recorde > 0 else "ainda nenhum",
+			"diz": "Cinco ondas e um chefe. Cair não tira nada.", "ganha": [["bau", "Quatro baús para abrir com Almas"], ["suprema", "Uma peça Lendária por partida"]]})
 	var ev := j.regente.agora
 	if ev:
 		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDosEventos.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev).slice(1)), "ganha": TextosDosEventos.ganha(ev)})
@@ -103,9 +107,9 @@ func _escolher(i: int) -> void:
 	_ir.visible = i < _missoes.size()
 	_mesa.queue_redraw()
 	if _missoes.is_empty():
-		_coluna.add_child(Cartao.quebra(Estilo.nome("Não há mais nada por fazer. O vale é seu.", 32)))
 		return
 	var m := _missoes[i]
+	_ir.text = "Jogar" if m["tipo"] == "ondas" else "Ir até lá"
 	var t: Array = TIPOS[m["tipo"]]
 	var n := Cartao.quebra(Estilo.nome(m["nome"], 32, NoDaArvore.PODE))
 	n.add_theme_constant_override("line_spacing", -6)
@@ -141,7 +145,11 @@ func _desenhar() -> void:
 	for i in _missoes.size():
 		var r := _tira(i)
 		var t: Array = TIPOS[_missoes[i]["tipo"]]
-		Folhas.no_meio(_mesa, "telas", t[0], Vector2(r.position.x + 82.0 * m, r.get_center().y), float(t[1]) * m)
+		var no_canto := Vector2(r.position.x + 82.0 * m, r.get_center().y)
+		if _missoes[i]["id"] == Ondas.ID:
+			TelaDasOndas.icone(_mesa, "s_fogo", no_canto, 112.0 * m, TelaDasOndas.ALMA)
+		else:
+			Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m)
 		if _missoes[i].has("de"):
 			_barra(Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i])
 		if _missoes[i]["id"] == _seguida:
@@ -178,15 +186,8 @@ func _barra(r: Rect2, m: Dictionary) -> void:
 		Folhas.liso(_mesa, "telas", casa.grow(-2.0), Color("0e6b4c") if k < int(m["feitos"]) else Color("b59468"))
 
 
-## Tinta na folha. `lado`: -1 começa ali, 0 ao meio, 1 acaba ali. Devolve a largura.
 func _escrever(texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:
-	tam = mini(Estilo.corpo(tam), 36)
-	while tam > 20 and fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > cabe:
-		tam -= 1
-	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
-	var o := onde - Vector2(larg * (0.0 if lado < 0 else (0.5 if lado == 0 else 1.0)), 0)
-	_mesa.draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
-	return larg
+	return Cartao.tinta(_mesa, texto, onde, lado, tam, fonte, cor, cabe)
 
 
 func _arrumar() -> void:

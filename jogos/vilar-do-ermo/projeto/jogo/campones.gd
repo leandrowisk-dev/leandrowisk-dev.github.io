@@ -102,6 +102,7 @@ var provocado := 0.0
 ## O que a dificuldade multiplica; `_base` = estes campos sem elas, já com a força do lugar.
 const MEDIDOS: Array[String] = ["vida", "dano", "dano_segundo", "dano_em_lacaio"]
 var _base: Dictionary = {}
+var _dano_do_lugar := 1.0
 ## O tipo dele avisa sempre, doa quanto doer.
 var _avisa := false
 ## Experiência vezes isto, da dificuldade com que nasceu.
@@ -160,11 +161,23 @@ func medir() -> void:
 	ficha["vida"] = float(ficha["vida"]) * float(m["vida_deles"])
 	if ficha.has("dano_em_lacaio"):
 		ficha["dano_em_lacaio"] = float(ficha["dano_em_lacaio"]) * float(m["dano_em_lacaio"])
+	for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
+		if ficha.has(campo):
+			ficha[campo] = float(ficha[campo]) * _dano_do_lugar
 	_xp_da_medida = float(m["experiencia"])
 	vida_maxima = roundi(float(ficha["vida"]))
 	dano = roundi(float(ficha["dano"]))
 	if inteiro:
 		vida = vida_maxima
+
+
+## Nas Ondas: mais vida (o chefe) e outro dano (o do degrau), com qualquer dificuldade. O dano conta depois do teto do golpe: quase todos
+## já batem no teto, e antes dele não mudava nada.
+func engrossar(vezes: float, dano_dele := 1.0) -> void:
+	_base["vida"] = float(_base["vida"]) * vezes
+	_dano_do_lugar = dano_dele
+	medir()
+	vida = vida_maxima
 
 
 ## Esta pessoa manda no bando: maior, mais dura e com estes poderes. Antes de entrar em cena.

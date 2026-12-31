@@ -2,12 +2,13 @@ extends Node3D
 ## O jogo: junta a jornada, câmera, tela e som, e cuida de abrir, pausar, escolher, salvar e continuar.
 ## Métodos sem "_" podem ser chamados pelo robô de testes.
 
-enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, OPCOES, DERROTA, PATIO }
+enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, OPCOES, DERROTA, PATIO, ONDAS }
 
 ## Nome de lugar atrasado não serve: ele já está noutro.
 const NOME_ESPERA_S := 4.0
 
 const VER_A_ARVORE := "Ver a árvore"
+const IR_AS_ONDAS := "Ir às Ondas"
 var partida: Jornada
 var camera := CameraJogo.new()
 var _conta_em := 0.0
@@ -66,6 +67,12 @@ func _ready() -> void:
 	hud.pediu.connect(_escolher)
 	hud.missoes.quer_ir.connect(_ir_ate_la)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
+	hud.ondas.jogar.connect(_jogar_ondas)
+	hud.ondas.voltar.connect(_fechar_as_ondas)
+	hud.ondas.aceitou.connect(_aceitar_oferta)
+	hud.ondas.abriu.connect(_abrir_um_bau)
+	hud.ondas.acabar.connect(_acabar_as_ondas.bind(false))
+	hud.ondas.outra_vez.connect(_acabar_as_ondas.bind(true))
 	hud.opcoes.opcoes = opcoes
 	hud.opcoes.fechou.connect(_fechar_opcoes)
 	hud.opcoes.quer_inicio.connect(_ao_inicio)
@@ -121,6 +128,15 @@ func _escutar() -> void:
 		_espera_escolha = 2.4
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)
+	Eventos.ondas_abriram.connect(_abrir_entrada_das_ondas)
+	Eventos.ondas_onda_acabou.connect(func(_n: int, _a: int, _o: Vector3) -> void: _guardar())
+	Eventos.ondas_escolha.connect(_abrir_ofertas)
+	Eventos.ondas_acabaram.connect(func(_c: String) -> void:
+		_espera_escolha = 0.4
+		_guardar.call_deferred())
+	Eventos.ondas_fora.connect(func(s: float) -> void:
+		if s > float(partida.atividades.ondas.regra()["limite"]["volta_s"]) - 0.1:
+			Eventos.perigo.emit("Volte ao adro", 1.4))
 	Eventos.trincos_bateram.connect(_mostrar_trecho)
 	for s: Signal in [Eventos.evento_comecou, Eventos.evento_acabou, Eventos.evento_pedido]:
 		s.connect(func(_a: Variant = null, _b: Variant = null) -> void: _guardar.call_deferred())  # depois de a regra acabar o que estava a fazer
@@ -128,7 +144,7 @@ func _escutar() -> void:
 		hud.voz.esquecer(Voz.Ordem.LUGAR, "Nível ")
 		hud.anunciar("Nível %d" % n, Estilo.VERDE))
 	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome, Estilo.TEXTO, 1.9, NOME_ESPERA_S))
-	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s derrubou você" % _quem_foi(quem), Estilo.VIDA_BAIXA.lightened(0.25)))
+	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar(_quem_derrubou(quem), Estilo.VIDA_BAIXA.lightened(0.25)))
 	Eventos.voltou.connect(func() -> void:
 		camera.saltar()
 		_guardar())
@@ -315,6 +331,9 @@ func _escolher(o_que: String) -> void:
 			if fase == Fase.DERROTA:  # ficou como estava: não se pergunta outra vez neste lugar
 				_oferta = []
 			_comecar()
+		IR_AS_ONDAS:
+			_comecar()
+			_abrir_entrada_das_ondas()
 		VER_A_ARVORE:
 			_comecar()
 			abrir_arvore()
@@ -450,6 +469,10 @@ func _virar_para(aba: String) -> void:
 
 
 func _ir_ate_la(id: String) -> void:
+	if id == Ondas.ID:
+		_fechar_ficha()
+		_abrir_entrada_das_ondas()
+		return
 	partida.destino = id
 	_fechar_ficha()
 
@@ -543,6 +566,9 @@ func _abrir_escolha() -> void:
 	if p.has("evento"):
 		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
 		return
+	if p.has("ondas"):
+		hud.escolha.abrir_pecas("As Ondas", p["itens"], partida.heroi)
+		return
 	if p.has("devida"):
 		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true, partida.despojos.ensina())
 		return
@@ -602,6 +628,7 @@ func _escolheu_cartao(i: int) -> void:
 		partida.despojos.escolher_encaixe(Itens.ENCAIXES[i])
 		_comecar()
 		_guardar()
+		_voltar_aos_baus()
 		return
 	_comecar()
 	partida.despojos.ficar_com(i)  # o último prêmio do vale abre daqui a vitória
@@ -609,15 +636,100 @@ func _escolheu_cartao(i: int) -> void:
 		_abrir_escolha()
 		return
 	_guardar()
+	_voltar_aos_baus()
+
+
+# --- as Ondas ---
+
+## A mesa cobre tudo: não paga o mundo por baixo.
+func _por_a_mesa() -> void:
+	_parar(Fase.ONDAS, false)
+	get_viewport().disable_3d = true
+
+
+func _abrir_entrada_das_ondas() -> void:
+	if fase != Fase.JOGANDO or partida.acabou() or not partida.atividades.ondas.aberta():
+		return
+	_por_a_mesa()
+	hud.ondas.abrir_entrada(partida.atividades.ondas, partida.heroi, partida.sem_ondas())
+
+
+func _fechar_as_ondas() -> void:
+	hud.ondas.hide()
+	get_viewport().disable_3d = false
+	_comecar()
+
+
+func _jogar_ondas() -> void:
+	_fechar_as_ondas()
+	if not partida.jogar_ondas():
+		Eventos.recusou.emit("viajar")
+
+
+func _abrir_ofertas() -> void:
+	if fase == Fase.JOGANDO:
+		_por_a_mesa()
+		hud.ondas.abrir_ofertas(partida.atividades.ondas, partida.heroi)
+
+
+func _aceitar_oferta(qual: int) -> void:
+	_fechar_as_ondas()
+	partida.atividades.ondas.escolher(qual)
+
+
+func _abrir_baus() -> void:
+	_por_a_mesa()
+	hud.ondas.abrir_baus(partida.atividades.ondas, partida.heroi)
+
+
+## A peça de um baú já tem dono: a mesa volta sem se ver o mundo pelo meio.
+func _voltar_aos_baus() -> void:
+	if fase == Fase.JOGANDO and partida.atividades.ondas.deve() and partida.despojos.pendente.is_empty():
+		_abrir_baus()
+
+
+func _abrir_um_bau(qual: String) -> void:
+	if not partida.abrir_bau_das_ondas(qual):
+		return
+	Som.tocar("lenha", 0.0)
+	Som.tocar("moedas" if qual == "ouro" else "achado", -2.0, 0.0)
+	_guardar()
+	if partida.despojos.pendente.is_empty():
+		_abrir_baus()
+		return
+	hud.ondas.hide()
+	get_viewport().disable_3d = false
+	_abrir_escolha()
+
+
+func _acabar_as_ondas(outra: bool) -> void:
+	_fechar_as_ondas()
+	partida.fechar_ondas(outra)
+	_guardar()
+
+
+## Quem já tinha o vale antes de haver Ondas fica a saber delas, uma vez.
+func _apresentar_ondas() -> void:
+	partida.heroi.ondas["apresentado"] = true
+	_parar(Fase.PAUSA)
+	hud.painel.abrir("As campas da Ermida se abriram", Estilo.VERDE, ["Cinco ondas, um chefe e quatro baús.", "Jogue quantas vezes quiser."] as Array[String], [IR_AS_ONDAS, "Continuar"] as Array[String])
+	_guardar()
 
 
 func _vencer() -> void:
 	if _venceu:
 		return
 	_venceu = true
+	var campas := partida.atividades.ondas.aberta()
+	partida.heroi.ondas["apresentado"] = campas
 	_parar(Fase.VITORIA)
-	hud.painel.abrir("O Vale do Ermo é seu", Estilo.VERDE, ["Nenhum sino toca mais.", "%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
-		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]] as Array[String], ["Continuar", "Tela de início"] as Array[String])
+	var linhas: Array[String] = ["Nenhum sino toca mais.", "%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
+		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]]
+	var botoes: Array[String] = ["Continuar"]
+	if campas:
+		linhas.append("As campas da Ermida se abriram.")
+		botoes.push_front(IR_AS_ONDAS)
+	hud.painel.abrir("O Vale do Ermo é seu", Estilo.VERDE, linhas, botoes, ["Tela de início"] as Array[String])
 	_guardar()
 
 
@@ -638,6 +750,10 @@ func _process(delta: float) -> void:
 	if fase == Fase.OPCOES:
 		if Input.is_action_just_pressed("pausar"):
 			_fechar_opcoes()
+		return
+	if fase == Fase.ONDAS:
+		if Input.is_action_just_pressed("pausar") and hud.ondas.modo == TelaDasOndas.Modo.ENTRADA:
+			_fechar_as_ondas()
 		return
 	if fase == Fase.PATIO:
 		if Input.is_action_just_pressed("pausar"):
@@ -664,6 +780,12 @@ func _process(delta: float) -> void:
 		return
 	if not _venceu and partida.mundo.vale_inteiro() and _espera_escolha <= 0.0:  # save antigo: a que ele tinha perdido conta como vencida
 		_vencer()
+		return
+	if partida.atividades.ondas.deve() and _espera_escolha <= 0.0 and not partida.acabou():
+		_abrir_baus()
+		return
+	if _venceu and partida.atividades.ondas.aberta() and not partida.heroi.ondas["apresentado"] and partida.pode_guardar() and _espera_escolha <= 0.0:
+		_apresentar_ondas()
 		return
 	if not _oferta.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
 		_oferecer_dificuldade()
@@ -1515,8 +1637,13 @@ func _contar_a_volta(delta: float) -> void:
 
 
 ## "o Cepo" é um só: "O Cepo". Gente repetida tem só o ofício: "Um forcado", "Uma arqueira".
+## Quem caiu sem ninguém lhe ter batido lia só " derrubou você".
+static func _quem_derrubou(nome: String) -> String:
+	return "Você caiu" if nome == "" else "%s derrubou você" % _quem_foi(nome)
+
+
 static func _quem_foi(nome: String) -> String:
-	if nome == "" or nome.begins_with("o ") or nome.begins_with("a "):
+	if nome.begins_with("o ") or nome.begins_with("a "):
 		return nome.left(1).to_upper() + nome.substr(1)
 	for p: Dictionary in (Dados.tabela("elites")["poderes"] as Dictionary).values():
 		if nome.contains(" " + String(p["de"])):  # "Lenhador das Brasas" já é um nome
@@ -1547,6 +1674,22 @@ func de_costas_na_tela() -> bool:
 ## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).
 func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null) -> void:
 	Provas.new(self, partida).callv(qual, [a, b, c].filter(func(v: Variant) -> bool: return v != null))
+
+
+func ondas_fase() -> String:
+	return (Ondas.Fase.keys()[partida.atividades.ondas.fase] as String).to_lower()
+
+
+func onda_agora() -> int:
+	return partida.atividades.ondas.onda
+
+
+func almas() -> int:
+	return partida.atividades.ondas.almas
+
+
+func ofertas_em_vigor() -> int:
+	return partida.atividades.ondas.ofertas.size()
 
 
 func noticia_na_tela() -> bool:

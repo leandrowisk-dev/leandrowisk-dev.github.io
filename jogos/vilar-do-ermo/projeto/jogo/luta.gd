@@ -424,6 +424,11 @@ func desenterrar(onde: Vector3, de: Lutador) -> bool:
 	return true
 
 
+## Uma campa abre-se sem ninguém a chamar, e o corpo é de quem o usar.
+func abrir_campa(onde: Vector3, para: Lutador) -> void:
+	_corpo_antigo(terreno.limitar(onde, onde, 0.3) if terreno else onde, comando_de(para))
+
+
 func _corpo_antigo(onde: Vector3, c: Comando) -> Corpo:
 	_abrir_lugar_no_chao()
 	var corpo := Corpo.da_terra(self, onde)

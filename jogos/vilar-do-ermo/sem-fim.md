@@ -22,6 +22,15 @@ Todos os números são de **primeira versão**. *(conta)* = calculado com os JSO
 
 **A onda.** Aos 45 s param de entrar, e quem está de pé foge sem pagar. Corpos e lacaios ficam para a seguinte. Vence a onda quem está vivo no fim. Se todos caírem antes, entra logo o grupo seguinte: não há espera.
 
+**Medido no passo 1 (piloto, nível 10, quatro árvores).** O 45 era palpite: caem **60 a 120 por onda**, porque a luta nunca para. Por isso mudou:
+
+| O quê | Papel | Jogo | Porquê |
+|---|---|---|---|
+| Dano deles no degrau 1 | × 1 | **× 0,6** | Com × 1 o piloto não vencia nenhuma partida. Conta depois do teto do golpe: antes dele quase todos já batiam no teto e nada mudava |
+| Fim de onda | nada | **vida cheia e +2 poções** | Cada onda começa do princípio, e o erro de uma não decide a seguinte |
+| Poderes da elite | 2 | **1 até à onda 3**, 2 depois | A Brasa com outro poder na onda 2 era a queda mais comum |
+| Arqueiras de pé | sem limite | **2** | Ficam atrás e sobram de cada grupo: juntavam-se e davam metade do dano |
+
 | Onda | Receitas de `horda.json` | Em cena, até | Elites |
 |---|---|---|---|
 | 1 | `ceifa`, `matilha` | 18 | 0 |
@@ -56,13 +65,23 @@ Ajuda = `folego`, `campas_abertas`, `reza_alta`, `mira_de_longe`. O valor muda c
 
 | De onde | Almas |
 |---|---|
-| Cada 8 quedas (até 5 por onda) | 1 |
-| Onda vencida | 2 |
+| Cada 15 quedas, 5 com teto 24 e 3 com teto 14 (até 5 por onda) | 1 |
+| Onda vencida | 3 |
 | Elite | 3 |
 | Chefe | 15 |
 | Degrau | +2 por degrau acima do 1, até +20, ao cair o chefe |
 
-*(conta)* Partida sem riscos no degrau 1: 5 × 4 + 5 × 2 + 6 × 3 + 15 = **63**. Com três ofertas de Almas: **90 a 110**.
+**Medido** *(piloto, nível 10, seis Raras de Poder 30, dano × 0,6, 4 árvores, 32 partidas)*. As de teto 40 correram com 2 Almas por onda e 50% da experiência; o jogo ficou com 3 e 60%, e a última coluna é essa conta.
+
+| Ofertas | Venceu | Quedas por onda | Partida vencida | Almas de quem venceu | Experiência | Com os números finais |
+|---|---|---|---|---|---|---|
+| Só de ajuda | 3 de 8 | 58 a 156 | 256 a 260 s | 53 a 64 | 1.277 a 1.304 | 58 a 69 Almas, uns 1.530 a 1.570 |
+| Só de Almas | 4 de 8 | 43 a 128 | 266 a 288 s | 81 a 93 | 1.312 a 1.382 | 86 a 98 Almas, uns 1.570 a 1.660 |
+
+| Só de ajuda, teto 24 | 2 de 8 | 58 a 122 | 258 a 272 s | já com os finais | já com os finais | 63 a 69 Almas, 1.607 a 1.712 |
+| Só de ajuda, teto 14 | 3 de 8 | 33 a 114 | 257 a 270 s | já com os finais | já com os finais | 65 a 72 Almas, 1.743 a 1.775 |
+
+O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho não muda o que se ganha.
 
 **Baús no fim.** Pode abrir vários. O que sobra vira 5 de ouro por Alma.
 
@@ -73,7 +92,7 @@ Ajuda = `folego`, `campas_abertas`, `reza_alta`, `mira_de_longe`. O valor muda c
 | Peças | 35 | 2 peças: uma Rara no encaixe que ele escolher e outra Mágica ou melhor | Tapar um buraco certo |
 | Lendário, um por partida, só vencendo | 90 | 1 Lendária à escolha entre 3 | Pede risco, ou degrau alto. Dá uma a cada 10 a 15 min *(estimativa)* |
 
-**Prêmio da luta:** nas Ondas, cada queda dá 40% da experiência e nada de ouro ou peça no chão. *Porquê:* a 45 quedas por onda, a partida rende uns 1.600 de experiência no Normal, perto do que o vale rende no mesmo tempo *(conta sobre estimativa)*; com 100%, daria dois níveis por partida. No máximo 60 quedas por onda pagam experiência.
+**Prêmio da luta:** nas Ondas, cada queda dá 60% da experiência (o papel dizia 40%) e nada de ouro ou peça no chão. *Porquê:* assim a partida vencida rende uns 1.600 de experiência no Normal, perto do que o vale rende no mesmo tempo *(conta sobre a medida)*. No máximo 60 quedas por onda pagam experiência.
 
 **Cair, sair ou fechar o jogo:** a partida acaba, guarda **metade das Almas** e abre os baús, menos o Lendário. Não perde experiência, peças nem degrau, e não conta para a oferta de baixar a dificuldade. **Outra vez** recomeça em menos de 2 s, com poções cheias e os lacaios que tinha ao entrar.
 
@@ -170,7 +189,8 @@ Cerca de **3 h 35 de luta, perto de 5 h com telas e caminho**, a 230 de experiê
 | Campo novo | Onde | Vale ao migrar |
 |---|---|---|
 | `ondas.degrau_aberto` | herói | 1 |
-| `ondas.partida` = `{degrau, onda, almas}` ou `{}` | herói | `{}` |
+| `ondas.partida` = `{degrau, onda, almas}` ou `{}`; depois de acabar leva também `{baus, venceu, abertos}` | herói | `{}` |
+| `ondas.apresentado` | herói | `false` |
 | `ondas.ultimo_chefe` | herói | `""` |
 | `recordes.ondas_degrau`, `recordes.ondas_almas` | herói (`recordes` já existe) | 0 |
 | `tormento_aberto` | herói | 0 |
@@ -238,10 +258,10 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 
 | Risco | Como se vê | O que se faz |
 |---|---|---|
-| 45 quedas por onda é palpite. Dele saem a experiência e as Almas | Medir no passo 1 | Mudar os 40% e o "1 a cada 8" |
-| Aparelho com teto 24 ou 14 mata menos e ganha menos | Comparar Almas nos três tetos | "1 a cada 5" ou "1 a cada 3" nesses tetos |
-| A Ermida com 40 em cena pode passar de 150 desenhos ou de 250 mil triângulos | Foto e medição no passo 1, antes das telas | Tirar trastes do adro enquanto dura a partida |
-| A capela fecha o lado norte; gente presa atrás dela | Piloto: ninguém parado mais de 5 s | Não entrar num arco de 60° ao norte |
+| 45 quedas por onda era palpite | **Medido:** 43 a 156 | Feito: 60% e "1 a cada 15" |
+| Aparelho com teto 24 ou 14 mata menos e ganha menos | **Medido:** 58 a 69, 63 a 69 e 65 a 72 Almas | Feito: 1 a cada 15, 5 e 3 |
+| A Ermida com 40 em cena pode passar de 150 desenhos ou de 250 mil triângulos | **Medido:** 80 a 87 desenhos e 146 a 167 mil triângulos com 40; pico do roteiro 120 e 172 mil; vídeo 130 a 138 MB | Nada a tirar |
+| A capela fecha o lado norte; gente presa atrás dela | **Medido:** em 32 partidas, duas passaram de 5 s (5,6 e 6,0) | Não entrar num arco de 60° ao norte. Ver esses dois casos no passo 2 |
 | Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | Passo 2, um a um | Ficam só os que funcionarem; Domingos basta para sair |
 | Do nível 12 ao 30 nada estreia | O usuário diz que subir não muda nada | A próxima etapa são os níveis de mestre, não mais pontos |
 | Dois golpes derrubam em todo Tormento: pode cansar | Mortes por elite no piloto (hoje é quem mais mata) | Baixar o teto do golpe para 45 |

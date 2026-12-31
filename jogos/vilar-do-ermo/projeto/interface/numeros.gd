@@ -23,6 +23,8 @@ var _lenha: Dictionary = {}
 var _elites: Array[WeakRef] = []
 ## Onde está agora a frase do jogo na tela (Rect2 vazio = nenhuma). Dá-o o `Hud`.
 var tapado := Callable()
+## O medidor das Ondas, no alto da tela (Rect2 vazio = não está).
+var no_alto := Callable()
 
 
 ## Quanto falta de uma atividade: {onde, parte, cor, t}
@@ -147,6 +149,7 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 	var com_nome: Campones = null
 	var de_quem := Vector2.ZERO
 	var perto := ELITE_A
+	var alto := _alto()
 	for w: WeakRef in _elites.duplicate():
 		var c: Campones = w.get_ref()
 		if c == null or not c.vivo() or not c.is_inside_tree():
@@ -157,6 +160,8 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 		if camera.is_position_behind(onde) or longe > ELITE_A:
 			continue
 		var p := camera.unproject_position(onde)
+		if alto.grow(12.0).has_point(p):
+			continue
 		var barra := Rect2(p - Vector2(66, 4), Vector2(132, 8))
 		draw_rect(barra.grow(2.0), Color(0.05, 0.03, 0.03, 0.9))
 		draw_rect(Rect2(barra.position, Vector2(barra.size.x * c.vida / c.vida_maxima, barra.size.y)), ELITE)
@@ -175,6 +180,10 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 	draw_string_outline(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, 8, Color(0.05, 0.03, 0.03, 0.95))
 	draw_string(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, ELITE.lightened(0.45))
 	draw_set_transform(Vector2.ZERO)
+
+
+func _alto() -> Rect2:
+	return no_alto.call() if no_alto.is_valid() else Rect2()
 
 
 ## Até três ícones por cima de cada um, todos da mesma folha. No chefe, a barra que as travas enchem.
@@ -204,11 +213,14 @@ func _draw() -> void:
 	_mostrar_elites(camera, fonte)
 	_mostrar_estados(camera)
 	# uma letra só, esticada: tamanhos diferentes criariam uma folha de letras cada um. Contornos antes, para saírem juntos
+	var alto := _alto()
 	for contorno: bool in [true, false]:
 		for n in _soltos:
 			var f: float = n["t"] / VIDA
 			var escala: float = n["tamanho"] / float(LETRA) * Estilo.letra * (1.0 + 0.5 * maxf(1.0 - f * 7.0, 0.0))  # nasce maior e assenta
 			var onde: Vector2 = camera.unproject_position(n["onde"]) + Vector2(n["lado"] * f, -58.0 * (1.0 - (1.0 - f) * (1.0 - f)))
+			if alto.has_point(onde):
+				continue
 			var cor: Color = n["cor"]
 			cor.a *= clampf((1.0 - f) * 3.0, 0.0, 1.0)
 			var texto: String = "%s%d%s" % [n["sinal"], n["valor"], n.get("fim", "")]

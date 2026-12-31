@@ -111,7 +111,7 @@ if __name__ == '__main__':
         print(nome, im.size, len(pecas))
     (PARA / 'folhas.json').write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
     for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'fundo/cripta.jpg', 'fundo/bolsa_6x4.png', 'fundo/bolsa_8x3.png', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png',
-              'mapa/mapa.jpg', 'mapa/missoes.jpg', *(f'arvore/{v}{x}' for v in ('arvore', 'ramo') for x in ('.jpg', '_seiva.jpg', '_quem.png'))):
+              'mapa/mapa.jpg', 'mapa/missoes.jpg', 'mapa/baus.jpg', 'mapa/baus_abertos.jpg', *(f'arvore/{v}{x}' for v in ('arvore', 'ramo') for x in ('.jpg', '_seiva.jpg', '_quem.png'))):
         shutil.copy(DE / f, PARA / Path(f).name)
     # a luz da peça no chão, numa folha só: feixe, aro, halo e branco (as frações estão em `jogo/peca_no_chao.gd`)
     luz = Image.new('RGBA', (512, 512), (255, 255, 255, 0))
