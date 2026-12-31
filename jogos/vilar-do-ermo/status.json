@@ -12,9 +12,9 @@
       "fim": "2026-12-31T06:45:05+00:00"
     },
     "programador": {
-      "inicio": "2026-12-31T08:46:21+00:00",
+      "inicio": "2026-12-31T11:06:25+00:00",
       "estado": "em_andamento",
-      "nota": "Ondas: degraus cada vez mais difíceis, dez ofertas e quatro chefes."
+      "nota": "Degraus prontos; agora o nível 30."
     },
     "combate": {
       "inicio": "2026-12-31T04:36:48+00:00",
@@ -28,9 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T08:46:22+00:00",
+      "inicio": "2026-12-31T11:06:25+00:00",
       "estado": "em_andamento",
-      "nota": "Testando a primeira partida das Ondas antes de entrar na página."
+      "nota": "Testando as Ondas com os degraus antes de entrarem na página."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -51,5 +51,5 @@
       "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T08:46:22+00:00"
+  "atualizado": "2026-12-31T11:06:25+00:00"
 }
