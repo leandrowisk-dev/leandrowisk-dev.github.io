@@ -1,0 +1,47 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=comum.css>
+<style>
+.t{left:30px;width:344px;height:30px;font:700 22px/30px Corpo}.t div{top:0;white-space:nowrap}.t .r{left:0;color:#D5C9B2}.t .a{right:118px;color:var(--fraco)}.t .d{right:26px;font-weight:800}.t .s{right:0;top:9px;width:14px;height:12px}
+.sobe{background:var(--lume);clip-path:polygon(50% 0,100% 100%,0 100%)}.desce{background:var(--pior);clip-path:polygon(0 0,100% 0,50% 100%)}
+.p{font:800 20px/22px Corpo;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #000}
+.los{width:9px;height:9px;transform:rotate(45deg);box-shadow:0 0 0 1.5px #0009}
+.st{text-align:center;width:104px;top:541px}.st div{position:static}.st .v{font:800 30px/28px Corpo}.st .k{font:700 20px/22px Corpo;color:var(--fraco)}
+</style>
+<img src="T/cripta.png" style="width:1280px;height:592px">
+<div style="inset:0;background:linear-gradient(90deg,#060504f2 0,#060504e0 300px,#0605048a 385px,#0000 455px),linear-gradient(270deg,#060504d8 0,#060504b0 330px,#0000 440px),linear-gradient(#060504d0,#0000 90px),linear-gradient(0deg,#050404e6 0,#0504047a 62px,#0000 120px)"></div>
+<!-- onde se está -->
+<div class=abas><div class=a style="left:30px;top:16px">Herói</div><div style="left:126px;top:16px">Habilidades</div><div style="left:292px;top:16px">Mapa</div><div style="left:384px;top:16px">Missões</div>
+<div style="left:30px;top:52px;width:64px;height:2px;background:linear-gradient(90deg,#7CF0C0,#7CF0C000)"></div></div>
+<!-- a peça que se lê -->
+<img src="T/lanterna.png" style="left:24px;top:58px;width:330px;height:200px;-webkit-mask:linear-gradient(90deg,#0000 0,#000 14%);filter:drop-shadow(0 6px 10px #000)">
+<div style="left:30px;top:78px;width:130px"><div class="n som" style="font-size:46px;line-height:44px;left:0;top:0">40</div><div style="left:54px;top:3px;font:800 24px/24px Corpo;color:var(--lume);white-space:nowrap" class=som>+10</div><div class="c f som" style="left:0;top:42px">Poder</div></div>
+<div style="left:30px;top:238px;font:400 35px/38px Fell;white-space:nowrap;color:var(--lend)" class=som>Lanterna dos Mortos</div>
+<div class=c style="left:30px;top:275px;white-space:nowrap;color:#D5C9B2"><i class=los style="display:inline-block;background:var(--lend);margin:0 6px 2px 3px"></i><i class=los style="display:inline-block;background:var(--lend);margin:0 6px 2px 0"></i><i class=los style="display:inline-block;background:var(--lend);margin:0 10px 2px 0"></i>Lendária, cajado</div>
+<div style="left:30px;top:313px;width:350px;font:700 24px/27px Corpo;color:#FFF1DC">Quem cai pelo Estalar também estoura: <b class=n style="color:var(--lend)">52%</b> do dano, a 2 m.</div>
+<div style="left:30px;top:379px;width:344px;height:1px;background:linear-gradient(90deg,#8d7b5c,#8d7b5c22)"></div>
+<div class=c style="left:30px;top:385px;width:344px;height:26px;font-size:20px;color:var(--fraco)"><div style="right:118px">Vestida</div><div style="right:26px;color:#D5C9B2">Esta</div></div>
+<div id=tab></div>
+<div class=c style="left:30px;top:552px;white-space:nowrap;color:var(--fraco)">Sai: Cajado da Campainha, 30</div>
+<!-- vestidas, nos nichos -->
+<div id=ni></div>
+<!-- o que ele é agora -->
+<div class="st som" style="left:436px"><div class=v>64</div><div class=k>Dano</div></div><div class="st som" style="left:536px"><div class=v>212</div><div class=k>Vida</div></div><div class="st som" style="left:636px"><div class=v>148</div><div class=k>Resistir</div></div><div class="st som" style="left:736px"><div class=v>51</div><div class=k>Exército</div></div>
+<!-- a bolsa -->
+<img src="T/bolsa.png" style="left:876px;top:60px;width:392px;height:404px;filter:brightness(.95) drop-shadow(0 10px 14px #000c)">
+<div id=bo></div>
+<div class="c som" style="right:112px;top:21px;color:#D5C9B2;white-space:nowrap"><span class=n>1.240</span> <span class=f>ouro</span> &nbsp; <span class=n>18</span> <span class=f>ferro</span></div>
+<svg style="left:1212px;top:12px" width=44 height=44 viewBox="0 0 44 44"><path d="M11 11L33 33M33 11L11 33" stroke="#000" stroke-width=8 stroke-linecap=round opacity=.6 /><path d="M11 11L33 33M33 11L11 33" stroke="#D9CDB4" stroke-width=4 stroke-linecap=round /></svg>
+<img src="T/botao.png" style="left:886px;top:474px;width:372px;height:108px;filter:drop-shadow(0 6px 8px #000c)">
+<div class=cen style="left:886px;top:498px;width:372px;font:400 44px/56px Fell;color:#F7E9CF;text-shadow:0 -1px 1px #2a0202,0 2px 3px #1c0101,0 0 10px #2a0202">Vestir</div>
+<script>
+const I='../../pecas/item/',cor={c:'#D8D2C4',m:'#7FB0F5',r:'#F3CF55',l:'#FF9A45'},n={c:0,m:1,r:2,l:3};
+const peca=(x,y,s,f,p,r,o={})=>`<div style="left:${x}px;top:${y}px;width:${s}px;height:${s}px">
+<div style="inset:${s*.10}px;border-radius:50%;background:radial-gradient(closest-side,${cor[r]}${r=='c'?'26':'5c'},#0000)"></div>
+<img src="${I+f}.png" style="left:${s*.03}px;top:${s*.0}px;width:${s*.94}px;height:${s*.94}px;filter:brightness(1.12) sepia(.12) drop-shadow(3px 5px 4px #000d)">
+${[...Array(n[r])].map((_,i)=>`<div class=los style="left:${s-12-i*13}px;top:3px;background:${cor[r]}"></div>`).join('')}
+<div class=p style="right:0;bottom:-4px">${p}</div>${o.m?`<div class=sobe style="left:0;bottom:1px;width:15px;height:13px;filter:drop-shadow(0 1px 2px #000)"></div>`:''}</div>`;
+ni.innerHTML=[['cabeca_manto_t1',30,'r',446,166],['peito_manto_t1',30,'r',446,272],['bracos_t5',20,'m',446,378],['pernas_manto_t1',30,'r',818,166],['pes_t1',20,'m',818,272],['arma_t0',30,'r',818,378]].map(([f,p,r,x,y])=>peca(x-38,y-37,76,f,p,r)).join('');
+const B=[['arma_t5',40,'l'],['peito_t6',40,'l',1],['cabeca_t4',30,'r'],['bracos_t4',30,'r',1],['arma_t3',30,'r'],['pes_cova_t1',30,'m',1],['pernas_t4',20,'m'],['arma_t1',20,'c'],['cabeca_t1b',10,'c'],['bracos_t1b',10,'c'],['arma_t2',20,'m']];
+const X=i=>876+23+i%5*69.2,Y=i=>60+32+(i/5|0)*69.2;
+bo.innerHTML=B.map(([f,p,r,m],i)=>peca(X(i)+4,Y(i)+4,61,f,p,r,{m:m||i==0})).join('')+`<div style="left:${X(0)+1}px;top:${Y(0)+1}px;width:67px;height:67px;border-radius:12px;box-shadow:0 0 0 2.5px #F7E9CF,0 0 16px 3px #FF9A4588,inset 0 0 14px #FF9A4566"></div><div class="c f" style="left:${X(23)}px;top:${Y(24)+22}px;width:134px;text-align:right;white-space:nowrap">11 de 24</div>`;
+tab.innerHTML=[['Dano','36%','28%',0],['Mana por golpe','0','20%',1],['Dano dos lacaios','6%','10%',1],['Chance de crítico','0','2,6%',1]].map(([r,a,d,s],i)=>`<div class=t style="top:${412+i*33}px"><div class=r>${r}</div><div class=a>${a}</div><div class=d style="color:${s?'#EDE3CC':'#FF9C86'}">${d}</div><div class="s ${s?'sobe':'desce'}"></div></div>`).join('');
+</script>

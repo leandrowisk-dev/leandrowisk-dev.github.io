@@ -1,0 +1,11 @@
+@font-face{font-family:Fell;src:url(letras/IMFellDPSC.ttf)}
+@font-face{font-family:Corpo;font-weight:700;src:url(letras/AlegreyaSans-700.ttf)}
+@font-face{font-family:Corpo;font-weight:800;src:url(letras/AlegreyaSans-800.ttf)}
+*{font-feature-settings:"lnum","tnum"!important;margin:0;padding:0;box-sizing:border-box}
+:root{--osso:#EDE3CC;--fraco:#B9AD97;--lume:#7CF0C0;--lend:#FF9A45;--raro:#F3CF55;--mag:#7FB0F5;--pior:#FF9C86;--ouro:#E9BE62}
+body{width:1280px;height:592px;overflow:hidden;position:relative;background:#0a0908;color:var(--osso);font:700 21px/26px Corpo;font-feature-settings:"lnum","tnum"}
+body *{position:absolute}span,b,i,em{position:static!important;font-style:normal}
+.g{font:400 42px/44px Fell}.m{font:400 29px/32px Fell}.c{font:700 21px/26px Corpo}.n{font-weight:800}
+.som{text-shadow:0 0 3px #000,0 1px 2px #000,0 2px 8px #000}
+.f{color:var(--fraco)}.l{color:var(--lume)}.dir{text-align:right}.cen{text-align:center}
+.abas div{font:400 27px/34px Fell;letter-spacing:.3px;color:#A89C86;white-space:nowrap}.abas .a{color:var(--osso)}
