@@ -33,6 +33,9 @@ Aqui se faz todo o resto. O que falta vai para `jogos/<slug>/encomendas.md`.
 O jogo `sala-de-teste` é o próprio projeto-base (`base/`): serve para ver um personagem
 recém-chegado andando, batendo e trocando de equipamento.
 
+Técnicas e ferramentas de fora (física, terreno, efeitos, inimigos), com o que serve para cada tipo de
+jogo: `guias/ferramentas-externas.md`.
+
 ## Pasta de um jogo
 ```
 jogos/<slug>/
