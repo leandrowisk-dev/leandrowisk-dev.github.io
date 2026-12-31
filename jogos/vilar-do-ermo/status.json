@@ -31,8 +31,9 @@
     },
     "testador": {
       "inicio": "2026-12-31T22:07:17+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando tudo junto: Tormentos, Minhas builds, som novo e mapa."
+      "estado": "aprovado",
+      "nota": "Tormentos, Minhas builds, som novo e mapa: 770 regras e 291 provas do robô.",
+      "fim": "2026-12-31T23:47:03+00:00"
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -52,5 +53,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2026-12-31T22:47:22+00:00"
+  "atualizado": "2026-12-31T23:47:03+00:00"
 }

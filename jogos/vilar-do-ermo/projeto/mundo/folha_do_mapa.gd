@@ -264,7 +264,7 @@ static func alfinete(em: CanvasItem, c: Vector2, vira := 0.0, vezes := 1.0) -> v
 	em.draw_set_transform(Vector2.ZERO)
 
 
-## Na folha pequena só as vilas e o que está escolhido têm nome: os outros dizem-no ao tocar.
+## Só as vilas e o que está escolhido têm nome: com o vale todo descoberto, doze cartelas tapavam-se umas às outras. Os outros dizem-no ao tocar.
 func _nome(id: String, texto: String, cartela: bool) -> void:
 	var c := na_folha(onde_fica(id))
 	var m := _da_marca()
@@ -284,7 +284,7 @@ func _nome(id: String, texto: String, cartela: bool) -> void:
 		var por_baixo := c + Vector2(0, 58.0 * m if not pequena else 40.0 + 24.0 * m)
 		_escrever("Ondas, degrau %d" % int(das_ondas["degrau"]), por_baixo, 0, 21, ESCRITO_ACESO, Estilo.numero(), cartela)
 		return
-	if pequena and not da_vila and id != escolhido:
+	if not da_vila and id != escolhido:
 		return
 	var onde: Array = NOMES.get(id, [Vector2(0, 48), 0])
 	var lado: int = onde[1]
@@ -292,7 +292,30 @@ func _nome(id: String, texto: String, cartela: bool) -> void:
 	if pequena and lado != 0 and da_vila:
 		lado = 0
 		p = c + Vector2(0, 66) * m
+	if not da_vila:
+		_escrever(texto, _sem_tapar(c, p, lado, texto), 0, 21, ESCRITO, Estilo.numero(), cartela)
+		return
 	_escrever("São Romão" if id == "mosteiro" else texto, p, lado, (27 if not pequena else 25) if da_vila else 21, ESCRITO, Estilo.titulo() if da_vila else Estilo.numero(), cartela)
+
+
+## O meio da linha para o nome de um lugar pequeno: o primeiro sítio à volta dele que não tapa o lacre nem o nome de uma vila.
+func _sem_tapar(c: Vector2, p: Vector2, lado: int, texto: String) -> Vector2:
+	var m := _da_marca()
+	var larg := Estilo.numero().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(21)).x
+	var ocupado: Array[Rect2] = []
+	for l: String in ["mosteiro"] + estado.regiao.lugares.map(func(x: Planta) -> String: return x.id):
+		var dela := na_folha(onde_fica(l))
+		ocupado.append(Rect2(dela, Vector2.ZERO).grow(42.0 * m))
+		var n: Array = NOMES.get(l, [Vector2(0, 72), 0])
+		var meio := dela + (n[0] as Vector2) * m + Vector2(80.0 * int(n[1]), -8.0)
+		ocupado.append(Rect2(meio, Vector2.ZERO).grow_individual(110, 20, 110, 20))
+	var largo := larg / 2.0 + 24.0
+	for onde: Vector2 in [p + Vector2(larg / 2.0 * lado, 0), c + Vector2(0, 48) * m, c - Vector2(0, 34) * m, c + Vector2(30.0 * m + largo, 8), c + Vector2(-30.0 * m - largo, 8),
+			c + Vector2(0, 90) * m, c - Vector2(0, 80) * m]:
+		var ali := Rect2(onde - Vector2(largo, 26), Vector2(largo * 2.0, 38))
+		if livre.encloses(ali) and not ocupado.any(func(r: Rect2) -> bool: return r.intersects(ali)):
+			return onde
+	return p + Vector2(larg / 2.0 * lado, 0)
 
 
 ## Um nome na sua cartela. `onde` = a linha da letra. Primeiro todas as cartelas, depois todas as letras: poucos lotes.

@@ -120,7 +120,7 @@
   {
    "nome": "Jogo sem fim",
    "estado": "em_andamento",
-   "texto": "Já no jogo: Ondas com degraus que não acabam e nível 30. A seguir: Tormento 1 a 3."
+   "texto": "Já no jogo: Ondas com degraus que não acabam, nível 30, Tormento 1 a 3 e Minhas builds. Falta: três metas sempre à vista em Missões."
   },
   {
    "nome": "Sempre o que fazer",
@@ -174,7 +174,7 @@
    },
    {
     "arquivo": "../construido/no-jogo/3-habilidades.jpg",
-    "nome": "Habilidades"
+    "nome": "Habilidades e Minhas builds"
    },
    {
     "arquivo": "../construido/no-jogo/4-heroi.jpg",
@@ -185,8 +185,8 @@
     "nome": "Mapa"
    },
    {
-    "arquivo": "../construido/no-jogo/6-ondas.jpg",
-    "nome": "Baús das Ondas"
+    "arquivo": "../construido/no-jogo/6-tormentos.jpg",
+    "nome": "Tormentos"
    },
    {
     "arquivo": "../identidade/2-emblemas.jpg",
