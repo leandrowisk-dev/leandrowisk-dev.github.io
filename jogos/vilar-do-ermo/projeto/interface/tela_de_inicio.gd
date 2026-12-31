@@ -135,8 +135,8 @@ func _dizer() -> void:
 		_miolo.add_child(Cartao.quebra(Estilo.rotulo(_recado, 22, Estilo.OURO)))
 	if r.is_empty():
 		_miolo.add_child(Cartao.meio(Estilo.rotulo("Quem você derruba se levanta e luta por você.", 23)))
-		var diz := Cartao.meio(Estilo.rotulo(Dificuldade.de(dificuldade)["diz"], 21, Estilo.TEXTO_FRACO))
-		var s := Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), dificuldade, 22, 78.0)
+		var diz := Cartao.meio(Estilo.rotulo(TextosDaDificuldade.diz(dificuldade), 21, Estilo.TEXTO_FRACO))
+		var s := Seletor.novo("Dificuldade", Dificuldade.de_sempre().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), dificuldade, 22, 78.0)
 		s.add_theme_constant_override("separation", 3)
 		s.escolheu.connect(func(id: String) -> void:
 			dificuldade = id

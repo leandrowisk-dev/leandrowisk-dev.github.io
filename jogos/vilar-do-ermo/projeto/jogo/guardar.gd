@@ -116,7 +116,7 @@ static func resumos() -> Dictionary:
 		var marco := String(regiao.get("marco", "")) if regiao.get("marco") is String else ""
 		var forcas: Variant = regiao["mundo"].get("forcas")
 		saida[id] = {"nome": h["nome"] if h.get("nome") is String else NOMES[id], "nivel": _inteiro(h.get("nivel"), 1), "onde": _nome_do_lugar(marco.get_slice("/", 0)), "tempo": float(_inteiro(m.get("tempo"), 0)),
-			"dificuldade": m["dificuldade"] if Dificuldade.todas().has(m.get("dificuldade")) else Dificuldade.padrao(), "vencidas": (forcas as Dictionary).size() if forcas is Dictionary else 0,
+			"dificuldade": Dificuldade.que_vale(m.get("dificuldade"), _inteiro((h.get("ondas") as Dictionary).get("degrau_aberto"), 1) if h.get("ondas") is Dictionary else 1), "vencidas": (forcas as Dictionary).size() if forcas is Dictionary else 0,
 			"heroi": _so(h.duplicate(true), TIPOS_DO_HEROI)}
 	return saida
 

@@ -1089,7 +1089,7 @@ func repor_o_exercito() -> void:
 func abrir_bau_das_ondas(qual: String) -> bool:
 	if not despojos.pendente.is_empty() or not atividades.ondas.pagar_o_bau(qual):
 		return false
-	despojos.bau_das_ondas(qual, atividades.ondas.regra()["baus"][qual], int(atividades.ondas.regra()["forca"]))
+	despojos.bau_das_ondas(qual, atividades.ondas.regra()["baus"][qual], int(atividades.ondas.regra()["forca"]), atividades.ondas.degrau)
 	return true
 
 
@@ -1176,9 +1176,10 @@ func _voltar() -> void:
 
 # --- dificuldade ---
 
-## Vale já para quem ainda não está lutando, e para todos os que vierem. A meio de um chefe, espera a luta acabar.
+## Vale já para quem ainda não está lutando, e para todos os que vierem. A meio de um chefe, espera a luta acabar. O Tormento que os
+## degraus dele ainda não abriram não se liga por lado nenhum.
 func trocar_dificuldade(id: String) -> void:
-	if not Dificuldade.existe(id):
+	if not Dificuldade.aberta(id, heroi.degrau_aberto()):
 		return
 	dificuldade_pedida = id if em_luta_de_chefe() and id != dificuldade else ""
 	if dificuldade_pedida != "" or id == dificuldade:
@@ -1252,7 +1253,7 @@ func _repor(d: Dictionary) -> void:
 	destino = d.get("destino", "")
 	tempo = float(d.get("tempo", 0.0))
 	mortes = int(d.get("mortes", 0))
-	dificuldade = d["dificuldade"] if Dificuldade.existe(d.get("dificuldade")) else Dificuldade.padrao()  # save de antes: Normal
+	dificuldade = Dificuldade.que_vale(d.get("dificuldade"), heroi.degrau_aberto())  # save de antes: Normal; Tormento por abrir: Difícil
 	quedas_em = d.get("quedas_em", {})
 	ofertas = d.get("ofertas", [])
 	usados = d.get("usados", [])

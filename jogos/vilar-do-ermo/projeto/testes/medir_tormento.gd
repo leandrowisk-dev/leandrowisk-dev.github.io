@@ -1,0 +1,156 @@
+extends CasoDeJornada
+## Mede o campo do vale tomado numa dificuldade: quedas, experiência por minuto, peças e Lendárias, quantas vezes ele cai e que parte
+## do dano é dos lacaios. godot --headless --path projeto --fixed-fps 60 res://testes/medir_tormento.tscn --
+##   --dificuldade=tormento_1 [--nivel=14] [--poder=35] [--minutos=20] [--arvores=manda,estoura,queima,aguenta] [--sementes=0-0] [--dano=1.7]
+##   --carreira=30 [--nivel=10] [--campo=5]: um herói só, das Ondas ao campo e outra vez, até esse nível. O Tormento é sempre o maior aberto.
+
+const PILOTO := preload("res://testes/piloto_campo.gd")
+const DEGRAUS := {"tormento_1": 4, "tormento_2": 7, "tormento_3": 11}
+
+
+func _ready() -> void:
+	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "carreira": "", "campo": "5"}
+	for arg in OS.get_cmdline_user_args():
+		var par := arg.trim_prefix("--").split("=")
+		if par.size() == 2:
+			op[par[0]] = par[1]
+	Ator.so_regras = true
+	if op["dano"] != "":
+		Dados.tabela("dificuldade")["niveis"][op["dificuldade"]]["dano_deles"] = float(op["dano"])
+	var m := Dificuldade.de(op["dificuldade"])
+	if op["nivel"] == "":
+		op["nivel"] = str(int(m.get("nivel_previsto", 10)))
+	if op["poder"] == "":  # o meio do que cai ali
+		op["poder"] = str(Dificuldade.teto_do_poder(op["dificuldade"]) - (5 if m.has("pede") else 0))
+	var faixa: PackedStringArray = op["sementes"].split("-")
+	for a: String in op["arvores"].split(","):
+		for s in range(int(faixa[0]), int(faixa[1]) + 1):
+			if op["carreira"] != "":
+				print("CARREIRA ", JSON.stringify(await _carreira(a, s, op)))
+			else:
+				print("CAMPO ", JSON.stringify(await _passeio(a, s, op)))
+	get_tree().quit()
+
+
+func _passeio(a: String, s: int, op: Dictionary) -> Dictionary:
+	await _abrir({"semente": s})
+	var h := j.heroi
+	h.ondas["degrau_aberto"] = int(DEGRAUS.get(op["dificuldade"], 1))
+	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]), int(op["lendarias"]))
+	j.trocar_dificuldade(op["dificuldade"])
+	var c := {"arvore": a, "s": s, "dif": j.dificuldade, "xp": 0, "mortes": 0, "quem": [], "caiu_peca": 0, "raras": 0, "lendarias": 0, "dano": {}, "nivel": h.nivel, "luta_s": 0.0, "quedas": 0}
+	var ganhou := func(q: int, _o: Vector3) -> void: c["xp"] += q
+	var morreu := func(q: String) -> void:
+		c["mortes"] += 1
+		c["quem"].append([q, roundi(j.tempo)])
+	var caiu := func(i: Dictionary, _o: Vector3) -> void:
+		c["caiu_peca"] += 1
+		c["raras"] += int(i["raridade"] == "raro")
+		c["lendarias"] += int(i["raridade"] == "lendario")
+	var bateu := func(quem: Node3D, alvo: Node3D, d: int) -> void:
+		if alvo is Campones:
+			var de := "lacaios" if quem is Lacaio and not j.estourando else "ele"
+			c["dano"][de] = int(c["dano"].get(de, 0)) + d
+	Eventos.xp_ganha.connect(ganhou)
+	Eventos.perdeu.connect(morreu)
+	Eventos.item_caiu.connect(caiu)
+	Eventos.golpe_acertou.connect(bateu)
+	var piloto := PILOTO.new()
+	piloto.build = a
+	add_child(piloto)
+	piloto.preparar(j, "misturar", s, 0.65, 1.0)
+	var antes := j.tempo
+	var quedas := j.quedas
+	while j.tempo - antes < 60.0 * float(op["minutos"]):
+		await get_tree().physics_frame
+		c["luta_s"] += 1.0 / 60.0 if j.sem_luta < 1.0 else 0.0
+	Eventos.xp_ganha.disconnect(ganhou)
+	Eventos.perdeu.disconnect(morreu)
+	Eventos.item_caiu.disconnect(caiu)
+	Eventos.golpe_acertou.disconnect(bateu)
+	var min_ := (j.tempo - antes) / 60.0
+	var soma := maxf(float(c["dano"].get("ele", 0)) + float(c["dano"].get("lacaios", 0)), 1.0)
+	c.merge({"xp_min": roundi(c["xp"] / min_), "nivel_fim": h.nivel, "lacaios_pct": roundi(100.0 * float(c["dano"].get("lacaios", 0)) / soma), "luta_s": roundi(c["luta_s"]), "quedas": j.quedas - quedas,
+		"minutos": snappedf(min_, 0.1), "patio": piloto.pateo["visitas"], "largados": piloto._largados.size()}, true)
+	piloto.queue_free()
+	await _fechar()
+	return c
+
+
+# --- a carreira ---
+
+## O que se gasta em telas por partida de Ondas (quatro ofertas, os baús, o Ferreiro) e que o piloto faz num instante.
+const TELAS_S := 60.0
+## Não passa disto, em segundos de jogo.
+const LIMITE_S := 28800.0
+
+
+func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
+	await _abrir({"semente": s})
+	var h := j.heroi
+	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]))
+	var o := j.atividades.ondas
+	var piloto := PILOTO.new()
+	piloto.build = a
+	add_child(piloto)
+	piloto.preparar(j, "misturar", s, 0.65, 1.0)
+	var acaso := RandomNumberGenerator.new()
+	acaso.seed = s * 101 + 7
+	# por dificuldade do mundo, e "ondas": [segundos, experiência, mortes, Lendárias]
+	var conta := {}
+	var onde := func() -> Array: return conta.get_or_add("ondas" if o.andando() or o.deve() else j.dificuldade, [0.0, 0, 0, 0])
+	var ganhou := func(q: int, _o: Vector3) -> void: onde.call()[1] += q
+	var morreu := func(_q: String) -> void: onde.call()[2] += 1
+	var caiu := func(i: Dictionary, _o: Vector3) -> void: onde.call()[3] += int(i["raridade"] == "lendario")
+	var partidas: Array = []
+	var niveis := {str(h.nivel): 0}
+	Eventos.xp_ganha.connect(ganhou)
+	Eventos.perdeu.connect(morreu)
+	Eventos.item_caiu.connect(caiu)
+	var telas := 0.0
+	var seguidas := 0
+	var passa := func() -> void:
+		await get_tree().physics_frame
+		onde.call()[0] += 1.0 / 60.0
+		if not niveis.has(str(h.nivel)):
+			niveis[str(h.nivel)] = roundi(j.tempo + telas)
+	while h.nivel < int(op["carreira"]) and j.tempo + telas < LIMITE_S:
+		var maior := Dificuldade.maior_tormento(h.degrau_aberto())
+		if maior != "" and j.dificuldade != maior:
+			j.trocar_dificuldade(maior)
+		# uma partida: o mais alto que tem; quem cai duas vezes seguidas desce um
+		while not j.jogar_ondas(maxi(h.degrau_aberto() - (1 if seguidas >= 2 else 0), 1)):
+			await passa.call()
+		while o.andando() or not o.deve():
+			if o.fase == Ondas.Fase.ESCOLHA:
+				o.escolher(acaso.randi() % o.na_mesa.size())
+			await passa.call()
+		seguidas = 0 if o.venceu() else seguidas + 1
+		partidas.append([o.degrau, int(o.venceu()), roundi(o.chefe_s), h.nivel])
+		var lendaria := false
+		for qual: String in ["lendario", "pecas", "ferro", "ouro"]:
+			while not j.despojos.pendente.is_empty():
+				await passa.call()
+			if j.abrir_bau_das_ondas(qual) and qual == "lendario":
+				lendaria = true
+		while not j.despojos.pendente.is_empty():
+			await passa.call()
+		onde.call()[3] += int(lendaria)
+		j.fechar_ondas()
+		piloto.arrumar()
+		telas += TELAS_S
+		var ate := j.tempo + 60.0 * float(op["campo"])
+		while j.tempo < ate and h.nivel < int(op["carreira"]):
+			await passa.call()
+	Eventos.xp_ganha.disconnect(ganhou)
+	Eventos.perdeu.disconnect(morreu)
+	Eventos.item_caiu.disconnect(caiu)
+	var resumo := {}
+	for k: String in conta:
+		var c: Array = conta[k]
+		resumo[k] = {"min": roundi(c[0] / 60.0), "xp_min": roundi(c[1] / maxf(c[0] / 60.0, 0.1)), "mortes": c[2], "lendarias": c[3]}
+	var saida := {"arvore": a, "s": s, "nivel": h.nivel, "degrau": h.degrau_aberto(), "min": roundi((j.tempo + telas) / 60.0), "telas_min": roundi(telas / 60.0), "conta": resumo, "niveis": niveis, "partidas": partidas,
+		"poder": h.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "lend_vestidas": h.poderes_vestidos().size()}
+	piloto.queue_free()
+	await _fechar()
+	return saida

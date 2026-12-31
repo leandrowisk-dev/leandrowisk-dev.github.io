@@ -104,7 +104,7 @@ func _heroi() -> Heroi:
 # --- o degrau ---
 
 func degrau_aberto() -> int:
-	return int(_heroi().ondas["degrau_aberto"])
+	return _heroi().degrau_aberto()
 
 
 ## 0 = o mais alto que ele abriu. Nenhum fechado.
@@ -144,7 +144,7 @@ func degrau_a_seguir() -> int:
 static func do_degrau(d: int) -> Dictionary:
 	var r: Dictionary = Dados.tabela("ondas")["degraus"]
 	var subiu := maxi(d, 1) - 1
-	var teto := float(paga_como()["teto_do_golpe_pct"]) + maxi(d - int(r["teto_sobe_do"]) + 1, 0)
+	var teto := float(paga_como(d)["teto_do_golpe_pct"]) + maxi(d - int(r["teto_sobe_do"]) + 1, 0)
 	return {"vida": pow(float(r["vida_por"]), subiu), "dano": float(Dados.tabela("ondas")["dano_deles"]) * pow(float(r["dano_por"]), subiu), "teto_pct": minf(teto, float(r["teto_ate_pct"]))}
 
 
@@ -154,15 +154,22 @@ static func almas_do_degrau(d: int) -> int:
 	return mini((d - 1) * int(r["almas_por"]), int(r["almas_ate"]))
 
 
-## Todos os degraus pagam como o Normal, seja qual for a dificuldade do mundo.
-static func paga_como() -> Dictionary:
-	return Dificuldade.de(Dificuldade.padrao())
+## O degrau paga pela faixa dele (Normal, Tormento 1, 2 ou 3), seja qual for a dificuldade do mundo.
+static func paga_como(d: int) -> Dictionary:
+	return Dificuldade.de(Dificuldade.do_degrau(d))
 
 
-## A dificuldade de quem entra: a do Normal; nos primeiros degraus, quem joga na mais leve fica com ela.
+## A medida de quem entra: vida e dano são os do Normal, porque o degrau já os faz crescer; da faixa vêm a experiência e a vida
+## prevista do herói, por onde se mede o teto de um golpe. Nos primeiros degraus, quem joga na mais leve fica com ela.
 func _medida_deles() -> Dictionary:
 	var leve := Dificuldade.mais_leve(Dificuldade.padrao())
-	return Dificuldade.de(leve) if luta.dificuldade == leve and degrau <= int(_r["degraus"]["facil_ate"]) else paga_como()
+	if luta.dificuldade == leve and degrau <= int(_r["degraus"]["facil_ate"]):
+		return Dificuldade.de(leve)
+	var m := Dificuldade.de(Dificuldade.padrao()).duplicate()
+	for campo: String in ["experiencia", "nivel_previsto"]:
+		if paga_como(degrau).has(campo):
+			m[campo] = paga_como(degrau)[campo]
+	return m
 
 
 # --- uma partida ---

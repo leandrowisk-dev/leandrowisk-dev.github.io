@@ -442,9 +442,10 @@ func vale_todo(apresenta := false) -> void:
 	j.heroi.mudou.emit()
 
 
-## Todos os degraus até `n` abertos, com um recorde a condizer.
-func degraus(n: int) -> void:
+## Todos os degraus até `n` abertos, com um recorde a condizer. `avisa` = o jogo ainda tem de dizer que Tormentos se abriram.
+func degraus(n: int, avisa := false) -> void:
 	j.heroi.ondas["degrau_aberto"] = n
+	j.heroi.tormento_aberto = 0 if avisa else Dificuldade.tormentos().find(Dificuldade.maior_tormento(n)) + 1
 	j.heroi.recordes["ondas_degrau"] = n - 1
 	j.heroi.recordes["ondas_almas"] = 84
 

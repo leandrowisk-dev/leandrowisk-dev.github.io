@@ -1,13 +1,13 @@
 extends CasoDeJornada
 ## Mede uma partida de Ondas com o piloto: quedas por onda, Almas, experiência, tempo e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_ondas.tscn -- [--sementes=0-3] [--arvores=manda,...] [--teto=40]
-##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--subir=5] [--chefe=caseira] [--so_chefe=1] [--dano=0.6]
+##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--poder=30] [--com_poder=3] [--vagar=1] [--degrau=1] [--subir=5] [--chefe=caseira] [--so_chefe=1] [--dano=0.6]
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "so_chefe": "", "subir": "1", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "poder": "30", "com_poder": "3", "degrau": "1", "chefe": "", "so_chefe": "", "subir": "1", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -34,7 +34,7 @@ func _ready() -> void:
 
 func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	await _abrir({"semente": s})
-	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a])
+	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]), int(op["com_poder"]))
 	j.horda.ritmo.por_teto(int(op["teto"]))
 	var piloto := PILOTO.new()
 	piloto.preparar(j, "misturar", s, 0.65, float(op["vagar"]))

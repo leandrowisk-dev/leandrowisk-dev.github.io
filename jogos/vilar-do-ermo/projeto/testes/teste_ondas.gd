@@ -480,11 +480,11 @@ func teste_os_degraus_dao_a_vida_da_conta() -> void:
 		await _ate(func() -> bool: return j.camponeses.size() >= 6, 6.0)
 		var conta := Ondas.do_degrau(d)
 		confere(absf(float(conta["vida"]) - pow(1.12, d - 1)) < 0.001 * pow(1.12, d - 1), "vida do degrau %d" % d)
-		igual(conta["teto_pct"], minf(45.0 + maxi(d - 10, 0), 80.0), "teto do degrau %d" % d)
+		igual(conta["teto_pct"], minf((45.0 if d <= 3 else 50.0) + maxi(d - 10, 0), 80.0), "teto do degrau %d" % d)
 		for c: Campones in j.camponeses:
 			var de_fora := Campones.novo(j, c.tipo, o.centro, 3)
 			confere(absf(c.vida_maxima - de_fora.vida_maxima * pow(1.12, d - 1)) <= pow(1.12, d - 1), "degrau %d, %s: %d de %d" % [d, c.tipo, c.vida_maxima, de_fora.vida_maxima])
-			confere(c.vida_maxima > 0 and c.dano > 0 and c.dano <= Campones.vida_prevista(3) * float(conta["teto_pct"]) / 100.0, "degrau %d, %s bate %d" % [d, c.tipo, c.dano])
+			confere(c.vida_maxima > 0 and c.dano > 0 and c.dano <= Campones.vida_prevista(3, Ondas.paga_como(d)) * float(conta["teto_pct"]) / 100.0, "degrau %d, %s bate %d" % [d, c.tipo, c.dano])
 			_largar(de_fora)
 		await _fechar()
 

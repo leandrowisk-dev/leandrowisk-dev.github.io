@@ -194,8 +194,8 @@ func _so_o_miolo() -> void:
 
 func _por_a_melhoria() -> void:
 	_so_o_miolo()
-	var pronta := Oficina.parada(escolhida)
-	var nova := Oficina.melhorada(escolhida) if pronta == "" else escolhida
+	var pronta := Oficina.parada(heroi, escolhida)
+	var nova := Oficina.melhorada(heroi, escolhida) if pronta == "" else escolhida
 	_estado.add_child(_pontos())
 	var linhas: Array[Array] = [Comparacao.linha("Poder", float(escolhida["poder"]), float(nova["poder"]), str(int(escolhida["poder"])), str(int(nova["poder"])))]
 	for monte: String in ["fixa", "extras"]:

@@ -24,7 +24,7 @@ func _um(tipo: String, forca: int) -> Dictionary:
 # --- os valores escritos ---
 
 func teste_a_tabela_tem_os_valores_do_plano() -> void:
-	igual(Dificuldade.todas(), ["facil", "normal", "dificil"], "a ordem")
+	igual(Dificuldade.todas(), ["facil", "normal", "dificil", "tormento_1", "tormento_2", "tormento_3"], "a ordem")
 	var f := Dificuldade.de("facil")
 	igual([f["vida_deles"], f["dano_deles"], f["experiencia"], f["pocao_volta_s"], f["pocao_automatica"]], [0.85, 0.7, 1.0, 20.0, true], "Fácil")
 	var n := Dificuldade.de("normal")
@@ -33,7 +33,7 @@ func teste_a_tabela_tem_os_valores_do_plano() -> void:
 	igual([n["espera_da_investida"], Dificuldade.de("dificil")["espera_da_investida"]], [1.0, 0.5], "no Difícil o chefe corre em metade do tempo")
 	for id: String in Dificuldade.todas():
 		for campo: String in n:
-			confere(Dificuldade.de(id).has(campo), "%s não diz %s" % [id, campo])
+			confere(Dificuldade.de(id).has(campo) or campo == "diz" and Dificuldade.e_tormento(id), "%s não diz %s" % [id, campo])
 
 
 func teste_cada_um_nasce_com_a_vida_e_o_dano_escritos() -> void:
@@ -64,7 +64,7 @@ func teste_no_dificil_nenhum_golpe_passa_do_limite_dele_e_o_forte_avisa() -> voi
 			for tipo in _todos_os_tipos():
 				var c := _um(tipo, forca)
 				var pior := maxf(c["dano_dele"], c.get("dano_segundo", 0.0))
-				var vida := Campones.vida_prevista(forca)
+				var vida := Campones.vida_prevista(forca, j.medida())
 				confere(pior <= vida * float(j.medida()["teto_do_golpe_pct"]) / 100.0 + 0.5, "%s, %s, força %d: %.0f de %.0f" % [id, tipo, forca, pior, vida])
 				confere(pior <= vida * 0.25 + 0.5 or c["aviso"] or c["sinal"], "%s, %s, força %d: %.0f de %.0f sem aviso" % [id, tipo, forca, pior, vida])
 	await _fechar()

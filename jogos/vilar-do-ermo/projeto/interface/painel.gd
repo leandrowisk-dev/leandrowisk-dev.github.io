@@ -87,14 +87,14 @@ func _por_fila(botoes: Array[String], letra: int, alto: float, primeiro_forte: b
 
 ## Três lado a lado, e por baixo o que a marcada quer dizer.
 func _por_dificuldade(atual: String) -> void:
-	var s := Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), atual, 29, 84.0)
-	var diz := Estilo.rotulo(Dificuldade.de(atual)["diz"], 25)
+	var s := Seletor.novo("Dificuldade", Dificuldade.de_sempre().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), atual, 29, 84.0)
+	var diz := Estilo.rotulo(TextosDaDificuldade.diz(atual), 25)
 	diz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	diz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	diz.custom_minimum_size.x = LARGURA
 	s.escolheu.connect(func(id: String) -> void:
 		s.mostrar(id)
-		diz.text = Dificuldade.de(id)["diz"]
+		diz.text = TextosDaDificuldade.diz(id)
 		quer_dificuldade.emit(id))
 	_coluna.add_child(s)
 	_coluna.add_child(diz)

@@ -18,6 +18,8 @@ static func teto_da_queda(nivel: int, dificuldade := "") -> int:
 
 
 static func _poder_no_nivel(o_que: String, nivel: int, dificuldade: String) -> int:
+	if Dificuldade.e_tormento(dificuldade):  # quem lá chega já passou da tabela dos níveis
+		return Dificuldade.teto_do_poder(dificuldade)
 	var t: Dictionary = _r()["quedas"]["poder_por_nivel"]
 	var linhas: Array = t[dificuldade if t.has(dificuldade) else Dificuldade.padrao()][o_que]
 	var poder := 0
@@ -27,16 +29,16 @@ static func _poder_no_nivel(o_que: String, nivel: int, dificuldade: String) -> i
 	return mini(poder, int(_r()["itens"]["poder"]["maximo_no_normal"]))
 
 
-## Qualquer número nos 10 abaixo do teto. Não gasta o sorteio do jogo.
+## Qualquer número nos 10 abaixo do teto, e em Tormento nunca abaixo do teto do Normal. Não gasta o sorteio do jogo.
 static func poder_da_queda(sorte: RandomNumberGenerator, nivel: int, dificuldade := "") -> int:
 	var r: Dictionary = _r()["itens"]["poder"]
-	return maxi(teto_da_queda(nivel, dificuldade) - int(_a_parte(sorte, "poder") * int(r["cai_ate_abaixo"])), int(r["de"]))
+	return maxi(teto_da_queda(nivel, dificuldade) - int(_a_parte(sorte, "poder") * int(r["cai_ate_abaixo"])), int(Dificuldade.de(dificuldade)["poder"]["ao_menos"]) if Dificuldade.e_tormento(dificuldade) else int(r["de"]))
 
 
-## `cidades` = quantas já tomou: há armaduras que só caem depois da primeira.
-static func sortear(sorte: RandomNumberGenerator, poder: int, minima := "comum", encaixe := "", cidades := COM_TODAS) -> Dictionary:
+## `cidades` = quantas já tomou: há armaduras que só caem depois da primeira. `dificuldade` = a que manda nas chances de cada raridade.
+static func sortear(sorte: RandomNumberGenerator, poder: int, minima := "comum", encaixe := "", cidades := COM_TODAS, dificuldade := "") -> Dictionary:
 	var onde := encaixe if encaixe != "" else ENCAIXES[sorte.randi() % ENCAIXES.size()]
-	return de_raridade(sorte, onde, poder, _raridade(sorte, minima), "", cidades)
+	return de_raridade(sorte, onde, poder, _raridade(sorte, minima, dificuldade), "", cidades)
 
 
 ## Uma peça sorteada, com encaixe e raridade certos. Sem `da_familia`, uma das que caem.
@@ -150,12 +152,25 @@ static func poder_do_premio(nivel: int, dificuldade := "") -> int:
 	return _poder_no_nivel("premio", nivel, dificuldade)
 
 
-static func _raridade(sorte: RandomNumberGenerator, minima: String) -> String:
+## A chance de cada raridade numa peça sorteada, da mais comum à mais rara. A primeira fica com o que as outras deixam.
+static func chances(dificuldade := "") -> Dictionary:
 	var todas: Dictionary = _p()["raridades"]
+	var dela: Dictionary = Dificuldade.de(dificuldade).get("chances", {})
+	var saida := {}
+	var resto := 1.0
+	for i in range(1, todas.size()):
+		var qual: String = todas.keys()[i]
+		saida[qual] = float(dela.get(qual, todas[qual]["chance"]))
+		resto -= float(saida[qual])
+	return {todas.keys()[0]: resto}.merged(saida)
+
+
+static func _raridade(sorte: RandomNumberGenerator, minima: String, dificuldade := "") -> String:
+	var todas := chances(dificuldade)
 	var nomes := todas.keys()
 	var x := sorte.randf()
 	for i in nomes.size():
-		x -= float(todas[nomes[i]]["chance"])
+		x -= float(todas[nomes[i]])
 		if x <= 0.0:
 			return nomes[maxi(i, nomes.find(minima))]
 	return minima

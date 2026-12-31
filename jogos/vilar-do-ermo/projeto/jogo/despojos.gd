@@ -23,9 +23,9 @@ func _init(da_luta: Luta) -> void:
 	luta = da_luta
 
 
-## Uma peça como as que o vale dá agora.
-func sortear(minima := "comum", encaixe := "") -> Dictionary:
-	return Premios.dar(Itens.sortear(luta.sorte, poder(), minima, encaixe, luta.heroi.ja_tomou.size()), luta.sorte, luta.heroi)
+## Uma peça como as que o vale dá agora. `como` = a dificuldade que a paga, se não é a do mundo.
+func sortear(minima := "comum", encaixe := "", como := luta.dificuldade) -> Dictionary:
+	return Premios.dar(Itens.sortear(luta.sorte, poder(como), minima, encaixe, luta.heroi.ja_tomou.size(), como), luta.sorte, luta.heroi)
 
 
 ## Ouro que cai direto na bolsa. `calado` = sem número na tela.
@@ -33,8 +33,8 @@ func pagar(o_que: String, forca: int, onde: Vector3, calado := false) -> void:
 	_dar_ouro(Precos.da_queda(o_que, forca, luta.medida(), luta.heroi), onde, calado)
 
 
-func poder() -> int:
-	return Itens.poder_da_queda(luta.sorte, luta.heroi.nivel, luta.dificuldade)
+func poder(como := luta.dificuldade) -> int:
+	return Itens.poder_da_queda(luta.sorte, luta.heroi.nivel, como)
 
 
 ## Alguém da vila caiu.
@@ -63,18 +63,19 @@ func pagar_so_xp(c: Campones) -> void:
 	_dar_xp(c.xp(), c.global_position)
 
 
-## O que um baú das Ondas dá. Peça e Lendária ficam à espera da escolha dele.
-func bau_das_ondas(qual: String, regra: Dictionary, forca: int) -> void:
+## O que um baú das Ondas dá, pago pela faixa do degrau. Peça e Lendária ficam à espera da escolha dele.
+func bau_das_ondas(qual: String, regra: Dictionary, forca: int, degrau: int) -> void:
+	var como := Dificuldade.do_degrau(degrau)
 	if regra.has("eventos"):
-		luta.heroi.ganhar_ouro(Precos.da_queda("evento", forca, Ondas.paga_como(), luta.heroi) * float(regra["eventos"]))
+		luta.heroi.ganhar_ouro(Precos.da_queda("evento", forca, Dificuldade.de(como), luta.heroi) * float(regra["eventos"]))
 	if regra.has("ferro"):
 		luta.heroi.ganhar_ferro(int(regra["ferro"]))
 	if regra.has("outra"):
-		_entregar(sortear(regra["outra"]))
+		_entregar(sortear(regra["outra"], "", como))
 	if regra.has("escolhe"):
-		pendente = {"evento": Ondas.ID, "raridade": regra["escolhe"]}
+		pendente = {"evento": Ondas.ID, "raridade": regra["escolhe"], "como": como}
 	if qual == "lendario":
-		pendente = {"ondas": true, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, Dificuldade.padrao()), luta.heroi.ja_tomou.size(), false)}
+		pendente = {"ondas": true, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, como), luta.heroi.ja_tomou.size(), false)}
 	luta.heroi.mudou.emit()
 
 
@@ -274,7 +275,8 @@ func ficar_com(i: int) -> void:
 func escolher_encaixe(encaixe: String) -> void:
 	if not pendente.has("evento") or encaixe not in Itens.ENCAIXES:
 		return
-	var item := sortear(pendente["raridade"], encaixe)
+	var como: String = pendente.get("como", luta.dificuldade)
+	var item := sortear(pendente["raridade"], encaixe, como if Dificuldade.existe(como) else luta.dificuldade)
 	var das_ondas: bool = pendente["evento"] == Ondas.ID
 	pendente = {}
 	if das_ondas:  # bolsa cheia: ali não há chão onde a deixar

@@ -59,7 +59,7 @@ var fome := 0
 var recordes: Dictionary = {}
 ## As Ondas, por herói: o degrau que pode jogar, a partida que ainda lhe deve prêmio ({} = nenhuma) e o último chefe.
 var ondas: Dictionary = ondas_de_novo()
-## O maior Tormento que abriu.
+## Quantos Tormentos o jogo já lhe disse que se abriram. Quais estão abertos diz o degrau: isto só serve para avisar uma vez.
 var tormento_aberto := 0
 ## Bônus que vêm da luta e mudam a toda hora: {campo: pontos percentuais}. Quem cuida da luta os põe.
 var do_momento: Dictionary = {}
@@ -852,6 +852,11 @@ func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
 		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate(), "ondas": ondas.duplicate(true), "tormento_aberto": tormento_aberto}
+
+
+## O degrau mais alto que ele pode jogar: os de baixo contam como vencidos, e são eles que abrem os Tormentos.
+func degrau_aberto() -> int:
+	return maxi(int(ondas.get("degrau_aberto", 1)), 1)
 
 
 static func ondas_de_novo() -> Dictionary:

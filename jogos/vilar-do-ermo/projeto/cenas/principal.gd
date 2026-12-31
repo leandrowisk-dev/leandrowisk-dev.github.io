@@ -9,6 +9,7 @@ const NOME_ESPERA_S := 4.0
 
 const VER_A_ARVORE := "Ver a árvore"
 const IR_AS_ONDAS := "Ir às Ondas"
+const VER_TORMENTOS := "Ver Tormentos"
 var partida: Jornada
 var camera := CameraJogo.new()
 var _conta_em := 0.0
@@ -32,6 +33,8 @@ var _de_quem := "h1"
 var _por_estrear := true
 ## [dificuldade, lugar]: caiu outra vez no mesmo lugar, e a tela oferece outra assim que clareia.
 var _oferta: Array = []
+## O que se abre ao fechar os Tormentos: a entrada das Ondas, as Missões ou nada.
+var _volta_dos_tormentos := Callable()
 var _salvo_ha := 0.0
 var _espera_escolha := 0.0
 ## As opções do Santuário que estão na tela.
@@ -68,11 +71,13 @@ func _ready() -> void:
 	hud.missoes.quer_ir.connect(_ir_ate_la)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
 	hud.ondas.jogar.connect(_jogar_ondas)
-	hud.ondas.voltar.connect(_fechar_as_ondas)
+	hud.ondas.voltar.connect(_voltar_das_ondas)
 	hud.ondas.aceitou.connect(_aceitar_oferta)
 	hud.ondas.abriu.connect(_abrir_um_bau)
 	hud.ondas.acabar.connect(_acabar_as_ondas.bind(false))
 	hud.ondas.outra_vez.connect(_acabar_as_ondas.bind(true))
+	hud.ondas.quer_tormentos.connect(_abrir_tormentos.bind(_abrir_entrada_das_ondas))
+	hud.ondas.ligou.connect(_ligar_tormento)
 	hud.opcoes.opcoes = opcoes
 	hud.opcoes.fechou.connect(_fechar_opcoes)
 	hud.opcoes.quer_inicio.connect(_ao_inicio)
@@ -335,6 +340,9 @@ func _escolher(o_que: String) -> void:
 		IR_AS_ONDAS:
 			_comecar()
 			_abrir_entrada_das_ondas()
+		VER_TORMENTOS:
+			_comecar()
+			_abrir_tormentos()
 		VER_A_ARVORE:
 			_comecar()
 			abrir_arvore()
@@ -364,7 +372,7 @@ func _abrir_opcoes() -> void:
 
 
 func _mostrar_opcoes() -> void:
-	hud.opcoes.atualizar(partida.dificuldade, partida.dificuldade_pedida, _antes_das_opcoes != Fase.ABERTURA)
+	hud.opcoes.atualizar(partida.dificuldade, partida.dificuldade_pedida, _antes_das_opcoes != Fase.ABERTURA, partida.heroi.degrau_aberto() if _antes_das_opcoes != Fase.ABERTURA and partida.atividades.ondas.aberta() else 0)
 
 
 func _fechar_opcoes() -> void:
@@ -473,6 +481,12 @@ func _ir_ate_la(id: String) -> void:
 	if id == Ondas.ID:
 		_fechar_ficha()
 		_abrir_entrada_das_ondas()
+		return
+	if id == TelaDasMissoes.TORMENTO:
+		_fechar_ficha()
+		_abrir_tormentos(func() -> void:
+			_abrir_ficha()
+			_virar_para("missoes"))
 		return
 	partida.destino = id
 	_fechar_ficha()
@@ -666,6 +680,45 @@ func _fechar_as_ondas() -> void:
 	_comecar()
 
 
+## Da entrada ou dos Tormentos: volta para onde a tela foi aberta.
+func _voltar_das_ondas() -> void:
+	var para := _volta_dos_tormentos
+	_volta_dos_tormentos = Callable()
+	_fechar_as_ondas()
+	if para.is_valid():
+		para.call()
+
+
+## `ao_voltar` = o que se abre depois; vazio = o jogo.
+func _abrir_tormentos(ao_voltar := Callable()) -> void:
+	if fase not in [Fase.JOGANDO, Fase.ONDAS] or partida.acabou():
+		return
+	_volta_dos_tormentos = ao_voltar
+	_por_a_mesa()
+	hud.ondas.abrir_tormentos(partida.atividades.ondas, partida.heroi, partida.dificuldade, partida.dificuldade_pedida)
+
+
+func _ligar_tormento(id: String) -> void:
+	partida.trocar_dificuldade(id)
+	Som.tocar("achado", -4.0, 0.0)
+	_guardar()
+	hud.ondas.abrir_tormentos(partida.atividades.ondas, partida.heroi, partida.dificuldade, partida.dificuldade_pedida)
+
+
+## Um degrau abriu um Tormento: diz-se uma vez, fora da luta, com o que ele muda.
+func _avisar_do_tormento() -> void:
+	partida.heroi.tormento_aberto = _tormentos_abertos()
+	var id := Dificuldade.maior_tormento(partida.heroi.degrau_aberto())
+	_parar(Fase.PAUSA)
+	hud.painel.abrir("%s aberto" % Dificuldade.nome(id), Estilo.CALOR.lightened(0.2), [TextosDaDificuldade.pecas(id) + ".", TextosDaDificuldade.perigo(id) + ".\nAs cidades vencidas continuam suas."] as Array[String],
+		[VER_TORMENTOS, "Continuar"] as Array[String])
+	_guardar()
+
+
+func _tormentos_abertos() -> int:
+	return Dificuldade.tormentos().find(Dificuldade.maior_tormento(partida.heroi.degrau_aberto())) + 1
+
+
 func _jogar_ondas(degrau: int) -> void:
 	_fechar_as_ondas()
 	if not partida.jogar_ondas(degrau):
@@ -759,8 +812,8 @@ func _process(delta: float) -> void:
 			_fechar_opcoes()
 		return
 	if fase == Fase.ONDAS:
-		if Input.is_action_just_pressed("pausar") and hud.ondas.modo == TelaDasOndas.Modo.ENTRADA:
-			_fechar_as_ondas()
+		if Input.is_action_just_pressed("pausar") and hud.ondas.modo in [TelaDasOndas.Modo.ENTRADA, TelaDasOndas.Modo.TORMENTOS]:
+			_voltar_das_ondas()
 		return
 	if fase == Fase.PATIO:
 		if Input.is_action_just_pressed("pausar"):
@@ -793,6 +846,9 @@ func _process(delta: float) -> void:
 		return
 	if _venceu and partida.atividades.ondas.aberta() and not partida.heroi.ondas["apresentado"] and partida.pode_guardar() and _espera_escolha <= 0.0:
 		_apresentar_ondas()
+		return
+	if _tormentos_abertos() > partida.heroi.tormento_aberto and not partida.atividades.ondas.andando() and partida.pode_guardar() and _espera_escolha <= 0.0:
+		_avisar_do_tormento()
 		return
 	if not _oferta.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
 		_oferecer_dificuldade()
@@ -1681,6 +1737,10 @@ func de_costas_na_tela() -> bool:
 ## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).
 func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null) -> void:
 	Provas.new(self, partida).callv(qual, [a, b, c].filter(func(v: Variant) -> bool: return v != null))
+
+
+func abrir_tormentos() -> void:
+	_abrir_tormentos()
 
 
 func ondas_fase() -> String:
