@@ -207,7 +207,7 @@ func _escrever_a_coluna() -> void:
 			_do_bau()
 		Modo.TORMENTOS:
 			_do_tormento()
-	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
+	Estilo.crescer(_coluna, 1.2 if _em_pe() else minf(Estilo.letra, 1.1))
 	for b: BotaoToque in [_forte, _esquerdo, _direito]:
 		Estilo.caber(b)
 	_arrumar()
@@ -251,14 +251,14 @@ func _do_tormento() -> void:
 	var id: String = Dificuldade.tormentos()[_marcado]
 	var aberto := Dificuldade.aberta(id, _heroi.degrau_aberto())
 	var m := Dificuldade.de(id)
-	_titulo(Dificuldade.nome(id), Cartao.BRASA if id == _vale() else NoDaArvore.PODE, "Nas Ondas manda o degrau")
+	_titulo(Dificuldade.nome(id), Cartao.BRASA if id == _vale() else NoDaArvore.PODE, "Muda o vale inteiro, menos as Ondas")
 	if not aberto:
 		_coluna.add_child(Cartao.linha("cadeado", TextosDaDificuldade.falta(id), Estilo.PIOR, 24, Estilo.PIOR))
 	elif _pedida != "":
 		_coluna.add_child(Cartao.linha("relogio", "Muda quando o chefe cair", Estilo.OURO))
 	else:
 		_coluna.add_child(Cartao.linha("martelo", "O Rui melhora até Poder %d" % Oficina.teto(_heroi), Estilo.FERRO))
-	_coluna.add_child(Cartao.linha("espada", TextosDaDificuldade.perigo(id), Cartao.BRASA))
+	_coluna.add_child(Cartao.linha("laminas", TextosDaDificuldade.perigo(id), Cartao.BRASA))
 	_coluna.add_child(Cartao.linha("bau", "Peças de Poder %d a %d" % [int(m["poder"]["ao_menos"]), Dificuldade.teto_do_poder(id)], Estilo.OURO))
 	_coluna.add_child(Cartao.linha("sobe", "Experiência %s, ouro %s" % [vezes(m["experiencia"]), vezes(m["ouro"])], ALMA))
 	_forte.text = ("Desligar" if id == _vale() else "Ligar") if aberto else "Trancado"
@@ -312,7 +312,7 @@ func _do_bau() -> void:
 		_coluna.add_child(Cartao.linha("sobe", "Chefe em %d s: abriu %s" % [salto["chefe_s"], "1 degrau" if salto["abriu"] == 1 else "%d degraus" % salto["abriu"]], ALMA))
 		var agora := Dificuldade.maior_tormento(_heroi.degrau_aberto())
 		if agora != Dificuldade.maior_tormento(_heroi.degrau_aberto() - int(salto["abriu"])):
-			_coluna.add_child(Cartao.linha("espada", "%s aberto" % Dificuldade.nome(agora), Cartao.BRASA))
+			_coluna.add_child(Cartao.linha(TextosDaDificuldade.sinal(agora).trim_prefix("s_"), "%s aberto" % Dificuldade.nome(agora), Cartao.BRASA))
 	_esquerdo.text = "Acabar"
 	_direito.text = "Outra vez" if _ondas.degrau_a_seguir() == _ondas.degrau else "Degrau %d" % _ondas.degrau_a_seguir()
 
@@ -398,13 +398,49 @@ func _desenhar() -> void:
 			_desenhar_os_baus(_da.pintura())
 
 
+## Uma folha por Tormento, sempre na mesma ordem: o sinal, o nome, o perigo e, à direita, até onde vai o Poder das peças: é o número que se
+## compara. O ligado arde e leva a cartela; o trancado mostra quantos degraus faltam.
 func _folhas_dos_tormentos() -> void:
 	var todos := Dificuldade.tormentos()
+	var m := _da.da_letra()
+	var pequena := m < 0.9
 	for i in todos.size():
 		var id: String = todos[i]
-		var aberto := Dificuldade.aberta(id, _heroi.degrau_aberto())
-		var nome := Dificuldade.nome(id) + (", ligado" if id == _ligada else "")
-		_na_folha(i, ("s_certo" if id == _ligada else "s_espada") if aberto else "s_cadeado", nome, [[TextosDaDificuldade.perigo(id) if aberto else TextosDaDificuldade.falta(id), PERIGO_NA_FOLHA], [TextosDaDificuldade.pecas(id), FolhaDoMapa.ESCRITO]])
+		var degrau := _heroi.degrau_aberto()
+		var aberto := Dificuldade.aberta(id, degrau)
+		var r := _tira(i)
+		var c := Vector2(r.position.x + 84.0 * m, r.get_center().y)
+		if id == _ligada:
+			Folhas.no_meio(_mesa, "telas", "mare", c, 176.0 * m, Estilo.CALOR)
+		icone(_mesa, TextosDaDificuldade.sinal(id), c, 118.0 * m, Cartao.BRASA if id == _ligada else (Color("e8dcc0") if aberto else Color("8a8172")))
+		if not aberto:
+			var k := c + Vector2(42, 40) * m
+			Folhas.no_meio(_mesa, "luta", "redondo", k, 50.0 * m)
+			Folhas.no_meio(_mesa, "luta", "s_cadeado", k, 28.0 * m, Color("e8dcc0"))
+		var x := r.position.x + 164.0 * m
+		var fim := r.end.x - 46.0 * m
+		var dir_ := (156.0 if not pequena else 118.0)
+		var y := r.get_center().y - (26.0 if not pequena else 32.0) * m
+		var larg := Cartao.tinta(_mesa, Dificuldade.nome(id), Vector2(x, y), -1, 34 if not pequena else 27, Estilo.titulo(), FolhaDoMapa.ESCRITO, fim - x - dir_)
+		if id == _vale():
+			var diz := "ligado" if id == _ligada else "depois do chefe"
+			var tam := Estilo.corpo(21)
+			var o := Vector2(x + larg + 34.0, y - 2.0).round()
+			FolhaDoMapa.por_cartela(_mesa, o, Estilo.numero().get_string_size(diz, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x, tam)
+			Cartao.tinta(_mesa, diz, o, -1, 21, Estilo.numero(), PERIGO_NA_FOLHA, 200.0)
+		Cartao.tinta(_mesa, TextosDaDificuldade.perigo(id), Vector2(x, y + 33.0 * maxf(m, 0.86)), -1, 24 if not pequena else 21, Estilo.numero(), PERIGO_NA_FOLHA, fim - x - dir_)
+		if aberto:
+			Cartao.tinta(_mesa, "Peça Lendária: %s" % TextosDaDificuldade.chance(id, "lendario"), Vector2(x, y + 64.0 * maxf(m, 0.86)), -1, 24 if not pequena else 21, Estilo.numero(), FolhaDoMapa.ESCRITO, fim - x - dir_)
+		else:
+			var pede := Dificuldade.pede(id)
+			Cartao.tinta(_mesa, "Vença o degrau %d das Ondas" % pede, Vector2(x, y + 64.0 * maxf(m, 0.86)), -1, 24 if not pequena else 21, Estilo.numero(), FolhaDoMapa.ESCRITO, fim - x - dir_)
+			TelaDasMissoes.barra(_mesa, Rect2(x, y + 78.0 * maxf(m, 0.86), fim - x - dir_ - 24.0, 12.0 * m), mini(degrau - 1, pede), pede)
+		var tinta_do_numero := FolhaDoMapa.ESCRITO if aberto else Color(FolhaDoMapa.ESCRITO, 0.72)
+		var meio := Vector2(fim - dir_ / 2.0 + 10.0, r.get_center().y)
+		Cartao.tinta(_mesa, "Poder até", meio + Vector2(0, -22) * m, 0, 23 if not pequena else 20, Estilo.numero(), tinta_do_numero, dir_)
+		var n := str(Dificuldade.teto_do_poder(id))
+		var grande := 62 if not pequena else 46
+		_mesa.draw_string(Estilo.numero(), (meio + Vector2(-Estilo.numero().get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, grande).x / 2.0, grande * 0.62 / m) * m).round(), n, HORIZONTAL_ALIGNMENT_LEFT, -1, grande, tinta_do_numero)
 	if _marcado >= 0:
 		Estilo.moldura("cantos").por(_mesa.get_canvas_item(), _tira(_marcado).grow(3))
 
@@ -423,8 +459,27 @@ func _folha_do_degrau() -> void:
 			Folhas.no_meio(_mesa, "luta", "redondo", c, 112.0 * m)
 			Folhas.liso(_mesa, "luta", Rect2(c - Vector2(19, 5) * m, Vector2(38, 10) * m), cor)
 	var cabe := r.size.x - 330.0 * m
-	Cartao.tinta(_mesa, "Degrau %d" % _degrau, Vector2(r.get_center().x, r.get_center().y + 4.0 * m), 0, 46 if m >= 0.9 else 34, Estilo.titulo(), FolhaDoMapa.ESCRITO, cabe)
-	Cartao.tinta(_mesa, _do_degrau(), Vector2(r.get_center().x, r.get_center().y + 38.0 * m), 0, 25 if m >= 0.9 else 21, Estilo.numero(), FolhaDoMapa.ESCRITO if _degrau == 1 else PERIGO_NA_FOLHA, cabe)
+	var c := r.get_center()
+	var na_escada := _degrau <= Dificuldade.pede(Dificuldade.tormentos()[-1])
+	var sobe := 26.0 * m if na_escada else 0.0
+	Cartao.tinta(_mesa, "Degrau %d" % _degrau, Vector2(c.x, c.y + 4.0 * m - sobe), 0, 46 if m >= 0.9 else 34, Estilo.titulo(), FolhaDoMapa.ESCRITO, cabe)
+	Cartao.tinta(_mesa, _do_degrau(), Vector2(c.x, c.y + 38.0 * m - sobe), 0, 25 if m >= 0.9 else 21, Estilo.numero(), FolhaDoMapa.ESCRITO if _degrau == 1 else PERIGO_NA_FOLHA, cabe)
+	if na_escada:
+		_escada(Rect2(c.x - cabe / 2.0 + 10.0, c.y + 38.0 * m, cabe - 20.0, 14.0 * m), m)
+
+
+## Os degraus até ao último Tormento: cheios os vencidos, com risco por baixo o que se vai jogar, e o sinal de cada Tormento no degrau que o abre.
+func _escada(r: Rect2, m: float) -> void:
+	var todos := Dificuldade.tormentos()
+	var n := Dificuldade.pede(todos[-1])
+	var aberto := _ondas.degrau_aberto()
+	var passo := (r.size.x + 6.0) / n
+	TelaDasMissoes.barra(_mesa, r, aberto - 1, n)
+	Folhas.liso(_mesa, "telas", Rect2(r.position.x + passo * (_degrau - 1), r.end.y + 5.0 * m, passo - 6.0, 4.0 * m), PERIGO_NA_FOLHA)
+	for id: String in todos:
+		var c := Vector2(r.position.x + passo * (Dificuldade.pede(id) - 0.5) - 3.0, r.get_center().y)
+		Folhas.no_meio(_mesa, "luta", "redondo", c, 50.0 * m)
+		Folhas.no_meio(_mesa, "luta", TextosDaDificuldade.sinal(id), c, 32.0 * m, Cartao.BRASA if Dificuldade.aberta(id, aberto) else Color("a89d8a"))
 
 
 func _do_anel(lado: int) -> Vector2:

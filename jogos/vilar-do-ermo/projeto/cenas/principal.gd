@@ -711,7 +711,7 @@ func _avisar_do_tormento() -> void:
 	var id := Dificuldade.maior_tormento(partida.heroi.degrau_aberto())
 	_parar(Fase.PAUSA)
 	hud.painel.abrir("%s aberto" % Dificuldade.nome(id), Estilo.CALOR.lightened(0.2), [TextosDaDificuldade.pecas(id) + ".", TextosDaDificuldade.perigo(id) + ".\nAs cidades vencidas continuam suas."] as Array[String],
-		[VER_TORMENTOS, "Continuar"] as Array[String])
+		[VER_TORMENTOS, "Continuar"] as Array[String], [], "", TextosDaDificuldade.sinal(id))
 	_guardar()
 
 

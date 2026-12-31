@@ -298,14 +298,19 @@ func _escrever(texto: String, onde: Vector2, lado: int, tam: int, cor: Color, fo
 	if not cartela:
 		draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 		return
+	por_cartela(self, o, larg, tam)
+
+
+## A tira de pergaminho claro por baixo de uma linha de texto: `o` = onde a letra começa.
+static func por_cartela(em: CanvasItem, o: Vector2, larg: float, tam: int) -> void:
 	var alto := roundf(tam * CARTELA)
 	var ponta := roundf(alto * 0.62)
 	var y := roundf(o.y - tam * 0.32 - alto * 0.47)
 	var de := o.x - ponta * 0.72
 	var ate := o.x + larg + ponta * 0.8
-	Folhas.por(self, "telas", "cartela", Rect2(de, y, ponta, alto), Color.WHITE, Rect2(0, 0, PONTA, 1))
-	Folhas.por(self, "telas", "cartela", Rect2(de + ponta, y, ate - de - ponta * 2.0, alto), Color.WHITE, Rect2(PONTA, 0, 1.0 - PONTA * 2.0, 1))
-	Folhas.por(self, "telas", "cartela", Rect2(ate - ponta, y, ponta, alto), Color.WHITE, Rect2(1.0 - PONTA, 0, PONTA, 1))
+	Folhas.por(em, "telas", "cartela", Rect2(de, y, ponta, alto), Color.WHITE, Rect2(0, 0, PONTA, 1))
+	Folhas.por(em, "telas", "cartela", Rect2(de + ponta, y, ate - de - ponta * 2.0, alto), Color.WHITE, Rect2(PONTA, 0, 1.0 - PONTA * 2.0, 1))
+	Folhas.por(em, "telas", "cartela", Rect2(ate - ponta, y, ponta, alto), Color.WHITE, Rect2(1.0 - PONTA, 0, PONTA, 1))
 
 
 ## Um risco para cada tipo de local, que se lê num dedo de tamanho.
