@@ -1,13 +1,13 @@
 extends CasoDeJornada
 ## Mede uma partida de Ondas com o piloto: quedas por onda, Almas, experiência, tempo e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_ondas.tscn -- [--sementes=0-3] [--arvores=manda,...] [--teto=40]
-##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--subir=5] [--chefe=caseira] [--dano=0.6]
+##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--subir=5] [--chefe=caseira] [--so_chefe=1] [--dano=0.6]
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "subir": "1", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "so_chefe": "", "subir": "1", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -40,7 +40,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.preparar(j, "misturar", s, 0.65, float(op["vagar"]))
 	add_child(piloto)
 	var o := j.atividades.ondas
-	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "almas_por_onda": [], "chefe_s": 0.0, "parados": []}
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "almas_por_onda": [], "chefe_s": 0.0, "vida_do_chefe": [], "parados": []}
 	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
 	Eventos.xp_ganha.connect(ganhou)
 	var dores := {}  # quem lhe bateu: [vezes, soma, o maior]
@@ -55,6 +55,10 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	j.heroi.ondas["degrau_aberto"] = int(op["degrau"])
 	o.pedir_degrau()
 	j._comecar_ondas()
+	if op["so_chefe"] != "":  # sem as cinco ondas
+		o._dispersar()
+		o.onda = o.quantas()
+		o._nova_onda()
 	var parados := {}
 	var acaso := RandomNumberGenerator.new()
 	acaso.seed = s * 101 + 7
@@ -71,6 +75,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 			onda = o.onda
 			tempos.append(roundi(t))
 		if o.fase == Ondas.Fase.CHEFE:
+			if fmod(float(conta["chefe_s"]), 10.0) < 0.015:  # a vida dele, ou deles, de 10 em 10 s, e a que distância está
+				conta["vida_do_chefe"].append(j.camponeses.filter(func(c: Campones) -> bool: return c.tipo in o._chefes).map(func(c: Campones) -> Array: return [c.tipo, c.vida, roundi(c.distancia(j.frade))]))
 			conta["chefe_s"] = snappedf(float(conta["chefe_s"]) + 1.0 / 60.0, 0.01)
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
 		if o.fase == Ondas.Fase.ESCOLHA:

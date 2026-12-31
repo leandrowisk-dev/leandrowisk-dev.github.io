@@ -26,7 +26,7 @@ Todos os números são de **primeira versão**. *(conta)* = calculado com os JSO
 
 | O quê | Papel | Jogo | Porquê |
 |---|---|---|---|
-| Dano deles no degrau 1 | × 1 | **× 0,6** | Conta depois do teto do golpe. Com × 1 quase todos já batem no teto de 45% da vida, e o + 6% por degrau não se sentia até ao 11 |
+| Dano deles no degrau 1 | × 1 | **× 0,8** | Conta depois do teto do golpe. Com × 1 quase todos já batem no teto de 45% da vida, e o + 6% por degrau não se sentia até ao 11 |
 | Fim de onda | nada | **vida cheia e +2 poções** | Cada onda começa do princípio, e o erro de uma não decide a seguinte |
 | Poderes da elite | 2 | **1 até à onda 3**, 2 depois | A Brasa com outro poder na onda 2 era a queda mais comum |
 | Arqueiras de pé | sem limite | **2** | Ficam atrás e sobram de cada grupo: juntavam-se e davam metade do dano |
@@ -100,6 +100,16 @@ O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho nã
 
 **Como sobe sem fim.** Vencer o degrau *d* abre o *d* + 1. Pode jogar qualquer degrau aberto.
 
+**Quem vence com folga salta degraus.** Só conta no degrau mais alto que ele tem aberto. O relógio é o da luta com o chefe.
+
+| Chefe cai em | Abre |
+|---|---|
+| até 30 s | 3 degraus |
+| até 60 s | 2 |
+| mais | 1 |
+
+A entrada diz a regra numa linha, e os baús dizem o que aconteceu: "Chefe em 24 s: abriu 3 degraus". Degrau saltado conta como vencido, também para abrir os Tormentos.
+
 | Por degrau | Conta | Porquê |
 |---|---|---|
 | Vida deles | × 1,12 ^ (d − 1) | Acompanha o que o herói cresce até o degrau 11 |
@@ -124,9 +134,18 @@ O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho nã
 | 20 | 12 | 0 de 8 | |
 | 29 | 12 | 0 de 8 | |
 
-Nas do degrau 6 os chefes ainda tinham todos vida × 2; nas outras a Caseira tinha × 2,6 ou × 2.
+Nas do degrau 6 os chefes ainda tinham todos vida × 2; nas outras a Caseira tinha × 2,6 ou × 2. Estas correram com dano × 0,6.
 
-A parede de quem acaba o vale fica entre os degraus 10 e 14. O alvo pedido era vencer o degrau 1 em 60% das partidas: o piloto vence quase todas. Para chegar aos 60% o dano teria de passar de × 1,3 (10 vitórias em 11), e aí todo golpe forte bate no teto. Fica × 0,6 e a dificuldade vem de subir.
+**Medido com dano × 0,8** *(piloto, nível 10, quatro árvores, ofertas ao acaso)*:
+
+| O quê | Resultado |
+|---|---|
+| Degrau 1 | venceu 8 de 8; chefe em 28 a 62 s |
+| Degrau 10 | venceu 4 de 8; chefe em 74 a 107 s, 89 em média. Antes de baixar a vida de Estêvão (2 → 1,65) e do Almotacé (1,4 → 1,1): 105 em média |
+| Só o chefe do degrau 10, 24 lutas | Caseira 30 a 53 s, Domingos 52 a 81, Almotacé e Cravo 51 a 93, Estêvão 74 a 98; 68 em média |
+| Subir sempre ao mais alto, a partir do 1 | três árvores em quatro abriram o 8 em 4 partidas, contando uma queda; a "aguenta" caiu duas vezes e abriu o 7 em 5 |
+
+A parede de quem acaba o vale fica entre os degraus 8 e 14. O alvo pedido era vencer o degrau 1 em 60% das partidas: o piloto vence quase todas. Para chegar aos 60% o dano teria de passar de × 1,3 (10 vitórias em 11), e aí todo golpe forte bate no teto. Fica × 0,8, e quem acha fácil salta degraus.
 
 - O degrau manda sozinho: a dificuldade do mundo não o multiplica. **Exceção:** o Fácil alivia vida e dano nos degraus 1 a 3, e a poção segue sempre a dificuldade escolhida.
 - *(conta, dano do meio em 24)* Um inimigo comum pede 0,28 s de dano no degrau 1, 0,32 no 11, 0,71 no 20 e 1,25 no 25. A parede de uma build do meio no nível 30 deve ficar entre os degraus 20 e 25.
