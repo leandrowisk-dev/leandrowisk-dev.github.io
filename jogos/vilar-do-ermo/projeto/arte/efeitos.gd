@@ -220,6 +220,9 @@ func ensaiar(quem: Campones) -> void:
 	for g in _gritos.size():
 		_gritar(quem, 1.5, 1.0, Color.WHITE, quem.estado)
 	_abrir_onda(onde, 1.5, 1.0)
+	_rugido.position = onde + Vector3(0, 0.07, 0)
+	_rugido.scale = Vector3.ONE * 1.5
+	_rugido.show()
 	_mostrar_ordem(onde, 1.5, 1.0)
 	mostrar_praca(onde, 1.5)
 	_voar(onde, 1, VIDA)
