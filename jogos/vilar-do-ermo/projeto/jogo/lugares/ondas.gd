@@ -395,7 +395,7 @@ func _por_o_chefe() -> void:
 		_do_chefe.membros[i].merge({"par": i + 1, "ao_cair_um": junto["ao_cair_um"]})
 		_do_chefe.membros[i + 1].merge({"par": i, "ao_cair_um": junto["ao_cair_um"]})
 	for m in _do_chefe.membros.slice(i):
-		m["vida_vezes"] = float(c["vida_vezes"])
+		m["vida_vezes"] = float(c["vida_vezes"][qual])  # o da dupla vale para os dois
 	chamados.append(_do_chefe)
 	_do_chefe.despertar(true)
 

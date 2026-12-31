@@ -117,7 +117,12 @@
   "ajudantes": 6,
   "receita": "milicia",
   "em_cena": 8,
-  "vida_vezes": 2.0,
+  "vida_vezes": {
+   "caseira": 2.2,
+   "estevao": 2.0,
+   "almotace": 1.4,
+   "domingos": 2.0
+  },
   "reforco": 4
  },
  "ofertas_na_mesa": 3,

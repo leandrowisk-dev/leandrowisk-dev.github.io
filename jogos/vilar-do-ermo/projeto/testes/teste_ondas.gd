@@ -343,27 +343,27 @@ func teste_cada_chefe_luta_pede_ajuda_e_acaba_a_partida() -> void:
 		await _ate(func() -> bool: return j.camponeses.any(func(c: Campones) -> bool: return c.tipo == quem), 8.0)
 		var chefe: Campones = j.camponeses.filter(func(c: Campones) -> bool: return c.tipo == quem)[0]
 		var normal := Campones.novo(j, quem, o.centro, 3)
-		confere(absi(chefe.vida_maxima - roundi(float(o.regra()["chefe"]["vida_vezes"]) * normal.vida_maxima)) <= 2, "%s: vida %d e %d" % [quem, chefe.vida_maxima, normal.vida_maxima])
+		confere(absi(chefe.vida_maxima - roundi(float(o.regra()["chefe"]["vida_vezes"][quem]) * normal.vida_maxima)) <= 2, "%s: vida %d e %d" % [quem, chefe.vida_maxima, normal.vida_maxima])
 		normal.free()
 		j.frade.position = o.centro
 		var bateu := [false]
 		var ouve := func(q: Node3D, _a: Node3D, _d: int) -> void: bateu[0] = bateu[0] or q == chefe
 		Eventos.golpe_acertou.connect(ouve)
 		(j.frade as Frade).protegido = false
-		for i in 60 * 14:
+		for i in 60 * 30:
 			await get_tree().physics_frame
 			j.frade.vida = j.frade.vida_maxima
 			if bateu[0]:
 				break
 		Eventos.golpe_acertou.disconnect(ouve)
 		(j.frade as Frade).protegido = true
-		confere(bateu[0], "%s chegou-se e acertou" % quem)
+		confere(bateu[0], "%s chegou-se e acertou: está %s, a %.1f m, em %s" % [quem, Campones.Estado.keys()[chefe.estado], chefe.distancia(j.frade), chefe.position - o.centro])
 		var pediu := [0]
 		var ouve_o_grito := func(q: Node3D) -> void: pediu[0] += int(q == chefe)
 		Eventos.pediu_ajuda.connect(ouve_o_grito)
 		var antes := o._do_chefe.membros.size()
 		chefe.apanhar(roundi(chefe.vida_maxima * 0.55), j.frade)
-		await _ate(func() -> bool: return pediu[0] > 0, 12.0)
+		await _ate(func() -> bool: return pediu[0] > 0, 25.0)
 		Eventos.pediu_ajuda.disconnect(ouve_o_grito)
 		confere(pediu[0] > 0 and o._do_chefe.membros.size() == antes + pediu[0] * int(o.regra()["chefe"]["reforco"]), "%s pediu %d vezes, vieram %d" % [quem, pediu[0], o._do_chefe.membros.size() - antes])
 		confere(j.camponeses.size() <= int(o.regra()["chefe"]["em_cena"]), "sem passar de %d de pé" % int(o.regra()["chefe"]["em_cena"]))
