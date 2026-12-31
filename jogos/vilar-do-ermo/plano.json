@@ -100,12 +100,12 @@
   {
    "nome": "Árvore livre",
    "estado": "concluido",
-   "texto": "84 escolhas para você montar a sua build."
+   "texto": "91 escolhas para você montar a sua build."
   },
   {
    "nome": "Telas e efeitos novos",
-   "estado": "em_andamento",
-   "texto": "Luta e inventário primeiro, depois árvore e mapa. Fogo, gelo, osso e sangue refeitos."
+   "estado": "concluido",
+   "texto": "Luta, inventário, habilidades, mapa e missões refeitos. Fogo, gelo, osso e sangue refeitos."
   },
   {
    "nome": "Mundo mais bonito e mais leve",
@@ -157,7 +157,7 @@
  ],
  "telas": {
   "titulo": "Telas novas",
-  "texto": "O desenho para onde o jogo vai. A luta e o inventário já estão no jogo. A árvore, o mapa e as missões estão em construção. Toque para ver em tamanho cheio.",
+  "texto": "O desenho que guiou as telas novas. Luta, inventário, habilidades, mapa e missões já estão no jogo. Toque para ver em tamanho cheio.",
   "imagens": [
    {
     "arquivo": "../nova/1-luta.jpg",

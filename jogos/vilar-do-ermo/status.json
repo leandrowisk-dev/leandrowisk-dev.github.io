@@ -29,8 +29,9 @@
     },
     "testador": {
       "inicio": "2026-12-31T06:35:53+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando habilidades, mapa e missões novas antes de entrarem na página."
+      "estado": "aprovado",
+      "nota": "Habilidades, mapa e missões novas testadas: 687 regras e 267 provas do robô, tudo certo.",
+      "fim": "2026-12-31T08:32:48+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -51,5 +52,5 @@
       "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T06:45:22+00:00"
+  "atualizado": "2026-12-31T08:32:48+00:00"
 }
