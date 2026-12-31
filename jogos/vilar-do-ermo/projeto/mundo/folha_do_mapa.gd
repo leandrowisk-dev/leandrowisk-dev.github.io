@@ -270,8 +270,14 @@ func _nome(id: String, texto: String, cartela: bool) -> void:
 	var m := _da_marca()
 	var pequena := size.y > size.x
 	if id == EventoDoMapa.ID:
-		_escrever(evento["nome"], c + Vector2(0, 84) * m, 0, 26, ESCRITO_ACESO, Estilo.titulo(), cartela)
-		_escrever("acaba em " + String(evento["relogio"]), c + Vector2(0, 84) * m + Vector2(0, 36), 0, 21, ESCRITO_ACESO, Estilo.numero(), cartela)
+		var baixo := c + Vector2(0, 78) * m
+		for l: String in ["mosteiro"] + estado.regiao.lugares.map(func(x: Planta) -> String: return x.id):  # o nome de uma vila já está ali: vai por cima
+			var dela: Array = NOMES.get(l, [Vector2(0, 72), 0])
+			var d := (na_folha(onde_fica(l)) + (dela[0] as Vector2) * m + Vector2(60.0 * int(dela[1]), 0) - baixo).abs()
+			if d.x < 230.0 and d.y < 44.0:
+				baixo = c - Vector2(0, 58) * m
+				break
+		_escrever("%s, %s" % [evento["nome"], evento["relogio"]], baixo, 0, 26 if not pequena else 23, ESCRITO_ACESO, Estilo.titulo(), cartela)
 		return
 	var da_vila := id == "mosteiro" or estado.regiao.lugar(id) != null
 	if id == das_ondas.get("id", ""):
