@@ -173,6 +173,11 @@ func _ready() -> void:
 	Eventos.golpe_na_guarda.connect(func(onde: Vector3) -> void: _soltar("terra", onde + Vector3(0, 1.0, 0)))
 	Eventos.golpe_na_lamina_presa.connect(func(onde: Vector3) -> void: _soltar("clarao", onde + Vector3(0, 1.2, 0)))
 	Eventos.lacaio_erguido.connect(func(onde: Vector3) -> void:
+	Eventos.tiro_saiu.connect(func(onde: Vector3, forte: bool, cor: Color) -> void: _soltar("tiro", onde, cor, {} if forte else {"pequeno": true}))
+	Eventos.tiro_pegou.connect(func(onde: Vector3, rumo: Vector3, forte: bool, cor: Color) -> void:
+		_soltar("tiro", onde, cor, {"rumo": rumo} if forte else {"rumo": rumo, "pequeno": true})
+		if forte:
+			_soltar("lascas", onde, cor, {"rumo": rumo}))
 		_soltar("cova", onde + Vector3(0, 0.1, 0))
 		_abrir_onda(onde, float(Dados.tabela("regras")["erguer"]["espanto_raio"]), 0.55))
 	Eventos.chamado_falhou.connect(func(onde: Vector3) -> void: _soltar("terra", Vector3(onde.x, 0.1, onde.z)))

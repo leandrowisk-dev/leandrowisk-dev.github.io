@@ -222,6 +222,11 @@ func chance_de_critico() -> float:
 	return minf(float(c["chance_base_pct"]) + soma("critico_chance_pct"), float(c["chance_teto_pct"]))
 
 
+## A do golpe da arma: a Varinha soma a dela.
+func chance_no_golpe() -> float:
+	return minf(chance_de_critico() + float(arma().get("critico_chance_pct", 0.0)), float(Dados.tabela("combate")["critico"]["chance_teto_pct"]))
+
+
 ## Quanto um crítico dele, ou dos lacaios, bate a mais.
 func dano_de_critico() -> float:
 	var c: Dictionary = Dados.tabela("combate")["critico"]

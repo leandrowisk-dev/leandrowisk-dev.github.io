@@ -23,8 +23,8 @@
       "ult_ossuary": 0.9,
       "burst": 0.45,
       "order": 0.35,
-      "wand_1": 0.12,
-      "wand_2": 0.12,
+      "wand_1": 0.16,
+      "wand_2": 0.14,
       "drink": 0.25,
       "drink_run": 0.25,
       "dash_book": 0.1,
@@ -39,7 +39,7 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "dacbf96fa08830b9caafec9a63ec191a2121bdf8",
+      "commit": "006930818a1b08a483b898a85c94ac4a80939618",
       "claro": 0.6,
       "enxuto": true,
       "sem": [
@@ -61,7 +61,13 @@
         "staff_bolt",
         "ult_tenebrae",
         "breath",
-        "snuff"
+        "snuff",
+        "idle_light-loop",
+        "walk_light-loop",
+        "run_light-loop",
+        "wand_1",
+        "wand_2",
+        "ult_ossuary"
       ],
       "niveis_kit": {
         "arma": [
@@ -122,7 +128,8 @@
       },
       "pecas": [
         "cova",
-        "manto"
+        "manto",
+        "varinha"
       ]
     },
     "kits": {
@@ -185,6 +192,7 @@
         "4": "res://elenco/venancio-cardo/arma_t4.glb",
         "5": "res://elenco/venancio-cardo/arma_t5.glb",
         "6": "res://elenco/venancio-cardo/arma_t6.glb",
+        "varinha": "res://elenco/venancio-cardo/arma_varinha_t1.glb",
         "b": "res://elenco/venancio-cardo/arma_t1b.glb"
       }
     },
@@ -581,5 +589,23 @@
         "work-loop"
       ]
     }
+  },
+  "gigante-do-ossario": {
+    "nome": "Besta do Ossário",
+    "cena": "res://elenco/gigante-do-ossario/gigante-do-ossario_leve.glb",
+    "impactos": {
+      "attack": 0.7
+    },
+    "andar_ms": 1.6,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "ae247ddb5ac25ce7dc90efab5c396933713d18cf",
+      "enxuto": true,
+      "sem": [
+        "hit"
+      ]
+    },
+    "correr_ms": 2.2
   }
 }

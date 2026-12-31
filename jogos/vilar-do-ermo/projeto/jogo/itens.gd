@@ -7,7 +7,8 @@ extends RefCounted
 
 const ENCAIXES: Array[String] = ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]
 const DO_ELEMENTO := {"fogo": "O 2º golpe queima", "frio": "O 2º golpe atrasa"}
-const DO_TIPO := {"pa": "Lenta: 2 pancadas atordoam", "tenebrario": "Sete golpes acendem 7 velas; o 8º apaga-as em volta, com o dobro"}
+const DO_TIPO := {"pa": "Lenta: 2 pancadas atordoam", "tenebrario": "Sete golpes acendem 7 velas; o 8º apaga-as em volta, com o dobro",
+	"varinha": "+10% de crítico no golpe. O 4º tiro atravessa 3 e deixa-os Vulneráveis"}
 ## Quem sorteia sem dizer quantas cidades já tomou recebe de tudo.
 const COM_TODAS := 99
 
@@ -94,11 +95,13 @@ static func arredondar(campo: String, v: float) -> float:
 	return maxf(snappedf(v, passo), passo)
 
 
-## Uma das famílias que caem neste encaixe. Na arma, primeiro se é pá; o Tenebrário sai entre os cajados.
+## Uma das famílias que caem neste encaixe. Na arma, primeiro se é pá ou varinha; o Tenebrário sai entre os cajados.
 static func _familia(sorte: RandomNumberGenerator, encaixe: String, cidades: int) -> String:
 	var todas := familias(encaixe)
-	var e_pa := _a_parte(sorte, "pa") < float(Dados.tabela("elementos")["arma"]["parte_de_pa"])
-	var caem := todas.keys().filter(func(id: String) -> bool: return todas[id]["cai"] and cidades >= int(todas[id].get("desde_cidades", 0)) and (encaixe != "arma" or (todas[id]["tipo"] == "pa") == e_pa))
+	var r: Dictionary = Dados.tabela("elementos")["arma"]
+	var x := _a_parte(sorte, "pa")
+	var de_que := "pa" if x < float(r["parte_de_pa"]) else ("varinha" if x < float(r["parte_de_pa"]) + float(r["parte_de_varinha"]) else "")
+	var caem := todas.keys().filter(func(id: String) -> bool: return todas[id]["cai"] and cidades >= int(todas[id].get("desde_cidades", 0)) and (encaixe != "arma" or (String(todas[id]["tipo"]) if todas[id]["tipo"] in ["pa", "varinha"] else "") == de_que))
 	return caem[int(_a_parte(sorte, "familia") * caem.size())]
 
 

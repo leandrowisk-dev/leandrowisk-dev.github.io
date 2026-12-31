@@ -448,6 +448,13 @@ func atirar_bola(de: Lutador, golpe: Dictionary, vezes: float, critico: bool) ->
 	b.sair()
 
 
+func atirar_da_varinha(de: Lutador, golpe: Dictionary, vezes: float, critico: bool, forte: bool) -> void:
+	var t := TiroDaVarinha.novo(self, de as Frade, golpe, vezes, critico, forte)
+	add_child(t)
+	Eventos.tiro_saiu.emit((de as Frade).ponto("cajado"), forte, t.cor)
+	t.sair()
+
+
 func lancar_lamina(de: Lutador, regra: Dictionary, vezes: float, critico: bool, leque := {}) -> void:
 	var l := LaminaFria.nova(self, de as Frade, regra, vezes, critico)
 	if not leque.is_empty():

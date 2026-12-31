@@ -88,6 +88,8 @@ func _ready() -> void:
 	Eventos.grupo_percebeu.connect(func(_id: String) -> void: Som.tocar("alerta", -7.0))
 	Eventos.tranqueira_abriu.connect(func(_id: String) -> void: Som.tocar("lenha", -2.0))
 	Eventos.venceu.connect(func(_r: Dictionary) -> void: Som.tocar("vitoria", -3.0, 0.0))
+	Eventos.tiro_saiu.connect(func(_o: Vector3, forte: bool, _c: Color) -> void: Som.tocar("flecha", -3.0 if forte else -9.0, 0.05, 0.95 if forte else 1.4))
+	Eventos.tiro_pegou.connect(func(_o: Vector3, _r: Vector3, forte: bool, _c: Color) -> void: _espacado("estalo_ossos", -5.0 if forte else -11.0, 0.05))
 	Eventos.vale_tomado.connect(func() -> void: Som.tocar("vitoria", -3.0, 0.0))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: Som.tocar("vitoria", -3.0, 0.0))
 	Eventos.quarteirao_caiu.connect(func(_l: String, _q: int) -> void: Som.tocar("cortejo", -3.0, 0.0))

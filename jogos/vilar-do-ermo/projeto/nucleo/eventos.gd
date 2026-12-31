@@ -103,6 +103,9 @@ signal bola_rebentou(onde: Vector3, raio: float, cor: Color)
 signal estilhaco_pegou(onde: Vector3, rumo: Vector3)
 signal lacaio_estourou(onde: Vector3, raio: float)
 signal cortejo_erguido(onde: Vector3, raio: float)
+## O tiro da Varinha: sai da ponta, e cada pessoa em que acerta. forte = o quarto, que atravessa.
+signal tiro_saiu(onde: Vector3, forte: bool, cor: Color)
+signal tiro_pegou(onde: Vector3, rumo: Vector3, forte: bool, cor: Color)
 
 # vila
 ## Golpe perigoso a caminho: a área no chão, quanto falta para acertar.

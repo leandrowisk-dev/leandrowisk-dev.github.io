@@ -202,7 +202,7 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 | **B2** | Fácil, Normal, Difícil; opções; música | – | | Lá, 10 |
 | **B3** | Ouro; Aldara, a mercadora; Rui, o ferreiro; baú | – | | Lá, 11 |
 | **2** | Lendários e Gravar; Tenebrário; Sopro, Vela posta, Apagar; Congelamento, Sangramento, Atordoamento; **a 1ª Ultimate: Ofício de trevas** | **2** | Ofício, Lâmina de gelo, Ossada, no núcleo; e as três da etapa 1 | [O capítulo dela](livro/lendarios-e-ultimate.md), 14 critérios; aqui, 7, 8, 10, 16, 33 e 34 |
-| **2v** | **Varinha, a Osso Torcido** | **5** | Atirador, no núcleo | Com ela e com o Cajado, 85 a 120% do meio, e jogam-se diferente |
+| **2v** | **Varinha, a Varinha de Osso** | **5** | Atirador, no núcleo | Com ela e com o Cajado, 85 a 120% do meio, e jogam-se diferente |
 | **B4** | Missões, com Telo; gente no mosteiro; minimapa | – | | Lá, 12 |
 | **G2, R1** | A resistência aprende; acampamentos | – | | `resistencia.md` |
 | **R3** | A Lapa, primeira masmorra; elites; pedra de melhoria | – | | `resistencia.md` |

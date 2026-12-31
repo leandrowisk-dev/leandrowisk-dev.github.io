@@ -280,7 +280,7 @@ static func melhora(h: Heroi, item: Dictionary) -> bool:
 
 ## "Lendário, cajado": o Poder já vai no placar e na casa.
 static func que_e(item: Dictionary) -> String:
-	var tipo: String = {"pa": "pá", "tenebrario": "tenebrário", "cajado": "cajado"}.get(Itens.tipo(item), "") if item["encaixe"] == "arma" else ""
+	var tipo: String = {"pa": "pá", "tenebrario": "tenebrário", "cajado": "cajado", "varinha": "varinha"}.get(Itens.tipo(item), "") if item["encaixe"] == "arma" else ""
 	return "%s, %s" % [Itens.raridade(item), tipo if tipo != "" else String(NOMES_DE_ENCAIXE[item["encaixe"]]).to_lower()]
 
 

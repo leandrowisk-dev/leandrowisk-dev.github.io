@@ -238,6 +238,9 @@ tiro, cabo, lt, lc = caj["golpe"]["tiro"], caj["golpe"]["cabo"], ler("necromante
 igual("bola", [tiro[k] for k in ("alcance", "velocidade", "largura", "raio", "em_volta_vezes")], [dele["alcance_m"], *(lt[k] for k in ("velocidade_ms", "largura_m", "raio_m", "em_volta_vezes"))])
 igual("cabo", [cabo[k] for k in ("a_ate_m", "a_cada_s", "vezes", "alcance", "alvos", "empurra_m")], [lc[k] for k in ("a_ate_m", "a_cada_s", "vezes", "alcance_m", "alvos", "empurra_m")])
 igual("Pá", [armas["pa"]["golpe"]["alcance"], armas["pa"]["golpe"]["alvos"], armas["pa"]["combo"]], [pa["alcance_m"], pa["alvos"], pa["combo"]])
+vari, dela = armas["varinha"], ler("necromante/armas.json")["itens"]["varinha"]["golpe"]
+igual("Varinha", [vari["golpe"]["alcance"], vari["golpe"]["forte"]["atravessa"], vari["combo"], vari["mana"], round(vari["golpe"]["livre_anim_s"] / vari["golpe"]["ritmo"], 2), round(0.33 / vari["golpe"]["ritmo"], 2)],
+      [dela["alcance_m"], dela["alvos"], dela["combo"], dela["mana"], dela["ciclo_s"], dela["acerto_s"]])
 el, est, c = ler("comum/jogo/elementos.json"), ler("comum/estados.json"), ler("comum/jogo/combate.json")
 igual("elementos", [elem[k] for k in ("preco", "acertos_do_golpe", "acertos_em_s", "materia")], [el[k] for k in ("preco", "acertos_do_golpe", "acertos_em_s", "materia")])
 for e in elem["estados"]:

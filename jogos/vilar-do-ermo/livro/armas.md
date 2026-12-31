@@ -96,7 +96,7 @@
 | **Vara de Cinza** | Cajado | +7% dano, +2,5% menos recarga | Madeira clara queimada, à espera da pintura escolhida | 2 |
 | **Pá de Coveiro** | Pá | +12% dano | – | 1 |
 | **Tenebrário de Finados** | Tenebrário | +7% dano das habilidades | – | 2 |
-| **Osso Torcido** | Varinha | +8% dano | Osso torcido e cristal verde-água | 5 |
+| **Varinha de Osso** | Varinha | +8% dano | Um osso fino e reto, com a ponta acesa em verde-água | 5 |
 | **Varinha de Prata** | Varinha | +8% dano das habilidades | – | 5 |
 | **Varinha de Garra** | Varinha de três pontas | +8% dano | – | 8 |
 | **Foice de Guerra** | Foice | +12% dano | Um acabamento só, o de aço. O corpo alcança 1,7 m; o rastro da lâmina leva o golpe a 2,6 m. Se não se ler, baixar o número. Na morte, a arma some | 4 |

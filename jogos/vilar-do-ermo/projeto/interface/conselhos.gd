@@ -38,6 +38,7 @@ const TEXTOS := {
 	"trevas": ["Sete segundos. Esteja no meio deles no último."],
 	"tenebrario": ["Sete golpes, sete velas. O oitavo apaga-as."],
 	"gelo": ["No gelo ele não se mexe. Estale ao lado: o gelo parte"],
+	"varinha": ["A Varinha atira sem você parar de andar. O 4º tiro fura a fila"],
 	"ponto": ["Você tem um ponto: abra o Livro e toque em Habilidades"],
 	"sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
 	"emprestado": ["O sino só ouve quem você ergueu"],
@@ -98,6 +99,9 @@ func _ready() -> void:
 	Eventos.lacaio_erguido.connect(func(_o: Vector3) -> void: dizer("erguer"))
 	Eventos.golpe_anunciado.connect(func(_q: Node3D, _a: float, _c: float, _s: float) -> void: dizer("esquivar"))
 	Eventos.golpe_acertou.connect(func(q: Node3D, _a: Node3D, _d: int) -> void:
+	Eventos.tiro_saiu.connect(func(_o: Vector3, forte: bool, _c: Color) -> void:
+		if forte:
+			dizer("varinha"))
 		if jornada != null and q == jornada.frade:
 			dizer("estilhaco"))
 	Eventos.primeiro_erguido.connect(func() -> void:
