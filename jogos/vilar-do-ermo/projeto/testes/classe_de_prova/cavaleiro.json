@@ -1,0 +1,12 @@
+{
+  "_leia": "Uma classe a fingir: prova que as telas servem a qualquer uma. Só tem a cara; as habilidades, o corpo e as contas da luta são os do Necromante. Não entra no jogo (testes/ fica fora da página).",
+  "nome": "Cavaleiro da Morte",
+  "quem": "Cavaleiro",
+  "recurso": {"id": "furia", "nome": "Fúria"},
+  "cara": {
+    "luz": "7a4cff", "clara": "b49cff", "cor_do_recurso": "6a35f0",
+    "folha": "cavaleiro", "arco": "arco_cavaleiro.png", "peca_do_meio": "res://testes/classe_de_prova/batidas.tscn",
+    "frase": "Bata no compasso do tambor e nada o derruba.", "armas": "Montante, machado e escudo", "casa": "Seu acampamento", "tropa": "Batidas",
+    "nomes": ["Cavaleiro", "Cavaleiro", "Cavaleiro"], "noticias": {}, "conselhos": {}
+  }
+}

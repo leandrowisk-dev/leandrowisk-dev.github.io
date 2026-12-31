@@ -4,6 +4,8 @@ extends Control
 
 const RETRATOS := {"Rui": ["rui.png", 1.16, -22.0, "Rui Fragoso", "Ferreiro"], "Aldara": ["aldara.png", 1.0, 34.0, "Aldara Tourém", "Mercadora"]}
 const CHAPA := 158.0
+## A vela atrás de quem atende.
+const VELA := Color(0.80, 0.52, 0.22, 0.6)
 
 var fala := "":
 	set(v):
@@ -57,7 +59,7 @@ func _draw() -> void:
 	if _em_faixa():  # só o busto
 		var r := Rect2(0, 0, 142, size.y)
 		Estilo.moldura("fio").por(get_canvas_item(), r)
-		Folhas.por(self, "telas", "halo", r.grow(-6.0), Color(0.12, 0.68, 0.54, 0.8))
+		Folhas.por(self, "telas", "halo", r.grow(-6.0), VELA)
 		var w: float = img.get_width() * (0.5 if _quem[0] == "rui.png" else 0.56)
 		var d := r.grow(-7.0)
 		draw_texture_rect_region(img, d, Rect2((img.get_width() - w) / 2.0, img.get_height() * (0.1 if _quem[0] == "rui.png" else 0.0), w, w * d.size.y / d.size.x))
@@ -65,9 +67,10 @@ func _draw() -> void:
 	var alto := size.y - CHAPA
 	var k := alto / 472.0  # as medidas são as do desenho, onde a janela tem 472
 	var m := size.x / 2.0
-	Folhas.por(self, "telas", "halo", Rect2(m - 154.0 * k, 0, 308.0 * k, alto), Color(0.12, 0.68, 0.54, 0.75))
+	Folhas.por(self, "telas", "halo", Rect2(m - 154.0 * k, 0, 308.0 * k, alto), VELA)
 	draw_texture_rect(Folhas.imagem("amendoa.png"), Rect2(m - 160.0 * k, 0, 320.0 * k, alto), false)
 	var h := 390.0 * float(_quem[1]) * k
 	var w := h * img.get_width() / img.get_height()
 	draw_texture_rect(img, Rect2(m - w / 2.0, (24.0 + float(_quem[2])) * k, w, h), false)
-	Folhas.no_meio(self, "telas", "cranio", Vector2(m, 16.0 * k), 48.0 * k)
+	Folhas.no_meio(self, "luta", "conta", Vector2(m, 16.0 * k), 50.0 * k)  # um cravo de ferro no fecho do arco
+	Folhas.no_meio(self, "luta", "s_losango", Vector2(m, 16.0 * k), 24.0 * k, Estilo.DESTAQUE)

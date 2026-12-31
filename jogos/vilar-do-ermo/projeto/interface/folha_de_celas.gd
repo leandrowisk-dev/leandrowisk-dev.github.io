@@ -93,8 +93,8 @@ func _aro(c: CelaDeItem, r: Rect2) -> void:
 			Folhas.no_meio(self, "luta", "s_martelo", p, l * 0.34, Estilo.AVISO)
 		if c.melhor:
 			var p := r.position + Vector2(l * 0.21, l * 0.78)
-			Folhas.no_meio(self, "telas", "sobe", p, l * 0.26 + 4.0, Color("04150f"))
-			Folhas.no_meio(self, "telas", "sobe", p, l * 0.26, Color("6ff0bd"))
+			Folhas.no_meio(self, "telas", "sobe", p, l * 0.26 + 4.0, Color("0f1204"))
+			Folhas.no_meio(self, "telas", "sobe", p, l * 0.26, Estilo.MELHOR)
 	if c.escolhida:
 		Folhas.no_meio(self, "telas", "cantos" if c.com_cantos else "casa_escolhida", r.get_center(), l * 1.17)
 

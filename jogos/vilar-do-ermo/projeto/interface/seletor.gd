@@ -1,10 +1,8 @@
 class_name Seletor
 extends HBoxContainer
-## Botões lado a lado, com um escolhido: cheio, de borda grossa e com uma marca, para se ler também sem cor.
+## Botões lado a lado, com um escolhido: cheio, de borda grossa e com um risco por baixo, para se ler também sem cor.
 
 signal escolheu(id: String)
-
-const MARCA := 7.0
 
 var escolhido := ""
 var _botoes: Dictionary = {}
@@ -42,5 +40,4 @@ func mostrar(qual: String) -> void:
 
 func _marcar(b: Control, id: String) -> void:
 	if id == escolhido:
-		var c := Vector2(b.size.x / 2.0, 11.0)
-		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-MARCA * 1.5, 0), c + Vector2(MARCA * 1.5, 0), c + Vector2(0, MARCA)]), Estilo.TEXTO)
+		b.draw_rect(Rect2(b.size.x / 2.0 - 32.0, b.size.y - 15.0, 64.0, 3.0), Estilo.DESTAQUE)

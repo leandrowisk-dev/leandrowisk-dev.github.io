@@ -534,7 +534,7 @@ func lugar_do_marco(id: String) -> Vector3:
 
 # --- o que se faz no Santuário ---
 
-## O que dá para fazer no Santuário em que ele está: "mare" (soltar a Maré dos mortos) e "lendaria" (a escolha que uma cidade
+## O que dá para fazer no Santuário em que ele está: "mare" (soltar a Maré Negra) e "lendaria" (a escolha que uma cidade
 ## de antes ainda deve, no mosteiro).
 func no_santuario() -> Array[String]:
 	var saida: Array[String] = []

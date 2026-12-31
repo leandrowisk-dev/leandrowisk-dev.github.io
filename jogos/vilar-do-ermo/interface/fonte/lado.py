@@ -13,6 +13,9 @@ TODAS = {
     'missoes': 'c-missoes.jpg:livro/4-missoes', 'ferreiro': 'c-ferreiro.jpg:patio/16-melhorada', 'mercadora': 'c-mercador.jpg:patio/10-comprar', 'bau': ':patio/24-tirar',
     'premio': 'c-premio.jpg:lendarias/2-premio-marcado', 'queda': 'c-queda.jpg:queda/1-quatro-raridades', 'habilidades': 'c-habilidades.jpg:variacoes/5-osso', 'passivas': ':arvore/10-passivas',
     'inicio': 'c-inicio.jpg:inicio/3-dois-herois', 'inicio-novo': ':inicio/1-primeira-vez', 'codigo': 'c-inicio-codigo.jpg:inicio/4-codigo', 'apagar': ':inicio/5-apagar',
+    # as do desenho que serve às seis classes (interface/identidade)
+    'id-luta': '../identidade/1a-luta-necromante.jpg:habilidades/3-estalar', 'id-porta': '../identidade/3a-arvore-cavaleiro.jpg:arvore/4c-toda-com-estalar', 'id-pendoes': '../identidade/4-inicio.jpg:inicio/2-lugar-livre',
+    'id-heroi': '../identidade/5-heroi.jpg:bolsa/1-comparar-lendario',
     'opcoes': ':livro/5-opcoes', 'pausa-vitoria': ':vitoria/1-vale-tomado', 'carregamento': ':carregando/1-carregando', 'encaixe': ':transbordo/7-encaixe'}
 
 

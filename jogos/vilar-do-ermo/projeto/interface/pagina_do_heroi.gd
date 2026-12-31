@@ -81,7 +81,7 @@ func _familia(familia: String, n: Dictionary) -> LinhasDaFicha:
 		var cheio := Ficha.no_teto(id, n[id])
 		var acesa: bool = _tocado != "" and id in Ficha.DE_ONDE[_tocado]
 		linhas.append([Ficha.nome(id), Ficha.escrito(id, n[id]) + (" no máximo" if cheio else ""),
-			Estilo.VERDE if acesa else Estilo.TEXTO_FRACO, OURO if cheio else (Estilo.VERDE if acesa else Estilo.TEXTO)])
+			Estilo.DESTAQUE if acesa else Estilo.TEXTO_FRACO, OURO if cheio else (Estilo.DESTAQUE if acesa else Estilo.TEXTO)])
 	return LinhasDaFicha.new(Dados.tabela("pecas")["ficha"]["familias"][familia]["nome"], linhas)
 
 

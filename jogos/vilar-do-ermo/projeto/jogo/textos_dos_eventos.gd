@@ -4,7 +4,7 @@ extends RefCounted
 
 ## [título, linha]. {para} = a cidade; {s} = segundos.
 const AVISO := ["A terra vai transbordar", "À volta de {para}, daqui a {s} s"]
-const AVISO_DELE := ["Você soltou a Maré dos mortos", "À volta de {para}, daqui a {s} s"]
+const AVISO_DELE := ["Você soltou a Maré Negra", "À volta de {para}, daqui a {s} s"]
 const COMECOU := "A terra transborda. Quem cai ali solta nomes"
 const ACABOU := "A terra assentou. A mancha ficou maior por dez minutos"
 const FIM_PERTO := "Falta um minuto: dê os nomes a uma cova"

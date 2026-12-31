@@ -3,7 +3,7 @@ extends Control
 ## No alto da tela, na zona de um evento: o nome, quanto falta e, no Transbordo, os nomes na mão e o Espanto que sobe.
 ## Dá o lugar à barra do chefe.
 
-const VERDE := Color(0.33, 0.95, 0.72)
+const COR := Estilo.DESTAQUE
 
 var jornada: Jornada
 var ensaio := false
@@ -31,7 +31,7 @@ func passo(delta: float, ocupado: bool) -> void:
 func _draw() -> void:
 	var ev := jornada.regente.agora if is_instance_valid(jornada) else null
 	if ev == null:
-		_escrever("A Maré dos mortos: 0123456789 nomes", 24, 28, VERDE)
+		_escrever("A Maré Negra: 0123456789 nomes", 24, 28, COR)
 		return
 	var t := ev as Transbordo
 	_escrever("%s  %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)], 24, 28, Estilo.TEXTO)
@@ -47,7 +47,7 @@ func _draw() -> void:
 	var texto := "%d nomes" % t.nomes
 	var onde := Vector2(b.size.x + 18.0, 54)
 	draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), 8, Color(0.03, 0.03, 0.04, 0.9))
-	draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), VERDE.lerp(Color.WHITE, _salto))
+	draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), COR.lerp(Color.WHITE, _salto))
 
 
 func _escrever(texto: String, y: float, letra: int, cor: Color) -> void:

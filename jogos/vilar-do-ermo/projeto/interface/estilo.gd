@@ -8,17 +8,21 @@ const BORDA := Color("a9b0ad")
 const TEXTO := Color("f0e6d0")
 const TEXTO_FRACO := Color("c2b7a2")
 const ABA_PARADA := Color("b9ad97")
-const ABA_ABERTA := Color("f4fff9")
+const ABA_ABERTA := Color("fff4dc")
 ## Sobre o lacre de cera.
 const DO_LACRE := Color("f7ead2")
 const CALOR := Color("ff9a5a")
 const VIDA := Color("c4201c")
 const VIDA_BAIXA := Color("ff7a62")
-const PIOR := Color("ffa08c")
+const PIOR := Color("ff9c86")
 const MANA := Color("2360d8")
 const ESCUDO := Color(0.88, 0.9, 0.96)
-const VERDE := Color("5fe6b8")
-const LUZ := Color("37ffc0")
+## O que está escolhido, aberto, aceso ou acontece: ouro velho, igual para todas as classes.
+const DESTAQUE := Color("e2b866")
+## A quina de vela nos cantos do que está escolhido.
+const QUINA := Color("ffd9a0")
+## Melhor do que o que ele tem, feito, certo. Sempre com a seta ou o certo ao lado.
+const MELHOR := Color("c2de5c")
 const OURO := Color("ffcf5a")
 const AVISO := Color("ffd36a")
 const FERRO := Color("c4d2d8")
@@ -37,6 +41,18 @@ const MENOR := 20
 const DEGRAUS: Array[int] = [20, 22, 24, 27, 30, 34, 40, 46]
 
 static var _caixas: Dictionary = {}
+
+
+## A luz da classe de quem joga. Só no que é dele: o caminho comprado, a Suprema pronta, o aro no chão, a seta do minimapa.
+## Nunca num botão comum, num texto comum ou numa raridade.
+static func luz() -> Color:
+	return Color(String(Classe.atual()["cara"]["luz"]))
+
+
+## A mesma, clara: a que se usa em letra e em traço fino.
+static func luz_clara() -> Color:
+	return Color(String(Classe.atual()["cara"]["clara"]))
+
 
 ## Letra maior (opção): tudo o que nasce de `rotulo`, `por_letra` e `corpo` cresce com isto.
 static var letra := 1.0
@@ -206,7 +222,7 @@ static func de_oficio(b: Button, sinal: String) -> void:
 	b.draw.connect(func() -> void: Folhas.no_meio(b, "luta", "s_" + sinal, Vector2(28, b.size.y / 2.0), 25.0, TEXTO if not b.disabled else APAGADO))
 
 
-## Aba do alto: só o nome, na letra dos títulos; a aberta leva o risco verde. Não é um botão de ferro: não decide nada.
+## Aba do alto: só o nome, na letra dos títulos; a aberta leva o risco de ouro. Não é um botão de ferro: não decide nada.
 static func vestir_aba(b: Button, aberta: bool) -> void:
 	if not _caixas.has("aba"):
 		_caixas["aba"] = RiscoDaAba.new()

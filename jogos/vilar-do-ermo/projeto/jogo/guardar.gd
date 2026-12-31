@@ -11,7 +11,6 @@ enum Situacao { VAZIO, ABERTO, MIGRADO, RECUPERADO, ESTRAGADO, MAIS_NOVO }
 const H1 := "h1"
 ## Os lugares de herói na tela de início, e o nome de quem nasce em cada um.
 const LUGARES: Array[String] = ["h1", "h2", "h3"]
-const NOMES := {"h1": "Venâncio", "h2": "Frei Mudo", "h3": "Frei Bento"}
 const DO_CODIGO := "ERMO1-"
 ## Um código não abre nada maior do que isto.
 const MAIOR_CODIGO := 8 * 1024 * 1024
@@ -99,6 +98,12 @@ static func apagar() -> void:
 
 # --- três heróis no mesmo arquivo ---
 
+## Como se chama o herói de um lugar que ainda não tem nome gravado: quem a classe diz que é.
+static func nome_de(id: String) -> String:
+	var nomes: Array = Classe.atual()["cara"]["nomes"]
+	return nomes[clampi(LUGARES.find(id), 0, nomes.size() - 1)]
+
+
 ## O herói da vez: o último que se jogou.
 static func atual() -> String:
 	return _lido.get("heroi", H1)
@@ -115,7 +120,7 @@ static func resumos() -> Dictionary:
 		var regiao: Dictionary = m["regioes"][m["regiao"]]
 		var marco := String(regiao.get("marco", "")) if regiao.get("marco") is String else ""
 		var forcas: Variant = regiao["mundo"].get("forcas")
-		saida[id] = {"nome": h["nome"] if h.get("nome") is String else NOMES[id], "nivel": _inteiro(h.get("nivel"), 1), "onde": _nome_do_lugar(marco.get_slice("/", 0)), "tempo": float(_inteiro(m.get("tempo"), 0)),
+		saida[id] = {"nome": h["nome"] if h.get("nome") is String else nome_de(id), "nivel": _inteiro(h.get("nivel"), 1), "onde": _nome_do_lugar(marco.get_slice("/", 0)), "tempo": float(_inteiro(m.get("tempo"), 0)),
 			"dificuldade": m["dificuldade"] if Dificuldade.todas().has(m.get("dificuldade")) else Dificuldade.padrao(), "vencidas": (forcas as Dictionary).size() if forcas is Dictionary else 0,
 			"heroi": _so(h.duplicate(true), TIPOS_DO_HEROI)}
 	return saida
@@ -516,7 +521,7 @@ static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
 	mundo["regioes"][regiao] = p
 	var d := {"versao": int(_r()["versao"]), "heroi": quem, "herois": {quem: heroi}, "mundos": {quem: mundo}, "conselhos": conselhos}
 	_devolver(d, velho, quem, regiao)
-	heroi.merge({"nome": NOMES.get(quem, NOMES[H1])})
+	heroi.merge({"nome": nome_de(quem)})
 	heroi.merge((_r()["reservado"]["heroi"] as Dictionary).duplicate(true))
 	return d
 

@@ -1,9 +1,10 @@
 class_name AroDeQuem
 extends MeshInstance3D
-## O aro aos pés de quem importa. Verde no herói, visto por cima de quem o tapa: no meio de vinte ele não se perde.
+## O aro aos pés de quem importa. No herói é um fio marfim ("você") com o brilho da classe por fora, visto por cima de quem o tapa:
+## no meio de vinte ele não se perde. Nunca é um círculo cheio: isso é aviso de golpe.
 ## Laranja em elite e chefe, e em mais ninguém: ver laranja no chão quer dizer sempre isso.
 
-const DO_HEROI := Color(0.22, 1.0, 0.75, 0.6)
+const FIO := Color(0.96, 0.92, 0.82)
 const DE_ELITE := Color(1.0, 0.42, 0.12, 0.85)
 
 static var _malhas: Dictionary = {}
@@ -21,10 +22,26 @@ static func criar(heroi: bool, chefe := false) -> AroDeQuem:
 	var a := AroDeQuem.new()
 	var qual := "heroi" if heroi else ("chefe" if chefe else "elite")
 	if not _malhas.has(qual):
-		_malhas[qual] = [AnelDoCorpo._malha(0.7 if heroi else (1.05 if chefe else 0.85), 0.05 if heroi else 0.075), _tinta(heroi)]
+		_malhas[qual] = [_do_heroi() if heroi else AnelDoCorpo._malha(1.05 if chefe else 0.85, 0.075), _tinta(heroi)]
 	a.mesh = _malhas[qual][0]
 	a.material_override = _malhas[qual][1]
 	return a
+
+
+## De dentro para fora: o fio marfim, um vão escuro e a luz da classe, que se apaga.
+static func _do_heroi() -> Mesh:
+	var luz := Estilo.luz()
+	var faixas: Array[Array] = [[0.60, Color(FIO, 0.0)], [0.625, Color(FIO, 0.95)], [0.655, Color(FIO, 0.95)], [0.675, Color(0, 0, 0, 0.35)], [0.70, Color(luz, 0.75)], [0.78, Color(luz, 0.62)], [0.92, Color(luz, 0.0)]]
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const LADOS := 48
+	for i in LADOS:
+		for f in faixas.size() - 1:
+			for par: Array in [[i, f], [i + 1, f], [i + 1, f + 1], [i, f], [i + 1, f + 1], [i, f + 1]]:
+				var ang: float = TAU * par[0] / LADOS
+				s.set_color(faixas[par[1]][1])
+				s.add_vertex(Vector3(sin(ang), 0, cos(ang)) * float(faixas[par[1]][0]))
+	return s.commit()
 
 
 static func _tinta(heroi: bool) -> StandardMaterial3D:
@@ -32,7 +49,7 @@ static func _tinta(heroi: bool) -> StandardMaterial3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
-	m.albedo_color = DO_HEROI if heroi else DE_ELITE
+	m.albedo_color = Color.WHITE if heroi else DE_ELITE
 	m.no_depth_test = heroi
 	return m
 

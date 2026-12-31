@@ -3,21 +3,17 @@ extends Node
 ## Ensina jogando: um aviso curto na primeira vez de cada coisa, sem parar o jogo. O que já foi visto fica salvo.
 
 const DURA := 4.5
-## [toque, teclado]
+## [toque, teclado]. Só o que serve a qualquer classe; o que é de uma está na ficha dela, em `cara.conselhos`, e ganha a este.
 const TEXTOS := {
 	"andar": ["Arraste o dedo na esquerda para andar", "Setas ou WASD andam"],
 	"atacar": ["Segure Atacar", "Segure Espaço para atacar"],
-	"erguer": ["Quem cai se levanta do seu lado"],
-	"seta": ["Estes são seus. Siga a seta até a cidade mais fácil"],
-	"colher": ["Exército cheio: passe por cima do corpo e ganhe mana"],
-	"estilhaco": ["Bater enche a mana, e o Estilhaço a gasta", "Bater enche a mana, e o Estilhaço (1) a gasta"],
 	"beber": ["Vida baixa: toque em Poção", "Vida baixa: Q bebe uma poção"],
 	"sem_pocao": ["Sem poção: volta uma a cada 30 s, ou todas num Santuário"],
 	"esquivar": ["Golpe no chão: toque em Esquiva para sair", "Golpe no chão: Shift esquiva"],
-	"tranqueira": ["Só os lacaios derrubam a lenha. Fique por perto"],
+	"tranqueira": ["Derrube a lenha para passar"],
 	"sino": ["O sino chamou mais gente"],
 	"capataz": ["O Capataz dá ordem: derrube-o no grito"],
-	"rezadeira": ["Ela cura os dela e solta seus mortos. Bata nela"],
+	"rezadeira": ["Ela cura os dela. Bata nela"],
 	"mato": ["O mato mexeu: vem gente daí"],
 	"sem_mando": ["Sem o Capataz, o bando para: ataque agora"],
 	"brasa": ["O chão aceso arde. Saia do círculo e lute fora dele"],
@@ -30,21 +26,15 @@ const TEXTOS := {
 	"vara": ["O forcado alcança longe, mas não perto. Cole nele"],
 	"fornada": ["A padeira joga longe. Saia, e bata enquanto ela volta"],
 	"dobre": ["Vá ao meio da praça e toque em Dobre", "Vá ao meio da praça e aperte F"],
-	"dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
-	"marco": ["Este Santuário é seu: enche as poções e devolve os mortos"],
+	"dobrando": ["Segure a praça: fique no círculo até o dobre acabar"],
+	"marco": ["Este Santuário é seu: enche as poções"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
-	"item": ["Peça nova: abra o Livro para vestir", "Peça nova: I abre o Livro"],
+	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a Bolsa"],
 	"lendaria": ["Lendária. O poder dela muda uma habilidade."],
-	"trevas": ["Sete segundos. Esteja no meio deles no último."],
-	"besta": ["Doze segundos. Leve-os até os pés da Besta."],
-	"tenebrario": ["Sete golpes, sete velas. O oitavo apaga-as."],
-	"varinha": ["A Varinha atira sem você parar de andar. O 4º tiro fura a fila"],
-	"gelo": ["No gelo ele não se mexe. Estale ao lado: o gelo parte"],
-	"ponto": ["Você tem um ponto: abra o Livro e toque em Habilidades"],
-	"sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
-	"emprestado": ["O sino só ouve quem você ergueu"],
+	"gelo": ["No gelo ele não se mexe: bata agora"],
+	"ponto": ["Você tem um ponto: abra a Bolsa e toque em Habilidades"],
 	"faixa": ["Chão aceso: saia. Depois as lâminas prendem: bata"],
-	"guarda": ["Linha fechada aguenta. Bata na lâmina presa, estale, ou derrube quem grita"],
+	"guarda": ["Linha fechada aguenta. Bata na lâmina presa, ou derrube quem grita"],
 }
 
 ## Ditos toda vez que acontecem: é o que mudou na luta agora.
@@ -62,6 +52,11 @@ const LUGAR := "lugar_"
 ## Vai começar uma luta grande aqui perto e ele está fraco.
 const FRACO := "Você tem pouca vida. Beba uma poção antes de ir"
 const NO_BAU := ["Uma peça foi para o baú", "%d peças foram para o baú"]
+## O conselho com este nome: o da classe, se ela tem o seu; senão, o de todos. Vazio = não há.
+static func texto(qual: String) -> Array:
+	return (Classe.atual()["cara"]["conselhos"] as Dictionary).get(qual, TEXTOS.get(qual, []))
+
+
 ## Os que mudam quando o botão Corpo existe (regras.json, erguer.modo).
 const NO_BOTAO := {
 	"erguer": ["Toque em Corpo: ele se ergue por você", "E ergue quem caiu"],
@@ -134,7 +129,7 @@ func _ready() -> void:
 	Eventos.faixa_acesa.connect(func(_f: Dictionary, _s: float) -> void:
 		if "faixa" not in vistos:
 			vistos.append("faixa")
-			_ja("", TEXTOS["faixa"][0]))
+			_ja("", texto("faixa")[0]))
 	Eventos.golpe_na_guarda.connect(func(_o: Vector3) -> void: dizer("guarda"))
 	Eventos.mensageira_correu.connect(func(_q: Node3D) -> void: _ja("corre"))
 	Eventos.mensageira_parou.connect(func(morreu: bool) -> void:
@@ -257,7 +252,7 @@ func _linha_do_evento(texto: String) -> void:
 
 ## O primeiro golpe de cada um que luta diferente.
 func _do_tipo(quem: Node3D) -> void:
-	if TEXTOS.has(quem.get("tipo")):
+	if not texto(str(quem.get("tipo"))).is_empty():
 		dizer(quem.get("tipo"))
 
 
@@ -285,7 +280,7 @@ static func frases() -> Array[String]:
 	for h in Classe.do_jogo(Classe.atual()):
 		saida.append(_habilidades()[h]["dica"])
 	saida.append_array(TextosDoSantuario.frases())
-	for t: Array in TEXTOS.values() + NO_BOTAO.values():
+	for t: Array in TEXTOS.values() + (Classe.atual()["cara"]["conselhos"] as Dictionary).values() + NO_BOTAO.values():
 		for f: String in t:
 			saida.append(f)
 	for tabela: Dictionary in [NA_HORA, Noticias.PISTAS, Noticias.DE_LONGE, Noticias.SURPRESAS, Habito.FRASES]:
@@ -297,7 +292,7 @@ static func frases() -> Array[String]:
 	saida.append_array(TextosDoDobre.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
-	saida.append("O morto contou: Quem manda em é")
+	saida.append("Correu a notícia: Quem manda em é")
 	return saida
 
 
@@ -362,7 +357,7 @@ func _physics_process(delta: float) -> void:
 		if qual == "dobre" and (c == null or c.etapa != Conquista.Etapa.DOBRE):
 			return
 		_livre = DURA + 0.3
-		var t: Array = NO_BOTAO[qual] if Frade.corpo_no_botao() and NO_BOTAO.has(qual) else TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosEventos.PRIMEIRA[qual]] if TextosDosEventos.PRIMEIRA.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
+		var t: Array = NO_BOTAO[qual] if Frade.corpo_no_botao() and NO_BOTAO.has(qual) else texto(qual) if not texto(qual).is_empty() else [TextosDosEventos.PRIMEIRA[qual]] if TextosDosEventos.PRIMEIRA.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
 		var no_toque := t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing()
 		var frase: String = t[0] if no_toque else t[1]
 		if qual == "andar" and no_toque and AlvoDeFora.lado_livre < 0.0:

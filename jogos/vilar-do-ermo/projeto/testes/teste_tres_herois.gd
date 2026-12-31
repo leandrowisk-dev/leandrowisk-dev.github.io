@@ -112,7 +112,7 @@ func teste_a_tela_de_inicio_pelos_botoes() -> void:
 	igual([t._qual, t._ir.text, t._apagar.visible], ["h1", "Continuar", true], "já no último jogado")
 	_tocar(t, "Jogar")
 	_tocar(t, "Herói 3")
-	igual([t._ir.text, t._codigo.text, t._apagar.visible], ["Começar", "Tenho um código", false], "lugar livre")
+	igual([t._sala.visible, t._sala._ir.text, t._sala._codigo.is_visible_in_tree(), t._apagar.visible], [true, "Começar", true, false], "lugar livre: a sala dos pendões")
 	_tocar(t, "Dificuldade Difícil")
 	_tocar(t, "Jogar")
 	t.por_codigo(codigo)

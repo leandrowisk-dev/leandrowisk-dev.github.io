@@ -49,7 +49,7 @@ func _ready() -> void:
 	mapa.viajou.connect(_viajar_ja)
 	mundo.local_descoberto.connect(func(l: Dictionary) -> void: tela.anunciar("Ao longe: %s" % l["nome"]))
 	mundo.entrou_no_local.connect(func(l: Dictionary) -> void: tela.anunciar(l["nome"]))
-	mundo.lugar_tomado.connect(func(id: String) -> void: tela.anunciar("%s é sua" % regiao.lugar(id).nome, Estilo.VERDE))
+	mundo.lugar_tomado.connect(func(id: String) -> void: tela.anunciar("%s é sua" % regiao.lugar(id).nome, Estilo.DESTAQUE))
 
 
 ## Aqui a seta só aponta o que foi marcado no mapa.
@@ -82,7 +82,7 @@ func _contar(c: Vector2) -> void:
 	if agora != _lugar:
 		_lugar = agora
 		if l:
-			tela.anunciar(l.nome, Estilo.VERDE if estado_mundo.tomado(l.id) else Estilo.TEXTO)
+			tela.anunciar(l.nome, Estilo.DESTAQUE if estado_mundo.tomado(l.id) else Estilo.TEXTO)
 	tela.pode_usar(not estado_mundo.ponto_de_uso(frade.position).is_empty())
 	if destino != "":
 		var d := mapa.folha.onde_fica(destino).distance_to(c)

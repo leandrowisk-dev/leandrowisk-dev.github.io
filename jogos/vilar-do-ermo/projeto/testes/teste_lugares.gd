@@ -739,7 +739,7 @@ func teste_primeira_vez_explica_o_lugar_e_so_uma_vez() -> void:
 	j.levar_para(a.centro + (j.frade.position - a.centro).normalized() * 60.0)
 	var t := _tela()
 	var falas := t[1] as Conselhos
-	for k: String in Conselhos.TEXTOS:
+	for k: String in Conselhos.TEXTOS.keys() + (Classe.atual()["cara"]["conselhos"] as Dictionary).keys():
 		falas.vistos.append(k)
 	await _passos(40)
 	j.levar_para(_fora(a, a.raio + 2.0))

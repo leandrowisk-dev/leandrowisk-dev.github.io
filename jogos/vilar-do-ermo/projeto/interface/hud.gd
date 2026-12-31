@@ -172,7 +172,7 @@ static var _DO_USO := CaixaRelicario.nova("laje", Vector2(64, 60), 8.0, 0.0, "",
 
 
 func _vestir_o_uso() -> void:
-	Folhas.liso(_uso, "luta", Rect2(20, _uso.size.y - 13.0, _uso.size.x - 40.0, 4.0), Estilo.VERDE)
+	Folhas.liso(_uso, "luta", Rect2(20, _uso.size.y - 13.0, _uso.size.x - 40.0, 4.0), Estilo.DESTAQUE)
 
 
 func _escutar() -> void:
@@ -257,7 +257,7 @@ func anunciar(texto: String, cor := Estilo.TEXTO, segundos := 1.9, espera := LUG
 	voz.pedir(Voz.Ordem.LUGAR, texto, cor, segundos + 2.0 * SOME_S, espera)
 
 
-func dizer_do_evento(texto: String, segundos: float, cor := Estilo.VERDE.lightened(0.3)) -> void:
+func dizer_do_evento(texto: String, segundos: float, cor := Estilo.DESTAQUE.lightened(0.3)) -> void:
 	voz.pedir(Voz.Ordem.EVENTO, texto, cor, segundos, EVENTO_ESPERA_S)
 
 
