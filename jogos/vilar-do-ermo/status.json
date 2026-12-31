@@ -35,10 +35,9 @@
       "fim": "2026-12-31T20:53:41+00:00"
     },
     "som": {
-      "inicio": "2026-12-26T06:07:36+00:00",
-      "estado": "concluido",
-      "nota": "Música de calma, luta e chefe; falta ouvir em celular",
-      "fim": "2026-12-26T06:33:42+00:00"
+      "inicio": "2026-12-31T20:54:22+00:00",
+      "estado": "em_andamento",
+      "nota": "Som comum para as seis classes, no lugar dos ossos e covas."
     },
     "arte": {
       "inicio": "2026-12-30T21:51:45+00:00",
@@ -53,5 +52,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2026-12-31T20:53:41+00:00"
+  "atualizado": "2026-12-31T20:54:22+00:00"
 }
