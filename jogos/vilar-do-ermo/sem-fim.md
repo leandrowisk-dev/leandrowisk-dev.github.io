@@ -302,10 +302,10 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 | Experiência por minuto, na carreira | | 185 | 203 | 249 | 565 |
 | Lendárias por hora | 0,8 | 2,0 | 2,5 | 1,5 | 3,4 |
 
-- **As quedas não cumprem a prova no nível previsto.** Três das quatro árvores não caem no campo; só a que queima. Na carreira, com o nível e as peças com que se chega mesmo, dá 0,9 em 20 min. Tentado e desfeito: dano até 2,4, teto do golpe 55, mais um atacante, uma elite em cada dois bandos. O dano sobe, ele bebe mais, e só cai mais a árvore que já caía. Quem derruba é a multidão das Ondas: o que falta ao campo é gente, não força.
+- **As quedas não cumprem a prova no nível previsto.** Três das quatro árvores não caem no campo; só a que queima. Na carreira, com o nível e as peças com que se chega mesmo, dá 0,9 em 20 min. Tentado e desfeito, em corridas parciais (nem sempre as quatro árvores): dano até 2,4, teto do golpe 55, mais um atacante, uma elite em cada dois bandos. No T1 deu de 0 a 3 quedas na que queima e uma só na que manda (dano 2,4); nenhuma chegou a 1 de média. Quem derruba é a multidão das Ondas: o que falta ao campo é gente, não força.
 - **Parte dos lacaios no dano:** cumpre. Fica quase igual à do Normal em cada árvore.
 - **Do 13 ao 30:** 3 h 12, 3 h 18 e 3 h 46. Com o 8 ao 13 *(conta)* são cerca de 4 h; o desenho dizia perto de 5. As Ondas dão mais do dobro do campo.
-- **Lendárias:** 2,5 por hora na carreira, abaixo das 3 a 5 da secção 4. Metade vem do baú.
+- **Lendárias:** 2,5 por hora na carreira, abaixo das 3 a 5 da secção 4. Metade vem do baú. São poucas peças (26 em 10 h), e a linha da tabela junta as corridas com o dano mexido, que não muda a chance.
 
 **Passo 5. O que puxa de volta.** As três metas em Missões, o recado do vale tomado e o acerto dos números com o que os passos 1 a 4 mediram.
 - Missões nunca está vazia, com qualquer save.
