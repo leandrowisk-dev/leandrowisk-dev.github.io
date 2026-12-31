@@ -687,6 +687,7 @@ func vestir(i: int) -> void:
 		bolsa[i] = equipado[encaixe]
 	else:
 		bolsa.remove_at(i)
+	novo.erase("sucata")
 	equipado[encaixe] = novo
 	novas = maxi(novas - 1, 0)
 	mudou.emit()
@@ -730,10 +731,10 @@ func tirar(item: Dictionary) -> bool:
 	return true
 
 
-## As que os botões de muitas levam: da bolsa, as marcadas para sucata e as até esta raridade, sem as trancadas.
-func soltas_ate(raridade: String) -> Array[Dictionary]:
+## As que os botões de muitas levam: da bolsa, até esta raridade, sem as trancadas. `sucata`: e as que ele marcou, seja qual for a raridade.
+func soltas_ate(raridade: String, sucata := false) -> Array[Dictionary]:
 	var ordem: Array = (Dados.tabela("pecas")["raridades"] as Dictionary).keys()
-	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and (Itens.e_sucata(i) or ordem.find(i["raridade"]) <= ordem.find(raridade)))
+	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and ((sucata and Itens.e_sucata(i)) or ordem.find(i["raridade"]) <= ordem.find(raridade)))
 
 
 func trancar(item: Dictionary, sim: bool) -> void:

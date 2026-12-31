@@ -1,5 +1,8 @@
 # Guia do Relicário
 
+> **Vestido trocado.** O ferro, a pedra, o couro e o lacre de `nova/` e `../interface.md` valem agora em todo o jogo; onde aqui se lê osso, veludo
+> ou Almendra, leia lacre, pedra e IM Fell. As medidas abaixo ainda servem às telas por refazer (Habilidades, Mapa, Missões, lojas).
+
 Para o Programador e a Interface construírem sem adivinhar. Medidas em **unidades de desenho: tela de 1280 × 720**. Peças em [`pecas/`](pecas/LISTA.md), código de exemplo em `fonte/godot/`.
 
 **Em uma frase:** osso e prata em volta, chapa escura por dentro, luz verde no que está aberto ou é seu.

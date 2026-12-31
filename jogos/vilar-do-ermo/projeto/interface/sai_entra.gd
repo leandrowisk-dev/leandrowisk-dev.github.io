@@ -22,9 +22,9 @@ func por(linhas: Array[Array]) -> void:
 
 
 func cortes() -> Array[Vector2]:
-	var saida: Array[Vector2] = [Vector2(0, TITULO)]
-	for i in _linhas.size():
-		saida.append(Vector2(TITULO + i * LINHA, TITULO + (i + 1) * LINHA))
+	var saida: Array[Vector2] = []
+	for i in _linhas.size():  # o cabeçalho anda com a primeira: sozinho não diz nada
+		saida.append(Vector2(TITULO + i * LINHA if i > 0 else 0.0, TITULO + (i + 1) * LINHA))
 	return saida
 
 

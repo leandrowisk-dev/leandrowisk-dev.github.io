@@ -326,7 +326,7 @@ func _desenhar_grupo(b: BotaoToque, g: String, nome: String) -> void:
 		b.draw_string(Estilo.titulo(), Vector2(0, b.size.y - 13.0), nome, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, letra, cor)
 	else:
 		Folhas.no_meio(b, "luta", "s_" + PaginasDaArvore.do_grupo_sinal(g), Vector2(30, b.size.y / 2.0), 30.0, cor)
-		b.draw_string(Estilo.titulo(), Vector2(54, b.size.y / 2.0 + 9.0), nome, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 60.0, 24, cor)
+		b.draw_string(Estilo.titulo(), Vector2(54, b.size.y / 2.0 + 9.0), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.que_caiba(nome, 24, b.size.x - 74.0, Estilo.titulo()), cor)
 	if pode:
 		var p := Vector2(b.size.x - 15.0, 15.0)
 		Folhas.no_meio(b, "luta", "conta", p, 26.0, NoDaArvore.PODE)
