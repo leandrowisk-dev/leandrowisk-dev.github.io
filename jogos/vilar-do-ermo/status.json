@@ -30,8 +30,9 @@
     },
     "testador": {
       "inicio": "2026-12-30T23:05:00+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando a árvore livre com o vale novo"
+      "estado": "aprovado",
+      "nota": "Árvore livre: 665 testes e 234 rodadas do robô, sem falhas",
+      "fim": "2026-12-31T00:43:49+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -45,10 +46,10 @@
       "nota": "Refazer os efeitos de fogo, gelo, sangue e osso"
     },
     "interface": {
-      "inicio": "2026-12-30T23:05:00+00:00",
+      "inicio": "2026-12-31T00:43:49+00:00",
       "estado": "em_andamento",
-      "nota": "Desenho novo: luta, inventário, árvore e mapa"
+      "nota": "Telas novas: luta, inventário, árvore e mapa em desenho"
     }
   },
-  "atualizado": "2026-12-30T23:05:00+00:00"
+  "atualizado": "2026-12-31T00:43:49+00:00"
 }

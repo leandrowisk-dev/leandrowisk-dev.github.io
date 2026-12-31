@@ -39,7 +39,7 @@
   {"espera": 0.2, "foto": "10-basica"},
   {"tocar": "Aba Exército"},
   {"espera": 0.2, "foto": "11-exercito"},
-  {"tocar": "Aba Frio"},
+  {"tocar": "Aba Elementos"},
   {"espera": 0.2, "foto": "12-frio-e-brasa"},
   {"tocar": "Aba Suprema"},
   {"espera": 0.2, "foto": "13-suprema"},

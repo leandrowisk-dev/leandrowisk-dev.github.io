@@ -26,7 +26,7 @@
   {"espera": 0.5, "foto": "10-a-sangrar"},
   {"tocar": "Bolsa"},
   {"tocar": "Bolsa"},
-  {"espera": 0.5, "tocar": "Aba Frio"},
+  {"espera": 0.5, "tocar": "Aba Elementos"},
   {"espera": 0.3, "foto": "11-aba-frio"},
   {"tocar": "Nó Sopro frio"},
   {"espera": 0.3, "foto": "12-no-do-sopro"},
