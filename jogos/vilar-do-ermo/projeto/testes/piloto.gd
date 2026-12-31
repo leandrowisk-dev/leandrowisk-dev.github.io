@@ -20,6 +20,7 @@ const VAGAR_GOLPE: Array[float] = [0.1, 0.5]
 const VAGAR_CORPO: Array[float] = [0.3, 0.8]
 ## Quanto demora a dar pela vida baixa e achar o botão da poção.
 const VAGAR_BEBER: Array[float] = [0.3, 1.0]
+const PRINCIPAIS: Array[String] = ["corrente", "estilhaco"]
 const VAGAR_ESTILHACO: Array[float] = [0.3, 1.2]
 ## De tanta vida para baixo, bebe: em luta, e no sossego (ali, se há poção de sobra).
 const BEBE_COM := 0.45
@@ -191,10 +192,11 @@ func _pensar() -> Vector3:
 		contagem["habilidades"] += 1
 		apertar.call(qual)
 		return Vector3.ZERO
-	if _querer_estilhaco(frade):
+	var principal := _querer_principal(frade)
+	if principal != "":
 		_pensa_estilhaco = vagar * _sorte.randf_range(VAGAR_ESTILHACO[0], VAGAR_ESTILHACO[1])
 		contagem["estilhacos"] += 1
-		apertar.call("estilhaco")
+		apertar.call(principal)
 		return Vector3.ZERO
 	var junto := _para_as_velas(frade)
 	if junto:
@@ -253,19 +255,28 @@ func _esquivar_de(de: Campones, para: Vector3) -> void:
 		apertar.call("esquivar")
 
 
-## O Estilhaço: em quem está fora do braço, ou com a mana cheia. Guarda a mana de outra habilidade que já podia sair.
-func _querer_estilhaco(f: Frade) -> bool:
-	if _pensa_estilhaco > 0.0 or f.preso() or estrategia == "colher" or not f.pode_usar("estilhaco"):
-		return false
-	var h := f.regra_de("estilhaco")
+## A principal que ele levaria agora ("" = nenhuma): o Estilhaço ou a Corrente em quem está ao alcance, guardando a mana de outra habilidade
+## que já podia sair. Com as duas na barra, a Corrente só sai quando há três ou mais por perto.
+func _querer_principal(f: Frade) -> String:
+	if _pensa_estilhaco > 0.0 or f.preso() or estrategia == "colher":
+		return ""
 	var alvo := _melhor_alvo()
-	if alvo == null or f.distancia(alvo) > float(h["alcance"]) - 0.5 or alvo.coberto():
-		return false
+	if alvo == null or alvo.coberto():
+		return ""
 	var guarda := 0.0
 	for nome in f.habilidades:
-		if nome != "estilhaco" and float(f.recargas.get(nome, 0.0)) <= 3.0 and partida.contas() >= 2:
+		if nome not in PRINCIPAIS and float(f.recargas.get(nome, 0.0)) <= 3.0 and partida.contas() >= 2:
 			guarda = maxf(guarda, float(f.regra_de(nome)["mana"]))
-	return f.mana >= float(h["mana"]) + minf(guarda, 40.0)
+	for nome in PRINCIPAIS:
+		if not f.pode_usar(nome):
+			continue
+		var h := f.regra_de(nome)
+		if f.distancia(alvo) > float(h["alcance"]) - 0.5 or f.mana < float(h["mana"]) + minf(guarda, 40.0):
+			continue
+		if nome == "corrente" and "estilhaco" in f.habilidades and partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 6.0).size() < 3:
+			continue
+		return nome
+	return ""
 
 
 func _querer_habilidade() -> String:
@@ -283,12 +294,11 @@ func _querer_habilidade() -> String:
 	var das_novas := _querer_frio_ou_brasa(f, perto, chefe)
 	if das_novas != "":
 		return das_novas
-	var regra := f.comando.heroi.regra_do_caminho()
 	if f.pode_usar("estalar") or f.pode_usar("cova_antiga"):
 		var da_terra := _querer_estourar(f, perto, chefe)
 		if da_terra != "":
 			return da_terra
-	if regra.has("ergue_a_cada_s") and f.pode_usar("avancar") and partida.contas() >= 2:  # Procissão: aponta sempre que pode
+	if f.comando.heroi.tem("voto_procissao") and f.pode_usar("avancar") and partida.contas() >= 2:  # Procissão: aponta sempre que pode
 		return "avancar"
 	if f.pode_usar("cortejo") and f.vida > 45 and not _aperto() \
 			and partida.corpos.filter(func(c: Corpo) -> bool: return c.usavel() and c.position.distance_to(f.position) < 7.0).size() >= 2:
@@ -301,7 +311,7 @@ func _querer_habilidade() -> String:
 ## Apagar com três ou mais a arder (com todos, se são menos); a Vela no começo da luta; o Sopro em quem está à frente, dois ou mais, ou um chefe.
 func _querer_frio_ou_brasa(f: Frade, perto: Array, chefe: bool) -> String:
 	if f.pode_usar("apagar"):
-		var ardem := partida.quem_arde(float(f.regra_de("apagar")["raio_m"]), f).size()
+		var ardem := partida.quem_arde(f.regra_de("apagar"), f).size()
 		if ardem >= mini(3, perto.size()):
 			return "apagar"
 	if f.pode_usar("vela_posta") and partida.comando_de(f).velas.size() < 2 and (perto.size() >= 2 or chefe) and f.distancia(_mais_perto()) < 7.0:
@@ -441,10 +451,9 @@ func _querer_corpo() -> Array:
 			melhor = c
 	if melhor == null or not Frade.corpo_no_botao():  # eles erguem-se sozinhos; basta ficar perto
 		return [null, ""]
-	var regra := f.comando.heroi.regra_do_caminho()
-	if regra.has("ergue_a_cada_s"):  # Procissão: eles se erguem sozinhos; basta ficar perto
+	if f.comando.heroi.tem("voto_procissao"):  # Procissão: eles se erguem sozinhos; basta ficar perto
 		return [null, ""]
-	if regra.has("ergue_ate") and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0):
+	if f.comando.heroi.tem("voto_pira") and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0):
 		# Pira: em luta, o corpo é para estourar, a não ser que a mana falte; no sossego, ergue e colhe como os outros
 		return [melhor, "colher"] if f.mana < 20.0 else [null, ""]
 	match estrategia:

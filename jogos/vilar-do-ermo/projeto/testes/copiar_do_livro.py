@@ -196,12 +196,17 @@ def igual(o_que, jogo, livro):
 
 
 classe, armas, elem, comb = (ler(n, DADOS) for n in ("classes/necromante.json", "armas.json", "elementos.json", "combate.json"))
-igual("Avançar", classe["habilidades"]["avancar"]["por_grau"]["dano_pct"], habs["avancar"]["por_grau"]["dano_pct"])
+# os graus, os níveis e as escolhas são da árvore livre: livro/livre.py --copia
+LIVRE = ler("necromante/arvore_livre.json")
+igual("graus da árvore livre", {h: x["graus"] for h, x in ler("arvore_livre.json", DADOS)["itens"].items()}, {h: x["graus"] for h, x in LIVRE["itens"].items()})
+for h, x in ler("arvore_livre.json", DADOS)["itens"].items():
+    if h in classe["habilidades"]:
+        igual(f"nível de {h}", classe["habilidades"][h]["nivel"], x["abre"])
 cova, dela = classe["habilidades"]["cova_antiga"], habs["cova_antiga"]
-igual("Cova antiga", [cova["por_grau"], cova["mana"], cova["alcance"], cova["corpos"], cova["nivel"]],
-      [dela["por_grau"], dela["mana"], dela["alcance_m"], dela["corpos"], arvore["itens"]["cova_antiga"]["nivel"]])
+igual("Cova antiga", [cova["mana"], cova["alcance"], cova["corpos"]],
+      [dela["mana"], dela["alcance_m"], dela["corpos"]])
 est_, dele = classe["habilidades"]["estilhaco"], habs["estilhaco"]
-igual("Estilhaço", [est_["por_grau"], est_["mana"], est_["alcance"], est_["atravessa"]], [dele["por_grau"], dele["mana"], dele["alcance_m"], dele["atravessa"]])
+igual("Estilhaço", [est_["mana"], est_["alcance"], est_["atravessa"]], [dele["mana"], dele["alcance_m"], dele["atravessa"]])
 for h in ("avancar", "estalar", "cortejo"):
     igual(f"mana de {h}", classe["habilidades"][h]["mana"], habs[h]["mana"])
 rec, regra = ler("comum/jogo/recurso.json"), ler("regras.json", DADOS)
@@ -257,17 +262,15 @@ for id_, x in ATRIB["lista"].items():
     igual(f"atributo {id_}", [a["lista"][id_]["nome"], a["lista"][id_]["ponto"]], [x["nome"], {CAMPO_DO_PONTO[k]: v for k, v in x["ponto"].items()}])
 igual("crítico", [comb["critico"][k] for k in ("chance_base_pct", "dano_base_pct")], [c["critico"][k] for k in ("chance_base_pct", "dano_base_pct")])
 ofi, dele, ult = classe["habilidades"]["oficio_de_trevas"], habs["oficio_de_trevas"], c["ultimate"]
-igual("Ofício", [ofi[k] for k in ("velas", "a_cada_s", "raio_m", "ultima", "mana", "recarga_s", "nivel")] + [ofi["por_grau"]["dano"][0]],
-      [dele[k] for k in ("velas", "a_cada_s", "raio_m", "ultima")] + [ult["mana"], ult["recarga_s"], arvore["itens"]["oficio_de_trevas"]["nivel"], dele["dano"]])
+igual("Ofício", [ofi[k] for k in ("velas", "a_cada_s", "raio_m", "ultima", "mana", "recarga_s")],
+      [dele[k] for k in ("velas", "a_cada_s", "raio_m", "ultima")] + [ult["mana"], ult["recarga_s"]])
 h_ = classe["habilidades"]
 so, dele = h_["sopro"], habs["sopro"]
-igual("Sopro frio", [so["mana"], so["recarga_s"], so["alcance"], so["cone"], so["nivel"]], [dele["mana"], dele["recarga_s"], dele["alcance_m"], dele["cone"], arvore["itens"]["sopro"]["nivel"]])
+igual("Sopro frio", [so["mana"], so["recarga_s"], so["alcance"], so["cone"]], [dele["mana"], dele["recarga_s"], dele["alcance_m"], dele["cone"]])
 ve, dele = h_["vela_posta"], habs["vela_posta"]
-igual("Vela posta", [ve["mana"], ve["alcance"], ve["raio_m"], ve["maximo"], ve["nivel"]], [dele["mana"], dele["alcance_m"], dele["raio_m"], dele["maximo"], arvore["itens"]["vela_posta"]["nivel"]])
+igual("Vela posta", [ve["mana"], ve["alcance"], ve["raio_m"], ve["maximo"]], [dele["mana"], dele["alcance_m"], dele["raio_m"], dele["maximo"]])
 ap, dele = h_["apagar"], habs["apagar"]
-igual("Apagar", [ap["mana"], ap["recarga_s"], ap["raio_m"], ap["mana_por_pessoa"], ap["mana_devolvida_maximo"], ap["nivel"]], [dele["mana"], dele["recarga_s"], dele["raio_m"], dele["mana_por_pessoa"], dele["mana_devolvida_maximo"], arvore["itens"]["apagar"]["nivel"]])
-for h in ("sopro", "vela_posta", "apagar"):
-    igual(f"por grau de {h}", h_[h]["por_grau"], habs[h]["por_grau"])
+igual("Apagar", [ap["mana"], ap["recarga_s"], ap["raio_m"], ap["mana_por_pessoa"], ap["mana_devolvida_maximo"]], [dele["mana"], dele["recarga_s"], dele["raio_m"], dele["mana_por_pessoa"], dele["mana_devolvida_maximo"]])
 ten, dele, ex = armas["tenebrario"], ler("necromante/armas.json")["itens"]["tenebrario"]["golpe"], LEND["tenebrario"]
 igual("Tenebrário", [ten["golpe"]["alcance"], ten["golpe"]["alvos"], ten["combo"], ten["mana"]], [dele["alcance_m"], dele["alvos"], dele["combo"], dele["mana"]])
 igual("velas do Tenebrário", [ten["velas"]["sem_acertar_s"], ten["velas"]["apaga_uma_a_cada_s"]], [ex["sem_acertar_s"], ex["depois_apaga_uma_a_cada_s"]])

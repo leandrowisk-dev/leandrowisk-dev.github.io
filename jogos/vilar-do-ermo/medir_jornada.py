@@ -29,13 +29,14 @@ p.add_argument("--estrategia", default="misturar")
 p.add_argument("--esquiva", default="0.65")
 p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = aprendendo")
 p.add_argument("--ossario", default="1", help="0 = não usa os lacaios de graça do marco")
-p.add_argument("--build", default="", help="fogueira, lamina_de_gelo, fila_gelada, ossada, coveiro ou oficio; vazio = sem Caminho e só osso")
+p.add_argument("--build", default="", help="árvore do piloto: manda, estoura, queima ou aguenta (testes/arvores_de_piloto.json), s7 = sorteada com a semente 7; vazio = o básico, sem Especialização")
 p.add_argument("--dificuldade", default="normal", help="facil, normal ou dificil (dados/dificuldade.json)")
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
 p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:mundo:dificuldade/dano_por_forca:0.1,defesas:casal/ligada:false")
 p.add_argument("--conjunto", default="", help="família de armadura: três peças dela, à força, para medir o efeito do conjunto")
 p.add_argument("--lugares", default="0", help="0 = passa reto; 1 = faz as sete atividades; ou ids separados por vírgula")
 p.add_argument("--gasta", default="1", help="0 = o piloto nunca vai ao mosteiro gastar")
+p.add_argument("--processos", type=int, default=2, help="jogos ao mesmo tempo")
 p.add_argument("--lote", type=int, default=2)
 p.add_argument("--guarda", default="", help="arquivo para guardar as jornadas cruas")
 p.add_argument("--detalhe", action="store_true")
@@ -48,7 +49,7 @@ def lote(tarefa):
     nome = f"{a.dificuldade}{a.build}{a.conjunto}{ordem}-{a.estrategia}-{ini}"
     codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
                                  f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
-                                 f"--vagar={a.vagar}", "--rasto=1", f"--ossario={a.ossario}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}", f"--conjunto={a.conjunto}", f"--gasta={a.gasta}"], saida / f"{nome}.log", 500, usuario=saida / nome)
+                                 f"--vagar={a.vagar}", "--rasto=1", f"--ossario={a.ossario}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}", f"--conjunto={a.conjunto}", f"--gasta={a.gasta}"], saida / f"{nome}.log", 1800, usuario=saida / nome)
     for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
         print("ERRO", erro)
     return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
@@ -56,7 +57,7 @@ def lote(tarefa):
 
 ordens = a.ordens.split(",")
 tarefas = [(o, i, min(i + a.lote, a.jornadas) - 1) for i in range(0, a.jornadas, a.lote) for o in ordens]
-with ThreadPoolExecutor(4) as fila:
+with ThreadPoolExecutor(a.processos) as fila:
     todas = [j for js in fila.map(lote, tarefas) for j in js]
 if a.guarda:
     pathlib.Path(a.guarda).write_text(json.dumps(todas))
@@ -154,5 +155,8 @@ for o in ordens:
         print("  quem tirou a vida nos últimos 5 s:", ", ".join(f"{k} {v:.0f}%" for k, v in dano.most_common(10)))
         for m in como if a.detalhe else []:
             print("   ", m)
+    arvore = sorted({n for j in js for n in j["arvore"]})
+    vezes = {n: st.mean(j["valeram"].get(n, j["valeram"].get(n + ".usada", 0)) for j in js) for n in arvore}
+    print("  árvore no fim, vezes que cada nó fez efeito por jornada:", ", ".join(f"{n} {v:.0f}" for n, v in vezes.items()))
     if contas["campo"]:
         print(f"  mortes no campo: {len(contas['campo'])}")

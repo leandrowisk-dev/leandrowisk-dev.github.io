@@ -1,113 +1,178 @@
 extends CasoDeTeste
-## A árvore: pontos, o que cada nó pede, um Caminho, uma variação por habilidade, apagar, provar, barra e builds prontas.
+## A árvore: pontos por nível, 5 graus, uma escolha por ramo, Especializações, tirar e trocar, provar e a barra.
 
 
-func _heroi(nivel: int, pontos: int) -> Heroi:
+func _heroi(nivel: int, pontos := -1) -> Heroi:
 	var h := Heroi.new()
 	h.nivel = nivel
-	h.pontos = pontos
+	h.pontos = Arvore.pontos_no(nivel) if pontos < 0 else pontos
 	return h
 
 
+func teste_os_pontos_de_cada_nivel() -> void:
+	igual([1, 2, 3, 4, 5, 8, 12, 30].map(Arvore.pontos_no), [0, 1, 2, 4, 5, 9, 14, 32], "um por nível, e mais um no 4, no 8 e no 12")
+	var h := Heroi.new()
+	while h.nivel < 8:
+		h.ganhar_xp(h.xp_para_subir() - h.xp)
+		igual(h.pontos, Arvore.pontos_no(h.nivel), "ao subir ao nível %d" % h.nivel)
+
+
+func teste_ha_12_habilidades_84_escolhas_e_3_especializacoes() -> void:
+	var de := {}
+	for id: String in Arvore.itens():
+		var tipo: String = Arvore.item(id)["tipo"]
+		de[tipo] = int(de.get(tipo, 0)) + 1
+	igual([de["habilidade"] + de["molde"] + de["ultimate"], de["ajuste"] + de["transformacao"], de["caminho"]], [12, 84, 3], "%s" % [de])
+	for h: String in Heroi.new().habilidades():
+		if Arvore.existe(h):
+			igual(int(Heroi.new().habilidades()[h]["nivel"]), Arvore.nivel(h), "o nível de %s na ficha da classe" % h)
+
+
 func teste_no_fechado_diz_o_que_falta_e_nao_gasta() -> void:
-	var h := _heroi(1, 3)
+	var h := _heroi(3, 1)
 	igual(h.falta_para("voto_pira"), "Abre no nível 5", "nível")
-	h.nivel = 5
-	igual(h.falta_para("voto_pira"), "Escreva antes: Cinza fina", "o nó de antes")
-	confere(h.escrever("cinza_fina"), "a passiva livre")
-	igual(h.falta_para("voto_pira"), "Gaste antes mais 2 pontos na árvore", "pontos gastos")
-	confere(not h.escrever("voto_pira"), "escreveu fechado")
-	igual([h.pontos, h.nos], [2, {"cinza_fina": 1}], "nada se gastou")
-	h.escrever("cinza_fina")
-	h.escrever("mao_pesada")
-	igual(h.falta_para("voto_pira"), "Você não tem ponto: suba de nível", "ponto")
+	igual(h.falta_para("cortejo_longe"), "Aprenda antes: Cortejo", "a habilidade dela")
+	confere(not h.escrever("cortejo_longe"), "escreveu fechado")
+	igual([h.pontos, h.nos], [1, {}], "nada se gastou")
+	confere(h.escrever("cortejo"), "aprender")
+	igual(h.falta_para("cortejo_longe"), "Você não tem ponto: suba de nível", "ponto")
 
 
-## Critério 5: nível 5, quatro pontos, sem peça nenhuma: cabe qualquer Caminho.
-func teste_no_nivel_5_cabe_qualquer_caminho() -> void:
-	for c: Array in [["voto_procissao", "fio_novo"], ["voto_pira", "cinza_fina"], ["voto_mao_fria", "mao_pesada"]]:
-		var h := _heroi(5, 4)
-		confere(h.escrever(c[1]) and h.escrever(c[1]) and h.escrever("pano_grosso") and h.escrever(c[0]), "%s não coube em 4 pontos" % c[0])
-		igual([h.caminho(), h.pontos], [c[0], 0], "Caminho e pontos")
+## Nada pede outra coisa: com a habilidade aprendida e o nível, vai-se direto à transformação.
+func teste_a_transformacao_nao_pede_os_ajustes() -> void:
+	var h := _heroi(8, 2)
+	confere(h.escrever("estalar") and h.escrever("estouro_duplo"), h.falta_para("estouro_duplo"))
+	igual([h.pontos, h.escolhas_de("estalar")], [0, ["estouro_duplo"] as Array[String]], "dois pontos")
 
 
-## Critério 3.
-func teste_um_caminho_e_uma_variacao_por_habilidade() -> void:
-	var h := _heroi(8, 12)
-	for id: String in ["cinza_fina", "mao_pesada", "fio_novo", "voto_pira", "estouro_largo"]:
-		confere(h.escrever(id), "não escreveu %s: %s" % [id, h.falta_para(id)])
-	var antes := h.pontos
-	confere(h.escrever("voto_mao_fria") and h.escrever("estouro_seco"), "trocar num marco é de graça")
-	igual([h.caminho(), h.variacao("estalar"), h.pontos], ["voto_mao_fria", "estouro_seco", antes], "o novo no lugar do velho")
-	igual(h.falta_para("voto_pira", false), "Para trocar por este, saia da luta", "em luta não troca")
-	confere(not h.escrever("voto_pira", false), "trocou longe do marco")
+func teste_uma_escolha_por_ramo_e_trocar_nao_custa() -> void:
+	var h := _heroi(8, 2)
+	h.escrever("estalar")
+	h.escrever("estouro_largo")
+	igual(h.falta_para("estouro_seco", false), "Para trocar por este, saia da luta", "em luta não troca")
+	confere(not h.escrever("estouro_seco", false), "trocou em luta")
+	confere(h.escrever("estouro_seco"), "fora da luta troca, mesmo sem ponto solto")
+	igual([h.no_ramo("estalar", "ajuste_1"), h.tem("estouro_largo"), h.pontos, h.gastos()], ["estouro_seco", false, 0, 2], "o ponto acompanha")
 
 
-## Critério 4.
-func teste_apagar_devolve_tudo() -> void:
-	var h := _heroi(7, 6)
-	h.escrever_build("fogueira")
-	confere(h.pontos == 0 and h.gastos() == 6, "gastou %d" % h.gastos())
-	igual([h.raspar(), h.pontos, h.nos], [6, 6, {}], "volta tudo")
-	for q: String in ["avancar", "estalar", "cortejo"]:
-		confere(q in h.espacos, "a barra volta ao que ele tem: %s" % [h.espacos])
+func teste_cinco_graus_comprados_e_o_sexto_so_com_peca() -> void:
+	var h := _heroi(12)
+	for i in 4:
+		confere(h.escrever("estilhaco"), "grau %d" % (i + 2))
+	igual([h.grau("estilhaco"), h.gastos()], [5, 4], "o 1º é de graça")
+	igual(h.falta_para("estilhaco"), "Já está completo", "o 6º não se compra")
+	h.equipado["cabeca"] = Itens.feita("cabeca", 10, "couro_do_coveiro")
+	h.equipado["cabeca"]["extras"]["grau_estilhaco"] = 1
+	h.equipado["bracos"] = Itens.feita("bracos", 10, "couro_do_coveiro")
+	h.equipado["bracos"]["extras"]["grau_estilhaco"] = 1
+	h.equipado["bracos"]["extras"]["grau_oficio_de_trevas"] = 1
+	h.equipado["bracos"]["extras"]["grau_estalar"] = 1
+	igual([h.grau("estilhaco"), h.comprado("estilhaco")], [6, 5], "duas peças valem +1")
+	igual(h.grau("oficio_de_trevas"), 0, "a Suprema não tem grau de peça")
+	igual([h.grau("estalar"), h.aberta("estalar")], [1, true], "a que ele não aprendeu abre no grau 1")
+	igual(h.falta_para("estouro_largo"), "Aprenda antes: Estalar ossos", "mas a escolha pede o ponto dele")
+	h.equipado.clear()
+	igual([h.grau("estilhaco"), h.grau("estalar")], [5, 0], "tirou a peça, tirou o grau")
 
 
-func teste_o_primeiro_grau_vem_de_graca_e_o_segundo_custa_um() -> void:
-	var h := _heroi(5, 4)
-	igual([h.grau("avancar"), h.grau("estalar"), h.grau("cortejo"), h.grau("cova_antiga")], [1, 1, 1, 0], "graus sem gastar")
-	h.escrever("avancar")
-	igual([h.grau("avancar"), h.gastos(), h.pontos], [2, 1, 3], "segundo grau")
+func teste_ate_duas_especializacoes_de_familias_diferentes() -> void:
+	var h := _heroi(5, 0)
+	confere(h.escrever("voto_pira"), "a primeira no 5, sem ponto")
+	confere(h.escrever("voto_procissao"), "só cabe uma: troca")
+	igual([h.caminhos(), h.pontos], [["voto_procissao"] as Array[String], 0], "o lugar é um só")
+	h.nivel = 10
+	confere(h.escrever("voto_pira"), "no 10 cabe a segunda")
+	igual(h.caminhos(), ["voto_procissao", "voto_pira"] as Array[String], "as duas")
+	confere(h.escrever("voto_mao_fria"), "a terceira toma o lugar da última")
+	igual(h.caminhos(), ["voto_procissao", "voto_mao_fria"] as Array[String], "nunca três")
+	igual([h.raspar(), h.pontos, h.caminhos().size()], [0, 0, 0], "e não custaram nada")
+
+
+func teste_tirar_o_ponto_de_aprender_devolve_tudo_e_sai_da_barra() -> void:
+	var h := _heroi(8)
+	var tinha := h.pontos
+	for id: String in ["estalar", "estalar", "estouro_seco", "estouro_duplo"]:
+		h.escrever(id)
+	confere("estalar" in h.espacos, "entrou na barra")
+	confere(not h.tirar_grau("estalar", false), "em luta não se tira")
+	h.tirar_grau("estalar")
+	igual([h.grau("estalar"), h.pontos], [1, tinha - 3], "primeiro os graus")
+	h.tirar_grau("estalar")
+	igual([h.nos, h.pontos, "estalar" in h.espacos], [{}, tinha, false], "voltam os da habilidade toda")
+
+
+## O critério da especificação: em 200 árvores ao acaso, comprar e tirar tudo devolve os mesmos pontos.
+func teste_200_arvores_ao_acaso_devolvem_os_mesmos_pontos() -> void:
+	for s in 200:
+		var h := _heroi(5 + s % 26)
+		var tinha := h.pontos
+		ArvoreDePiloto.seguir_sorteada(h, ArvoreDePiloto.sorteada(s))
+		if h.pontos + h.gastos() != tinha:
+			confere(false, "árvore %d: %d soltos e %d gastos, de %d" % [s, h.pontos, h.gastos(), tinha])
+		confere(h.gastos() > 0 and h.nos.size() > 1, "árvore %d vazia" % s)
+		var copia := Heroi.new()
+		copia.from_dict(JSON.parse_string(JSON.stringify(h.to_dict())))
+		if h.nivel <= 12:
+			var veio := copia.nos.duplicate()
+			veio.sort()
+			var foi := h.nos.duplicate()
+			foi.sort()
+			igual([veio, copia.pontos], [foi, h.pontos], "guardar e abrir a árvore %d" % s)
+		while not h.nos.is_empty():
+			h.tirar_grau(h.nos.keys()[s % h.nos.size()])
+		igual([h.pontos, h.espacos.filter(func(q: String) -> bool: return q != "")], [tinha, ["estilhaco"] as Array[String]], "árvore %d desfeita" % s)
+
+
+func teste_as_quatro_arvores_dos_pilotos_escrevem_se_por_ordem() -> void:
+	for nome: String in ArvoreDePiloto.todas():
+		var a: Dictionary = ArvoreDePiloto.todas()[nome]
+		var h := Heroi.new()
+		for n in range(1, 31):
+			if n > 1:
+				h.nivel = n
+				h.pontos += Arvore.pontos_no(n) - Arvore.pontos_no(n - 1)
+			ArvoreDePiloto.seguir(h, a)
+			confere(h.pontos == 0, "%s: %d pontos por gastar no nível %d" % [nome, h.pontos, n])
+		igual([h.espacos, h.caminhos().size()], [Array(a["barra"], TYPE_STRING, "", null), 2], nome)
 
 
 func teste_provar_a_cova_so_vale_ate_acabar_e_nao_gasta() -> void:
-	var h := _heroi(4, 0)
+	var h := _heroi(4, 3)
+	for id: String in ["avancar", "estalar"]:
+		h.escrever(id)
 	confere(not h.aberta("cova_antiga"), "aberta sem ponto")
 	h.provar("cova_antiga")
 	confere(h.aberta("cova_antiga") and "cova_antiga" in h.espacos, "na mão, para experimentar")
-	igual(h.gastos(), 0, "gastou")
+	igual(h.gastos(), 2, "gastou")
 	h.provar("")
 	confere(not h.aberta("cova_antiga") and "cova_antiga" not in h.espacos, "acabou a prova")
 	igual(h.espacos.slice(0, 3), ["estilhaco", "avancar", "estalar"], "quem saiu voltou ao seu lugar")
-	h.nivel = 3
+	h.nivel = 2
 	h.provar("cova_antiga")
 	igual(h.provando, "", "provou antes do nível")
 
 
 func teste_levar_uma_habilidade_noutro_espaco() -> void:
-	var h := _heroi(5, 4)
-	h.escrever("cova_antiga")
-	confere("cova_antiga" not in h.espacos, "barra cheia: quem escolhe é ele")
-	h.nivel = 4
+	var h := _heroi(4)
+	for id: String in ["avancar", "estalar", "cova_antiga"]:
+		h.escrever(id)
+	igual(h.espacos, ["estilhaco", "avancar", "estalar", ""] as Array[String], "barra cheia: quem escolhe é ele")
 	confere(not h.levar("estalar", 3), "o quarto espaço só abre no nível 5")
 	h.nivel = 5
 	confere(h.levar("cova_antiga", 0), "não levou")
 	confere(h.levar("estalar", 0), "não trocou")
-	igual(h.espacos, ["estalar", "avancar", "cova_antiga", "cortejo"] as Array[String], "trocam de lugar")
+	igual(h.espacos, ["estalar", "avancar", "cova_antiga", ""] as Array[String], "trocam de lugar")
 
 
-func teste_as_tres_builds_prontas_se_escrevem_do_nivel_2_ao_8() -> void:
-	for b: String in Arvore.builds():
-		var h := Heroi.new()
-		while h.nivel < 8:
-			h.ganhar_xp(h.xp_para_subir())
-			h.escrever_build(b)
-			confere(h.pontos == 0, "%s: sobrou ponto no nível %d" % [b, h.nivel])
-			if h.nivel == 5:
-				confere(h.caminho() == Arvore.builds()[b]["caminho"], "%s: sem Caminho no nível 5" % b)
-		for q: String in h.abertas():
-			confere(q in Arvore.builds()[b]["barra"], "%s leva %s" % [b, q])
-
-
-func teste_passivas_entram_na_conta_na_parte_da_arvore() -> void:
-	var h := _heroi(5, 9)
-	h.escrever("mao_pesada")
-	h.escrever("mao_pesada")
-	igual(h.dano(), roundi(15.0 * 1.24 * 1.18), "multiplica com o nível, não soma")
-	h.escrever("olho_certo")
-	igual(h.chance_de_critico(), 8.0, "5% mais 3")
-	h.escrever("pano_grosso")
-	igual(h.soma("reducao_dano_pct"), 3.0, "menos dano")
+func teste_o_golpe_e_os_mortos_crescem_com_os_graus() -> void:
+	var h := _heroi(1, 9)
+	var antes := h.dano()
+	h.escrever("golpe")
+	h.escrever("golpe")
+	igual(h.dano(), roundi(15.0 * 1.12), "12% no grau 3, na base")
+	igual(h.fontes_de_habilidade().size(), 0, "o grau do golpe é só do golpe")
+	h.escrever("erguer")
+	igual([h.soma("lacaio_dano_pct"), h.soma("lacaio_vida_pct"), antes], [6.0, 5.0, 15], "os lacaios")
 
 
 ## Um sorteio que não seca: nunca mais de 30 golpes sem crítico a 5%, e a conta bate no fim.
@@ -175,12 +240,14 @@ func teste_tela_tocar_nao_gasta_e_tudo_cabe() -> void:
 				a_mostra.append(r)
 		for n: Control in t._nos.values():
 			confere(vistos.has(n), "%s não está em página nenhuma" % n.name)
-		t.abrir(h, true, "tronco")
-		t.tocar_no("fio_novo")
-		t.tocar_no("mao_pesada")
+		t.abrir(h, true, "corpos")
+		t.tocar_no("cova_antiga")
+		t.tocar_no("estalar")
 		igual([h.pontos, h.gastos()], [4, 0], "tocar gastou")
 		t._ao_escrever()
-		igual([h.pontos, h.grau("mao_pesada")], [3, 1], "Escrever gasta um")
+		igual([h.pontos, h.grau("estalar")], [3, 1], "Escrever gasta um")
+		t._ao_provar()
+		igual([h.pontos, h.grau("estalar")], [4, 0], "e o segundo botão devolve-o")
 		t.queue_free()
 		await get_tree().process_frame
 
@@ -198,10 +265,10 @@ func teste_fora_da_luta_refaz_se_a_arvore_em_qualquer_lugar() -> void:
 	await get_tree().process_frame
 
 
-func teste_a_aba_do_frio_chama_se_frio() -> void:
-	igual(Arvore.abas()["frio"]["nome"], "Frio", "o nome mostrado; o id é o mesmo")
+func teste_a_pagina_abre_no_grupo_pedido_e_o_aviso_vem_uma_vez() -> void:
 	var t := TelaDaArvore.new()
 	add_child(t)
-	confere(t.find_child("Aba Frio", true, false) != null and t.find_child("Aba Mão", true, false) == null, "o botão da aba")
+	for g: String in Arvore.abas():
+		confere(t.find_child("Aba " + String(Arvore.abas()[g]["nome"]).get_slice(" ", 0), true, false) != null, "o botão de %s" % g)
 	t.queue_free()
 	await get_tree().process_frame

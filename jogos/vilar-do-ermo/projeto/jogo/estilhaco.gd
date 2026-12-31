@@ -12,7 +12,7 @@ static func novo(palco: Palco, quem: Frade, regra: Dictionary, critico: bool) ->
 	var l := Estilhaco.new()
 	l._preparar(palco, quem, regra, float(regra["dano_vezes"]), critico)
 	l._elemento = regra["elemento"]
-	l._desenho = desenho_da_lasca()
+	l._desenho = LaminaFria.desenho() if l._elemento == "frio" else desenho_da_lasca()
 	l._desenho.scale.z = 0.3
 	l.add_child(l._desenho)
 	return l
@@ -53,11 +53,14 @@ func _pegar(c: Campones) -> bool:
 	pegos.append(c)
 	var na_linha := c.coberto()
 	var parte := float(_regra["linha_fechada"]["dano_vezes"]) if na_linha else 1.0
-	var base := float(de.comando.heroi.da_classe()["dano_base"]) * _vezes * parte
+	var base := float(de.comando.heroi.da_classe()["dano_base"]) * _vezes * parte * c.cede_vezes()
 	Eventos.estilhaco_pegou.emit(c.global_position + Vector3(0, ALTURA, 0), rumo)
 	var antes := c.vida
 	var saiu := de.comando.critico_em(c, _critico, _regra["id"])
+	if _regra.has("sangramento_pct"):  # Lasca funda
+		de.comando.no_estado = {"sangramento": {"vezes": 1.0 + float(_regra["sangramento_pct"]) / 100.0}, "lentidao": {"mais_s": float(_regra["lentidao_mais_s"])}}
 	de.ferir_com(c, de.comando.habilidade_em(c, base, saiu, _elemento), _elemento, _regra["id"], saiu)
+	de.comando.no_estado = {}
 	if _regra.has("cravada_s") and c.vivo() and not _volta:
 		c.cravar(roundi((antes - c.vida) * float(_regra["detona_parte"])), float(_regra["cravada_s"]))
 	return pegos.size() >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))

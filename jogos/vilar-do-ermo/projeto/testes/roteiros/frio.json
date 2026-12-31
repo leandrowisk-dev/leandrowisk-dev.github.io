@@ -1,7 +1,7 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "dar_niveis", "com": [8]},
-  {"chamar": "levar", "com": [["sopro", "estalar", "estilhaco"], ["gelo_grosso", "estilhaco_que_crava"]]},
+  {"chamar": "levar", "com": [["sopro", "estalar", "estilhaco"], ["estilhaco_que_crava"]]},
   {"chamar": "dar_exercito", "com": [1]},
   {"chamar": "sem_encontros"},
   {"espera": 0.2, "chamar": "montar_leque", "com": [5, 2.6, 80]},
@@ -26,7 +26,7 @@
   {"espera": 0.5, "foto": "10-a-sangrar"},
   {"tocar": "Bolsa"},
   {"tocar": "Bolsa"},
-  {"espera": 0.5, "tocar": "Aba Frio"},
+  {"espera": 0.5, "tocar": "Aba Elementos"},
   {"espera": 0.3, "foto": "11-aba-frio"},
   {"tocar": "Nó Sopro frio"},
   {"espera": 0.3, "foto": "12-no-do-sopro"},

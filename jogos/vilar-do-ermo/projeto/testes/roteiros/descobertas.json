@@ -5,6 +5,7 @@
   {"espera": 3.5, "foto": "1-noticia-na-estrada"},
   {"espera": 0.1, "chamar": "prova", "com": ["pegadas"]},
   {"espera": 1.2, "chamar": "dar_niveis", "com": [5]},
+  {"chamar": "levar", "com": [["estilhaco", "avancar", "estalar", "cortejo"], []]},
   {"foto": "2-pegadas-para-o-passadico"},
   {"espera": 0.1, "chamar": "prova", "com": ["ponte", 0]},
   {"quando": "linha_de_pe", "igual": true, "ate": 8},

@@ -191,8 +191,13 @@ Detalhes e porquês em `combate.md`, seção 8.
 - **Domingos:** golpe que erra (0,50 s) e chamado, batendo o martelo na tenaz (0,80 s).
 
 ### I. Versões leves para a luta cheia (poupam perto de 28 mil triângulos dos 230 mil)
+Recebidas em 2026-12-30.
 - **Lacaio do Ermo, versão de horda:** cerca de 1.500 triângulos (hoje 3.970, e são sete em cena: 28 mil). Mesmas quatro variantes, esqueleto e animações. Poupa 17 mil.
 - **Venâncio, corpo e peito para a câmera do jogo:** corpo com 8.000 (hoje 16.250), peito 2.400 (4.860), cajado 1.900 (3.890). Poupa 11 a 12 mil. A redução automática da Godot fura o capuz com o forro (visto em foto): precisa de ser feita à mão, com o forro tirado onde não se vê.
+
+### J. Pedidos da árvore livre
+- **Ícone `ic_corrente`** (Corrente do livro, kit de ícones do Venâncio, 256 px como os outros): elos de luz violeta clara a saltar de uma pessoa a outra. Hoje o jogo usa o sinal do elo.
+- **Venâncio, gesto da Corrente:** abrir o livro e apontar, 0,30 s até ao efeito. Hoje usa o gesto que já existe para as principais.
 
 ## Como o jogo recebe
 1. O item fica APROVADO lá, com `_leve.glb` e ficha. 2. O Diretor de jogos traz com a ferramenta do elenco. 3. O Combate ajusta vida, dano

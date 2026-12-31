@@ -5,7 +5,8 @@ const NO_MEIO := "res://testes/salvo_v2_no_meio.json"
 const ZERADO := "res://testes/salvo_v2_vale_zerado.json"
 
 ## Pontos na mão depois de abrir: os que havia mais os gastos em graus e treinos.
-const VOLTAM := {NO_MEIO: 5, ZERADO: 6}
+## Os pontos que o nível dá na árvore livre: um a mais do que tinham.
+const VOLTAM := {NO_MEIO: 6, ZERADO: 7}
 
 var _r: Dictionary = Dados.tabela("rpg")["salvar"]
 
@@ -42,7 +43,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		igual(FileAccess.get_file_as_string(String(_r["copia_da_versao"]) % 2), texto, "cópia do save antigo")
 		await _abrir({"salvo": lido, "semente": 3})
 		var h := j.heroi
-		igual([h.nivel, h.xp, h.pontos, h.nos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), VOLTAM[caminho], {}], "nível, experiência, todos os pontos na mão e página em branco")
+		igual([h.nivel, h.xp, h.pontos + h.gastos(), h.nos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), VOLTAM[caminho], {"avancar": 1, "estalar": 1, "cortejo": 1}], "nível, experiência, todos os pontos, e a barra de antes aprendida")
 		igual([h.bolsa.size(), h.equipado.size()], [antes["heroi"]["bolsa"].size(), antes["heroi"]["equipado"].size()], "peças")
 		igual([h.contas(), h.ja_tomou.size(), j.mundo.conquistas()], [mini(3 + int(antes["heroi"]["conquistas"]) + int(int(antes["heroi"]["nivel"]) >= 4), 7), int(antes["heroi"]["conquistas"]),
 			int(antes["heroi"]["conquistas"])], "contas, já tomou, no mundo")
@@ -54,7 +55,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 11, "versão gravada")
+		igual(int(cru["versao"]), 12, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -137,14 +138,14 @@ func teste_salvo_campo_desconhecido_volta_para_o_arquivo() -> void:
 	d["mundos"]["h1"]["regioes"]["charneca"] = {"mundo": {}}
 	d["mundos"]["h1"]["regioes"]["vale_do_ermo"]["mundo"]["poco"] = 7
 	d["mundos"]["h1"]["regioes"]["vale_do_ermo"]["conquistas"]["pedralva"]["rancor"] = 3
-	var tinha := int(d["herois"]["h1"]["pontos"])
+	var tinha := Arvore.pontos_no(int(d["herois"]["h1"]["nivel"]))
 	_por(JSON.stringify(d))
 	await _abrir({"salvo": Guardar.ler()})
 	Guardar.gravar(j.to_dict())
 	await _fechar()
 	var e := _json(_r["arquivo"])
 	igual([e.get("novidade"), e["herois"].get("h2"), e["mundos"].get("h2"), e["herois"]["h1"].get("montaria"), e["herois"]["h1"]["nos"], int(e["herois"]["h1"]["pontos"])],
-		[{"a": 1.0}, {"classe": "capitao", "nivel": 4.0}, {"regiao": "charneca", "regioes": {}}, "mula", {}, tinha + 2], "no topo e no herói; o nó que não existe devolve os pontos")
+		[{"a": 1.0}, {"classe": "capitao", "nivel": 4.0}, {"regiao": "charneca", "regioes": {}}, "mula", {}, tinha], "no topo e no herói; o nó que não existe apaga-se, e os pontos são os do nível")
 	var r: Dictionary = e["mundos"]["h1"]["regioes"]
 	igual([r.has("charneca"), r["vale_do_ermo"]["mundo"].get("poco"), r["vale_do_ermo"]["conquistas"]["pedralva"].get("rancor")], [true, 7.0, 3.0], "no mundo")
 	_limpar()
@@ -152,11 +153,11 @@ func teste_salvo_campo_desconhecido_volta_para_o_arquivo() -> void:
 
 func teste_salvo_peca_e_ponto_de_nome_desconhecido_nao_se_perdem() -> void:
 	var h := Heroi.new()
-	var de := {"nivel": 6, "pontos": 1, "nos": {"avancar": 3, "danca": 3, "ossos_fortes": 99, "voto_pira": 1, "voto_procissao": 1, "carga": 1, "cerco": 1},
+	var de := {"nivel": 6, "pontos": 1, "nos": {"avancar": 3, "danca": 3, "estalar": 99, "voto_pira": 1, "voto_procissao": 1, "estouro_largo": 1, "estouro_seco": 1},
 		"equipado": {"arma": Itens.feita("arma", 90, "baculo"), "anel": Itens.feita("pes", 20, "aco_do_copista").merged({"encaixe": "anel"}, true)},
 		"bolsa": [Itens.feita("pes", 10, "aco_do_copista", "mitica"), "lixo", Itens.feita("pes", 10, "aco_do_copista", "comum", {"brilho": 4})]}
 	h.from_dict(de)
-	igual([h.nos, h.pontos], [{"avancar": 3, "ossos_fortes": 2, "voto_pira": 1, "carga": 1}, 1 + 3 + 97 + 1 + 1], "o que fica, e os pontos do que não existe, do que passa e do segundo Caminho")
+	igual([h.nos, h.pontos], [{"avancar": 3, "estalar": 5, "voto_pira": 1, "estouro_largo": 1}, 1 + 94 + 1], "o que fica, e os pontos do que passa e da segunda escolha do ramo")
 	igual([h.equipado.size(), h.bolsa.size(), h.guardadas.size()], [0, 1, 4], "vestidas, na bolsa, guardadas")
 	confere(not Itens.linhas(h.bolsa[0]).is_empty(), "peça com atributo desconhecido se lê")
 	var outro := Heroi.new()
@@ -204,7 +205,7 @@ func teste_salvo_versao_3_devolve_graus_e_treinos() -> void:
 	var lido := Guardar.ler()
 	igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
 	await _abrir({"salvo": lido})
-	igual([j.heroi.pontos, j.heroi.nos], [2 + 2 + 1 + 3, {}], "pontos de volta")
+	igual([j.heroi.pontos + j.heroi.gastos(), j.heroi.gastos()], [2 + 2 + 1 + 3, 3], "pontos de volta, menos os três da barra")
 	await _fechar()
 	if FileAccess.file_exists(String(_r["copia_da_versao"]) % 3):
 		DirAccess.remove_absolute(String(_r["copia_da_versao"]) % 3)
@@ -266,8 +267,8 @@ func teste_salvo_versao_4_vira_vida_e_mana_com_os_mesmos_numeros() -> void:
 	igual(FileAccess.get_file_as_string(String(_r["copia_da_versao"]) % 4), cru, "cópia do save antigo")
 	await _abrir({"salvo": lido})
 	var h := j.heroi
-	igual([h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.vida_maxima()], [8, 516, 3, 7, 23, 203], "nível, experiência, pontos, limite de lacaios, dano e vida")
-	igual([h.gastos(), h.equipado.size(), h.bolsa.size(), h.vida_fixa], [6, 2, 4, 10], "árvore, peças e vida ganha na ermida")
+	igual([h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.vida_maxima()], [8, 516, 6, 7, 21, 194], "nível, experiência, pontos, limite de lacaios, dano e vida")
+	igual([h.gastos(), h.equipado.size(), h.bolsa.size(), h.vida_fixa], [3, 2, 4, 10], "árvore, peças e vida ganha na ermida")
 	igual([h.soma("roubo_de_vida_pct") > 0.0, h.soma("mana_do_corpo_pct") >= 20.0], [true, true], "extras das peças")
 	igual(h.espacos, ["estilhaco", "avancar", "estalar", "cortejo"] as Array[String], "a barra ganha o Estilhaço")
 	igual(roundi((j.frade as Frade).escudo), 40, "a brasa vira escudo, com o teto dele")
@@ -287,7 +288,7 @@ func teste_salvo_da_2a_abre_com_os_mesmos_numeros() -> void:
 	await _abrir({"salvo": Guardar.ler()})
 	igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
 	var h := j.heroi
-	igual([h.nivel, h.vida_maxima(), h.mana_maxima(), h.dano(), h.contas(), h.ouro, h.pontos, h.gastos()], [10, 204, 100, 27, 7, 2604 + 76 + 80, 0, 9], "os números que o jogo da 2a dava, e o ouro que as cidades lhe guardavam")
+	igual([h.nivel, h.vida_maxima(), h.mana_maxima(), h.dano(), h.contas(), h.ouro, h.pontos, h.gastos()], [10, 204, 100, 27, 7, 2604 + 76 + 80, 7, 4], "os números que o jogo da 2a dava, e o ouro que as cidades lhe guardavam")
 	igual([h.abertas(), h.elemento_da_arma(), h.bolsa.size()], [["estalar", "estilhaco", "cortejo", "cova_antiga"], "fogo", 22], "barra, elemento, bolsa")
 	igual(h.poderes_vestidos().keys(), ["mao_que_marca", "estouro_em_cadeia", "osso_que_volta"], "poderes")
 	h.pontos = 3
@@ -428,3 +429,60 @@ func teste_o_limite_de_lacaios_vem_do_nivel_e_o_save_nao_perde_nenhum() -> void:
 	igual(h.contas(), 6, "não soma por cima")
 	h.nivel = 10
 	igual(h.contas(), 7, "e o nível alcança-o")
+
+
+# --- a árvore livre: 11 para 12 ---
+
+func _heroi_de_11(com := {}) -> Dictionary:
+	return {"versao": 11, "herois": {"h1": ({"nivel": 8, "pontos": 1, "nos": {"estilhaco": 3, "cova_antiga": 1, "sopro": 2, "oficio_de_trevas": 1, "voto_pira": 1, "mao_pesada": 2, "estouro_largo": 1},
+		"espacos": ["estilhaco", "sopro", "estalar", "cova_antiga"], "bolsa": [], "ouro": 70, "contas_ganhas": 4} as Dictionary).merged(com, true)}}
+
+
+func teste_a_arvore_nova_devolve_os_pontos_e_guarda_a_barra() -> void:
+	var d := _heroi_de_11()
+	Guardar._de_11_para_12(d)
+	var h: Dictionary = d["herois"]["h1"]
+	# 2 + 1 + 2 + 1 + 1 + 2 + 1 = 10 gastos e 1 solto: mais do que os 9 do nível 8, e ficam os 11
+	igual(h["nos"], {"sopro": 1, "estalar": 1, "cova_antiga": 1, "oficio_de_trevas": 1, "voto_pira": 1}, "as da barra, a Suprema e a Especialização")
+	igual([h["pontos"], h["espacos"], h["arvore_nova"], d["versao"]], [7, ["estilhaco", "sopro", "estalar", "cova_antiga"], true, 12], "11 menos os 4 de aprender")
+	igual([h["ouro"], h["contas_ganhas"], h["nivel"]], [70, 4, 8], "o resto não se toca")
+
+
+func teste_a_arvore_nova_com_poucos_pontos_para_na_ordem_da_barra() -> void:
+	var d := _heroi_de_11({"nivel": 3, "pontos": 0, "nos": {"sopro": 1}, "espacos": ["avancar", "estalar", "cortejo", "estilhaco"]})
+	Guardar._de_11_para_12(d)
+	var h: Dictionary = d["herois"]["h1"]
+	igual([h["nos"], h["pontos"], h["espacos"]], [{"avancar": 1, "estalar": 1}, 0, ["avancar", "estalar", "", "estilhaco"]], "dois pontos no nível 3")
+	var torto := _heroi_de_11({"nos": "x", "espacos": 4, "pontos": "y", "nivel": null})
+	Guardar._de_11_para_12(torto)
+	var limpo := Heroi.new()
+	limpo.from_dict(Guardar._so(torto["herois"]["h1"], Guardar.TIPOS_DO_HEROI))
+	igual([limpo.nivel, limpo.pontos, limpo.nos], [1, 0, {}], "campo estragado não o impede de abrir")
+
+
+## Todos os arquivos dos testes: abrem na versão de hoje, em cada herói, e ninguém tem menos pontos do que o nível dá.
+func teste_todos_os_salvos_antigos_abrem_com_a_arvore_nova() -> void:
+	for arquivo in DirAccess.get_files_at("res://testes"):
+		if not arquivo.begins_with("salvo_v"):
+			continue
+		var cru := _json("res://testes/" + arquivo)
+		var d := Guardar.migrar(cru)
+		confere(not d.is_empty(), "%s não abre" % arquivo)
+		d["herois"]["h2"] = (d["herois"][d["heroi"]] as Dictionary).duplicate(true)
+		for id: String in d["herois"]:
+			var h := Heroi.new()
+			h.from_dict(d["herois"][id])
+			confere(h.pontos + h.gastos() >= Arvore.pontos_no(h.nivel), "%s, %s: %d pontos no nível %d" % [arquivo, id, h.pontos + h.gastos(), h.nivel])
+			confere(h.arvore_nova and "estilhaco" in h.habilidades(), "%s: o aviso" % arquivo)
+			var outra := Heroi.new()
+			outra.from_dict(h.to_dict())
+			igual([outra.pontos, outra.nos, outra.espacos], [h.pontos, h.nos, h.espacos], "%s: guardar e abrir outra vez" % arquivo)
+
+
+func teste_os_tres_herois_e_o_codigo_migram() -> void:
+	var d := _heroi_de_11()
+	for id: String in ["h2", "h3"]:
+		d["herois"][id] = (d["herois"]["h1"] as Dictionary).duplicate(true)
+	Guardar._de_11_para_12(d)
+	for id: String in ["h1", "h2", "h3"]:
+		igual([d["herois"][id]["pontos"], d["herois"][id]["arvore_nova"]], [7, true], id)

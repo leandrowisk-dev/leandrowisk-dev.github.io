@@ -12,8 +12,9 @@
     },
     "programador": {
       "inicio": "2026-12-30T17:27:11+00:00",
-      "estado": "em_andamento",
-      "nota": "Construindo a árvore de habilidades nova"
+      "estado": "concluido",
+      "nota": "Árvore livre: 84 escolhas a funcionar",
+      "fim": "2026-12-30T23:05:00+00:00"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -28,9 +29,10 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-30T20:12:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando o vale novo e o lacaio leve"
+      "inicio": "2026-12-30T23:05:00+00:00",
+      "estado": "aprovado",
+      "nota": "Árvore livre: 665 testes e 234 rodadas do robô, sem falhas",
+      "fim": "2026-12-31T00:43:49+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -44,10 +46,10 @@
       "nota": "Refazer os efeitos de fogo, gelo, sangue e osso"
     },
     "interface": {
-      "inicio": "2026-12-27T04:00:20+00:00",
-      "estado": "correcao",
-      "nota": "Direção de arte nova para luta, inventário, árvore e mapa"
+      "inicio": "2026-12-31T00:43:49+00:00",
+      "estado": "em_andamento",
+      "nota": "Telas novas: luta, inventário, árvore e mapa em desenho"
     }
   },
-  "atualizado": "2026-12-30T21:51:45+00:00"
+  "atualizado": "2026-12-31T00:43:49+00:00"
 }

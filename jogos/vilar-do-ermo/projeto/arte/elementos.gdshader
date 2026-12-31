@@ -213,7 +213,7 @@ void fragment() {
 		float t = fract(em);
 		float fio = abs(p.x - mix(x0, x1, t) * pontas);
 		float farpa = abs(p.x - x0 * pontas - (x0 > 0.0 ? 1.0 : -1.0) * t * 0.55) + step(0.75, t) * 9.0 + step(abs(x0), 0.18) * 9.0;
-		float miolo = max(smoothstep(0.10, 0.03, fio), smoothstep(0.06, 0.02, farpa) * 0.8);
+		float miolo = max(smoothstep(0.17, 0.07, fio), smoothstep(0.10, 0.04, farpa) * 0.8);
 		float halo = pow(max(0.0, 1.0 - fio * 1.9), 3.0);
 		cor = mix(vec3(0.20, 0.07, 0.85), vec3(0.95, 0.9, 1.0), miolo);
 		soma = clamp(miolo + halo * 0.7, 0.0, 1.0) * qual.z;

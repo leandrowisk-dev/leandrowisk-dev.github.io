@@ -186,14 +186,14 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - Prêmio de cidade: `Premios.da_cidade`. Cidade tomada antes de haver Lendárias fica em `Heroi.a_escolher`, e o Santuário do mosteiro mostra **Prêmio**.
 - Rara ou Lendária que fica no chão a mais de `longe_m`, ou apanhada com a bolsa cheia, vai para o baú (`rpg.json`, `quedas`; sinal `foram_para_o_bau`).
 
-### Ofício de trevas, a Ultimate (`classes/necromante.json` → `habilidades.oficio_de_trevas`; variações em `arvore.json`)
+### Ofício de trevas, a Ultimate (`classes/necromante.json` → `habilidades.oficio_de_trevas`; escolhas em `arvore_livre.json`)
 - `Heroi.ultimate()` diz a escrita na Árvore (aba Brasa); não ocupa espaço da barra. Tecla R, botão `Trevas`.
 - `Frade` acende no segundo do efeito do gesto; `Comando.trevas` conta, `Luta` fere. Sinais, por ordem: `trevas_acenderam`, `vela_apagou` (7), `trevas_calaram`, `trevas_estrondo`, `trevas_acabaram(fim)`. Morrer ou viajar larga-as.
 - Teto por alvo e por uso: `teto_por_uso_pct` (chefe 20, forte 60), sobre o dano todo, contas do herói incluídas (`Trevas.cabe`). Quem não tem arma nunca entra.
 - A recarga começa depois da última vela, nada a encurta, e vai no save (`recarga_da_ultimate`).
 - O meio segundo de silêncio é `Som.silencio(s)`; o abanão, `regras.json` → `camera.tremor_do_estrondo`. Velas e luz saem na malha única de `elementos_a_vista.gd`: um desenho.
 
-### Sopro, Vela posta e Apagar (`classes/necromante.json` → `habilidades`; graus, variações e passivas em `arvore.json`)
+### Sopro, Vela posta e Apagar (`classes/necromante.json` → `habilidades`; graus e escolhas em `arvore_livre.json`)
 - O botão pede ao `Frade`; no segundo do efeito ele chama o verbo da habilidade e a `Luta` faz: `soprar`, `por_vela`, `apagar_todos`. Todos os que ferem em volta passam por `_em_volta_de`, que só devolve quem luta: quem foge sem arma nunca entra.
 - **Sopro:** quem já está lento congela; os outros ficam lentos. Quem é ferido no gelo por um Estalar ou um crítico parte-o (`Luta.depois_do_golpe`, sinal `gelo_partiu`) e fere os vizinhos.
 - **Vela posta:** `Comando.velas` guarda as acesas; `Luta._passo_das_velas` atira. Não conta como golpe dele. Morrer ou viajar apaga-as.
@@ -219,10 +219,19 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `--de` sem repetir as opções apaga as guardadas. O Venâncio está preso ao commit de 24 ações: o ramo já tem o de 35, com o Livro.
 - `--claro 0.6` (`opcoes.claro` em `elenco.json`): comprime só o que é claro na cor, menos nas armas. É o que impede o capuz do Venâncio de estourar.
 
-### Árvore, Caminhos e builds (`arvore.json`, `jogo/arvore.gd`; a fonte é `livro/`)
-- `arvore.json` é **gerado**: `python3 projeto/testes/copiar_do_livro.py` copia do livro os nós desta fatia (64) e as seis builds (`na_etapa_2`); `--conferir` acusa diferença. Não editar à mão. O que o jogo diz diferente do livro está no próprio script (`AGORA`).
-- `Heroi.nos` = {id: grau}. `falta_para(id, pode_refazer)` devolve o que falta ("" = pode); `escrever`, `raspar`, `provar`, `levar`, `escrever_build`. Tocar num nó nunca gasta: só `Escrever`. Trocar de Caminho ou de variação e apagar são de graça, em qualquer lugar fora da luta (`Jornada.pode_refazer()`, `regras.json` → `arvore.refaz_apos_s`).
-- `Heroi.caminho()` e `regra_do_caminho()`; `Frade.regra_de(habilidade)` já traz grau, variação e Caminho somados. Quem usa a habilidade lê dali, e nunca de `rpg.json`.
+### A árvore livre (`arvore_livre.json`, `jogo/arvore.gd`; a especificação é `revisao/arvore-livre.md`)
+- 12 habilidades, 84 escolhas (7 por habilidade, em 3 ramos), 3 Especializações. O jogador monta a build sozinho: no jogo não há build pronta. As quatro árvores de `testes/arvores_de_piloto.json` só servem para medir.
+- **Formato:** `itens.<habilidade>` = `{tipo, grupo, abre, gratis, graus: {campo: [6 valores]}, ramos: {ajuste_1|ajuste_2|transformacao: {abre, escolhas: [{id, texto, muda}]}}}`. O 6º valor só se alcança com peça (`grau_<habilidade>`). `especializacoes.<id>` = `{familia, muda}`. `regras`: pontos por nível, espaços da barra, uma escolha por ramo, área (4 levam tudo, os outros 10%).
+- **`muda`:** `x_vezes` multiplica o campo x da habilidade, `x_mais` soma, o resto troca ou é regra nova que o verbo lê. As trocas entram primeiro, depois somas e vezes (`Frade._variar`), para nenhum ajuste ficar inútil ao lado de uma transformação.
+- `Heroi.nos` = {id: grau}. `falta_para(id, pode_refazer)` devolve o que falta ("" = pode); `escrever`, `tirar_grau`, `raspar`, `provar`, `levar`. Escrever outra escolha do mesmo ramo troca e devolve o ponto. Tudo grátis fora da luta (`Jornada.pode_refazer()`).
+- `Heroi.muda(id)` = os números de uma escolha escrita, ou {} se não a tem: é a pergunta que a luta faz. `Frade.regra_de(habilidade)` já traz graus, escolhas, peças e Especialização; a parte da árvore guarda-se em `_regras_da_arvore` até os nós mudarem. Quem usa a habilidade lê dali.
+- **Medidas que o texto diz e o `muda` não traz:** `combate.json` → `escolhas`.
+- **`Comando.valeu(id)`** conta as vezes que cada escolha fez efeito (`valeram`; `<id>.usada` = a habilidade saiu com ela). É por aí que `medir_jornada.py` diz o que o piloto não sentiu.
+- **Corrente do livro:** `Luta.primeiro_da_corrente` (quem está travado; senão o mais perto no cone, com linha livre), `soltar_corrente`, `_passo_das_correntes` (um salto a cada 0,06 s). Elemento `raio`: não põe estado. Desenho: forma 14.
+- **Pira:** o Estalar gasta um segundo corpo a até 4 m, com 30% do dano; quem anda com ela tem até 4 lacaios. Sem Estalar na barra não faz nada, e o nó di-lo. Todos os estouros a mais (segundo corpo, estouro duplo, cadeia) gastam do mesmo teto de 4 por segundo.
+- **Quem foge desarmado** nunca é atingido: todo efeito novo passa por `_em_volta_de` ou `na_luta()`. `teste_corrente.gd` prova-o.
+- **Eventos novos:** `corrente_saltou(de, em)`, `vela_acendeu(onde, raio, elemento)`; `sopro_saiu` e `vela_atirou` ganharam o elemento.
+- **Testes:** `teste_escolhas.gd` tem uma medida `m_<id>` por escolha e o que ela dá [sem, com]: escolha nova sem medida falha. `teste_arvore.gd`, `teste_graus.gd`, `teste_corrente.gd`.
 - **Corpos como munição:** Estalar (`Luta.estalar_corpo`) gasta o corpo que apanha mais gente a até 12 m, sem mana; a Cova antiga puxa gente (`_puxar_para`, sinal `cova_puxou`) e deixa um corpo. Até 16 no chão (`regras.json`, `limites.corpos_no_chao`).
 - **Mira que procura o grupo** (`Frade._mirar_golpe`, `regras.json` → `mira`): nos golpes que saem de longe e nas habilidades de área, cada pessoa a mais que o golpe apanharia vale 1,2 m de distância. De perto, bate no mais perto.
 - **Alvos por golpe, medidos com o piloto** (`medir_jornada.py`, 16 jornadas CVP; "em grupo" = 4 ou mais a até 8 m). Normal: 1,43 → 1,51, em grupo 2,03 → 2,11; o golpe do Cajado 1,31 → 1,50, em grupo 1,76 → 2,28. Difícil: 1,41 → 1,52. **Com as hordas (8 jornadas CVP): 2,08, em grupo 2,99, com 4,5 pessoas a até 8 m.** Com a cena sempre cheia (`medir_horda --alvos`): Báculo 4,1 com 24 vivos e 4,3 com 40; Tenebrário 4,5 e 5,0; Pá 1,4 e 1,3 (bate em 3 no máximo, e num arco estreito).
@@ -299,7 +308,7 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.modelo("venancio-cardo/peito/3")`; `slug` = corpo, `slug/encaixe/qual` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede corpos e soltos (`Aquecimento.modelos`). Peça de kit não se pede: `Dados.peca(id)` lê-a ao vestir e nada a guarda.
 
-### Save (`user://mundo.json`, versão 10)
+### Save (`user://mundo.json`, versão 12)
 **Da 9 para a 10 acaba a guerra** (`_de_9_para_10`): a cidade que já foi dele (`ja_tomou`), mesmo perdida ou em trégua, fica vencida para sempre e sem lenha a fechar rua. O tributo por recolher vai para o ouro e para o baú, os lacaios de guarda voltam ao exército até ao limite, e quem só devia escolher entre tributo e nomes acaba o prêmio. Os pontos e a vida de nomes já arrancados ficam. `teste_salvo.gd` abre dez saves de verdade, das versões 2 a 9, com cidade perdida (`salvo_v9_perdida`), trégua (`salvo_v9_tregua`) e vale todo com uma perdida (`salvo_v9_vale_perdido`), feitos pelo jogo de antes, e grava-os e abre-os outra vez.
 Um save da 2a (`salvo_v9_2a.json`, jogado pelo piloto naquele jogo) abre com os mesmos números: `teste_salvo.gd`.
 Da 8 para a 9 entram `livro`, `a_escolher` (as cidades já tomadas ganham a escolha), `recarga_da_ultimate` e o nível 12; as Lendárias de antes ficam como estavam, sem poder. Saves de verdade: `salvo_v8_casal.json`, `salvo_v8_vale_lendaria.json`; roteiro `salvo-da-b3`.
@@ -309,6 +318,7 @@ Da 5 para a 6 o nível da peça vira Poder (×10), e nível, `linha` e `tipo` vi
 Da 4 para a 5 o calor vira vida e a brasa vira escudo, com os mesmos números; os extras das peças mudam de nome e a barra ganha o Estilhaço no primeiro espaço (`_de_4_para_5`). Save de verdade: `salvo_v4_nivel_8.json`.
 Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre em branco (`Guardar._de_3_para_4`; a cópia do save antigo fica).
 `{versao, heroi: "h1", herois: {h1: {...}}, mundos: {h1: {regiao, regioes: {vale_do_ermo: {mundo, ...}}}}, ...}`. O herói e o mundo dele são separados; as cidades vencidas estão em `mundo.forcas` (com a força que tinham), e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que ainda vem.
+- Da 11 para a 12 a árvore é outra (`Guardar._de_11_para_12`): todos os pontos voltam (vale o maior entre os do nível e os que tinha), as habilidades que ele usava e a Suprema ficam aprendidas com um ponto, a Especialização volta de graça, e ao entrar aparece uma vez "A árvore mudou". Nenhuma peça se perde.
 - Da 10 para a 11 o limite de lacaios passou das cidades para o nível (`rpg.json`, `exercito.conta_no_nivel`): `contas_ganhas` guarda os que o save já tinha a mais, e vale o maior dos dois (`Heroi.contas_a_mais`).
 - v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: uma função por salto (`_de_5_para_6`), na fila de `Guardar.migrar`.
 - `mundo-anterior.json` é o de instantes antes: estragou o principal, abre esse. O ilegível vira cópia.
@@ -452,8 +462,8 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - **Pátio:** chamar `ir_ao_patio(quem)`, `abrir_patio(quem)` (aldara, rui, bau), `dar_ouro(ouro, ferro)`, `vestir_armadura(familia)`, `sem_escurecer`. Ler `ouro`, `ferro`, `pecas_no_bau`, `a_escolher`, `primeira_linha`. Roteiros `patio`, `armadura-cova`, `armadura-manto`, `conjuntos`.
 - **Lendárias e Ultimate:** chamar `dar_poder(id, encaixe, sorte)`, `por_no_livro([ids])`, `dever_lendaria(cidade)`, `por_a_recarga(s)`. Ler `poderes_na_bolsa`, `poderes_vestidos`, `poderes_no_livro`, `velas`, `ultimate_falta`, `trevas_a_vista`. Botões `Trevas`, `Ficar`, `Prêmio`, `Aba Gravar`, `Aba Brasa`, `Poder <nome>`.
   Roteiros `lendarias`, `gravar-no-vale` (o prêmio ensina, e o Rui abre em Gravar), `oficio-de-trevas`, `salvo-da-b3`, `peso-trevas` (pior quadro) e `peso-trevas-moinho`. Numa escolha de peças, tocar só marca; quem leva é `Ficar`.
-- **Etapa 2b:** chamar `levar([habilidades], [nós])` (escreve e põe na barra), `montar_leque(n, metros, graus)` (gente parada com 900 de vida), `repor_tudo`, `acender_na_arma(n)`, `partir_o_gelo`, `vestir_a_ultima`. Ler `velas_na_arma`, `velas_cravadas`, `apagou`, `alguem_lento`, `alguem_arde`, `alguem_gelado`, `alguem_sangra`. Botões `Sopro`, `Vela`, `Apagar`, `Aba Frio`. Roteiros `frio`, `brasa`, `tenebrario`, `variacoes`, `estados`.
-- **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
+- **Etapa 2b:** chamar `levar([habilidades], [nós])` (escreve e põe na barra), `montar_leque(n, metros, graus)` (gente parada com 900 de vida), `repor_tudo`, `acender_na_arma(n)`, `partir_o_gelo`, `vestir_a_ultima`. Ler `velas_na_arma`, `velas_cravadas`, `apagou`, `alguem_lento`, `alguem_arde`, `alguem_gelado`, `alguem_sangra`. Botões `Sopro`, `Vela`, `Apagar`, `Aba Frio`. Roteiros `corrente`, `frio`, `brasa`, `tenebrario`, `variacoes`, `estados`.
+- **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `escrever_arvore([ordem], [barra])` (apaga e escreve de novo), `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminhos`, `corrente_no_ar`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `vestir_o_mais_cheio()`, `montar_investida(metros)`, `chefe_investe()`, `em_guarda()`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
   `prova(qual, a, b, c)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
@@ -463,10 +473,21 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   eventos: `comecar_evento(id)`, `faltam_ao_evento(s)`, `falta_ao_rasto(s)`, `dar_nomes(n)`, `encher_o_espanto`, `dar_fome(n)`, `ir_ao_alvo_do_evento`, `limpar_a_luta`, `sem_encontros`
   (e para conferir: `evento` ("transbordo corre"), `rasto`, `nomes`, `nomes_abaixo_de_60`, `cacada`, `aviso_no_chao`, `elites`);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
-- Botões por nome: `Atacar Esquiva Poção Estilhaço Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Trancar`, `Aba Árvore`; na Árvore, `Aba Tronco|Mortos|Osso|Cova|Builds|Bolsa`, `Nó <nome>`, `Build <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
+- Botões por nome: `Atacar Esquiva Poção Estilhaço Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Trancar`, `Aba Árvore`; na Árvore, `Aba Básica|Principal|Exército|Corpos|Frio|Suprema|Especial`, `Nó <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
-`medir_jornada.py --build fogueira|lamina_de_gelo|fila_gelada|ossada|coveiro|oficio` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
+`medir_jornada.py --build manda|estoura|queima|aguenta` segue uma das árvores de piloto e veste a arma dela; `--build s7` sorteia uma árvore com a semente 7; sem `--build`, o básico, sem Especialização e só de osso. `--processos 2` diz quantos jogos correm ao mesmo tempo. A última linha diz quantas vezes cada nó fez efeito.
+**Árvore livre (30/12, Normal, ordens CVP, CPV e VCP).** Minutos e mortes por jornada; o jogo de antes, com o mesmo piloto e as mesmas ordens: Coveiro 21,1 e 0,5, Fogueira 17,9 e 0,3.
+| Árvore | min | mortes | com `elites:chefia/vida_vezes` [10,10,10,12,14] |
+|---|---|---|---|
+| manda (6 jornadas) | 17,5 | 0,5 | CVP e VCP: 18,6 → 16,1 |
+| estoura (6) | 23,2 | 0,5 | 19,6 e 0,3 |
+| queima (6) | 24,4 | 0,8 | 22,1 e 0,5 |
+| aguenta (6) | 20,6 | 0,7 | CVP e VCP: 22,2 → 25,1 |
+| 12 sorteadas (1 cada) | 25,2 | 1,6 | as cinco piores: 33,1 e 2,8 → 25,6 e 1,6 |
+
+O tempo a mais está todo em Pedralva quando ela é a última: as elites de lá têm 19 vezes a vida comum. Baixar `mundo.json` → `vida_por_forca` de 0,17 para 0,13 quase não mexe.
+A jornada acaba no nível 8 ou 9, com 8 a 11 pontos: 46 das 84 escolhas nunca chegam a ser escritas nela. Essas só `teste_escolhas.gd` as prova.
 As linhas "aperto" dizem, por cidade, vida perdida, poções, vida mais baixa e segundos abaixo de 35%: decida por elas, as mortes são poucas para separar números.
 **Gravar no vale (26/12, 32 jornadas, sem build).** O piloto veste a Rara que ganha com o poder que lhe pode gravar, e a jornada só fecha depois da visita ao pátio que vem com a última cidade. Tempo, nível e mortes param quando a cidade cai. A linha `gravar:` conta quem já gravou à saída da visita.
 
@@ -588,9 +609,7 @@ Covas: o iniciante acerta em 8 de 20.
 - Roteiros `vale-vivo`, `vale-tomado`, `vale-luta` (e `imagem-*` para as Covas); peso: `medir_primeiro_uso.py --so covas` ou `--so vale` (cada lugar e povoação com 40 vivos).
 - As riscas no capuz do Manto **não são sombra**: ficam iguais com a sombra do sol desligada e com o desvio da sombra no extremo. Suspeita, por provar: a malha ou a textura da peça.
 
-- **Por resolver: descer a nitidez a meio da luta volta a montar sombreadores.** Com a imagem 3D a 100% a Godot faz a curva de tom no material (`APPLY_TONEMAPPING`); abaixo disso, à parte. O aquecimento só monta a primeira variante, e cada material visto depois de a nitidez descer monta outra. A sonda diz quais: linhas `PROGRAMA novo` do `medir_primeiro_uso.py`. Saídas: aquecer as duas (abertura mais longa) ou nunca usar 100% (uma cópia por quadro e mais memória).
-
-## Peso
+- **Resolvido (2026-12-30): descer a nitidez a meio da luta montava sombreadores outra vez.** Com a imagem 3D a 100% a Godot fazia a curva de tom no material (`APPLY_TONEMAPPING`); abaixo disso, à parte. Agora `Ceu` e `Boneco` têm `adjustment_enabled = true`, com os ajustes a 1: a curva é sempre à parte. Medido em `--so retratos,telas`: de 15 programas montados para 0, imagem igual. Custo: uma passagem de ecrã inteiro por quadro também a 100%; por medir num telefone. `scaling_3d_scale = 1.0001` não serve: a Godot vê o mesmo tamanho e desliga a escala. 
 - **O que manda é o que chega à placa:** `medir_primeiro_uso.py --so placa` conta no navegador, por quadro, os desenhos, os triângulos e, à parte, as malhas com ossos que a Godot dobra (chamadas que não pintam nada). O contador da Godot, o das fotos do robô, não mostra a passada de profundidade.
 - `project.godot`: `driver/depth_prepass/enable=false`. A passada extra desenhava tudo duas vezes. As fotos com e sem são iguais (42 de 84 ao ponto; nas outras só mudam os lacaios, que se sorteiam a cada abertura).
 - `arte/juntos.gd`: sombras simples e anéis dos corpos vão num desenho só por palco. Forma igual e repetida nova? `Juntos.por(...)`.

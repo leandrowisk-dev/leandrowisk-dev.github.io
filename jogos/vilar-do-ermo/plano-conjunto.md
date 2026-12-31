@@ -328,3 +328,9 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
   - `wand_*` são parciais, por cima dos três ciclos leves (máscara em `animacao.md`); em `hit`, `dash`, `turn_*` e `death`, dedos por cima.
   - Com o rasto e a ponta acesa. Faz o Programador, depois da árvore livre.
   - Bruxa do Fogo: orbe, livro e cajado ainda sem aprovação dele.
+- **Varinha, versão final: usar o commit `0069308`, não o `c60f3ab`.** Braço esquerdo mais aberto nos golpes; mesmos tempos (0,16 e 0,14 s). Defeito conhecido: a correr, o terço entra na saia 1 a 2 quadros e toca no Manto em 3; experimentar mola em `sec_rosario_1` com colisão na saia. As folgas não foram medidas com o corpo de `kits/glb_jogo/`: ver nas fotos.
+
+## Bruxa do Fogo, ataques aprovados (2026-12-31, dito pelo outro estúdio)
+- O usuário aprovou os ataques de varinha, orbe, livro e cajado: usar o commit `734786f` quando ela voltar à fila. A magia forte (`cast`) com cada arma está em curso lá.
+- **O orbe mudou:** já não vai ao alvo nem volta. Ela empurra com as duas mãos, o orbe dispara uma bola aos 0,32 s, que explode no alvo; total 1,03 s. Em `acoes/bruxa_efeitos.json`, `orb_1` traz `orbe.brilho`, `tiros`, `explosao` e `passos`.
+- **A mudar no nosso livro** (`livro/armas.md`, `revisao/arvore-bruxa-do-fogo.md` e os dados dela): o orbe de lá e volta com dois golpes já não existe. Orbe e cajado passam a ser duas bolas que rebentam; têm de se distinguir. Ponto de partida: orbe = explosão certeira e mais larga num alvo escolhido; cajado = bola lenta que atravessa a fila e só rebenta no fim. Medir de novo.

@@ -8,6 +8,9 @@ const MONTA_A := 29.0
 const LARGA_A := 40.0
 ## Quanto do quadro montar pode gastar, em microssegundos.
 const FATIA_US := 2200
+## A menos disto do foco, um bloco que falta tem pressa: um quadro mais longo nota-se menos do que um buraco no cenário.
+const PRESSA_A := 25.0
+const PRESSA_VEZES := 2.5
 const AGUA_Y := -0.95
 const FOTO := Vector2i(64, 64)
 ## Longe do Venâncio, lacaio atrás de casa não a derruba: senão a vila inteira viveria baixada.
@@ -125,8 +128,17 @@ func _process(delta: float) -> void:
 	_vez += 1
 	if _vez % 10 == 0:
 		_escolher(foco.global_position)
-	_trabalhar(FATIA_US)
+	_trabalhar(_fatia(delta))
 	_mover_casas(delta)
+
+
+## A 20 quadros por segundo há um terço das fatias: cada uma cresce, para montar o mesmo por segundo.
+func _fatia(delta: float) -> int:
+	var falta: Vector2i = _obra["bloco"] if not _obra.is_empty() else _fila[0] if not _fila.is_empty() else Vector2i.MAX
+	if falta == Vector2i.MAX:
+		return FATIA_US
+	var f := FATIA_US * clampf(delta * 60.0, 1.0, 3.0)
+	return int(f * PRESSA_VEZES if _distancia(falta, Vector2(foco.global_position.x, foco.global_position.z)) < PRESSA_A else f)
 
 
 func _physics_process(_delta: float) -> void:

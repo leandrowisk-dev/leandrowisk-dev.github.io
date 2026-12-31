@@ -38,6 +38,9 @@ func _ready() -> void:
 	add_child(sol)
 	ar.background_mode = Environment.BG_COLOR
 	ar.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# Todos os ajustes a 1: não muda a cor. Ligados, a Godot faz a curva de tom sempre à parte, com qualquer nitidez; desligados, a
+	# primeira descida de nitidez trocava de caminho e montava outra vez cada sombreador, a meio da luta. O `Boneco` faz o mesmo.
+	ar.adjustment_enabled = true
 	ar.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# o branco do pano estourava: com o branco em 2,5 os claros descem, e a exposição devolve o resto (de 0 a 140 na tela não muda)
 	ar.tonemap_white = 2.5

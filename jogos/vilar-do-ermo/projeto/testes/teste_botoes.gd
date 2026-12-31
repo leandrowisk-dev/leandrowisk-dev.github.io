@@ -17,6 +17,9 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 			add_child(hud)
 			var h := Heroi.new()
 			h.nivel = 5
+			h.pontos = 9
+			for id: String in ["avancar", "estalar", "cortejo"]:
+				h.escrever(id)
 			hud.heroi = h
 			hud._uso.show()
 			var tamanhos: Array = Opcoes.regra("tamanho")["escolhas"]
@@ -63,7 +66,7 @@ func teste_na_arvore_a_barra_nao_cobre_os_numeros_nem_os_nos() -> void:
 		var h := Heroi.new()
 		h.nivel = 8
 		h.pontos = 12
-		for aba: String in ["Tronco", "Mortos", "Osso", "Cova", "Brasa", "Frio"]:
+		for aba: String in PaginasDaArvore.grupos():
 			hud.arvore.abrir(h, true, aba)
 			await get_tree().process_frame
 			await get_tree().process_frame

@@ -1,6 +1,7 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "dar_niveis", "com": [4]},
+  {"chamar": "levar", "com": [["estilhaco", "avancar", "estalar", "cortejo"], []]},
   {"t": 0.6, "chamar": "montar_roda", "com": [4, 0]},
   {"t": 1.0, "arrastar": [0.2, 0.7, 0.2, 0.705], "por": 0.1},
   {"t": 1.4, "segurar": "Atacar", "por": 2.4},

@@ -1,6 +1,6 @@
 class_name NoDaArvore
 extends BotaoToque
-## Um nó da árvore. "pagina" = a habilidade na fila de cima; "ajuste" = passiva em ficha; "transforma" = o cartão que muda a habilidade.
+## Um nó da árvore. "pagina" = a habilidade na fila de cima; "ajuste" = a escolha pequena, em ficha; "transforma" = o cartão que muda a habilidade.
 ## Escrito: laje viva e um visto. Dá para escrever: um mais dourado. Falta algo: apagado. Por graus: um losango por grau.
 
 const PODE := Color("ffd36a")
@@ -18,7 +18,7 @@ static func novo(qual: String) -> NoDaArvore:
 	var n := NoDaArvore.new("")
 	n.id = qual
 	n.graus = int(Arvore.item(qual)["graus"])
-	n.forma = {"habilidade": "pagina", "ultimate": "pagina", "passiva": "ajuste", "ajuste": "ajuste"}.get(Arvore.item(qual)["tipo"], "transforma")
+	n.forma = {"habilidade": "pagina", "ultimate": "pagina", "molde": "pagina", "ajuste": "ajuste"}.get(Arvore.item(qual)["tipo"], "transforma")
 	n.name = "Nó " + String(Arvore.item(qual)["nome"])
 	return n
 
@@ -44,11 +44,14 @@ func _draw() -> void:
 			_escrever(nome, Rect2(lado + 12.0, 0, size.x - lado - 22.0, size.y), 24, cor, false)
 		"ajuste":
 			Folhas.no_meio(self, "luta", "s_" + PaginasDaArvore.sinal(id), Vector2(33, size.y / 2.0), 32.0, Estilo.VERDE if grau > 0 else cor)
-			_escrever(nome, Rect2(60, 5, size.x - (92.0 if pode else 68.0), size.y * 0.55), 23, cor, false)
-			var sub := PaginasDaArvore.palavra(id)
-			draw_string(Estilo.texto(), Vector2(60, size.y - 13.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO_FRACO if aceso else Estilo.APAGADO)
-			var x := 72.0 + Estilo.texto().get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-			_graus(Vector2(x, size.y - 20.0))
+			# em ficha baixa só cabe o nome; o cartão ao lado diz o que faz
+			var cabe := size.y >= Estilo.degrau(23) + 38.0
+			_escrever(nome, Rect2(60, 5 if cabe else 0, size.x - (92.0 if pode else 68.0), size.y * (0.55 if cabe else 1.0)), 23, cor, false)
+			var sub := PaginasDaArvore.palavra(id) if cabe else ""
+			if cabe:
+				draw_string(Estilo.texto(), Vector2(60, size.y - 13.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO_FRACO if aceso else Estilo.APAGADO)
+				var x := 72.0 + Estilo.texto().get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+				_graus(Vector2(x, size.y - 20.0))
 		_:
 			var lado := clampf(size.y - 72.0, 40.0, 84.0)
 			var meio := Vector2(size.x / 2.0, 8.0 + lado / 2.0)

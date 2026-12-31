@@ -25,7 +25,7 @@ func teste_nenhuma_habilidade_tira_vida_e_todas_menos_o_estalar_gastam_mana() ->
 	p.definir_contas(4)
 	p.heroi.nivel = 9
 	p.heroi.pontos = 30
-	for id: String in ["pano_grosso", "mao_pesada", "cova_antiga"]:
+	for id: String in ["cova_antiga"]:
 		p.heroi.escrever(id)
 	for qual: String in ["estilhaco", "avancar", "cova_antiga", "cortejo"]:
 		for l in p.lacaios.duplicate():
@@ -213,7 +213,7 @@ func teste_estilhaco_atravessa_quatro_e_vai_a_sete_metros() -> void:
 	f.pedir("estilhaco")
 	confere(await ate(func() -> bool: return fila[3].vida < 90000, 2.0), "não acertou")
 	await jogar(0.6)
-	igual(fila.map(func(c: Campones) -> int: return 90000 - c.vida), [1, 1, 1, 1, 0].map(func(v: int) -> int: return v * roundi(f.dano * 1.7)), "1,7x em quatro, e para")
+	igual(fila.map(func(c: Campones) -> int: return 90000 - c.vida), [1, 1, 1, 1, 0].map(func(v: int) -> int: return v * roundi(f.dano * 1.35)), "1,35x em quatro, e para")
 	confere(f.mana < 80.0, "não gastou mana")
 	await fechar()
 	await _abre()
@@ -380,12 +380,13 @@ func teste_mana_de_efeitos_nao_passa_de_cinco_por_segundo_na_media() -> void:
 	await fechar()
 
 
-func teste_arvore_e_grevas_juntas_tiram_no_maximo_15_por_cento() -> void:
+func teste_o_menos_dano_das_pecas_para_em_15_e_o_das_escolhas_soma_por_fora_ate_50() -> void:
 	var h := Heroi.new()
-	h.nos = {"pano_grosso": 2, "ultimo_calor": 2}
-	h.do_momento["reducao_dano_pct"] = 18.0
-	igual(h.soma("reducao_dano_pct"), 15.0, "6 + 18, só com a árvore")
-	h.equipado["pernas"] = Itens.feita("pernas", 30, "aco_do_copista")
-	igual(h.soma("reducao_dano_pct"), 15.0, "as grevas entram na mesma soma")
-	h.registro.ligar("guarda", {"quando": "sempre", "faz": [{"muda": {"campo": "reducao_dano_pct", "pct": 15}}]})
-	igual(h.soma("reducao_dano_pct"), 30.0, "o que não é árvore nem peça soma por fora")
+	for e: String in ["pernas", "peito", "pes", "cabeca"]:
+		h.equipado[e] = Itens.feita(e, 60, "aco_do_copista")
+		h.equipado[e]["extras"] = {"reducao_dano_pct": 6.0}
+	igual(h.soma("reducao_dano_pct"), 15.0, "as peças param em 15")
+	h.do_momento["reducao_dano_pct"] = 25.0
+	igual(h.soma("reducao_dano_pct"), 40.0, "e a escolha que diz 25% dá 25%")
+	h.do_momento["reducao_dano_pct"] = 60.0
+	igual(h.soma("reducao_dano_pct"), 50.0, "nunca mais de metade")

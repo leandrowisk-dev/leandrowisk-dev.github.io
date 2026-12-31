@@ -1,7 +1,7 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "dar_niveis", "com": [8]},
-  {"chamar": "levar", "com": [["vela_posta", "apagar", "estilhaco"], ["lume_que_dura"]]},
+  {"chamar": "levar", "com": [["vela_posta", "apagar", "estilhaco"], []]},
   {"chamar": "dar_exercito", "com": [3]},
   {"espera": 0.2, "chamar": "ir_para_quarteirao", "com": ["casal_do_souto", 0]},
   {"espera": 0.2, "tocar": "Apagar"},
@@ -28,7 +28,7 @@
   {"tocar": "Apagar"},
   {"espera": 1.1, "foto": "8-guardar-o-lume"},
   {"tocar": "Bolsa"},
-  {"espera": 0.5, "tocar": "Aba Brasa"},
+  {"espera": 0.5, "tocar": "Aba Elementos"},
   {"espera": 0.3, "foto": "9-aba-brasa"},
   {"tocar": "Nó Apagar"},
   {"espera": 0.3, "foto": "10-no-do-apagar"},

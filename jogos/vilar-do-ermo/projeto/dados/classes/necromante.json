@@ -1,5 +1,5 @@
 {
-  "_leia": "invulneravel: depois de um golpe fica por_vida_s x a parte da vida que ele tirou, entre apos_dano_s e maximo_s, sem levar outro. vida = a do nível 1, sem peças. recurso = o que paga as habilidades: devolvida_* = teto do que os efeitos devolvem (golpe e volta natural não contam); do_corpo = o que rende um corpo recolhido. mana, nas habilidades = quanto custa. Tudo o que é desta classe e deste herói: modelo, corpo, recurso, arma de começo e habilidades. O código só conhece o verbo de cada uma (`faz`), nunca o nome. _anim_s como em regras.json. gesto = a animação que se vê no lugar de `animacao`, que continua a dar o tempo; sai_de = o ponto do corpo (`pontos`: osso e distância dele) de onde o efeito sai. elemento vazio = osso. fatia = a primeira em que entra. ultimate = a do botão grande: escondido porque só aparece depois de escrita na árvore, e nunca ocupa a barra. {campo} em diz = o valor do grau; {campo.1} = com uma casa.",
+  "_leia": "invulneravel: depois de um golpe fica por_vida_s x a parte da vida que ele tirou, entre apos_dano_s e maximo_s, sem levar outro. vida = a do nível 1, sem peças. recurso = o que paga as habilidades: devolvida_* = teto do que os efeitos devolvem (golpe e volta natural não contam); do_corpo = o que rende um corpo recolhido. mana, nas habilidades = quanto custa. Tudo o que é desta classe e deste herói: modelo, corpo, recurso, arma de começo e habilidades. O código só conhece o verbo de cada uma (`faz`), nunca o nome. _anim_s como em regras.json. mao_fria = como corre a lâmina da Especialização Mão Fria (o resto dela está em arvore_livre.json). nivel, graus e escolhas de cada habilidade são de arvore_livre.json. gesto = a animação que se vê no lugar de `animacao`, que continua a dar o tempo; sai_de = o ponto do corpo (`pontos`: osso e distância dele) de onde o efeito sai. elemento vazio = osso. fatia = a primeira em que entra. ultimate = a do botão grande: escondido porque só aparece depois de escrita na árvore, e nunca ocupa a barra. {campo} em diz = o valor do grau; {campo.1} = com uma casa.",
   "nome": "Necromante",
   "quem": "Venâncio Cardo",
   "slug": "venancio-cardo",
@@ -18,59 +18,65 @@
   },
   "espacos": [
     {"tecla": "1", "habilidade": "estilhaco"},
-    {"tecla": "2", "habilidade": "avancar"},
-    {"tecla": "3", "habilidade": "estalar"},
-    {"tecla": "4", "habilidade": "cortejo"}
+    {"tecla": "2", "habilidade": ""},
+    {"tecla": "3", "habilidade": ""},
+    {"tecla": "4", "habilidade": ""}
   ],
   "ultimate": {"tecla": "R", "habilidade": "oficio_de_trevas", "escondido": true},
+  "mao_fria": {"alcance": 6.0, "largura": 0.8, "velocidade": 14.0, "dano_vezes": 1.0, "linha_fechada": {"atravessa": 1, "dano_vezes": 0.25}},
   "habilidades": {
     "estilhaco": {
-      "nome": "Estilhaço de osso", "curto": "Estilhaço", "faz": "lancar_estilhaco", "mira": true, "diz": "Uma lasca em linha reta, a até 7 m, atravessa {atravessa} pessoas", "dica": "Estilhaço: atira uma lasca de osso em linha reta", "elemento": "",
+      "nome": "Estilhaço de osso", "curto": "Estilhaço", "faz": "lancar_estilhaco", "mira": true, "dica": "Estilhaço: atira uma lasca de osso em linha reta", "elemento": "",
       "fatia": 2, "nivel": 1, "animacao": "cast", "gesto": "attack_blade", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.42, "livre_anim_s": 0.7, "recarga_s": 0.0, "mana": 25, "alcance": 7.0, "largura": 0.6, "velocidade": 16.0, "atravessa": 4, "principal": true,
       "linha_fechada": {"atravessa": 1, "dano_vezes": 0.25},
-      "por_grau": {"dano_vezes": [1.7, 2.0, 2.3]}
+      "papel": ["fere"], "produz": ["sangramento"], "aproveita": ["congelamento", "paralisia"], "na_mao": "Encher com o golpe, gastar aqui, e alinhar quatro"
+    },
+    "corrente": {
+      "nome": "Corrente do livro", "curto": "Corrente", "faz": "soltar_corrente", "mira": true, "dica": "Corrente: um raio que salta de um para o outro", "recusa_diz": "Ninguém perto", "elemento": "raio",
+      "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "attack_blade", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.42, "livre_anim_s": 0.7, "recarga_s": 0.0, "mana": 25, "alcance": 6.0, "cone_graus": 60.0, "salto_m": 4.0, "salto_s": 0.06, "saltos": 3, "perde_por_salto": 0.25, "principal": true,
+      "papel": ["fere"], "produz": [], "aproveita": ["congelamento"], "na_mao": "Estar perto deles, sem ter de os alinhar"
     },
     "avancar": {
-      "nome": "Toque de avançar", "curto": "Avançar", "faz": "mandar_avancar", "mira": true, "diz": "O exército corre e bate +{dano_pct}% por {dura_s} s", "dica": "Avançar: o exército corre e bate mais forte", "elemento": "",
-      "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 12.0, "mana": 15, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "sem_alvo_a_frente": 6.0,
-      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [112, 146, 180], "velocidade_vezes": [1.4, 1.5, 1.6]}
+      "nome": "Toque de avançar", "curto": "Avançar", "faz": "mandar_avancar", "mira": true, "dica": "Avançar: o exército corre e bate mais forte", "elemento": "",
+      "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 12.0, "mana": 15, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "lento_no_raio": 3.0, "sem_alvo_a_frente": 6.0,
+      "papel": ["manda"], "produz": [], "aproveita": ["lacaio"], "na_mao": "Apontar: o dedo escolhe onde a luta acontece"
     },
     "estalar": {
-      "nome": "Estalar ossos", "curto": "Estalar", "faz": "estalar_corpo", "mira": true, "diz": "Um corpo no chão estoura: {dano} de dano em {raio.1} m", "dica": "Estalar: um corpo estoura no meio deles", "recusa_diz": "Sem corpo", "elemento": "",
-      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 1.5, "mana": 0, "corpo_a_ate_m": 12.0, "alcance": 12.0, "raio": 3.0, "tropeca": true, "empurra_m": 0.5, "deixa_corpo": false, "linha_nao_reabre_s": 8.0,
-      "por_grau": {"dano": [16, 20, 24], "raio": [3.0, 3.3, 3.6]}
+      "nome": "Estalar ossos", "curto": "Estalar", "faz": "estalar_corpo", "mira": true, "dica": "Estalar: um corpo estoura no meio deles", "recusa_diz": "Sem corpo", "elemento": "",
+      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 1.5, "mana": 0, "corpo_a_ate_m": 12.0, "alcance": 12.0, "tropeca": true, "empurra_m": 0.5, "deixa_corpo": false, "linha_nao_reabre_s": 8.0,
+      "papel": ["fere"], "produz": [], "aproveita": ["corpo", "congelamento"], "na_mao": "Derrubar o primeiro, estourá-lo no meio dos outros"
     },
     "cortejo": {
-      "nome": "Cortejo", "curto": "Cortejo", "faz": "erguer_cortejo", "mira": false, "diz": "Ergue todos os corpos; os a mais duram {extra_dura_s} s", "dica": "Cortejo: ergue de uma vez todos os corpos em volta", "elemento": "",
-      "fatia": 2, "nivel": 5, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 30.0, "mana": 50, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true, "extras_maximos": 2,
-      "por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}
+      "nome": "Cortejo", "curto": "Cortejo", "faz": "erguer_cortejo", "mira": false, "dica": "Cortejo: ergue de uma vez todos os corpos em volta", "elemento": "",
+      "fatia": 2, "nivel": 2, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 30.0, "mana": 50, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true, "extras_maximos": 2,
+      "papel": ["ergue"], "produz": ["lacaio"], "aproveita": ["corpo"], "na_mao": "Esperar os corpos juntarem e virar a luta de uma vez"
     },
     "cova_antiga": {
-      "nome": "Cova antiga", "curto": "Cova", "faz": "abrir_cova", "mira": true, "diz": "Uma cova a até 6 m puxa quem está a {puxa_m.1} m e deixa um corpo", "dica": "Cova: puxa todos para um ponto e deixa um corpo", "elemento": "",
-      "fatia": 2, "nivel": 4, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 12.0, "mana": 10, "alcance": 6.0, "sem_alvo_a_frente": 2.5, "corpos": 1, "pesado_vem_vezes": 0.5, "pesado_e_empurrao_ate": 0.5, "puxada_para_a_m": 0.7,
-      "por_grau": {"puxa_m": [3.5, 4.0, 4.5], "forca_pct": [0, 20, 40]}
+      "nome": "Cova antiga", "curto": "Cova", "faz": "abrir_cova", "mira": true, "dica": "Cova: puxa todos para um ponto e deixa um corpo", "elemento": "",
+      "fatia": 2, "nivel": 3, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 12.0, "mana": 10, "alcance": 6.0, "sem_alvo_a_frente": 2.5, "corpos": 1, "pesado_vem_vezes": 0.5, "pesado_e_empurrao_ate": 0.5, "puxada_para_a_m": 0.7,
+      "papel": ["corpo"], "produz": ["corpo"], "aproveita": [], "na_mao": "Juntar todos num ponto, com um corpo no meio para estourar"
     },
     "oficio_de_trevas": {
-      "nome": "Ofício de trevas", "curto": "Trevas", "faz": "acender_trevas", "mira": false, "diz": "Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: 50 a 6 m, e Atordoamento",
+      "nome": "Ofício de trevas", "curto": "Trevas", "faz": "acender_trevas", "mira": false,
       "dica": "Sete segundos. Esteja no meio deles no último.", "elemento": "fogo",
       "fatia": 2, "nivel": 6, "animacao": "cast", "gesto": "ult_tenebrae", "ritmo": 1.0, "efeito_anim_s": 0.6, "livre_anim_s": 0.83, "recarga_s": 60.0, "mana": 0,
       "velas": 7, "a_cada_s": 1.0, "raio_m": 3.5, "ultima": {"dano": 50, "raio_m": 6.0, "estado": "atordoamento"}, "silencio_s": 0.5, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
-      "por_grau": {"dano": [14, 14, 14]}
+      "papel": ["fere"], "produz": ["queimadura", "atordoamento"], "aproveita": ["queimadura"], "na_mao": "Uma contagem de sete: estar no meio deles quando a última se apaga"
     },
     "sopro": {
-      "nome": "Sopro frio", "curto": "Sopro", "faz": "soprar", "mira": true, "diz": "Um cone de {alcance} m: {dano} de frio e {lentidao_pct}% de Lentidão por {lentidao_s} s. Quem já está lento congela", "dica": "Sopro frio: atrasa todos à frente. De novo em quem está lento, congela", "elemento": "frio",
-      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "breath", "sai_de": "mao", "ritmo": 1.0, "efeito_anim_s": 0.45, "livre_anim_s": 0.8, "recarga_s": 10.0, "mana": 30, "alcance": 5.0, "cone": 0.7,
-      "por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}
+      "nome": "Sopro frio", "curto": "Sopro", "faz": "soprar", "mira": true, "dica": "Sopro frio: atrasa todos à frente. De novo em quem está lento, congela", "elemento": "frio",
+      "fatia": 2, "nivel": 4, "animacao": "cast", "gesto": "breath", "sai_de": "mao", "ritmo": 1.0, "efeito_anim_s": 0.45, "livre_anim_s": 0.8, "recarga_s": 10.0, "mana": 30, "alcance": 5.0, "cone": 0.7,
+      "papel": ["fere", "enfraquece"], "produz": ["lentidao", "congelamento"], "aproveita": ["molhado"], "na_mao": "Virar de frente e preparar todos para o gelo"
     },
     "vela_posta": {
-      "nome": "Vela posta", "curto": "Vela", "faz": "por_vela", "mira": true, "diz": "Crava uma vela por {dura_s} s. A cada segundo ela atira em alguém a até {raio_m} m: {dano} de fogo e Queimadura. No máximo {maximo}", "dica": "Vela: crave-a onde a luta vai ser", "elemento": "fogo",
-      "fatia": 2, "nivel": 5, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.0, "efeito_anim_s": 0.35, "livre_anim_s": 0.6, "recarga_s": 10.0, "mana": 35, "alcance": 4.0, "sem_alvo_a_frente": 2.0, "raio_m": 6.0, "a_cada_s": 1.0, "maximo": 2,
-      "por_grau": {"dano": [7, 9, 11], "dura_s": [8.0, 10.0, 12.0]}
+      "nome": "Vela posta", "curto": "Vela", "faz": "por_vela", "mira": true, "dica": "Vela: crave-a onde a luta vai ser", "elemento": "fogo",
+      "fatia": 2, "nivel": 4, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.0, "efeito_anim_s": 0.35, "livre_anim_s": 0.6, "recarga_s": 10.0, "mana": 35, "alcance": 4.0, "sem_alvo_a_frente": 2.0, "raio_m": 6.0, "a_cada_s": 1.0, "pessoas": 2, "maximo": 2,
+      "papel": ["fere"], "produz": ["queimadura"], "aproveita": ["veneno"], "na_mao": "Escolher o lugar da luta antes de ela começar"
     },
     "apagar": {
-      "nome": "Apagar", "curto": "Apagar", "faz": "apagar_todos", "mira": false, "diz": "Apaga todos os que ardem a até {raio_m} m: cada um perde de uma vez o que faltava arder, vezes {resto_vezes.1}, mais {dano}, e devolve {mana_por_pessoa} de mana, até {mana_devolvida_maximo}", "dica": "Apagar: acenda muitos primeiro, e cobre tudo de uma vez", "elemento": "fogo", "recusa_diz": "Ninguém arde",
-      "fatia": 2, "nivel": 7, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.0, "efeito_anim_s": 0.45, "livre_anim_s": 0.67, "recarga_s": 8.0, "mana": 0, "raio_m": 9.0, "dano": 8, "mana_por_pessoa": 8, "mana_devolvida_maximo": 30, "recusa_sem": "queimadura",
-      "por_grau": {"resto_vezes": [1.0, 1.2, 1.4]}
+      "nome": "Apagar", "curto": "Apagar", "faz": "apagar_todos", "mira": false, "dica": "Apagar: acenda muitos primeiro, e cobre tudo de uma vez", "elemento": "fogo", "recusa_diz": "Ninguém arde",
+      "fatia": 2, "nivel": 4, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.0, "efeito_anim_s": 0.45, "livre_anim_s": 0.67, "recarga_s": 8.0, "mana": 0, "raio_m": 9.0, "mana_por_pessoa": 8, "mana_devolvida_maximo": 30, "recusa_sem": "queimadura",
+      "papel": ["fere", "mana"], "produz": [], "aproveita": ["queimadura"], "na_mao": "Acender muitos, com calma, e receber de uma vez"
     },
     "vala": {
       "nome": "Vala aberta", "elemento": "",

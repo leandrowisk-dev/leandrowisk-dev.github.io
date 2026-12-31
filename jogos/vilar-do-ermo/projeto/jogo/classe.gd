@@ -39,13 +39,10 @@ static func do_jogo(classe: Dictionary) -> Array[String]:
 	return saida
 
 
-## O texto da habilidade com os números do grau `g` (0 a 2).
-static func diz(habilidade: Dictionary, g: int) -> String:
-	var texto: String = habilidade["diz"]
-	for campo: String in habilidade["por_grau"]:
-		var v := float(habilidade["por_grau"][campo][g])
-		texto = texto.replace("{%s}" % campo, str(int(v))).replace("{%s.1}" % campo, ("%.1f" % v).replace(".", ","))
-	for campo: String in habilidade:
-		if habilidade[campo] is float or habilidade[campo] is int:
-			texto = texto.replace("{%s}" % campo, str(int(habilidade[campo])))
+## O texto da habilidade com os números do grau `g` (1 a 5; 6 com peça).
+static func diz(id: String, g: int) -> String:
+	var i := Arvore.item(id)
+	var texto: String = i["diz"]
+	for campo: String in i["valores"]:
+		texto = texto.replace("{%s}" % campo, ("%.2f" % Arvore.valor(id, campo, g)).rstrip("0").trim_suffix(".").replace(".", ","))
 	return texto

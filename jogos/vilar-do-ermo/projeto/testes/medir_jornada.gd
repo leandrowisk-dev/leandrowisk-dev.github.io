@@ -340,7 +340,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		"poderes": {"vestidos": _que_servem(), "livro": _j.heroi.livro.keys(), "oficios": _oficios, "no_chefe_pct": _no_chefe_pct},
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
 		"lutas": _lutas, "como_morreu": _mortes_vistas, "lugares": _p.get("diario"),
-		"habitos": _habitos,
+		"habitos": _habitos, "arvore": _j.heroi.nos, "valeram": _j.meu.valeram,
 		"defesas": _j.conquistas.keys().map(func(id: String) -> String: return (_j.conquistas[id] as Conquista).cartao)}))
 	_p.queue_free()
 	_j.queue_free()

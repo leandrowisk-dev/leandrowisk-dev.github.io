@@ -1,13 +1,7 @@
 extends Node
-## Quanto fere por segundo uma build, com o piloto a jogá-la contra cinco pessoas que nunca faltam. É a medida do teto das
-## combinações de poderes: a pior não passa de 150% do meio das builds (livro/lendarios-e-ultimate.md).
-##   --quais=fogueira,pior --s=90 --sementes=3 [--nivel=12] [--poder=30] [--sem=cera_nova] [--ajuste=poderes:itens/cera_nova/...]
+## Quanto fere por segundo uma árvore de piloto (ou sorteada: s1, s2...), com o piloto a jogá-la contra cinco pessoas que nunca faltam.
+##   --quais=manda,s1 --s=90 --sementes=3 [--nivel=12] [--poder=30] [--sem=cera_nova] [--ajuste=poderes:itens/cera_nova/...]
 
-## A pior que o simulador do livro achou, dano em cinco.
-const PIOR := {"nos": ["cinza_fina", "cinza_fina", "mao_pesada", "mao_pesada", "estouro_largo", "voto_pira", "apagar", "apagar", "apagar", "sopro", "sopro", "sopro", "estilhaco", "estilhaco", "estalar", "estalar", "estilhaco_que_crava", "apagar_e_guardar",
-	"olho_certo", "olho_certo", "gelo_grosso", "gelo_grosso", "oficio_de_trevas", "lasca_fina", "lasca_fina"],
-	"barra": ["estalar", "sopro", "estilhaco", "apagar"], "familia": "castical_de_trevas", "elemento": "fogo",
-	"poderes": ["brasa_funda", "passo_de_claustro", "estouro_em_cadeia", "cera_nova", "ferro_preso", "vento_de_volta"]}
 const QUANTOS := 5
 const VIDA := 420
 
@@ -25,7 +19,7 @@ func _ready() -> void:
 	(load("res://testes/medir_jornada.gd") as GDScript).new()._ajustar(op["ajuste"])
 	var quais: Array = Array(String(op["quais"]).split(",", false))
 	if quais.is_empty():
-		quais = Arvore.builds().keys() + ["pior"]
+		quais = ArvoreDePiloto.todas().keys()
 	for qual: String in quais:
 		for s in int(op["sementes"]):
 			await _medir(qual, s, op)
@@ -40,26 +34,22 @@ func _medir(qual: String, semente: int, op: Dictionary) -> void:
 	await get_tree().physics_frame
 	var h := p.heroi
 	h.nivel = int(op["nivel"])
-	h.pontos = 60
-	var b: Dictionary = PIOR if qual == "pior" else Arvore.builds()[qual]
-	if qual == "pior":
-		for id: String in b["nos"]:
-			if not h.escrever(id):
-				print("RECUSADO ", id)
-		for i in 4:
-			h.levar(b["barra"][i], i)
+	h.pontos = Arvore.pontos_no(h.nivel)
+	var sorteada := qual.trim_prefix("s").is_valid_int()
+	var b: Dictionary = ArvoreDePiloto.sorteada(int(qual.trim_prefix("s"))) if sorteada else ArvoreDePiloto.todas()[qual]
+	if sorteada:
+		ArvoreDePiloto.seguir_sorteada(h, b)
 	else:
-		h.pontos = 29
-		h.escrever_build(qual, true)
-	var arma: Dictionary = b.get("arma", b)
-	var item := Itens.feita("arma", int(op["poder"]), arma["familia"], "raro")
-	if arma.has("elemento"):
+		ArvoreDePiloto.seguir(h, b)
+	var arma: Dictionary = b["arma"]
+	var item := Itens.feita("arma", int(op["poder"]), {"pa": "pa_de_cova", "tenebrario": "castical_de_trevas"}.get(arma.get("tipo", ""), "baculo"), "raro")
+	if arma.get("elemento") != null:
 		item["elemento"] = arma["elemento"]
 	h.equipado["arma"] = item
 	for e in Itens.ENCAIXES:
 		if e != "arma":
 			h.equipado[e] = Itens.feita(e, int(op["poder"]), "garras_do_abismo", "raro")
-	var quer: Array = b["poderes"] if qual == "pior" else Poderes.itens().keys().filter(h.serve_o_poder)
+	var quer: Array = Poderes.itens().keys().filter(h.serve_o_poder)
 	var fora: Array = Array(String(op["sem"]).split(",", false))
 	for e in Itens.ENCAIXES:
 		for id: String in quer:
@@ -78,7 +68,7 @@ func _medir(qual: String, semente: int, op: Dictionary) -> void:
 	var ligou: Array[Array] = [
 		[Eventos.golpe_acertou, func(q: Node3D, _a: Node3D, d: int) -> void: conta.call("acerta " + ("ele" if q is Frade else "lacaio"), d)],
 		[Eventos.tenebrario_soprou, func(_q: Node3D, _r: float, _e: bool) -> void: conta.call("apagou as sete")],
-		[Eventos.vela_atirou, func(_d: Vector3, _e: Vector3) -> void: conta.call("vela atira")],
+		[Eventos.vela_atirou, func(_d: Vector3, _e: Vector3, _q: String) -> void: conta.call("vela atira")],
 		[Eventos.chamas_apagadas, func(o: Array[Vector3], _q: Vector3) -> void: conta.call("apagar, pessoas", o.size())],
 		[Eventos.habilidade_saiu, func(h: String, _q: Vector3) -> void: conta.call(h)]]
 	for l: Array in ligou:
@@ -109,7 +99,7 @@ func _medir(qual: String, semente: int, op: Dictionary) -> void:
 		while p.contas() < 3:
 			p.lacaios.append(p.nascer_lacaio(f.position + Vector3(1.0, 0, 1.0), f.position))
 			Eventos.contas_mudaram.emit(p.contas())
-	print("DANO ", JSON.stringify({"qual": qual, "s": semente, "por_s": snappedf(dano / tempo, 0.1), "quedas": quedas, "viu": viu, "poderes": h.poderes_vestidos().keys(), "caminho": h.caminho(), "gastos": h.gastos(), "barra": h.abertas(), "fez": piloto.get("contagem")}))
+	print("DANO ", JSON.stringify({"qual": qual, "s": semente, "por_s": snappedf(dano / tempo, 0.1), "quedas": quedas, "viu": viu, "poderes": h.poderes_vestidos().keys(), "especializacoes": h.caminhos(), "nos": h.nos, "gastos": h.gastos(), "barra": h.abertas(), "fez": piloto.get("contagem")}))
 	for l: Array in ligou:
 		(l[0] as Signal).disconnect(l[1])
 	piloto.queue_free()
