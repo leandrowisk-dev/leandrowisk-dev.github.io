@@ -161,8 +161,8 @@ for d, x in rec["dificuldade"].items():
 tor = ler("comum/jogo/tormento.json")
 for i in range(1, tor["no_jogo"] + 1):
     n = niveis[f"tormento_{i}"]
-    igual(f"tormento {i}", [n["pede"]["degrau"], n["vida_deles"], n["dano_deles"], n["dano_em_lacaio"], n["experiencia"], n["ouro"], n["nivel_previsto"], n["teto_do_golpe_pct"], n["poder"]["teto"], n["poder"]["ao_menos"], n["chances"]["raro"], n["chances"]["lendario"], n["nome"]],
-          [tor["pede_degrau"][i], tor["vida_vezes"][i], tor["dano_vezes"][i], tor["dano_em_lacaio_vezes"][i], tor["xp_vezes"][i], tor["ouro_vezes"][i], tor["nivel_previsto"][i], tor["teto_do_golpe_pct"][i], tor["poder_da_peca"][i], tor["poder_ao_menos"], tor["chance_raro"][i], tor["chance_lendario"][i], tor["nomes"][i]])
+    igual(f"tormento {i}", [n["pede"]["degrau"], n["vida_deles"], n["dano_deles"], n["dano_em_lacaio"], n["experiencia"], n["ouro"], n["nivel_previsto"], n["gente_no_campo"], n["teto_do_golpe_pct"], n["poder"]["teto"], n["poder"]["ao_menos"], n["chances"]["raro"], n["chances"]["lendario"], n["nome"]],
+          [tor["pede_degrau"][i], tor["vida_vezes"][i], tor["dano_vezes"][i], tor["dano_em_lacaio_vezes"][i], tor["xp_vezes"][i], tor["ouro_vezes"][i], tor["nivel_previsto"][i], tor["gente_no_campo_vezes"][i], tor["teto_do_golpe_pct"][i], tor["poder_da_peca"][i], tor["poder_ao_menos"], tor["chance_raro"][i], tor["chance_lendario"][i], tor["nomes"][i]])
 igual("tormentos no jogo", [k for k in niveis if k.startswith("tormento_")], [f"tormento_{i}" for i in range(1, tor["no_jogo"] + 1)])
 igual("experiência das cidades", mundo["conquista"]["xp_por_conquista"]["valor"], OURO["no_lugar_do_desfazer"]["xp_por_conquista"])
 igual("erguer", [regra["erguer"]["sozinho"][k] for k in ("a_cada_s", "raio_m")], [rec["erguer"][k] for k in ("sozinho_a_cada_s", "raio_m")])

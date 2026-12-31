@@ -165,9 +165,10 @@ func _sair_do_mato(f: Lutador) -> void:
 	var nome := Bando.sortear_de(_sorte, r["receitas"])
 	var receita: Dictionary = r[nome] if r.has(nome) else _d["receitas"][nome]
 	_quantos_do_mato += 1
+	var vezes := luta.gente_no_campo()
 	do_mato = Bando.novo(luta, "mato_%d" % _quantos_do_mato, Vector2(f.position.x, f.position.z), mundo.conquistas())
-	do_mato.formar(Bando.de_receita(receita, _sorte, do_mato.forca, _sorte.randi_range(int(r["quantos"][0]), int(r["quantos"][1]))), _sorte)
-	do_mato.repartir_o_premio(int(r["premio_de"]))
+	do_mato.formar(Bando.de_receita(receita, _sorte, do_mato.forca, roundi(_sorte.randi_range(int(r["quantos"][0]), int(r["quantos"][1])) * vezes)), _sorte)
+	do_mato.repartir_o_premio(float(r["premio_de"]) * vezes)
 	do_mato.onda_de(_de_onde, float(r["vem_de_m"]))
 	do_mato.despertar(true)
 

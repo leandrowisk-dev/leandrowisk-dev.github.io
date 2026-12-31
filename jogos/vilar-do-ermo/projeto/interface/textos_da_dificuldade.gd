@@ -2,13 +2,18 @@ class_name TextosDaDificuldade
 extends RefCounted
 ## O que se lê de cada dificuldade: a frase da tabela ou, nos Tormentos, os números dela. O perigo e o prêmio saem sempre da tabela.
 
-## Uma frase: "Vida deles +60%, dano +35%. Peças até Poder 40, Lendária 2,5%."
+## Uma frase: "Vida deles +60%, dano +35%, bandos +25%. Peças até Poder 40, Lendária 2,5%."
 static func diz(id: String) -> String:
 	return "%s. %s." % [perigo(id), pecas(id)] if Dificuldade.e_tormento(id) else String(Dificuldade.de(id)["diz"])
 
 
-## "Vida deles +60%, dano +35%"
+## "Vida deles +60%, dano +35%, bandos +25%"
 static func perigo(id: String) -> String:
+	return "%s, bandos %s" % [forca(id), TelaDasOndas.vezes(Dificuldade.de(id)["gente_no_campo"])]
+
+
+## "Vida deles +60%, dano +35%"
+static func forca(id: String) -> String:
 	var m := Dificuldade.de(id)
 	return "Vida deles %s, dano %s" % [TelaDasOndas.vezes(m["vida_deles"]), TelaDasOndas.vezes(m["dano_deles"])]
 

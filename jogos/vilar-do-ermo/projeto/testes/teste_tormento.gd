@@ -273,3 +273,91 @@ func teste_o_heroi_novo_nao_ve_tormentos_na_sala_dos_pendoes() -> void:
 		igual((s[0] as Seletor)._botoes.keys(), Dificuldade.de_sempre(), "só as de sempre")
 	sala.queue_free()
 	await get_tree().process_frame
+
+
+# --- mais gente no campo ---
+
+func _bandos() -> Dictionary:
+	var saida := {}
+	for e in j.encontros:
+		var b: Bando = e["bando"]
+		if b.fase == Bando.Fase.LONGE:
+			saida[b.id] = b
+	return saida
+
+
+## O bando cresce o que a tabela diz, com gente que já existe, e o prêmio cresce igual. De volta ao Normal, a gente de sempre.
+func teste_os_bandos_do_campo_crescem_com_o_tormento() -> void:
+	await _com_degrau(11)
+	for id in LUGARES:
+		_tomar(id)
+	j.despojos.pendente = {}
+	j.trocar_dificuldade("dificil")
+	var tipos := {}
+	var premio := {}
+	var antes := _bandos()
+	for id: String in antes:
+		tipos[id] = (antes[id] as Bando).membros.map(func(m: Dictionary) -> String: return m["tipo"])
+		premio[id] = _premio(antes[id])
+	for t: String in T:
+		j.trocar_dificuldade(t)
+		var vezes := float(Dificuldade.de(t)["gente_no_campo"])
+		var soma := [0, 0]
+		var agora := _bandos()
+		for id: String in agora:
+			var b: Bando = agora[id]
+			soma[0] += (tipos[id] as Array).size()
+			soma[1] += b.membros.size()
+			confere(absf(_premio(b) - float(premio[id]) * vezes) < 0.01, "%s em %s: prêmio %.2f, era %.2f" % [id, t, _premio(b), premio[id]])
+		confere(absf(float(soma[1]) / soma[0] - vezes) < 0.05, "%s: de %d para %d" % [t, soma[0], soma[1]])
+	j.trocar_dificuldade("normal")
+	var depois := _bandos()
+	for id: String in depois:
+		igual((depois[id] as Bando).membros.map(func(m: Dictionary) -> String: return m["tipo"]), tipos[id], "a gente de sempre em " + id)
+	await _fechar()
+
+
+## O que os comuns do bando valem juntos.
+func _premio(b: Bando) -> float:
+	var soma := 0.0
+	for m in b.membros:
+		if m["tipo"] != "capataz" and not m.has("elite"):
+			soma += float(m["premio_vezes"])
+	return soma
+
+
+## Nunca mais de pé do que o teto. Quem não coube fica de fora até a cena cair para metade, e só então vem.
+func teste_a_segunda_leva_espera_que_a_primeira_caia_para_metade() -> void:
+	await _com_degrau(11)
+	j.trocar_dificuldade(T[2])
+	j.frade.vida = 999999
+	j.frade.vida_maxima = 999999
+	for c: Campones in j.camponeses.duplicate():
+		j.camponeses.erase(c)
+		c.queue_free()
+	j.encontros.clear()
+	j.horda.ritmo.por_teto(24)
+	var teto := j.teto_de_vivos()
+	var b := Bando.novo(j, "grande", Vector2(j.frade.position.x, j.frade.position.z), 3)
+	b.segunda_leva_a = float(Dados.tabela("horda")["ondas"]["segunda_leva_a"])
+	for i in teto + 6:
+		b.por("ajudante", Vector2(j.frade.position.x + 2.0 + 0.1 * i, j.frade.position.z))
+	for i in teto:
+		b._por_em_cena(i, j.terreno.limitar(j.frade.position, j.frade.position + Vector3(3, 0, 0).rotated(Vector3.UP, i), 0.3))
+	b.fase = Bando.Fase.DORMINDO
+	b._faltam.assign(range(teto, teto + 6))
+	b.perceber(true)
+	var metade := floori(teto * b.segunda_leva_a)
+	while b.vivos.size() > metade + 1:
+		b.vivos[0].morrer()
+		b.passo(0.1, 0.0)
+	for i in 40:
+		b.passo(0.1, 0.0)
+	igual(b.por_entrar(), 6, "acima da metade ninguém entra")
+	b.vivos[0].morrer()
+	for i in 60:
+		b.passo(0.1, 0.0)
+	igual(b.por_entrar(), 0, "na metade entra a segunda leva")
+	confere(j.camponeses.size() <= teto, "%d de pé, teto %d" % [j.camponeses.size(), teto])
+	b.dormir_de_novo()
+	await _fechar()

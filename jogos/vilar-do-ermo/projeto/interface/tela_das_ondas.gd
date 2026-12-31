@@ -258,7 +258,7 @@ func _do_tormento() -> void:
 		_coluna.add_child(Cartao.linha("relogio", "Muda quando o chefe cair", Estilo.OURO))
 	else:
 		_coluna.add_child(Cartao.linha("martelo", "O Rui melhora até Poder %d" % Oficina.teto(_heroi), Estilo.FERRO))
-	_coluna.add_child(Cartao.linha("espada", TextosDaDificuldade.perigo(id), Cartao.BRASA))
+	_coluna.add_child(Cartao.linha("espada", TextosDaDificuldade.forca(id), Cartao.BRASA))
 	_coluna.add_child(Cartao.linha("bau", "Peças de Poder %d a %d" % [int(m["poder"]["ao_menos"]), Dificuldade.teto_do_poder(id)], Estilo.OURO))
 	_coluna.add_child(Cartao.linha("sobe", "Experiência %s, ouro %s" % [vezes(m["experiencia"]), vezes(m["ouro"])], ALMA))
 	_forte.text = ("Desligar" if id == _vale() else "Ligar") if aberto else "Trancado"

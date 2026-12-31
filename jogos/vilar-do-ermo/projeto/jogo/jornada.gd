@@ -245,21 +245,30 @@ func _novo_encontro(e: Dictionary) -> Bando:
 	var s := RandomNumberGenerator.new()
 	s.seed = hash([d["id"], b.forca, regiao.semente])  # sorteio próprio: o mesmo posto tem a mesma gente enquanto a força não muda
 	var receitas: Dictionary = Dados.tabela("horda")["receitas"]
-	b.formar(Bando.de_receita(receitas[e["tipo"].get("receita", Bando.sortear_receita(s, b.forca, regiao.paisagem_em(d["c"])))], s, b.forca), s)
+	var receita: Dictionary = receitas[e["tipo"].get("receita", Bando.sortear_receita(s, b.forca, regiao.paisagem_em(d["c"])))]
+	var vezes := gente_no_campo()
+	b.formar(Bando.de_receita(receita, s, b.forca, roundi(s.randi_range(int(receita["quantos"][0]), int(receita["quantos"][1])) * vezes)), s)
 	# não estão sós: os de trás ouvem a luta e chegam enquanto ela dura
-	for t in Bando.compor(s, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false):
+	for t in Bando.compor(s, roundi(float(Defesa.por_n(aperto["chegam_depois_por_n"], n)) * vezes), b.forca, false):
 		b.por(t, d["c"], true)
 	var ha_elite := Elites.ha(d["id"], b.forca)
 	if ha_elite:
 		var da_elite := RandomNumberGenerator.new()
 		da_elite.seed = hash(["poderes", d["id"], b.forca, regiao.semente])
 		b.trazer_elite(Elites.sortear(da_elite, b.forca))
-	b.repartir_o_premio(int(Dados.tabela("elites" if ha_elite else "horda")["campo"]["premio_de"]))
+	b.repartir_o_premio(float(Dados.tabela("elites" if ha_elite else "horda")["campo"]["premio_de"]) * vezes)
+	if vezes > 1.0:
+		b.segunda_leva_a = float(Dados.tabela("horda")["ondas"]["segunda_leva_a"])
 	b.entram_com = int(aperto["entram_com"])
 	b.rota = d["rota"]
 	b.acorda_a = float(Dados.tabela("horda")["campo"]["acorda_a_m"])
 	b.vencido.connect(_encontro_vencido)
 	return b
+
+
+## Quantas vezes maiores são os bandos do campo nesta dificuldade.
+func gente_no_campo() -> float:
+	return float(Dificuldade.de(dificuldade).get("gente_no_campo", 1.0))
 
 
 # --- o passo ---
@@ -328,7 +337,7 @@ func _process(_delta: float) -> void:
 	var agora := Time.get_ticks_usec()
 	if _ultimo_quadro > 0:
 		horda.quadro(agora - _ultimo_quadro)
-	if get_viewport().scaling_3d_scale != horda.ritmo.escala():
+	if not get_viewport().disable_3d and get_viewport().scaling_3d_scale != horda.ritmo.escala():
 		get_viewport().scaling_3d_scale = horda.ritmo.escala()
 	_ultimo_quadro = agora
 
@@ -1190,6 +1199,7 @@ func trocar_dificuldade(id: String) -> void:
 	for c: Campones in camponeses:
 		if not c.acordado():
 			c.medir()
+	_refazer_encontros()  # quem ainda não foi visto passa a ter o tamanho desta
 	(frade as Frade).contar_pocoes()
 
 

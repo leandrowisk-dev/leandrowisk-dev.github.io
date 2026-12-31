@@ -57,6 +57,9 @@ var de_cada_vez := 0
 var entre_s := 0.0
 ## Lado por onde ninguém entra (uma parede grande): {de: Vector3, rumo: Vector3, graus}. Vazio = de todos.
 var nao_vem := {}
+## Quem não coube à chegada espera que os de pé desçam a esta parte do teto: a segunda leva. 0 = entra logo que haja lugar.
+var segunda_leva_a := 0.0
+var _leva_solta := false
 ## Emboscada saindo: {portas, i, intervalo, costas}. Vazio = entrada comum.
 var _saida: Dictionary = {}
 
@@ -297,11 +300,11 @@ func trazer_elite(poderes: Array[String]) -> void:
 
 
 ## Mais gente, o mesmo prêmio: os comuns valem juntos o que valiam `quantos`.
-func repartir_o_premio(quantos: int) -> void:
+func repartir_o_premio(quantos: float) -> void:
 	var comuns := membros.filter(func(m: Dictionary) -> bool: return m["tipo"] != "capataz" and not m.has("elite")).size()
 	for m in membros:
 		if m["tipo"] != "capataz" and not m.has("elite"):
-			m["premio_vezes"] = minf(quantos / float(maxi(comuns, 1)), 1.0)
+			m["premio_vezes"] = minf(quantos / maxi(comuns, 1), 1.0)
 
 
 ## O enxame: gente fraca que engrossa o grupo já montado, para um golpe bem dado limpar vários. Tem sorteio próprio, e o
@@ -527,6 +530,7 @@ func dormir_de_novo() -> void:
 	_faltam.clear()
 	_longe.clear()
 	_voz_acabou = false
+	_leva_solta = false
 	_avisando = 0.0
 	_vem = false
 	_lado = INF
@@ -625,6 +629,10 @@ func _lutar(delta: float) -> void:
 	# os do posto que ainda não vieram entram logo; os de casa, quando o grupo afina
 	if membros[_faltam[0]]["de_casa"] and vivos.size() > entram_com:
 		return
+	if segunda_leva_a > 0.0 and not _leva_solta:
+		if luta.camponeses.size() > luta.teto_de_vivos() * segunda_leva_a:
+			return
+		_leva_solta = true  # daqui em diante vêm todos
 	if portas.is_empty() and _faltam.size() > 1:
 		_entrar_em_onda()
 		return

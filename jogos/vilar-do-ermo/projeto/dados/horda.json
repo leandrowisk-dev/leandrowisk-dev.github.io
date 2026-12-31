@@ -24,8 +24,8 @@
     "chama_a_m": 13.0, "demora_s": 0.8, "no_maximo": 2, "sossego_s": 3.0
   },
   "ondas": {
-    "_leia": "Quem não coube, ou vem atrás, entra em ondas: de_cada_vez, quando há lugar para isso, cada onda a outro_lado_graus da anterior, a chega_a_m do herói e fora da tela.",
-    "de_cada_vez": 6, "entre_s": 1.6, "outro_lado_graus": 110, "chega_a_m": 12.5, "entre_eles_m": 1.1
+    "_leia": "Quem não coube, ou vem atrás, entra em ondas: de_cada_vez, quando há lugar para isso, cada onda a outro_lado_graus da anterior, a chega_a_m do herói e fora da tela. segunda_leva_a = nos bandos do campo de um Tormento, quem não coube espera que os de pé desçam a esta parte do teto.",
+    "de_cada_vez": 6, "entre_s": 1.6, "segunda_leva_a": 0.5, "outro_lado_graus": 110, "chega_a_m": 12.5, "entre_eles_m": 1.1
   },
   "papeis": {
     "_leia": "O papel diz o lugar na formação: escudo por fora, fracos no meio, quem atira, cura e manda atrás dos escudos. raio_m = a que distância do centro do posto.",

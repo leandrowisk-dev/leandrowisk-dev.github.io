@@ -196,6 +196,11 @@ func teto_de_vivos() -> int:
 	return int(regras["limites"]["inimigos_vivos"])
 
 
+## Quantas vezes maiores são os bandos do campo nesta dificuldade.
+func gente_no_campo() -> float:
+	return 1.0
+
+
 ## `para_erguer` = só os de quem se ergue: o do lobo estoura e dá mana, mas não dá lacaio.
 func corpo_perto(de: Vector3, alcance: float, para_erguer := false) -> Corpo:
 	var melhor: Corpo = null

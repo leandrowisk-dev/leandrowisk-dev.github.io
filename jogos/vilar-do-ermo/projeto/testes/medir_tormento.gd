@@ -1,7 +1,7 @@
 extends CasoDeJornada
 ## Mede o campo do vale tomado numa dificuldade: quedas, experiência por minuto, peças e Lendárias, quantas vezes ele cai e que parte
 ## do dano é dos lacaios. godot --headless --path projeto --fixed-fps 60 res://testes/medir_tormento.tscn --
-##   --dificuldade=tormento_1 [--nivel=14] [--poder=35] [--minutos=20] [--arvores=manda,estoura,queima,aguenta] [--sementes=0-0] [--dano=1.7] [--atacam=1] [--teto=55]
+##   --dificuldade=tormento_1 [--nivel=14] [--poder=35] [--minutos=20] [--arvores=manda,estoura,queima,aguenta] [--sementes=0-0] [--dano=1.7] [--atacam=1] [--teto=55] [--gente=1] [--vivos=40]
 ##   --carreira=30 [--nivel=10] [--degrau=1] [--campo=5]: um herói só, das Ondas ao campo e outra vez, até esse nível. O Tormento é sempre o maior aberto.
 
 const PILOTO := preload("res://testes/piloto_campo.gd")
@@ -9,7 +9,7 @@ const DEGRAUS := {"tormento_1": 4, "tormento_2": 7, "tormento_3": 11}
 
 
 func _ready() -> void:
-	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "atacam": "", "teto": "", "carreira": "", "campo": "5", "degrau": "1"}
+	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "atacam": "", "teto": "", "vivos": "40", "gente": "", "carreira": "", "campo": "5", "degrau": "1"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -20,6 +20,9 @@ func _ready() -> void:
 	for par: Array in [["atacam", "atacantes_a_mais"], ["teto", "teto_do_golpe_pct"]]:
 		if op[par[0]] != "":
 			Dados.tabela("dificuldade")["niveis"][op["dificuldade"]][par[1]] = int(op[par[0]])
+	if op["gente"] != "":
+		for t in Dificuldade.tormentos():
+			Dados.tabela("dificuldade")["niveis"][t]["gente_no_campo"] = float(op["gente"])
 	var m := Dificuldade.de(op["dificuldade"])
 	if op["nivel"] == "":
 		op["nivel"] = str(int(m.get("nivel_previsto", 10)))
@@ -37,6 +40,7 @@ func _ready() -> void:
 
 func _passeio(a: String, s: int, op: Dictionary) -> Dictionary:
 	await _abrir({"semente": s})
+	j.horda.ritmo.por_teto(int(op["vivos"]))
 	var h := j.heroi
 	h.ondas["degrau_aberto"] = int(DEGRAUS.get(op["dificuldade"], 1))
 	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]), int(op["lendarias"]))
@@ -69,9 +73,11 @@ func _passeio(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.preparar(j, "misturar", s, 0.65, 1.0)
 	var antes := j.tempo
 	var quedas := j.quedas
+	var cheio := 0
 	while j.tempo - antes < 60.0 * float(op["minutos"]):
 		await get_tree().physics_frame
 		c["luta_s"] += 1.0 / 60.0 if j.sem_luta < 1.0 else 0.0
+		cheio = maxi(cheio, j.camponeses.size())
 		c["baixo_s"] += 1.0 / 60.0 if j.frade.vivo() and j.frade.vida < j.frade.vida_maxima * 0.35 else 0.0
 	Eventos.venancio_ferido.disconnect(doeu)
 	Eventos.xp_ganha.disconnect(ganhou)
@@ -80,7 +86,7 @@ func _passeio(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.golpe_acertou.disconnect(bateu)
 	var min_ := (j.tempo - antes) / 60.0
 	var soma := maxf(float(c["dano"].get("ele", 0)) + float(c["dano"].get("lacaios", 0)), 1.0)
-	c.merge({"xp_min": roundi(c["xp"] / min_), "nivel_fim": h.nivel, "lacaios_pct": roundi(100.0 * float(c["dano"].get("lacaios", 0)) / soma), "luta_s": roundi(c["luta_s"]), "levou_pct": roundi(c["levou_pct"]), "baixo_s": roundi(c["baixo_s"]), "goles": piloto.contagem["goles"], "quedas": j.quedas - quedas,
+	c.merge({"xp_min": roundi(c["xp"] / min_), "nivel_fim": h.nivel, "lacaios_pct": roundi(100.0 * float(c["dano"].get("lacaios", 0)) / soma), "luta_s": roundi(c["luta_s"]), "levou_pct": roundi(c["levou_pct"]), "baixo_s": roundi(c["baixo_s"]), "goles": piloto.contagem["goles"], "cheio": cheio, "quedas": j.quedas - quedas,
 		"minutos": snappedf(min_, 0.1), "patio": piloto.pateo["visitas"], "largados": piloto._largados.size()}, true)
 	piloto.queue_free()
 	await _fechar()
@@ -97,6 +103,7 @@ const LIMITE_S := 28800.0
 
 func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 	await _abrir({"semente": s})
+	j.horda.ritmo.por_teto(int(op["vivos"]))
 	var h := j.heroi
 	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]))
 	var o := j.atividades.ondas
