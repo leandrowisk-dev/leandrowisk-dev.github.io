@@ -280,6 +280,18 @@ func _do_que_voa(altas: Array[Array], m: Node3D) -> void:
 				pancadas._risca(altas, onde - frente * (0.35 + 0.42 * i) * comprido + Vector3(0, 0.07 * sin(i * 2.4 + onde.x * 3.0), 0), frente, 1.1 * comprido, 0.34 - 0.06 * i, 0.9 - 0.2 * i, cor)
 			altas.append([onde - Vector3(0, 0.62, 0), Vector2.ONE * 1.25, CLARAO, onde.x * 2.0, 0.95, cor])
 			altas.append([onde - Vector3(0, 0.27, 0), Vector2.ONE * 0.54, REBENTA, onde.z, 0.86, cor])
+		"tiro", "tiro_forte":  # a lasca da Varinha: um osso fino a girar, e um fio de luz. O quarto é maior e leva farpas
+			var vezes := 1.7 if String(m.get_meta("que")) == "tiro_forte" else 1.0
+			var gira := Basis(Vector3.BACK, onde.x * 5.0 + onde.z * 5.0)
+			pedras.por(Transform3D(m.global_basis.orthonormalized() * gira * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.1, 0.62, 0.09) * vezes), onde - frente * 0.1), 1.0 if cor == 2.0 else 0.0, 1.0, 1.25)
+			for i in 2:
+				pancadas._risca(altas, onde - frente * (0.35 + 0.5 * i) * comprido * vezes, frente, 1.0 * comprido * vezes, (0.17 - 0.06 * i) * vezes, 0.9 - 0.35 * i, cor)
+			altas.append([onde - Vector3(0, 0.3, 0) * vezes, Vector2.ONE * 0.6 * vezes, CLARAO, onde.x * 2.0, 0.85, cor])
+			if vezes > 1.0:
+				for i in 3:
+					var volta := m.global_basis.orthonormalized() * Vector3.RIGHT.rotated(Vector3.BACK, i * TAU / 3.0 + onde.x * 3.0 + onde.z * 3.0) * 0.28
+					pedras.por(Transform3D(m.global_basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.07, 0.4, 0.07)), onde + volta - frente * 0.45), 1.0 if cor == 2.0 else 0.0, 2.0, 1.1)
+					pancadas._risca(altas, onde + volta - frente * 0.9 * comprido, frente, 1.0 * comprido, 0.1, 0.7, cor)
 		"lamina":
 			for i in 3:
 				var lado := m.global_basis.x.normalized() * (0.24 * (i - 1))

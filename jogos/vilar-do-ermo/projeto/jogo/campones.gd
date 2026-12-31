@@ -1078,7 +1078,7 @@ func _hesitacao() -> float:
 func _trocar_pela_isca(alvo: Lutador) -> Lutador:
 	if ficha["alvo_preferido"] != "venancio" or not partida.e_heroi(alvo):
 		return alvo
-	for l in partida.lacaios:
+	for l in partida.mortos():
 		if alvejavel(l) and distancia(l) <= float(ficha.get("desvia_para_lacaio_a", 0.0)) and partida.vez.livre(l, self):
 			partida.vez.pedir(self, l)
 			return l
@@ -1232,7 +1232,7 @@ func _escolher_alvo() -> Lutador:
 	var frade := partida.heroi_perto(position)
 	var isca: Lutador = null
 	if provocado > 0.0:
-		for l in partida.lacaios:
+		for l in partida.mortos():
 			if alvejavel(l) and (isca == null or distancia(l) < distancia(isca)):
 				isca = l
 		if isca:
@@ -1243,7 +1243,7 @@ func _escolher_alvo() -> Lutador:
 	if isca:
 		return isca
 	var ate := float(ficha.get("procura_lacaio_a", 0.0) if ficha["alvo_preferido"] == "lacaio" else ficha.get("desvia_para_lacaio_a", 0.0))
-	for l in partida.lacaios:
+	for l in partida.mortos():
 		if alvejavel(l) and distancia(l) <= ate and partida.vez.livre(l, self) \
 				and (isca == null or distancia(l) < distancia(isca)):
 			isca = l
@@ -1252,7 +1252,7 @@ func _escolher_alvo() -> Lutador:
 
 func _morto_a_vista() -> Lutador:
 	var melhor: Lutador = null
-	for l in partida.lacaios:
+	for l in partida.mortos():
 		if alvejavel(l) and (melhor == null or distancia(l) < distancia(melhor)):
 			melhor = l
 	return melhor

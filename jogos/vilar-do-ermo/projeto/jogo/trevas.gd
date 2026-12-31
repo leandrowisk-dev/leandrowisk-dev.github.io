@@ -10,8 +10,7 @@ var _falta := 0.0
 var _calou := false
 ## Quantos caíram desde que as acendeu (Uma por irmão).
 var _quedas := 0
-## Quanto este uso já tirou de cada um: {id do nó: vida}. Chefe e forte têm teto.
-var _tirou: Dictionary = {}
+var teto := TetoPorUso.new()
 
 
 func ativas() -> bool:
@@ -24,7 +23,7 @@ func acender(com: Dictionary, quem: Lutador) -> void:
 	_falta = float(com["a_cada_s"])
 	_calou = false
 	_quedas = 0
-	_tirou.clear()
+	teto.recomecar(com["teto_por_uso_pct"])
 	Eventos.trevas_acenderam.emit(quem, acesas)
 
 
@@ -60,14 +59,3 @@ func passo(delta: float) -> Dictionary:
 	var u: Dictionary = regra["ultima"]
 	var a_mais := minf(_quedas * float(regra.get("ultima_por_queda_pct", 0.0)), float(regra.get("teto_pct", 0.0)))
 	return {"raio": float(u["raio_m"]), "dano": float(u["dano"]) * float(regra.get("ultima_vezes", 1.0)) * (1.0 + a_mais / 100.0), "estado": u["estado"]}
-
-
-## Quanto este uso ainda pode tirar de alguém com esta vida máxima. `como` = "chefe", "forte" ou "" (sem teto).
-func cabe(quem: int, vida_maxima: int, como: String) -> int:
-	if como == "":
-		return vida_maxima
-	return maxi(floori(vida_maxima * float(regra["teto_por_uso_pct"][como]) / 100.0) - int(_tirou.get(quem, 0)), 0)
-
-
-func tirou(quem: int, quanto: int) -> void:
-	_tirou[quem] = int(_tirou.get(quem, 0)) + quanto

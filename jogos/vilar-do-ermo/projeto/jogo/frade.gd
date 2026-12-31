@@ -28,6 +28,8 @@ var _arma: Dictionary = {}
 ## O golpe que está a sair: o da arma, ou o cabo do cajado em quem encostou.
 var golpe_de_agora: Dictionary = {}
 var _cabo_s := 0.0
+## Quem o tiro da Varinha persegue até sair da ponta.
+var _alvo_do_tiro: Lutador
 ## Mão Fria: como a lâmina sai com esta arma. Vazio = golpe comum.
 var _mao_fria: Dictionary = {}
 ## Pancada: em quem foi a última, quantas seguidas, há quanto tempo; e quantos golpes acertaram desde o último corpo.
@@ -138,7 +140,7 @@ func _empunhar() -> void:
 	_golpe = _arma["golpe"]
 	golpe_de_agora = _golpe
 	var r := comando.heroi.mao_fria()
-	_mao_fria = r.merged(_arma["mao_fria"], true) if not r.is_empty() else {}
+	_mao_fria = r.merged(_arma["mao_fria"], true) if not r.is_empty() and not _golpe.has("forte") else {}  # a Varinha não lança lâmina: gela o próprio tiro
 	alcance = float(_golpe["alcance"])
 	cone = float(_golpe["cone"])
 	ritmo_ataque = float(_golpe["ritmo"])
@@ -157,6 +159,7 @@ func aplicar_heroi() -> void:
 	mana_maxima = h.mana_maxima()
 	dano = h.dano()
 	_empunhar()
+	_trocou_de_suprema()
 	if vivo():
 		vida = clampi(vida, 1, vida_maxima)
 	for encaixe in Itens.ENCAIXES:
@@ -171,9 +174,10 @@ func aplicar_heroi() -> void:
 	avisar_mana()
 
 
-## A Ultimate da classe, esteja ou não aberta.
+## A Suprema que ele leva; sem nenhuma aberta, a de sempre.
 func ultimate() -> String:
-	return _c["ultimate"]["habilidade"]
+	var u := comando.heroi.ultimate()
+	return u if u != "" else _c["ultimate"]["habilidade"]
 
 
 ## O jogador apertou um botão. Se não der agora, fica guardado por um instante.
@@ -264,7 +268,7 @@ func regra_de(nome_dela: String) -> Dictionary:
 
 ## Manto de Finados: esta habilidade sai agora por metade da mana? A Ultimate não.
 func pela_metade(nome_dela: String) -> bool:
-	return (_finados_s > 0.0 or _meio_custo == nome_dela) and nome_dela != _c["ultimate"]["habilidade"] and not comando.heroi.com_3("manto_de_finados").is_empty()
+	return (_finados_s > 0.0 or _meio_custo == nome_dela) and not Classe.e_suprema(nome_dela) and not comando.heroi.com_3("manto_de_finados").is_empty()
 
 
 ## "ultima.dano" é o campo dano dentro de ultima.
@@ -277,7 +281,7 @@ static func _por_no_campo(r: Dictionary, campo: String, valor: float) -> void:
 
 
 ## Estas escolhas falam de mana que entra, e não do preço da habilidade: ficam com o nome delas em `regra_de`.
-const COM_NOME: Array[String] = ["estalar_mana", "trevas_mana"]
+const COM_NOME: Array[String] = ["estalar_mana", "trevas_mana", "besta_mana"]
 ## Como o campo se chama em `muda` e como se chama na habilidade.
 const CAMPO := {"recarga": "recarga_s", "dura": "dura_s", "a_cada": "a_cada_s", "puxa": "puxa_m", "salto": "salto_m", "extras": "extras_maximos", "extra_dura": "extra_dura_s"}
 
@@ -316,7 +320,7 @@ func devolver_recarga(nome_dela: String, volta_pct: float, segundos := 0.0) -> v
 func pode_usar(nome_dela: String) -> bool:
 	if nome_dela not in habilidades or float(recargas.get(nome_dela, 0.0)) > 0.0:
 		return false
-	if nome_dela == ultimate() and comando.trevas.ativas():
+	if nome_dela == ultimate() and comando.suprema_em_curso():
 		return false
 	var h := regra_de(nome_dela)
 	if not cabe_o_custo(float(h["mana"])):
@@ -339,7 +343,7 @@ func celebrar() -> void:
 
 
 func morrer() -> void:
-	largar_as_trevas()
+	largar_a_suprema()
 	comando.apagar_o_chao()
 	por_velas(0)
 	_largar_corpo()
@@ -390,14 +394,27 @@ func da_ultimate() -> Dictionary:
 
 ## Do toque ao estrondo: o gesto e as velas.
 func faz_o_oficio() -> bool:
-	return comando.trevas.ativas() or _habilidade == ultimate() and preso()
+	return comando.trevas.ativas() or _habilidade == ultimate() and da_ultimate()["faz"] == "acender_trevas" and preso()
 
 
-## Ele caiu ou a cidade já é dele: as velas apagam-se sem ferir, e a recarga começa na mesma.
-func largar_as_trevas() -> void:
+## Ele caiu ou a cidade já é dele: as velas apagam-se sem ferir, a Besta desfaz-se, e a recarga começa na mesma.
+func largar_a_suprema() -> void:
+	if comando.besta:
+		comando.besta.cair()
 	if comando.trevas.ativas():
 		comando.trevas.largar()
 		recarregar_a_ultimate()
+
+
+## Trocou de Suprema na árvore: a que estava em cena acaba, e a recarga passa para a nova. Trocar não a encurta.
+func _trocou_de_suprema() -> void:
+	if comando.besta and ultimate() != comando.besta.regra["id"]:
+		comando.besta.cair()
+	for u in Classe.supremas(_c):
+		if u != ultimate() and float(recargas.get(u, 0.0)) > 0.0:
+			var falta := float(recargas[u])
+			recargas.erase(u)
+			repor_a_ultimate(maxf(falta, falta_a_ultimate()))
 
 
 func falta_a_ultimate() -> float:
@@ -406,7 +423,7 @@ func falta_a_ultimate() -> float:
 
 ## O que se guarda no save: a meio da contagem, a recarga inteira.
 func ultimate_a_salvar() -> float:
-	return float(da_ultimate()["recarga_s"]) if comando.trevas.ativas() else falta_a_ultimate()
+	return float(da_ultimate()["recarga_s"]) if comando.suprema_em_curso() else falta_a_ultimate()
 
 
 func repor_a_ultimate(falta: float) -> void:
@@ -503,6 +520,8 @@ func _mirar_golpe(ate: float, a_vista := false, area := {}) -> Lutador:
 
 ## O que o golpe da arma pega de uma vez, para a mira escolher o meio deles. Só o que sai de longe: de perto, bate no mais perto.
 func _area_do_golpe() -> Dictionary:
+	if _golpe.has("forte"):  # só o quarto tiro quer gente em fila
+		return {"largura": float(_golpe["tiro"]["largura"]), "comprido": alcance} if _e_o_forte(_a_seguir()) else {}
 	if atira():
 		return {"raio": float(_golpe["tiro"]["raio"])}
 	return {"largura": float(_mao_fria["largura"]), "comprido": ate_onde_bate()} if lanca() else {}
@@ -562,6 +581,7 @@ func _golpear() -> void:
 	else:
 		alvo = _mirar_golpe(maxf(float(_golpe["alcance_mira"]), ate_onde_bate() + _passo_a_dar() if not atira() else 0.0), atira() or lanca(), _area_do_golpe())
 	var regra := golpe_de_agora
+	_alvo_do_tiro = alvo
 	if alvo:
 		olhar_para(alvo.global_position)
 	elif direcao != Vector3.ZERO:
@@ -611,11 +631,43 @@ func _gesto_do_golpe() -> Dictionary:
 	var g: Dictionary = golpe_de_agora["gestos"]
 	var nomes: Array = g["anims"]
 	var emenda := _desde_golpe <= float(g["emenda_ate_s"])
-	_emendado = (_emendado + 1) % nomes.size() if emenda else 0
+	_emendado = _a_seguir()
 	var seco := emenda and ator.gesto != "" and ator.gesto_em() <= float(g["corte_seco_ate_anim_s"])
 	_desde_golpe = 0.0
-	return {"anim": nomes[_emendado], "depois": float(g["depois"]),
+	return {"anim": nomes[_emendado], "depois": float(g["depois"]), "por_cima": g.get("por_cima", false),
 		"mistura": 0.0 if seco else float(g["mistura_emenda_s"] if emenda else g["mistura_s"])}
+
+
+## O lugar do próximo golpe na série: demorou, recomeça.
+func _a_seguir() -> int:
+	var g: Dictionary = golpe_de_agora["gestos"]
+	return (_emendado + 1) % (g["anims"] as Array).size() if _desde_golpe <= float(g["emenda_ate_s"]) else 0
+
+
+## Na Varinha, o último da série é o que atravessa.
+func _e_o_forte(qual: int) -> bool:
+	return _golpe.has("forte") and qual == (_golpe["gestos"]["anims"] as Array).size() - 1
+
+
+## O elemento do tiro da Varinha: o da arma; de osso, a Mão Fria gela-o.
+func elemento_do_tiro() -> String:
+	var e := comando.heroi.elemento_da_arma()
+	return "frio" if e == "" and not comando.heroi.mao_fria().is_empty() else e
+
+
+## O golpe que atira, do Cajado ou da Varinha. A mão segue quem ele mirou até ao instante de atirar.
+func _atirar(vezes: float) -> void:
+	var critico := comando.critico.sai(comando.heroi.chance_no_golpe())
+	if not _golpe.has("forte"):
+		partida.atirar_bola(self, _golpe, vezes, critico)
+		return
+	if is_instance_valid(_alvo_do_tiro) and _alvo_do_tiro.vivo():
+		olhar_para(_alvo_do_tiro.global_position)
+	var forte := _e_o_forte(_emendado)
+	var golpe := _golpe
+	if forte and not comando.heroi.mao_fria().is_empty():
+		golpe = _golpe.merged({"forte": (_golpe["forte"] as Dictionary).merged(_arma["mao_fria"], true)}, true)
+	partida.atirar_da_varinha(self, golpe, vezes, critico, forte)
 
 
 ## O gesto da habilidade, quando a classe tem um só dela.
@@ -630,7 +682,7 @@ static func _como(regra: Dictionary) -> Dictionary:
 
 ## Um ponto do corpo dado pela classe ("mao", "cajado"), onde o efeito nasce ou acaba.
 func ponto(nome_dele: String) -> Vector3:
-	return ator.ponto(_c["pontos"][nome_dele])
+	return ator.ponto(_arma["ponta"] if nome_dele == "cajado" and _arma.has("ponta") else _c["pontos"][nome_dele])
 
 
 ## Mão Fria: a lâmina sai da mão.
@@ -660,7 +712,7 @@ func _golpe_no_ponto() -> void:
 		_lancar()
 		return
 	if not no_cabo and atira():
-		partida.atirar_bola(self, regra, _passo_do_combo(), comando.critico.sai(comando.heroi.chance_de_critico()))
+		_atirar(_passo_do_combo())
 		return
 	var pegos := alvos_a_frente(float(regra["alcance"]), float(regra["cone"])).slice(0, int(regra["alvos"]))
 	if pegos.is_empty():
@@ -670,7 +722,7 @@ func _golpe_no_ponto() -> void:
 	if not no_cabo:
 		golpe_pegou(pegos[0])
 	var vezes := float(regra["vezes"]) if no_cabo else _passo_do_combo()
-	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
+	var critico := comando.critico.sai(comando.heroi.chance_no_golpe())
 	var elemento := comando.heroi.elemento_da_arma()
 	var certo := "pancada" if _arma.get("pancada", false) else ""
 	if regra.has("fagulhas"):
@@ -686,17 +738,17 @@ func _golpe_no_ponto() -> void:
 ## bola com a mesma força. Devolve se foi ele que resolveu o golpe.
 func _girar(regra: Dictionary) -> bool:
 	var vezes := _passo_do_combo() * float(_giro["dano_vezes"])
-	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
+	var critico := comando.critico.sai(comando.heroi.chance_no_golpe())
 	if lanca():
 		var ja: Array[Lutador] = []
 		for lado: float in [-0.5, 0.0, 0.5]:
 			partida.lancar_lamina(self, _mao_fria, vezes * float(_mao_fria["dano_vezes"]), critico, {"virada": deg_to_rad(float(_giro["leque_da_lamina_graus"])) * lado, "ja": ja})
 		return true
-	var ate := float((_golpe["cabo"] if _golpe.has("cabo") else _golpe)["alcance"])
+	var ate := float((_golpe["cabo"] if _golpe.has("cabo") else _golpe).get("gira_m", (_golpe["cabo"] if _golpe.has("cabo") else _golpe)["alcance"]))
 	var pegos := alvos_a_frente(ate, -1.0)
 	if pegos.is_empty():
 		if atira():
-			partida.atirar_bola(self, _golpe, vezes, critico)
+			_atirar(vezes)
 		return atira()
 	Eventos.girou.emit(self, ate)
 	partida.mirar_em(pegos[0], self)
@@ -760,7 +812,7 @@ func _pesar(em: Campones) -> void:
 
 ## Mão Fria: uma lâmina de frio corre em linha reta. Se pega alguém, gera mana como o golpe.
 func _lancar() -> void:
-	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
+	var critico := comando.critico.sai(comando.heroi.chance_no_golpe())
 	partida.lancar_lamina(self, _mao_fria, _passo_do_combo() * float(_mao_fria["dano_vezes"]), critico)
 
 
@@ -828,6 +880,8 @@ func _valer_habilidade() -> void:
 		"soltar_corrente":
 			partida.soltar_corrente(h, self, h["critico_certo"] or comando.critico.sai(comando.heroi.chance_de_critico()))
 			pegou = 1
+		"erguer_a_besta":
+			partida.erguer_a_besta(h, self)
 		"acender_trevas":
 			partida.acender_trevas(h, self)
 		"estalar_corpo":
@@ -884,7 +938,7 @@ func _apagar_as_sete() -> void:
 	golpe_pegou(pegos[0])
 	por_velas(0)
 	var elemento := comando.heroi.elemento_da_arma()
-	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
+	var critico := comando.critico.sai(comando.heroi.chance_no_golpe())
 	ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int: return comando.golpe_em(c, float(v["golpe_vezes"]), saiu, elemento), elemento, "golpe_em_volta", critico)
 	comando.heroi.registro.aconteceu("apagou_as_velas", {"onde": global_position})
 
@@ -1213,6 +1267,10 @@ func _passo_das_escolhas(delta: float) -> void:
 		comando.valeu("vela_guarda")
 	if comando.trevas.ativas():
 		menos += float(h.muda("trevas_guardam").get("reducao_dano_pct", 0.0))
+	var dela := h.muda("besta_guarda")
+	if not dela.is_empty() and comando.besta and distancia(comando.besta) <= float(dela["perto_m"]):
+		menos += float(dela["reducao_dano_pct"])
+		comando.valeu("besta_guarda")
 	if comando.lume_s > 0.0:
 		menos += comando.lumes * comando.lume_guarda_pct
 	h.do_momento["reducao_dano_pct"] = menos
@@ -1294,6 +1352,8 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 
 ## Linho do Claustro: conjura a andar. Golpe, esquiva e tropeço continuam a plantá-lo.
 func anda_preso() -> float:
+	if ator.acao == "attack":
+		return float(golpe_de_agora.get("anda_a_atirar_vezes", 0.0))
 	return float(comando.heroi.com_3("linho_do_claustro").get("anda_a_conjurar_vezes", 0.0)) if conjurando() else 0.0
 
 

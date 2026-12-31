@@ -30,7 +30,7 @@
   "ult_white_night": {"situacao": "entregue", "reserva": "burst", "efeito_s": 0.45, "dura_s": 1.4, "cancela_s": 0.87, "leva": 4, "para": "Noite branca", "propria": true},
   "ult_chapter": {"situacao": "pedida", "reserva": "order", "efeito_s": 0.5, "leva": 5, "para": "Cabido", "propria": true},
   "ult_grave": {"situacao": "pedida", "reserva": "pit", "efeito_s": 0.8, "leva": 5, "para": "Vala comum", "propria": true},
-  "ult_ossuary": {"situacao": "pedida", "reserva": "summon", "efeito_s": 0.9, "leva": 7, "para": "Ossário de pé: ergue a Besta do Ossário", "propria": true},
+  "ult_ossuary": {"situacao": "entregue", "reserva": "summon", "efeito_s": 0.9, "leva": 7, "para": "Ossário de pé: ergue a Besta do Ossário", "propria": true},
   "sink": {"situacao": "pedida", "reserva": "summon e escurecer", "efeito_s": 0.4, "leva": 8, "para": "De cova a cova", "propria": true},
   "ult_wrath": {"situacao": "pedida", "reserva": "burst", "efeito_s": 0.6, "leva": 8, "para": "Dia de ira", "propria": true},
   "idle_light-loop": {"situacao": "entregue", "reserva": "idle-loop", "dura_s": 3.2, "leva": 5, "para": "Varinha: parado"},

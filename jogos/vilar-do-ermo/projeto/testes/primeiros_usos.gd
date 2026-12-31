@@ -290,6 +290,26 @@ func _oficio() -> void:
 		await _passo("Ofício: silêncio e estrondo", vez, func() -> void: pass, 3.5)
 		_f.recargas.erase("oficio_de_trevas")
 		await _limpar()
+	_jogo.call("escrever_nos", ["ossario_aberto"])
+	for vez in [1, 2]:
+		_f.vida = _f.vida_maxima
+		_jogo.call("montar_roda", 6, 5)
+		await _passo("Besta: sai da terra", vez, func() -> void: _f.pedir("ossario_aberto"), 3.0)
+		await _passo("Besta: pisa", vez, func() -> void: pass, 3.0)
+		await _passo("Besta: desfaz-se", vez, func() -> void: _p.meu.besta.cair(), 3.0)
+		_f.recargas.erase("ossario_aberto")
+		await _limpar()
+	for e: String in ["", "fogo", "frio"]:
+		_jogo.call("dar_familia", "arma", "varinha_de_osso", 20)
+		if e != "":
+			_p.heroi.equipado["arma"]["elemento"] = e
+			_p.heroi.mudou.emit()
+		for vez in [1, 2]:
+			_jogo.call("montar_leque", 5, 5.0, 60.0)
+			_f.segurando = true
+			await _passo("Varinha %s" % e, vez, func() -> void: _f.pedir("atacar"), 2.0)
+			_f.segurando = false
+			await _limpar()
 	for vez in [1, 2]:
 		await _passo("Árvore: brasa", vez, func() -> void: _jogo.call("abrir_arvore", "brasa"), 0.6)
 		_jogo.call("_fechar_ficha")
@@ -449,6 +469,11 @@ func _memoria() -> void:
 	_jogo.call("mostrar_familias", "garras_do_abismo", "voz_do_abismo")
 	await _esperar(3.0)
 	dizer.call("pior luta, Venâncio cheio")
+	_jogo.call("escrever_nos", ["ossario_aberto"])
+	_p.erguer_a_besta(_f.regra_de("ossario_aberto"), _f)
+	_jogo.call("dar_arma", "varinha")
+	await _esperar(3.0)
+	dizer.call("pior luta, com a Besta e a Varinha")
 	_letras()
 	await _limpar()
 	await _esperar(3.0)

@@ -4,10 +4,14 @@ extends Node3D
 
 static var _tinta := StandardMaterial3D.new()
 var _dono: Lutador
+## Quantas vezes maior do que a de um homem.
+var _vezes := 1.0
 
 
-static func vestir(dono: Lutador) -> void:
+static func vestir(dono: Lutador, vezes := 1.0) -> void:
 	var s := _por(dono, dono.ator.malhas)
+	s._vezes = vezes
+	s.scale *= vezes
 	s._dono = dono
 
 
@@ -49,7 +53,7 @@ func _process(delta: float) -> void:
 		largo = 1.6
 	elif _dono.ator.acao == "spawn":
 		alto = clampf((_dono.ator.tempo - 1.3) / 0.8, 0.02, 1.0)
-	scale.y = move_toward(scale.y, alto, delta * 1.2)
-	scale.x = move_toward(scale.x, largo, delta * 0.8)
+	scale.y = move_toward(scale.y, alto * _vezes, delta * 1.2 * _vezes)
+	scale.x = move_toward(scale.x, largo * _vezes, delta * 0.8 * _vezes)
 	scale.z = scale.x
 	position.y = 0.85 * scale.y

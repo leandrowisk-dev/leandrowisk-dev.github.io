@@ -1,5 +1,5 @@
 extends CasoDeJornada
-## Cada uma das 84 escolhas, com ela e sem ela: `m_<id>` mede o que ela promete, e ESPERA diz [sem, com]. Escolha sem medida, ou que mede o
+## Cada uma das 91 escolhas, com ela e sem ela: `m_<id>` mede o que ela promete, e ESPERA diz [sem, com]. Escolha sem medida, ou que mede o
 ## mesmo dos dois lados, falha.
 
 const ESPERA := {
@@ -27,6 +27,8 @@ const ESPERA := {
 	"apagar_em_corrente": [[false, false], [true, false]], "apagar_e_guardar": [[0.0, 0.0, 24.0], [6.0, 6.0, 12.0]], "apagar_feridas": [[0, 0.0], [1, 8.0]],
 	"trevas_largas": [[3.5, 4], [5.0, 5]], "trevas_guardam": [0.0, 25.0], "trevas_mana": [0.0, 10.0], "trevas_fecho": [50.0, 75.0], "trevas_lentas": [7, 10],
 	"trevas_por_ele": [50.0, 71.0], "trevas_no_livro": [false, true],
+	"besta_larga": [[3.0, 4], [3.7, 5]], "besta_guarda": [0.0, 25.0], "besta_mana": [0.0, 10.0], "besta_dura": [12.0, 16.0],
+	"besta_que_abraca": [1.5, 4.0], "besta_que_desaba": [0.0, 60.0], "besta_da_porta": [[true, 1.0], [false, 2.0]],
 }
 
 var f: Frade
@@ -65,6 +67,9 @@ func _limpa() -> void:
 	j._correntes.clear()
 	var c := f.comando
 	c.trevas.largar()
+	if c.besta:
+		c.besta.free()
+		c.besta = null
 	c.apagar_o_chao()
 	c.esperas = {"ergue": INF}
 	c._estouros.clear()
@@ -185,6 +190,9 @@ func teste_apagar() -> void:
 
 func teste_trevas() -> void:
 	await _mede("oficio_de_trevas")
+
+func teste_besta() -> void:
+	await _mede("ossario_aberto")
 
 
 # --- golpe ---
@@ -827,3 +835,54 @@ func m_trevas_no_livro() -> bool:
 	var a := _a(Vector3(0, 0, 6))
 	f.comando.trevas.acender(f.regra_de("oficio_de_trevas"), f)
 	return a.nao_ve(f)
+
+
+# --- a Besta do Ossário ---
+
+func _a_besta() -> Besta:
+	j.erguer_a_besta(f.regra_de("ossario_aberto"), f)
+	f.comando.besta.set_physics_process(false)
+	return f.comando.besta
+
+func _pisa(b: Besta) -> void:
+	b.pisadas += 1
+	j.besta_pisou(b, b.centro(), 0)
+
+func m_besta_larga() -> Array:
+	var b := _a_besta()
+	var todos: Array[Campones] = []
+	for i in 7:
+		todos.append(_a(b.centro() - f.position + Vector3(0.3 * i - 0.9, 0, 0)))
+	_pisa(b)
+	return [float(b.regra["raio_m"]), todos.filter(func(c: Campones) -> bool: return _tirou(c, 20.0) > 0.5).size()]
+
+func m_besta_guarda() -> float:
+	_a_besta()
+	await _passos(2)
+	return j.heroi.soma("reducao_dano_pct")
+
+func m_besta_mana() -> float:
+	var b := _a_besta()
+	_a(b.centro() - f.position)
+	f.mana = 0.0
+	_pisa(b)
+	return f.mana
+
+func m_besta_dura() -> float:
+	return _a_besta().resta
+
+func m_besta_que_abraca() -> float:
+	var b := _a_besta()
+	var c := _a(b.centro() - f.position)
+	_pisa(b)
+	return c.estados.resta("atordoamento")
+
+func m_besta_que_desaba() -> float:
+	var b := _a_besta()
+	var c := _a(b.global_position + b.global_basis.z * 5.0 - f.position)
+	j.besta_desabou(b)
+	return _tirou(c)
+
+func m_besta_da_porta() -> Array:
+	var b := _a_besta()
+	return [b.velocidade > 0.0, b.vida_maxima / (float(Dados.tabela("regras")["lacaio"]["vida"]) * j.heroi.vezes("lacaio_vida_pct") * 6.0)]

@@ -46,13 +46,15 @@ def fams_arma():
 def custos():
     e = lambda h: "sozinha, sem recarga" if "recarga_s" not in h and "recarga_s" not in h.get("por_grau", {}) else (f"{h['recarga_s']:g} s" if "recarga_s" in h else " / ".join(f"{x:g}" for x in h["por_grau"]["recarga_s"]) + " s")
     return tab(["Habilidade", "Mana", "Recarga", "Leva"], [[f"**{h['nome']}**", h["mana"], e(h).replace("sozinha, sem recarga", "nenhuma"), h["leva"]] for h in H.values() if not h.get("ultimate")])
-def galhos():
-    b = ler.bruto(N, "arvore"); o = []
-    for g, y in b["galhos"].items():
-        n = [(k, a) for k, a in A.items() if a["galho"] == g]
-        o.append([f"**{y['nome']}**", y["o_que_e"], ", ".join(f"{H[k]['nome']} ({a['nivel']})" for k, a in n if a["tipo"] == "habilidade") or "as 6 especializações (5)", ", ".join(H[k]["nome"] for k, a in n if a["tipo"] == "ultimate") or "–", ", ".join(a["nome"] for k, a in n if a["tipo"] == "passiva")])
-    return tab(["Aba", "Para", "Habilidades (nível)", "Ultimate", "Passivas"], o)
-def caminhos(): return tab(["Especialização", "Dá", "Custa", "Como se joga", "Casal, Vilar, Pedralva"], [[f"**{a['nome']}**", a["texto"], a["custa"], a["como_se_joga"], "; ".join(a["cidades"].values())] for a in A.values() if a["tipo"] == "caminho"])
+def _livre(): return ler.bruto(N, "arvore_livre")
+def grupos():
+    L = _livre()
+    return tab(["Grupo", "Para", "Habilidades", "Abre", "Ajustes", "Transformação"], [[f"**{g['nome']}**", g["o_que_e"], ", ".join(x["nome"] for x in L["itens"].values() if x["grupo"] == k), g["abre"], f"{g['ajuste_1']} e {g['ajuste_2']}", g["transformacao"]] for k, g in L["grupos"].items()])
+def escolhas():
+    return tab(["Habilidade", "Ajuste 1", "Ajuste 2", "Transformação"], [[f"**{x['nome']}**", *(" ou ".join(e["nome"] for e in x["ramos"][r]) for r in ("ajuste_1", "ajuste_2", "transformacao"))] for x in _livre()["itens"].values()])
+def pedras():
+    d = lambda t, m: re.sub(r"\{(\w+)(:%)?\}", lambda q: f"{m[q[1]] * 100:g}%" if q[2] else f"{m[q[1]]:g}".replace(".", ","), t)
+    return tab(["Especialização", "Regra nova", "Preço"], [[f"**{e['nome']}**", d(e["texto"], e["muda"]), d(e["custa"], e["muda"])] for e in _livre()["especializacoes"].values()])
 def ultimates(): return tab(["Ultimate", "O momento", "O que faz", "O que se vê e se ouve", "Gesto", "Custo na tela", "Leva"], [[f"**{h['nome']}**", h["momento"], h["texto"], h["ve_e_ouve"], h["animacao"], h["peso_na_tela"], h["leva"]] for h in H.values() if h.get("ultimate")])
 def tres(b):
     a = [x["armadura"] for x in b["pecas"].values() if x.get("armadura")]; return next((R[x]["nome"] for x in a if a.count(x) >= 3), "nenhuma")
@@ -94,7 +96,7 @@ def linhas_de_peca():
         l = [x for x in E.values() if x["familia"] == f]
         for i, x in enumerate(l): o.append([f"**{n}**" if not i else "", x["nome"] + (" (só do Necromante)" if x["classe"] == N else ""), *(faixa(x, p) for p in (10, 20, 30, 40, 50, 60)), ", ".join(ONDE[e].lower() for e in x["sai_em"]) + (". Só Raro para cima" if "so_em" in x else ""), TETO.get(next(k for k, y in E.items() if y is x), "–"), x["etapa"]])
     return tab(["Família", "Linha", "Poder 10", "20", "30", "40", "50", "60", "Sai em", "Teto", "Etapa"], o)
-BLOCOS = {"atributos": {"LINHASDEPECA": linhas_de_peca}, "elementos": {"ESTADOS": estados}, "sinergia": {"LIGA": liga}, "armas": {"CLASSES": classes_de_arma, "TIPOS": armas, "FAMILIAS": fams_arma, "MAOS": maos, "PEGAS": pegas}, "armaduras": {"LINHAS": linhas, "FAMILIAS": familias}, "arvore": {"GALHOS": galhos, "CUSTOS": custos, "CAMINHOS": caminhos, "ULTIMATES": ultimates}, "classes": {"QUADRO": quadro, "PRODUCAO": producao, "FICHAS": fichas}, "combate": {"BUILDS": builds}}
+BLOCOS = {"atributos": {"LINHASDEPECA": linhas_de_peca}, "elementos": {"ESTADOS": estados}, "sinergia": {"LIGA": liga}, "armas": {"CLASSES": classes_de_arma, "TIPOS": armas, "FAMILIAS": fams_arma, "MAOS": maos, "PEGAS": pegas}, "armaduras": {"LINHAS": linhas, "FAMILIAS": familias}, "arvore": {"GRUPOS": grupos, "ESCOLHAS": escolhas, "PEDRAS": pedras, "CUSTOS": custos, "ULTIMATES": ultimates}, "classes": {"QUADRO": quadro, "PRODUCAO": producao, "FICHAS": fichas}, "combate": {"BUILDS": builds}}
 def troca(s, b, x):
     i, f = f"<!-- {b} -->", f"<!-- FIM {b} -->"
     return s[:s.index(i) + len(i)] + "\n" + x.strip() + "\n" + s[s.index(f):]

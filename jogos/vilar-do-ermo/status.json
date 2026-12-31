@@ -12,14 +12,14 @@
     },
     "programador": {
       "inicio": "2026-12-31T02:07:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Varinha do Venâncio e a Besta do Ossário"
+      "estado": "concluido",
+      "nota": "Varinha e Besta do Ossário prontas.",
+      "fim": "2026-12-31T04:36:48+00:00"
     },
     "combate": {
-      "inicio": "2026-12-27T12:38:45+00:00",
-      "estado": "concluido",
-      "nota": "Campo, cidades, elites e Pá equilibrados",
-      "fim": "2026-12-27T17:03:32+00:00"
+      "inicio": "2026-12-31T04:36:48+00:00",
+      "estado": "em_andamento",
+      "nota": "Medindo se a varinha e a Besta estão fortes ou fracas demais."
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -28,10 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T02:07:30+00:00",
-      "estado": "aprovado",
-      "nota": "Efeitos novos dos elementos testados: 665 regras e o robô nas três telas. Já estão no jogo.",
-      "fim": "2026-12-31T03:53:56+00:00"
+      "inicio": "2026-12-31T04:36:49+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando telas novas, varinha e Besta juntas antes de entrarem na página."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -46,10 +45,10 @@
       "fim": "2026-12-31T02:07:30+00:00"
     },
     "interface": {
-      "inicio": "2026-12-31T01:20:54+00:00",
+      "inicio": "2026-12-31T04:26:38+00:00",
       "estado": "em_andamento",
-      "nota": "Construindo no jogo a luta e o inventário novos"
+      "nota": "Luta e inventário novos prontos. Agora: árvore, mapa e missões."
     }
   },
-  "atualizado": "2026-12-31T03:53:56+00:00"
+  "atualizado": "2026-12-31T04:36:49+00:00"
 }

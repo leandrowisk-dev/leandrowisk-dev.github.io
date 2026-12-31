@@ -49,7 +49,8 @@
     "cova_longe",
     "vela_que_cai",
     "vela_acende",
-    "despedida"
+    "despedida",
+    "ossario_aberto"
    ]
   }
  },
@@ -129,7 +130,8 @@
   "raio"
  ],
  "desenhos_por_fazer": [
-  "ic_corrente"
+  "ic_corrente",
+  "ic_ossario"
  ],
  "sugestoes": {
   "_leia": "As 3 cartas ao subir de nível. Cada carta escolhe a primeira opção que serve, pela ordem dos motivos; empate, a que custa menos toques e depois a ordem deste arquivo. {x} é preenchido com o nome na tela. Ver revisao/arvore-livre.md.",
@@ -2320,6 +2322,165 @@
    },
    "graus_de_peca": 0,
    "diz": "Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: {ultima.dano} a 6 m, e Atordoamento"
+  },
+  "ossario_aberto": {
+   "nome": "Ossário de pé",
+   "grupo": "suprema",
+   "tipo": "suprema",
+   "simbolo": "ic_ossario",
+   "etiquetas": [
+    "exército",
+    "grupo"
+   ],
+   "funcoes": [
+    "decide"
+   ],
+   "gratis": false,
+   "graus": {
+    "dano": [
+     20,
+     21,
+     23,
+     24,
+     26,
+     27,
+     29
+    ],
+    "vida_dela": [
+     6,
+     6.5,
+     7,
+     7.5,
+     8,
+     8.5,
+     9
+    ]
+   },
+   "ramos": {
+    "ajuste_1": [
+     {
+      "id": "besta_larga",
+      "nome": "Pisão mais largo",
+      "texto": "O pisão fere {raio_m_mais} m mais longe, e mais {cheia_mais} pessoa leva o dano todo",
+      "simbolo": "circulo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "raio_m_mais": 0.7,
+       "cheia_mais": 1
+      },
+      "conta": {},
+      "novo": true
+     },
+     {
+      "id": "besta_guarda",
+      "nome": "À sombra dela",
+      "texto": "A menos de {perto_m} m da Besta, você leva {reducao_dano_pct}% menos dano",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "perto_m": 5.0,
+       "reducao_dano_pct": 25
+      },
+      "conta": {
+       "red": 2.5
+      },
+      "novo": true
+     }
+    ],
+    "ajuste_2": [
+     {
+      "id": "besta_mana",
+      "nome": "Pisão dá mana",
+      "texto": "Cada pisão que acerta alguém dá {mana} de mana",
+      "simbolo": "mana",
+      "etiquetas": [
+       "mana"
+      ],
+      "muda": {
+       "mana": 10
+      },
+      "conta": {
+       "mana_s": 1.0
+      },
+      "novo": true
+     },
+     {
+      "id": "besta_dura",
+      "nome": "Mais tempo de pé",
+      "texto": "A Besta fica mais {dura_mais} s",
+      "simbolo": "relogio",
+      "etiquetas": [
+       "exército"
+      ],
+      "muda": {
+       "dura_mais": 4
+      },
+      "conta": {
+       "ult": 0.2
+      },
+      "novo": true
+     }
+    ],
+    "transformacao": [
+     {
+      "id": "besta_que_abraca",
+      "nome": "Besta que abraça",
+      "texto": "No primeiro pisão agarra o mais forte e segura-o por {agarra_s} s",
+      "simbolo": "alvo",
+      "etiquetas": [
+       "um alvo"
+      ],
+      "muda": {
+       "agarra_s": 4.0
+      },
+      "conta": {
+       "trava@1": 0.05
+      },
+      "novo": false
+     },
+     {
+      "id": "besta_que_desaba",
+      "nome": "Besta que desaba",
+      "texto": "No fim cai para a frente: {queda_dano} de dano numa faixa de {faixa_m} m",
+      "simbolo": "grupo",
+      "etiquetas": [
+       "grupo"
+      ],
+      "muda": {
+       "queda_dano": 60,
+       "faixa_m": 6.0
+      },
+      "conta": {
+       "ult@g": 0.35,
+       "ult@1": 0.35
+      },
+      "novo": false
+     },
+     {
+      "id": "besta_da_porta",
+      "nome": "Besta da porta",
+      "texto": "Não anda: fica onde nasce, tapa a passagem e aguenta {vida_dela_vezes} vezes mais",
+      "simbolo": "defesa",
+      "etiquetas": [
+       "defesa"
+      ],
+      "muda": {
+       "anda": false,
+       "vida_dela_vezes": 2.0
+      },
+      "conta": {
+       "evita": 6
+      },
+      "novo": false
+     }
+    ]
+   },
+   "graus_de_peca": 0,
+   "diz": "Ergue a Besta do Ossário por 12 s. Pisa a cada 1,5 s: {dano} a 3 m; o primeiro pisão atordoa. Ocupa 3 lacaios, que voltam depois"
   }
  },
  "especializacoes": {

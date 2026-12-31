@@ -1,0 +1,9 @@
+{
+  "_leia": "Como o corpo segura uma peça que não se segura como as outras: {personagem: {encaixe: {peça: ...}}}. ciclos = os que tomam o lugar de parado, andar e correr. por_cima = daqui para fora mexe o gesto da arma, e o resto continua no ciclo; parado, mexe o corpo todo. A bacia vira para onde ele anda e a coluna desfaz o giro. dedos = os ossos da mão que ficam sempre fechados no cabo, na pose do primeiro quadro de `de`: as ações feitas com o cajado abrem-nos. entra_s e sai_s = a mistura do gesto, do animacao.md dele. corre_acima_ms = com o gesto por cima, a partir daqui os pés correm devagar em vez de andar depressa. pendente = o que balança e não pode entrar na saia: osso, ponta (metros, no osso), e a saia como um cone em volta da bacia: raio em cima e em baixo, e quanto desce.",
+  "venancio-cardo": {"arma": {"varinha": {
+    "ciclos": {"idle": "idle_light", "walk": "walk_light", "run": "run_light"},
+    "bacia": "mixamorig_Hips", "por_cima": "mixamorig_Spine", "entra_s": 0.07, "sai_s": 0.12, "vira_ate_graus": 65, "corre_acima_ms": 1.1,
+    "pendente": {"osso": "sec_rosario_1", "comprido_m": 0.33, "peso_ms2": 9.8, "gasta_por_s": 7.0, "abre_ate_graus": 55, "folga_m": 0.03, "saia": {"em_volta_de": "mixamorig_Hips", "cima_m": 0.15, "raio_cima_m": 0.31, "baixo_m": -0.75, "raio_baixo_m": 0.55}},
+    "dedos": {"de": "idle_light", "raizes": ["mixamorig_RightHandIndex1", "mixamorig_RightHandMiddle1", "mixamorig_RightHandRing1", "mixamorig_RightHandPinky1", "mixamorig_RightHandThumb1"]}
+  }}}
+}

@@ -78,7 +78,7 @@ func _alvo(c: Campones, r: Dictionary) -> Lutador:
 	if _ve(c, c.partida.heroi_perto(c.position), r):
 		return c.partida.heroi_perto(c.position)
 	var melhor: Lutador = null
-	for l in c.partida.lacaios:
+	for l in c.partida.mortos():
 		if c.alvejavel(l) and _ve(c, l, r) and (melhor == null or c.distancia(l) < c.distancia(melhor)):
 			melhor = l
 	return melhor
@@ -135,7 +135,7 @@ func _fuga(c: Campones, de: Lutador) -> Vector3:
 
 func _mais_perto(c: Campones) -> Lutador:
 	var melhor: Lutador = c.partida.heroi_perto(c.position) if c.partida.heroi_perto(c.position).vivo() and not c.nao_ve(c.partida.heroi_perto(c.position)) else null
-	for l in c.partida.lacaios:
+	for l in c.partida.mortos():
 		if c.alvejavel(l) and (melhor == null or c.distancia(l) < c.distancia(melhor)):
 			melhor = l
 	return melhor

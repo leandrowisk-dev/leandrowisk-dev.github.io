@@ -174,7 +174,7 @@ Uma classe só está pronta com tudo isto. `conferir.py <classe>` diz o que falt
 <!-- PRODUCAO -->
 | Classe | Golpes de pega nova | Animações só dela | Corpo | Armas novas | Peças de armadura | Peso, estimado |
 |---|---|---|---|---|---|---|
-| **Necromante** | 5 (livro, orbe ou varinha) | 11; 6 já chegaram | já existe; falta a Besta do Ossário | 6 (3 armas e 3 de mão esquerda), e a Foice já em modelo | 5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md | 8 MB |
+| **Necromante** | 5 (livro, orbe ou varinha) | 11; 7 já chegaram | já existe; falta a Besta do Ossário | 5 (2 armas e 3 de mão esquerda), e a Foice já em modelo | 5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md | 8 MB |
 | **Cavaleiro da Morte** | 12 (comprida em duas mãos, curta, curta com escudo) | 22 | masculino | 8 | 41 | 14 MB |
 | **Bruxa das Águas** | 7 (uma em cada mão, atirar com a mão) | 24 | feminino | 8 | 41 | 13 MB |
 | **Bruxa do Fogo** | 0 (nenhuma nova) | 20 | feminino, já modelado | 0 | 41 | 8 MB |

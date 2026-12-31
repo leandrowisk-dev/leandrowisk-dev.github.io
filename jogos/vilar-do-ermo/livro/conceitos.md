@@ -8,7 +8,7 @@
 - Sem sangue nem carne. Nada de chama amarela nele.
 - **O que se pede e em que ordem está em `../revisao/plano.md`, seção 6.** Aqui fica só o que cada peça tem de mostrar.
 
-## 1. Varinha: Osso Torcido, escolhida a ideia A, em modelo
+## 1. Varinha: escolhida a ideia A, que saiu do modelo final como um osso fino e reto; no jogo, Varinha de Osso
 **O que é:** uma varinha de osso, do comprimento do antebraço.
 **O jogador:** fica longe e atira sem parar numa pessoa. O 4º tiro é mais forte, atravessa três e abre a guarda.
 **Tem de se ler:** que é magia, e não faca nem pau. Uma ponta que brilha a cada tiro, e um rasto fino da ponta até ao inimigo. Deve sair uns 45 cm da mão, mais grossa do que seria de verdade.

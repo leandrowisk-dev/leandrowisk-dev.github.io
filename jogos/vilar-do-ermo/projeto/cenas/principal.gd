@@ -41,6 +41,7 @@ var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
 var _venceu := false
 ## Com quem ele está a tratar no pátio.
 var _com := ""
+var _tiros := 0
 
 
 func _ready() -> void:
@@ -111,6 +112,7 @@ func _aquecer() -> void:
 
 
 func _escutar() -> void:
+	Eventos.tiro_saiu.connect(func(_o: Vector3, _f: bool, _c: Color) -> void: _tiros += 1)
 	Eventos.quarteirao_caiu.connect(func(l: String, _q: int) -> void:
 		hud.anunciar("Quarteirão vencido" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.VERDE)
 		_guardar())
@@ -976,7 +978,7 @@ func dar_niveis(quantos: int) -> void:
 
 ## Uma arma de um tipo ("cajado" ou "pa") e de um elemento ("" = osso), já na mão.
 func dar_arma(tipo: String, elemento: String, poder: int) -> void:
-	dar_familia("arma", "pa_de_cova" if tipo == "pa" else "baculo", poder)
+	dar_familia("arma", {"pa": "pa_de_cova", "varinha": "varinha_de_osso"}.get(tipo, "baculo"), poder)
 	if elemento != "":
 		partida.heroi.equipado["arma"]["elemento"] = elemento
 		partida.heroi.mudou.emit()
@@ -1265,6 +1267,15 @@ func em_guarda() -> bool:
 
 func bola_no_ar() -> bool:
 	return partida.get_children().any(func(n: Node) -> bool: return n is BolaDoCajado and not n.is_queued_for_deletion())
+
+
+## Quantos tiros da Varinha já saíram, e se vai algum no ar.
+func tiros() -> int:
+	return _tiros
+
+
+func tiro_no_ar() -> bool:
+	return partida.get_children().any(func(n: Node) -> bool: return n is TiroDaVarinha and not n.is_queued_for_deletion())
 
 
 func estilhaco_no_ar() -> bool:
@@ -1679,6 +1690,15 @@ func dever_lendaria(cidade: String) -> void:
 ## Quantas velas do Ofício ardem agora.
 func velas() -> int:
 	return partida.meu.trevas.acesas
+
+
+## Quantos pisões a Besta dele já deu; -1 sem Besta.
+func pisadas() -> int:
+	return partida.meu.besta.pisadas if partida.meu.besta else -1
+
+
+func suprema_dele() -> String:
+	return partida.heroi.ultimate()
 
 
 func ultimate_falta() -> int:

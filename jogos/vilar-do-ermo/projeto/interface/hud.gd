@@ -52,7 +52,7 @@ var _botoes: Dictionary = {}
 ## Um botão por habilidade que existe; à mostra, só as da barra dele.
 var _habilidades := Classe.do_jogo(Classe.atual())
 ## A dela tem lugar próprio, no arco de fora, e só aparece depois de escrita.
-var _ultimate: String = Classe.atual()["ultimate"]["habilidade"]
+var _supremas := Classe.supremas(Classe.atual())
 var _uso: BotaoToque
 var _ferida := ColorRect.new()
 var _dor := 0.0
@@ -107,7 +107,8 @@ func _ready() -> void:
 	for nome: String in ["atacar", "esquivar", "beber", "corpo"] + _habilidades:
 		_botoes[nome] = BotaoAcao.criar(nome, _lado_de(nome))
 		_jogo.add_child(_botoes[nome])
-	(_botoes[_ultimate] as Control).hide()
+	for u in _supremas:
+		(_botoes[u] as Control).hide()
 	(_botoes["corpo"] as Control).visible = Frade.corpo_no_botao()
 	_jogo.add_child(_minimapa)
 	_minimapa.tocado.connect(func() -> void: pediu.emit("mapa"))
@@ -208,7 +209,7 @@ func _atualizar_heroi() -> void:
 func _por_a_barra() -> void:
 	var barra: Array = heroi.espacos.slice(0, Arvore.espacos(heroi.nivel)) if heroi else Classe.a_mostra(Classe.atual())
 	for h in _habilidades:
-		if h == _ultimate:
+		if h in _supremas:
 			_no_lugar(h, DA_ULTIMATE[0], DA_ULTIMATE[1])
 			if not _em_pe():  # botões maiores numa tela baixa: não encosta no minimapa
 				(_botoes[h] as Control).position.y = maxf((_botoes[h] as Control).position.y, area().position.y + 142.0)
@@ -229,7 +230,7 @@ func _ligar_o_ferro(barra: Array) -> void:
 	_baculo.mana = _medidor.position + _medidor.da_mana()
 	_baculo.haste.assign([meio.call("beber"), meio.call("esquivar"), meio.call("atacar")])
 	_baculo.volta.assign([meio.call("esquivar")])
-	for h: String in barra + [_ultimate]:
+	for h: String in barra + _supremas:
 		if _botoes.has(h) and (_botoes[h] as Control).visible:
 			_baculo.volta.append(meio.call(h))
 	_baculo.queue_redraw()
@@ -420,7 +421,7 @@ func seguir(jornada: Jornada) -> void:
 	_escondidos.frade = jornada.frade
 	voz.calar()
 	_dele = jornada.frade as Frade
-	(_botoes[_ultimate] as BotaoAcao).repor(_dele.falta_a_ultimate(), float(_dele.da_ultimate()["recarga_s"]))
+	(_botoes[_dele.ultimate()] as BotaoAcao).repor(_dele.falta_a_ultimate(), float(_dele.da_ultimate()["recarga_s"]))
 
 
 ## Fecha a tela em `segundos` depois de `daqui_a`, e abre de novo.
@@ -437,7 +438,7 @@ func _escurecer(segundos: float, daqui_a: float) -> void:
 
 
 func _lado_de(nome: String) -> float:
-	return DA_ULTIMATE[2] if nome == _ultimate else (LUGAR[nome][2] if LUGAR.has(nome) else HABILIDADE)
+	return DA_ULTIMATE[2] if nome in _supremas else (LUGAR[nome][2] if LUGAR.has(nome) else HABILIDADE)
 
 
 ## Um ponto do desenho, preso ao canto de baixo do lado dos botões e afastado de Atacar conforme o tamanho escolhido.

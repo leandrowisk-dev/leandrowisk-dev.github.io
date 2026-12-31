@@ -120,7 +120,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada 
 | **Maré,** cheia e vazante | O que vira a mana da Bruxa das Águas | Rio |
 | **Fuligem** | O estado da nuvem da Bruxa do Fogo | Veneno, nela |
 | **Cajado da Campainha, Duas Penas, Báculo do Abade, Lanterna dos Mortos, Voz do Abismo** | Cinco cajados | Báculo, nos níveis 1, 3, 4, 5 e 6 |
-| **Pá de Coveiro, Tenebrário de Finados, Osso Torcido, Livro Proibido, Foice de Guerra** | Armas | Pá de cova, Castiçal de trevas, Varinha de osso, Grimório dos mortos, Gadanha (o id fica `gadanha`) |
+| **Pá de Coveiro, Tenebrário de Finados, Varinha de Osso, Livro Proibido, Foice de Guerra** | Armas | Pá de cova, Castiçal de trevas, Varinha de osso, Grimório dos mortos, Gadanha (o id fica `gadanha`) |
 | **Candeia de finados, Arreio de cova** | Peças | Candeia de adro, Arreio de caixão |
 | **Meia-lua de São João, Coifa dos Quarenta e Um Pontos, Cilício do Avesso, Joelheiras de Quem Enterrou** | Peças únicas | Meia-lua de São Miguel, Coifa dos Quarenta e Um Nós, Cilício de Crina Preta, Joelheiras do Coveiro Velho |
 | **Força, Inteligência, Comando, Vitalidade** | Os atributos | Punho, Saber, Voz, Fôlego; depois Vigor. Os ids `saber` e `vigor` ficam |

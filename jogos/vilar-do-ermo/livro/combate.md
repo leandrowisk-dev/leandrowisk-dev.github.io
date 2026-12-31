@@ -409,7 +409,7 @@ Só com o que existe nela: leva 1, sem lendário nem única, uma linha certa por
 | **Ofício de trevas** | Pira | A do Meio | Vela posta, Apagar, Estalar ossos, Rasto de cera | Ofício de trevas | Linho do Claustro | 2 |
 | **Trovoada** | Pira | Lanterna dos Mortos | Estalar ossos, Sopro frio, Corrente do livro, Cortejo | Dia de ira | Linho do Claustro | 3 |
 | **Ceifeiro** | Silêncio | Meia-lua de São João | Pegada fria, Drenar, Mortalha, Alcunha | Noite branca | Couro da Cova | 4 |
-| **Três trovões** | Abade | Osso Torcido | Toque de avançar, Sopro frio, Mortalha, Mandador | Cabido | Ouro do Abade | 5 |
+| **Três trovões** | Abade | Varinha de Osso | Toque de avançar, Sopro frio, Mortalha, Mandador | Cabido | Ouro do Abade | 5 |
 | **Fogo-fátuo** | Cova Rasa | Grimório dos Gritos | Vala aberta, Estalar ossos, Mortalha, Bolor | Vala comum | Linho do Claustro | 5 |
 | **Vapor** | Silêncio | Tenebrário de Finados | Sopro frio, Vala aberta, Mortalha, Apagar | Ofício de trevas | Cristal dos Mortos | 5 |
 | **Mestre dos mortos** | Procissão | Livro de Sexta-feira | Toque de avançar, Ceifa geral, Mandador, Alcunha | Cabido | Ouro do Abade | 5 |

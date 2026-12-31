@@ -22,7 +22,15 @@ function espiar() {
       const irmao = montados.filter(m => m.dele === dele), linha = v => [...v].map(d => d.slice(8)).join(' ');
       console.log('PROGRAMA novo: ' + (dele.slice(0, 300) || texto.slice(0, 200)) + ' | irmãos na abertura: ' + irmao.length + irmao.slice(0, 8).map(i => ` | a mais [${linha([...define].filter(d => !i.define.has(d)))}] a menos [${linha([...i.define].filter(d => !define.has(d)))}]`).join(''));
     }
-    montados.push({ dele, define });
+    if (window.__a_jogar) {  // as mesmas opções e outro texto: qual é a linha
+      const gemeo = montados.find(m => m.dele === dele && m.define.size === define.size && [...define].every(d => m.define.has(d)));
+      if (gemeo) {
+        const la = gemeo.texto.split('\n'), ca = texto.split('\n');
+        const la_ = new Set(la), ca_ = new Set(ca);
+        console.log('PROGRAMA gémeo: só no novo [' + ca.filter(l => !la_.has(l)).slice(0, 6).join(' / ') + '] só no da abertura [' + la.filter(l => !ca_.has(l)).slice(0, 6).join(' / ') + ']');
+      }
+    }
+    montados.push({ dele, define, texto });
   };
   for (const [grupo, nomes] of Object.entries(GRUPOS)) for (const nome of nomes) {
     const real = WebGL2RenderingContext.prototype[nome];

@@ -44,10 +44,20 @@ func _ready() -> void:
 		Som.tocar("tenaz", 0.0)
 		Som.tocar("alerta", -3.0))
 	Eventos.habilidade_pronta.connect(func(n: String) -> void:
-		if n == Classe.atual()["ultimate"]["habilidade"]:
+		if Classe.e_suprema(n):
 			Som.tocar("trevas_prontas", -3.0, 0.0)
 		else:
 			Som.tocar("pronta", -14.0, 0.0))
+	Eventos.besta_ergueu.connect(func(_q: Node3D, _b: Node3D) -> void:
+		Som.tocar("cova", 0.0, 0.0, 0.7)
+		Som.tocar("cortejo", -2.0, 0.0, 0.8))
+	Eventos.besta_tremeu.connect(func(_o: Vector3, _f: float) -> void: Som.tocar("golpe_grave", -5.0, 0.04, 0.8))
+	Eventos.besta_pisou.connect(func(_c: Vector3, _r: float, _p: Vector3, pegou: int) -> void:
+		Som.tocar("golpe_grave", 2.0, 0.04, 0.62)
+		if pegou > 0:
+			Som.tocar("estalo_ossos", -3.0, 0.05, 0.75))
+	Eventos.besta_caiu.connect(func(_o: Vector3) -> void: Som.tocar("ossos", 1.0, 0.0, 0.6))
+	Eventos.besta_desabou.connect(func(_a: Vector3, _b: Vector3, _m: float) -> void: Som.tocar("estrondo", 0.0, 0.0, 0.85))
 	Eventos.trevas_acenderam.connect(func(_q: Node3D, velas: int) -> void:
 		_velas = velas
 		Som.tocar("trevas_acendem", 0.0, 0.0))
@@ -78,6 +88,8 @@ func _ready() -> void:
 		_acesas_na_arma = acesas)
 	Eventos.tenebrario_soprou.connect(func(_q: Node3D, _r: float, em_frente: bool) -> void: Som.tocar("sopro_frio" if em_frente else "apagar", 2.0))
 	Eventos.corpo_recolhido.connect(func(_o: Vector3, _q: int) -> void: Som.tocar("colher", -6.0))
+	Eventos.tiro_saiu.connect(func(_o: Vector3, forte: bool, _c: Color) -> void: Som.tocar("flecha", -3.0 if forte else -9.0, 0.05, 0.95 if forte else 1.4))
+	Eventos.tiro_pegou.connect(func(_o: Vector3, _r: Vector3, forte: bool, _c: Color) -> void: _espacado("estalo_ossos", -5.0 if forte else -11.0, 0.05))
 	Eventos.bola_saiu.connect(func(_o: Vector3, _c: Color) -> void: Som.tocar("sopro", -4.0))
 	Eventos.bola_rebentou.connect(func(_o: Vector3, raio: float, _c: Color) -> void: _espacado("estalo_ossos", -5.0 if raio > 0.0 else -14.0, 0.05))
 	Eventos.estilhaco_saiu.connect(func(_l: Node3D) -> void: Som.tocar("flecha", -3.0))

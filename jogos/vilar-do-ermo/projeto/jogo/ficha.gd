@@ -21,7 +21,7 @@ static func numeros(h: Heroi) -> Dictionary:
 	var por_golpe: float = Conta.fechar(float(h.da_classe()["dano_base"]), h.fontes("dano_pct")) * float(combo.reduce(func(s: float, v: float) -> float: return s + v, 0.0)) / combo.size()
 	var ciclo := float(golpe["livre_anim_s"]) / float(golpe["ritmo"])
 	var n := {
-		"dano": por_golpe * (1.0 + h.chance_de_critico() / 100.0 * h.dano_de_critico() / 100.0) * h.vezes("velocidade_ataque_pct") / ciclo,
+		"dano": por_golpe * (1.0 + h.chance_no_golpe() / 100.0 * h.dano_de_critico() / 100.0) * h.vezes("velocidade_ataque_pct") / ciclo,
 		"vida": h.vida_maxima(),
 		"resistir": h.vida_maxima() / (1.0 - h.menos_dano() / 100.0),
 		"exercito": h.contas() * Conta.fechar(float(Dados.tabela("regras")["lacaio"]["dano"]), h.fontes("lacaio_dano_pct")),

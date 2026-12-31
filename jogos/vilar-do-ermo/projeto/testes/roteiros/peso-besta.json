@@ -1,0 +1,14 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "montar_pior_quadro", "com": ["pedralva", 40]},
+  {"t": 0.7, "chamar": "dar_niveis", "com": [1]},
+  {"t": 0.8, "chamar": "escrever_nos", "com": [["ossario_aberto"]]},
+  {"t": 0.9, "chamar": "dar_arma", "com": ["varinha", "fogo", 30]},
+  {"t": 3.6, "conferir": "inimigos", "igual": 40},
+  {"t": 3.7, "tocar": "Besta"},
+  {"quando": "pisadas", "igual": 0, "ate": 3},
+  {"espera": 1.0, "segurar": "Atacar", "por": 2.0},
+  {"espera": 0.7, "foto": "1-besta-e-varinha"},
+  {"quando": "pisadas", "igual": 1, "ate": 6, "foto": "2-o-pisao"},
+  {"fim": true}
+]

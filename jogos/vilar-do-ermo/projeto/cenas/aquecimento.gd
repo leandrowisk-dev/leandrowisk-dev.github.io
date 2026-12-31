@@ -88,6 +88,7 @@ func lista() -> Array[Dictionary]:
 			l.append({"nome": "solto:" + nome, "faz": func() -> void: _palco.add_child(_no_lugar(Flecha.desenho("%s/%s" % [slug, nome]), 0, 1)), "quadros": 0})
 	for elite: bool in [false, true]:
 		l.append({"nome": "lacaio:" + ("elite" if elite else "comum"), "faz": _lacaio.bind(elite), "quadros": 0})
+	l.append({"nome": "besta", "faz": _besta, "quadros": 0})
 	var dele: Dictionary = Dados.tabela("regras")["lacaio"]
 	for malha: String in (dele["malhas"] as Array) + (dele["malhas_guardadas"] as Dictionary).keys():
 		l.append({"nome": "malha:" + malha, "faz": _malha.bind(dele["slug"], malha), "quadros": 0})
@@ -227,6 +228,13 @@ func _lacaio(elite: bool) -> void:
 	_palco.add_child(l)
 	SombraSimples.vestir(l)
 	l.ator.levantar()  # senão ficaria debaixo da terra
+
+
+func _besta() -> void:
+	var b := Besta.nova(_palco, (partida.frade as Frade).regra_de("ossario_aberto"), partida.meu, _lugar(-1.5, 1.5))
+	_palco.add_child(b)
+	SombraSimples.vestir(b)
+	b.ator.levantar()  # senão ficaria debaixo da terra
 
 
 func _malha(slug: String, malha: String) -> void:

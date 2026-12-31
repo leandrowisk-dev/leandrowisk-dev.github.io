@@ -222,6 +222,11 @@ func chance_de_critico() -> float:
 	return minf(float(c["chance_base_pct"]) + soma("critico_chance_pct"), float(c["chance_teto_pct"]))
 
 
+## A do golpe da arma: a Varinha soma a dela.
+func chance_no_golpe() -> float:
+	return minf(chance_de_critico() + float(arma().get("critico_chance_pct", 0.0)), float(Dados.tabela("combate")["critico"]["chance_teto_pct"]))
+
+
 ## Quanto um crítico dele, ou dos lacaios, bate a mais.
 func dano_de_critico() -> float:
 	var c: Dictionary = Dados.tabela("combate")["critico"]
@@ -316,8 +321,10 @@ func abertas() -> Array[String]:
 
 ## A Suprema que ele já pode usar. "" = ainda nenhuma.
 func ultimate() -> String:
-	var u: String = _c["ultimate"]["habilidade"]
-	return u if u != "" and aberta(u) else ""
+	for u in Classe.supremas(_c):
+		if u != "" and aberta(u):
+			return u
+	return ""
 
 
 ## O grau com que ele a usa: o comprado e o que uma peça soma. A peça também abre a que ele não aprendeu, se o nível dela já abriu.
@@ -406,8 +413,16 @@ func gastos(fora := "") -> int:
 	return n
 
 
+## Os pontos que estão neste nó e, se é uma habilidade, nas escolhas dela.
+func vale(id: String) -> int:
+	var n := custo(id) * (int(nos[id]) - Arvore.de_graca(id))
+	for e in escolhas_de(id):
+		n += custo(e)
+	return n
+
+
 ## O que está escrito no lugar que este nó pede: a outra escolha do mesmo ramo, a Especialização da mesma família, ou a última
-## escolhida quando já não cabe outra. "" = nada.
+## escolhida quando já não cabe outra; a outra Suprema. "" = nada.
 func no_lugar_de(id: String) -> String:
 	var i := Arvore.item(id)
 	var outro := ""
@@ -420,6 +435,10 @@ func no_lugar_de(id: String) -> String:
 				outro = c
 		if outro == "" and not tenho.is_empty() and tenho.size() >= Arvore.especializacoes_no(nivel):
 			outro = tenho[-1]
+	elif i["tipo"] == "ultimate" and not nos.has(id):  # só se leva uma Suprema
+		for u in Classe.supremas(_c):
+			if nos.has(u):
+				outro = u
 	return outro if outro != id else ""
 
 
@@ -435,7 +454,7 @@ func falta_para(id: String, pode_refazer := true) -> String:
 	var sai := no_lugar_de(id)
 	if sai != "" and not pode_refazer:
 		return "Para trocar por este, saia da luta"
-	if pontos + (custo(sai) if sai != "" else 0) < custo(id):
+	if pontos + (vale(sai) if sai != "" else 0) < custo(id):
 		return "Você não tem ponto: suba de nível"
 	return ""
 
@@ -446,7 +465,9 @@ func escrever(id: String, pode_refazer := true) -> bool:
 		return false
 	var sai := no_lugar_de(id)
 	if sai != "":
-		pontos += custo(sai)
+		pontos += vale(sai)
+		for e in escolhas_de(sai):
+			nos.erase(e)
 		nos.erase(sai)
 	pontos -= custo(id)
 	nos[id] = comprado(id) + 1
@@ -515,7 +536,7 @@ func provar(habilidade: String) -> void:
 
 ## Leva uma habilidade num espaço da barra. Se já estava noutro, os dois trocam.
 func levar(habilidade: String, i: int) -> bool:
-	if i < 0 or i >= Arvore.espacos(nivel) or not habilidades().has(habilidade) or not aberta(habilidade) or habilidade == _c["ultimate"]["habilidade"]:
+	if i < 0 or i >= Arvore.espacos(nivel) or not habilidades().has(habilidade) or not aberta(habilidade) or Classe.e_suprema(habilidade):
 		return false
 	var antes := espacos.find(habilidade)
 	if antes >= 0:
@@ -828,7 +849,7 @@ func from_dict(d: Dictionary) -> void:
 		classe = d["classe"]
 	var salvos: Array = d.get("espacos", [])
 	for i in mini(salvos.size(), espacos.size()):  # nome que não existe mais: o espaço fica vazio
-		espacos[i] = salvos[i] if habilidades().has(salvos[i]) and salvos[i] not in espacos.slice(0, i) and salvos[i] != _c["ultimate"]["habilidade"] else ""
+		espacos[i] = salvos[i] if habilidades().has(salvos[i]) and salvos[i] not in espacos.slice(0, i) and not Classe.e_suprema(salvos[i]) else ""
 	for a: String in d.get("atributos", {}):
 		if atributos.has(a) and (d["atributos"][a] is float or d["atributos"][a] is int):
 			atributos[a] = clampi(int(d["atributos"][a]), int(_atributos["comeca_em"]), int(_atributos["teto"]))

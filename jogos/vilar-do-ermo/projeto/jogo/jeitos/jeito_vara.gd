@@ -82,7 +82,7 @@ static func na_faixa(c: Lutador, p: Vector3, de: float, ate: float, meia: float)
 func _alvo(c: Campones) -> Lutador:
 	var f := c.partida.heroi_perto(c.position)
 	var melhor: Lutador = f if f.vivo() else null
-	for l in c.partida.lacaios:
+	for l in c.partida.mortos():
 		if c.alvejavel(l) and c.distancia(l) < float(c.ficha["desvia_para_lacaio_a"]) and (melhor == null or c.distancia(l) + 1.5 < c.distancia(melhor)):
 			melhor = l
 	return melhor

@@ -12,7 +12,7 @@
     "volta": 45.0,
     "quadro": {"lado": 7.0, "perto": 3.4, "longe": 6.5},
     "horda": {"_leia": "Com `com` de pé na luta a até conta_a_m dele, a câmera afasta-se (vezes a distância), sobe uns graus e põe-no ele_sobe_m mais acima na tela, para os de baixo não ficarem atrás da barra, devagar; volta quando sobram menos de `ate`, mais devagar ainda. *_s = quanto leva a ir e a voltar.", "com": 24, "ate": 14, "conta_a_m": 13.0, "afasta_vezes": 1.13, "sobe_graus": 3.0, "ele_sobe_m": 1.2, "abre_s": 2.5, "fecha_s": 4.0},
-    "tremor_golpe": 0.035,
+    "tremor_golpe": 0.035, "tremor_da_besta": 0.09,
     "tremor_queda": 0.07,
     "tremor_golpe_no_jogador": 0.12,
     "tremor_estalo": 0.16, "tremor_do_estrondo": 0.3,
@@ -436,5 +436,14 @@
     "vitoria_painel_s": 3.0,
     "derrota_painel_s": 0.8,
     "recomeco_maximo_s": 2.0
+  },
+  "besta": {
+    "_leia": "Como a Besta do Ossário se mexe; o que ela fere está na habilidade ossario_aberto (classes/necromante.json). Os *_anim_s são do animacao.md dela. pisa_a_ate_m = começa a pisar com alguém a esta distância; centro_a_m = o meio da roda do pisão, à frente dela; coleira_m = só vai a quem está a isto do dono. tapa = com o Venâncio atrás dela, fica pontilhada: vezes_a_distancia 1,6 = dois terços dos pontos; 2 = metade.",
+    "slug": "gigante-do-ossario", "raio_m": 1.0, "anda_ms": 1.6, "giro": 5.0, "giro_a_pisar": 2.5, "max_atacantes": 5, "sombra_vezes": 1.9,
+    "nasce_a_m": 3.0, "pisa_a_ate_m": 3.4, "centro_a_m": 1.2, "punho_ao_lado_m": 0.6, "coleira_m": 11.0, "segue_a_m": 4.5,
+    "acertos_anim_s": [0.7, 2.2], "entra_no_golpe_anim_s": 2.533, "mistura_s": 0.18, "punho_no_ar_anim_s": [[0.1, 0.9], [1.6, 2.4]],
+    "treme_anim_s": {"nasce": [0.3, 0.433, 1.033, 1.133], "cai": [0.633, 0.9, 1.1]}, "cabeca_no_chao_anim_s": 0.633,
+    "olhos_acendem_anim_s": [0.63, 0.77], "olhos_apagam_anim_s": 0.27, "mistura_ao_cair_s": 0.12, "fica_s": 1.2, "afunda_s": 1.4, "de_lado_minimo_graus": 30,
+    "tapa": {"ve_a_cada_s": 0.12, "vezes_a_distancia": 1.6, "atras_m": 4.5, "ao_lado_m": 1.3}
   }
 }

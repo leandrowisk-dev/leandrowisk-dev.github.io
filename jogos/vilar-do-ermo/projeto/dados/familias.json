@@ -8,7 +8,8 @@
     "voz_do_abismo": {"nome": "Voz do Abismo", "tipo": "cajado", "modelo": "6", "linha": {"habilidade_pct": 12}, "cai": true},
     "vara_de_cinza": {"nome": "Vara de Cinza", "tipo": "cajado", "modelo": "b", "linha": {"dano_pct": 7, "recarga_pct": 2.5}, "cai": true},
     "castical_de_trevas": {"nome": "Tenebrário de Finados", "tipo": "tenebrario", "modelo": "2", "linha": {"habilidade_pct": 7}, "cai": true, "desde_cidades": 1},
-    "pa_de_cova": {"nome": "Pá de Coveiro", "tipo": "pa", "modelo": "1", "linha": {"dano_pct": 12}, "cai": true}
+    "pa_de_cova": {"nome": "Pá de Coveiro", "tipo": "pa", "modelo": "1", "linha": {"dano_pct": 12}, "cai": true},
+    "varinha_de_osso": {"nome": "Varinha de Osso", "tipo": "varinha", "modelo": "varinha", "linha": {"dano_pct": 8}, "cai": true}
   },
   "armadura": {
     "couro_do_coveiro": {"nome": "Couro do Coveiro", "de": "do Coveiro", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "1", "peito": "1", "bracos": "1", "pernas": "1", "pes": "1"}, "cai": true},

@@ -7,6 +7,7 @@ extends EditorExportPlugin
 ## Só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
 ## Mudou algo aqui, apague `.godot/exported`: a Godot guarda a cena já encolhida.
 
+const Poses := preload("res://addons/pagina_leve/poses.gd")
 const PASTA := "res://elenco/"
 const LADO_DA_COR := 512
 const LADO := 256
@@ -34,7 +35,7 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 21, _so_em_multidao])
+	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 22, _so_em_multidao])
 
 
 ## Quem só aparece em multidão já vai em `multidao/`: o corpo inteiro fica fora da página.
@@ -71,6 +72,7 @@ func _customize_scene(cena: Node, caminho: String) -> Node:
 	if not caminho.begins_with(PASTA):
 		return null
 	_feitas.clear()
+	Poses.aligeirar(cena)
 	var peca := caminho.get_file().contains("_t")
 	var miuda := peca and caminho.get_file().get_slice("_", 0) in MIUDAS
 	for malha: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):

@@ -101,6 +101,21 @@ func _ready() -> void:
 			_onda.hide()
 		frade.ator.congelar(float(_r["congelar_queda_s"]))
 		camera.tremer(float(_r["tremor_do_estrondo"])))
+	Eventos.besta_ergueu.connect(func(_q: Node3D, b: Node3D) -> void:
+		_soltar("cova", b.global_position + Vector3(0, 0.1, 0), Color.TRANSPARENT, {"raio": 2.0})
+		_elementos.pancadas.soltar("cortejo", b.global_position, {"raio": 2.6}))
+	Eventos.besta_tremeu.connect(func(_o: Vector3, forca: float) -> void: camera.tremer(float(_r["tremor_golpe"]) * 1.6 * forca))
+	Eventos.besta_pisou.connect(func(centro: Vector3, raio: float, punho: Vector3, _n: int) -> void:
+		_elementos.pancadas.soltar("rebenta", centro + Vector3(0, 0.5, 0), {"cor": PancadasAVista.OSSO, "raio": raio})
+		_soltar("terra", punho + Vector3(0, 0.25, 0))
+		camera.tremer(float(_r["tremor_da_besta"])))
+	Eventos.besta_caiu.connect(func(onde: Vector3) -> void:
+		_soltar("alma", onde + Vector3(0, 1.4, 0))
+		_soltar("ossos", onde + Vector3(0, 1.8, 0), Color.TRANSPARENT, {"raio": 1.6}))
+	Eventos.besta_desabou.connect(func(de: Vector3, ate: Vector3, meia: float) -> void:
+		for i in 3:
+			_elementos.pancadas.soltar("rebenta", de.lerp(ate, (i + 0.5) / 3.0) + Vector3(0, 0.5, 0), {"cor": PancadasAVista.OSSO, "raio": meia * 1.4})
+		camera.tremer(float(_r["tremor_do_estrondo"])))
 	Eventos.girou.connect(func(quem: Node3D, raio: float) -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.15, 0))
 		_abrir_onda(quem.global_position, raio, 0.25, BRASA))
@@ -158,6 +173,11 @@ func _ready() -> void:
 		_abrir_onda(quem.global_position, 1.7, 0.45, VIDA))
 	Eventos.esquivou.connect(func(quem: Node3D) -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.1, 0)))
+	Eventos.tiro_saiu.connect(func(onde: Vector3, forte: bool, cor: Color) -> void: _soltar("tiro", onde, cor, {} if forte else {"pequeno": true}))
+	Eventos.tiro_pegou.connect(func(onde: Vector3, rumo: Vector3, forte: bool, cor: Color) -> void:
+		_soltar("tiro", onde, cor, {"rumo": rumo} if forte else {"rumo": rumo, "pequeno": true})
+		if forte:
+			_soltar("lascas", onde, cor, {"rumo": rumo}))
 	Eventos.bola_saiu.connect(func(onde: Vector3, cor: Color) -> void: _soltar("tiro", onde, cor))
 	Eventos.bola_rebentou.connect(func(onde: Vector3, raio: float, cor: Color) -> void:
 		if raio > 0.0:

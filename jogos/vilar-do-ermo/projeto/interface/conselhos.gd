@@ -36,7 +36,9 @@ const TEXTOS := {
 	"item": ["Peça nova: abra o Livro para vestir", "Peça nova: I abre o Livro"],
 	"lendaria": ["Lendária. O poder dela muda uma habilidade."],
 	"trevas": ["Sete segundos. Esteja no meio deles no último."],
+	"besta": ["Doze segundos. Leve-os até os pés da Besta."],
 	"tenebrario": ["Sete golpes, sete velas. O oitavo apaga-as."],
+	"varinha": ["A Varinha atira sem você parar de andar. O 4º tiro fura a fila"],
 	"gelo": ["No gelo ele não se mexe. Estale ao lado: o gelo parte"],
 	"ponto": ["Você tem um ponto: abra o Livro e toque em Habilidades"],
 	"sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
@@ -97,6 +99,9 @@ func _ready() -> void:
 			dizer("erguer"))
 	Eventos.lacaio_erguido.connect(func(_o: Vector3) -> void: dizer("erguer"))
 	Eventos.golpe_anunciado.connect(func(_q: Node3D, _a: float, _c: float, _s: float) -> void: dizer("esquivar"))
+	Eventos.tiro_saiu.connect(func(_o: Vector3, forte: bool, _c: Color) -> void:
+		if forte:
+			dizer("varinha"))
 	Eventos.golpe_acertou.connect(func(q: Node3D, _a: Node3D, _d: int) -> void:
 		if jornada != null and q == jornada.frade:
 			dizer("estilhaco"))
@@ -149,8 +154,11 @@ func _ready() -> void:
 	Eventos.heroi_mudou.connect(func() -> void:
 		if jornada == null:
 			return
-		if jornada.heroi.ultimate() != "":
-			dizer("trevas")
+		match jornada.heroi.ultimate():
+			"oficio_de_trevas":
+				dizer("trevas")
+			"ossario_aberto":
+				dizer("besta")
 		for h in jornada.heroi.abertas():  # a que ele acabou de aprender diz para que serve
 			if not _tinha.is_empty() and h not in _tinha:
 				dizer(h)

@@ -49,7 +49,7 @@ static func criar(a_acao: String, tamanho: float) -> BotaoAcao:
 	b.name = Caras.nome(a_acao)
 	b.acao = a_acao
 	b.cor = Caras.cor(a_acao)
-	b._da_ultimate = a_acao == Classe.atual()["ultimate"]["habilidade"]
+	b._da_ultimate = Classe.e_suprema(a_acao)
 	b.medir(tamanho)
 	for estado: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
