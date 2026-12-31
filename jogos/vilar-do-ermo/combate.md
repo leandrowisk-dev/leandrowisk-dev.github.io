@@ -167,7 +167,23 @@ Calor perdido por luta, antes → depois:
 
 Causa provável (leitura dos números, não medida à parte): o exército. Cada varrida ou flecha tirava lacaios, e sem eles quem matava eram os comuns.
 
+### Varinha e Besta do Ossário (2026-12-31)
+Piloto sem habilidades nem lacaios nas armas; 10 lutas por linha. Vida perdida já com armadura e Guarda.
+
+| Nível 10 | Num só, por s | Fila de 5 | Roda de 5 | Bando de 14, a recuar | Chefe, parado |
+|---|---|---|---|---|---|
+| Cajado | 37 | 97 | 156 | 10,6 s, perde 5% | 21,8 s, 43% |
+| Pá | 68 | 67 | 95 | 20,0 s, 71% | 16,7 s, 41% |
+| Tenebrário | 37 | 61 | 97 | 13,8 s, 45% | 35,2 s, 222% |
+| Varinha | 46 | 92 | 92 | 14,6 s, 9% | 17,8 s, 31% |
+
+- **Varinha:** a melhor de longe num só; em bando demora mais um terço que o Cajado. O 4º tiro empurra 1,2 m, e não 0,5: no chefe perde 26 a 51% da vida, em vez de 74 a 131%, com o mesmo dano.
+- **Tentado e deixado:** andar mais depressa a atirar (0,7 a 0,9) não mudou nada além do acaso.
+- **Besta:** contra não usar Suprema, poupa 0,5 s num chefe e nada em comuns; o Ofício poupa 1,4 a 2,2 s e 0,5 a 0,7 s. Ocupar 3 lacaios custa 1,1 s: é preço a sério.
+- **Tentado e desfeito:** pisão a 24 passa dos 150% na pior combinação em grupo (151%); 2 lugares em vez de 3 não ajudou com clareza.
+
 ## 7. Aberto
+- **A Besta rende menos que o Ofício nas mãos do piloto**, que não leva ninguém até aos pés dela. Só gente a jogar diz se chega.
 - **Horda e elites (2026-12-27):** medidas em `revisao/d4/mapa.md`, "Equilíbrio da horda". Só o usuário responde: se as elites de Pedralva parecem duras ou injustas, e se o chão a arder se lê com 24 em cena.
 - **O iniciante ficou um pouco pior: 3,0 para 3,65 mortes por vale.** A diferença está no limite do acaso (erro de uns 0,4). Os novos quase não o matam; ele cai uma vez a mais antes de a folga agir.
   Se o usuário achar demais, `folga.sem_especiais_no_vale_com` 1 os tira na primeira morte.

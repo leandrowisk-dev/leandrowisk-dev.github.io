@@ -223,10 +223,18 @@ func _pensar() -> Vector3:
 				_pensa_golpe -= PENSA
 				return Vector3.ZERO
 			_batendo = true
-			return Vector3.ZERO
+			return _a_atirar(frade)
 	else:
 		_pensa_golpe = vagar * _sorte.randf_range(VAGAR_GOLPE[0], VAGAR_GOLPE[1])
 	return _ate(alvo.position)
+
+
+## Com a arma que deixa andar a atirar (a Varinha), recua de quem está a chegar.
+func _a_atirar(f: Frade) -> Vector3:
+	var perto := _mais_perto()
+	if not f._golpe.has("anda_a_atirar_vezes") or perto == null or f.distancia(perto) > 3.5:
+		return Vector3.ZERO
+	return ((f.position - perto.position) * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, 0.35)
 
 
 ## Resposta à defesa do lugar, antes de tudo o mais. INF = segue o costume.
