@@ -60,8 +60,14 @@ def USA(n):
         g += ["idle_2h", "_corpo_c", "_ondas", "_no_peito", "_troca", "_cajado_no_peito", "_queda", "_lugar_na_queda", "_malha_arma", "_ombros"]
     if n.startswith("wand"):
         g += ["idle_wand", "walk_wand", "_vara", "_para_vara", "_de_vara", "_ciclo_da_vara", "_golpe_da_vara"]
-    if n.startswith("orb"):
-        g += ["_junto", "_meio_da_palma", "_orbe", "_lugar_do_orbe"]
+    if n.startswith("cast"):
+        g += ["_magia", "_pousa", "_troca", "_lugar_do_orbe_em", "g_quat", "_aponta"]
+    if n == "cast_staff":
+        g += ["idle_2h", "_corpo_c", "_ondas", "_no_peito", "_ombros"]
+    if n == "cast_wand":
+        g += ["idle_wand", "_vara", "_para_vara", "_de_vara", "_ciclo_da_vara"]
+    if n.startswith("orb") or n == "cast_orb":
+        g += ["_fora_das_maos", "_junto", "_meio_da_palma", "_orbe", "_lugar_do_orbe"]
     if "book" in n:
         g += ["idle_book", "_livro", "_ombros", "_ondas"]
     return g
@@ -484,6 +490,10 @@ def _orbe(a):
         f = X.suave(9.8, 11.5, q)
         c = c * (1 - w2) + ((meio + A(0, -.255, .03)) * (1 - f) + frente(q) * f) * w2
         P.append(c * (1 - w3) + g * w3)
+    return _fora_das_maos(a, P)
+
+
+def _fora_das_maos(a, P):
     P, juntas = np.array(P), [l + "Hand" + s for l in ("Right", "Left") for s in ("", *(d + j for d in ("Thumb", "Index", "Middle", "Ring", "Pinky") for j in "123"))]
     soma = np.zeros_like(P)
     for _ in range(8):                                                 # não toca nas mãos: elas empurram-no, e o empurrão alisa-se no tempo
@@ -502,8 +512,8 @@ def _orbe(a):
     return P + soma
 
 
-def _lugar_do_orbe(p, q):
-    return np.eye(3), _feitas["orb_1"].orbe[int(q) - 1]
+def _lugar_do_orbe(p, q, n="orb_1"):
+    return np.eye(3), _feitas[n].orbe[int(q) - 1]
 
 
 # ================================================================ LIVRO
@@ -581,9 +591,183 @@ def book_1():
     return acaba(a, 2.2, 8, 9)
 
 
+# ================================================================ MAGIA FORTE, com cada arma
+CHOQUE = 17.5                                                          # quadro em que o golpe bate no chão, como no `cast`
+
+
+def _magia(nome, guarda, *tira):
+    """O `cast` refeito a partir de outro parado: pernas, bacia e tempos são os dele. tira = canais que voltam ao zero."""
+    a = _troca(nome, "cast", guarda)
+    a.poe(**{k: 0 for k in tira})
+    return a
+
+
+def _pousa(a, entra, sai, ossos, fixos=()):
+    """Nas pontas, os ossos da arma são os do parado dela; `fixos` são-no sempre (a pega)."""
+    g = a.guarda.P
+    for p, q in zip(a.P, a.q):
+        w0, w1 = 1 - X.suave(1, 1 + entra, q), X.suave(a.n - sai, a.n, q)
+        r = g[int(q) - 1 if w0 > 0 else int(q) - a.n + len(g) - 1]
+        for n in ossos:
+            p.L[n] = p.L[n] @ X.parcial(p.L[n].T @ r.L[n], float(max(w0, w1)))
+        for n in fixos:
+            p.L[n] = g[0].L[n]
+        p.faz()
+
+
+BRACO = {l: [l + n for n in ("Arm", "ForeArm", "Hand")] for l in ("Right", "Left")}
+DEDOS = {l: [f"{l}Hand{d}{j}" for d in ("Thumb", "Index", "Middle", "Ring", "Pinky") for j in "123"] for l in ("Right", "Left")}
+
+
+def _aponta(a, q, punho, cot, rumo):
+    """Chave do braço direito com a varinha virada para `rumo`, com o punho o mais direito que der."""
+    _, Rf, *_ = X.braco_ik("Right", a.tronco(q).p["RightArm"], A(*punho), cot)
+    d, v = M.encaixe("varinha")[0][:, 2], unit(rumo)
+    e = lambda x: math.degrees(math.acos(np.clip(X.mao_de("Right", Rf, *x) @ d @ v, -1, 1)))  # noqa: E731
+    custo = lambda x: e(x) ** 2 + .05 * (x[1] ** 2 + 1.5 * x[2] ** 2) + .004 * (x[0] - 45) ** 2  # noqa: E731
+    x = min((np.array((t, b, c), float) for t in range(-10, 141, 10) for b in range(-50, 46, 5) for c in range(-24, 31, 6)), key=custo)
+    if e(x) > 12:
+        print(f"[{a.nome}] q{q}: varinha a {e(x):.0f} graus do pedido")
+    return dict(punho=punho, cot=cot, mao=tuple(x))
+
+
+def cast_wand():
+    """Recolhe a varinha ao peito, atira o braço ao alto em pontas de pés e chicoteia-o para o chão: a bacia cai primeiro, o braço vem atrás e pára seco, com a ponta
+    a mirar o sítio onde o fogo rebenta, o joelho direito em baixo e o braço esquerdo aberto para trás."""
+    a = _magia("cast_wand", "idle_wand-loop", "fixa_D", "livre")
+    g = a.guarda.P[0]
+    corpo(a, bgiro=[(3.4, (4, 4, -4)), (6.4, (6, 6, -8), "p"), (11.4, (-6, 4, -12), "p"), (13.4, (-6, 4, -13)), (15.4, (14, 2, -2)), (17.5, (18, -2, 4), "c"), (20, (19, -3, 4), "p"), (25.5, (18, -3, 4), "p"), (31, (15, 1, 4)), (37, (2, 1, 0))],
+          coluna=[(3.6, (8, -4, 8)), (7, (12, -6, 14), "p"), (12, (-14, -6, -8), "p"), (13.8, (-15, -6, -9)), (15.6, (6, -4, 2)), (17.7, (32, -10, 16), "p"), (20, (29, -10, 15)), (25.5, (28, -10, 14), "p"), (31.5, (10, -4, 8)), (37.5, (1, -1, 2))],
+          cab=[(5, (4, 0, 2)), (11, (-16, 0, 0), "p"), (13.4, (-12, 0, 0)), (17.4, (20, 0, 4), "p"), (26, (16, 0, 5), "p"), (33, (2, 0, 2)), (38, (-6, 1, 3))],
+          ombro_D=[(6, (12, 0)), (11.4, (-6, 16), "p"), (13.8, (-8, 16)), (17.7, (18, -8), "p"), (26, (16, -7), "p"), (34, (2, 0))])
+    z = dict(L=(X.quat(g.L["RightArm"]), np.array(X.angulos_braco(g, "Right"))))
+    fim = ((-.225, -.540, .400), (-.85, .50, .10), (.02, -.75, -.66))
+    K = [(3.4, ((-.240, -.330, 1.140), (-.75, .35, -.55), (.25, -.72, .62))),
+                      (6.6, ((-.130, -.330, 1.090), (-.85, .30, -.45), (.45, -.45, .77)), "p"),
+                      (9, ((-.260, -.330, 1.430), (-.85, .10, -.50), (.15, -.35, .92))),
+                      (11.8, ((-.300, .060, 1.770), (-.90, -.15, -.10), (.05, .45, .89)), "p"),
+                      (13.6, ((-.305, .080, 1.755), (-.90, -.15, -.10), (.05, .55, .83)), "p"),
+                      (15.6, ((-.285, -.420, 1.470), (-.85, .10, -.45), (.0, -.15, .99))),
+                      (CHOQUE, fim, "p"), (25.5, fim, "p"),
+                      (31, ((-.300, -.480, .800), (-.75, .55, -.35), (.05, -.98, .20))),
+                      (37, ((-.310, -.360, 1.170), (-.60, .45, -.65), (.02, -.86, .48)))]
+    a.braco("Right", [(1, z), *((q, _aponta(a, q, *k), *m) for q, k, *m in K), (a.n, z)])
+    e = dict(L=(a.guarda.v("LeftArm", 1), a.guarda.v("LeftPunho", 1)))
+    a.braco("Left", [(1, e), (3.4, dict(punho=(.290, -.290, 1.090), cot=(.80, .40, -.40), mao=(40, 0, 0))), (6.6, dict(punho=(.170, -.400, 1.130), cot=(.85, .25, -.45), mao=(30, -10, 4)), "p"),
+                     (11.6, dict(punho=(.200, -.350, 1.420), cot=(.82, .10, -.55), mao=(10, -30, 4)), "p"), (13.6, dict(punho=(.200, -.355, 1.410), cot=(.82, .10, -.55), mao=(10, -30, 4)), "p"),
+                     (15.6, dict(punho=(.400, -.330, 1.130), cot=(.75, .45, -.45), mao=(20, -10, 0))), (17.8, dict(punho=(.500, -.040, .760), cot=(.60, .70, .30), mao=(30, -14, 0)), "p"),
+                     (25.5, dict(punho=(.490, -.060, .745), cot=(.60, .70, .30), mao=(30, -12, 0)), "p"), (31.5, dict(punho=(.380, -.170, .900), cot=(.75, .65, -.05), mao=(40, 0, 0))), (37.5, dict(B.ANCA_E, punho=(.290, -.070, .125))), (a.n, e)])
+    a.feita(a.guarda, entra=2.5, sai=6)
+    _pousa(a, 2.5, 6, BRACO["Right"], DEDOS["Right"])
+    return solto.balanca(a, a.guarda, sai=9)
+
+
+def cast_orb():
+    """Junta o orbe ao ventre entre as mãos, ergue-o acima da cabeça em pontas de pés e empurra-o para baixo com as duas palmas e o corpo todo: ele pára a um palmo do chão."""
+    a = _magia("cast_orb", "idle-loop", "fixa_D", "livre")
+    corpo(a, bgiro=[(3.4, (4, 4, -4)), (6.4, (6, 6, -8), "p"), (11.4, (-6, 6, -10), "p"), (13.4, (-5, 6, -10)), (15.4, (14, 4, 0)), (17.5, (18, -2, 4), "c"), (20, (19, -3, 4), "p"), (25.5, (18, -3, 4), "p"), (31, (15, 1, 4)), (37, (2, 1, 0))],
+          coluna=[(3.6, (10, -4, 2)), (7, (17, -8, 0), "p"), (12, (-14, -9, 6), "p"), (13.8, (-14, -9, 6)), (15.6, (16, -6, 4)), (17.5, (46, -4, -2), "c"), (20, (43, -4, -2)), (25.5, (42, -4, -2), "p"), (31.5, (14, -3, 2)), (37.5, (1, -1, 2))],
+          cab=[(5, (6, 0, 0)), (11, (-22, 0, 0), "p"), (13.4, (-20, 0, 0)), (17.4, (30, 0, 2), "p"), (20.4, (16, 0, 3), "p"), (26, (14, 0, 3), "p"), (33, (2, 0, 2)), (38, (-6, 1, 3))],
+          ombro_D=[(6, (14, 0)), (11.4, (4, 17), "p"), (13.6, (4, 17)), (17.4, (18, -6), "p"), (26, (17, -6), "p"), (34, (2, 0))], ombro_E=[(6, (14, 0)), (11.4, (4, 17), "p"), (13.6, (4, 17)), (17.4, (18, -6), "p"), (26, (17, -6), "p"), (34, (0, 0))],
+          dedos_D=[(5, mist("aberta", "garra", .4)), (12, mist("aberta", "garra", .3)), (15.4, mist("aberta", "chapa", .5)), (17.4, MAO["chapa"], "p"), (26, MAO["chapa"], "p"), (32, MAO["solta"]), (38, MAO["garra"])],
+          dedos_E=[(5, mist("aberta", "garra", .4)), (12, mist("aberta", "garra", .3)), (15.4, mist("aberta", "chapa", .5)), (17.4, MAO["chapa"], "p"), (26, MAO["chapa"], "p"), (33, MAO["solta"]), (39, MAO["anca"])])
+    lado = lambda l, C, z=0., d=.222: _junto(A(*C), ((1 if l == "Right" else -1) * 1., .0, z), (0, -.55, .83), d)  # noqa: E731
+    K = {}
+    for l, s in (("Right", -1), ("Left", 1)):
+        cima = dict(punho=(s * .120 - .02, -.635, .485), cot=(s * .92, .20, .10), ded=(-s * .75, -.75, .0), palma=(-s * .10, -.25, -.95))
+        palma, ded, cot = ((.20, -.30, 1), (.25, -1, 0), (-.70, .60, -.40)) if s < 0 else ((-.15, .0, -1), (-.80, -.45, 0), (.90, .0, -.35))
+        K[l] = [(4, _junto(A(-.08, -.36, 1.13), palma, ded, .20, cot=cot)), (6.6, _junto(A(-.07, -.355, 1.10), palma, ded, .19, cot=cot), "p"),
+                (9, dict(lado(l, (-.03, -.42, 1.48), .25), cot=(s * .92, .05, -.40), ded=(0, -.85, .50))), (11.8, dict(lado(l, (-.03, -.18, 1.90), .15), cot=(s * .95, -.20, -.10), ded=(0, -.25, .97)), "p"),
+                (13.6, dict(lado(l, (-.03, -.16, 1.90), .15), cot=(s * .95, -.20, -.10), ded=(0, -.20, .98)), "p"),
+                (15.6, dict(punho=(s * .165 - .02, -.470, 1.330), cot=(s * .92, .10, -.20), ded=(-s * .30, -.70, .60), palma=(-s * .50, -.60, -.60))), (CHOQUE, cima, "p"), (25.5, cima, "p")]
+    K["Right"] += [(31, dict(punho=(-.270, -.480, .800), cot=(-.75, .50, -.35), mao=(60, 0, -4))), (37, dict(punho=(-.375, -.315, 1.060), cot=(-.58, .58, -.58), ded=(-.42, -.76, .20), palma=(.04, -.16, .98)))]
+    K["Left"] += [(31, dict(punho=(.330, -.370, .830), cot=(.80, .50, -.35), mao=(30, -6, 0))), (37.5, dict(B.ANCA_E, punho=(.290, -.070, .125)))]
+    bracos(a, **K)
+    a.feita(a.guarda)
+    solto.balanca(a, a.guarda)
+    P = []
+    for p, q in zip(a.P, a.q):
+        c = M.lugar(p, "orbe")[1]
+        meio = (_meio_da_palma(p, "Right") + _meio_da_palma(p, "Left")) / 2
+        meio = meio + A(*DEBAIXO) * float(X.suave(14, 16.4, q))
+        for alvo, w in ((meio, X.suave(1, 4.2, q)), (M.lugar(p, "orbe")[1], X.suave(26, 35, q))):
+            c = c * (1 - w) + alvo * w
+        P.append(c)
+    a.orbe = _fora_das_maos(a, P)
+    a.lugar = _lugar_do_orbe_em("cast_orb")
+    return a
+
+
+DEBAIXO = (0, -.075, -.190)                                            # do meio das palmas ao orbe, quando elas o empurram
+
+
+def _lugar_do_orbe_em(n):
+    return functools.partial(_lugar_do_orbe, n=n)
+
+
+def cast_book():
+    """O `cast` dela com o livro aberto na esquerda, que fica direito e à altura do peito enquanto a palma direita sobe com o lume e bate no chão."""
+    a = _magia("cast_book", "idle_book-loop")
+    corpo(a, bgiro=[(3.4, (4, 4, -4)), (6.4, (6, 6, -8), "p"), (11.4, (-6, 6, -10), "p"), (13.4, (-5, 6, -10)), (15.4, (16, 4, 0)), (17.5, (18, -4, 8), "c"), (20, (19, -5, 8), "p"), (25.5, (18, -5, 8), "p"), (31, (17, 1, 6)), (37, (2, 1, 0))],
+          coluna=[(3.6, (10, -4, 6)), (7, (15, -8, 12), "p"), (12, (-14, -9, 10), "p"), (13.8, (-13, -9, 9)), (15.6, (18, -10, 14)), (17.5, (58, -40, 8), "c"), (20, (54, -41, 7)), (25.5, (52, -41, 7), "p"), (31.5, (16, -8, 14)), (37.5, (1, -1, 3))])
+    g = a.guarda.P[0]
+    z = dict(L=(g_quat(g, "Left"), np.array(X.angulos_braco(g, "Left"))))
+    K = [(1, z)]
+    if "livro" not in _feitas:
+        acao("idle_book-loop")
+        T = acao("idle-loop").tronco(1)
+        _feitas["livro"] = T.R["Spine2"].T @ (A(*GUARDA_L["punho"]) - (T.p["LeftArm"] + T.p["RightArm"]) / 2)
+    for q, d, *m in ((4, (.02, -.02, .02)), (7, (.03, -.03, .02), "p"), (11.8, (.03, .0, .01), "p"), (13.6, (.03, .0, .01), "p"), (37.5, (.0, .0, .0))):
+        T, c0 = a.peito(q)
+        K.append((q, dict(GUARDA_L, punho=c0 + T @ _feitas["livro"] + d, cot=T @ A(*GUARDA_L["cot"])), *m))
+    baixo = dict(GUARDA_L, punho=(.430, -.430, .740), cot=(.30, 1, .10), ded=(.20, -.98, .04))
+    K += [(15.6, dict(GUARDA_L, punho=(.330, -.420, 1.090), cot=(.70, .75, -.30))), (17.9, baixo, "p"), (25.5, baixo, "p"), (31.5, dict(GUARDA_L, punho=(.280, -.400, .950), cot=(.75, .50, -.45))), (a.n, z)]
+    a.poe(fixa_em=PALMA_NO_CHAO)
+    a.poe(dedos_E=LIV, ombro_E=[(1, a.guarda.v("ombro_E", 1)), (11.4, (8, 3)), (17.6, (2, 8), "p"), (26, (2, 7), "p"), (a.n, a.guarda.v("ombro_E", 1))])
+    a.braco("Left", sorted(K, key=lambda k: k[0]))
+    a.fixa_mao = ((-.15, -.99, .0), (0, 0, -1))
+    a.feita(a.guarda)
+    _pousa(a, 2.5, 8, BRACO["Left"], DEDOS["Left"])
+    return solto.balanca(a, a.guarda)
+
+
+PALMA_NO_CHAO = (-.230, -.535, .062)
+
+
+def g_quat(p, l):
+    return X.quat(p.L[l + "Arm"])
+
+
+def cast_staff():
+    """Afunda com o cajado cruzado, ergue-o a prumo com as duas mãos em pontas de pés e crava-lhe a ponta no chão: o corpo cai todo atrás dele até ao joelho direito."""
+    a = _magia("cast_staff", "idle_2h-loop", "fixa_D", "livre")
+    a.poe(dedos_D=CAJ, dedos_E=CAJ)
+    corpo(a, bgiro=[(3.4, (4, 2, -4)), (6.4, (6, 3, -8), "p"), (11.4, (-6, 4, -4), "p"), (13.4, (-5, 4, -4)), (15.4, (12, 2, -2)), (17.5, (12, -2, -8), "c"), (20, (13, -2, -8), "p"), (25.5, (12, -2, -8), "p"), (31, (12, 1, -2)), (37, (2, 0, 0))],
+          coluna=[(3.6, (9, -2, 0)), (7, (14, -3, -4), "p"), (12, (-14, -4, 4), "p"), (13.8, (-14, -4, 4)), (15.6, (8, -2, 0)), (17.5, (24, 0, -16), "c"), (20, (21, 0, -15)), (25.5, (20, 0, -14), "p"), (31.5, (10, -1, -4)), (37.5, (1, 0, 0))],
+          cab=[(5, (6, 0, 0)), (11, (-20, 0, 0), "p"), (13.4, (-18, 0, 0)), (17.4, (22, 0, 0), "p"), (20.4, (6, 0, 2), "p"), (26, (4, 0, 2), "p"), (33, (2, 0, 2)), (38, (-3, 1, 3))],
+          ombro_D=[(6, (6, 0)), (11.4, (4, 15), "p"), (13.6, (4, 15)), (17.4, (10, 2), "p"), (26, (9, 2), "p"), (34, (2, 0))], ombro_E=[(6, (6, 0)), (11.4, (8, 8), "p"), (13.6, (8, 8)), (17.4, (22, -10), "p"), (26, (21, -10), "p"), (34, (2, 0))])
+    g = a.guarda
+    v = dict(V=[g.v("caj" + n, 1) for n in "PADE"])
+    a.cajado([(1, v), (6.6, dict(D=(-.80, .25, -.50), E=(.85, .25, -.40))), (11.8, dict(D=(-.95, .05, -.25), E=(.95, .05, -.30)), "p"), (13.6, dict(D=(-.95, .05, -.25), E=(.95, .05, -.30))),
+              (CHOQUE, dict(D=(-.92, .10, -.30), E=(.92, .10, -.10)), "p"), (25.5, dict(D=(-.92, .10, -.30), E=(.92, .10, -.10)), "p"), (36, dict(D=GUARDA_C["D"], E=GUARDA_C["E"])), (a.n, v)])
+    a.feita(g, entra=2.5, sai=7)
+    K = [(1, (-.135, -.360, 1.190), (-.52, -.06, .85)), (4, (-.145, -.345, 1.160), (-.50, .0, .86)), (6.6, (-.150, -.355, 1.150), (-.46, .06, .89), "p"), (9, (-.110, -.340, 1.440), (-.16, .06, .98)), (11.8, (-.070, -.200, 1.730), (.0, .14, .99), "p"),
+         (13.6, (-.070, -.195, 1.735), (.0, .16, .99), "p"), (15.6, (-.090, -.530, 1.440), (.0, .08, 1)), (CHOQUE, CRAVA, (.0, .0, 1), "c"), (18.3, CRAVA, (0, 0, 1), "p"), (25.8, CRAVA, (.0, .0, 1), "p"), (28.5, (-.130, -.640, 1.010), (-.05, .06, 1)), (32, (-.130, -.525, 1.150), (-.30, .10, .95)), (35.5, (-.125, -.425, 1.275), (-.38, .125, .92)), (39, (-.130, -.378, 1.240), (-.56, .0, .82)), (a.n, (-.130, -.370, 1.205), (-.55, -.05, .82))]
+    Pw, Aw = (Curva([(k[0], k[i], *k[3:]) for k in K]) for i in (1, 2))
+    for p, q in zip(a.P, a.q):                                         # a haste anda no mundo; só nas pontas é a da guarda
+        w = float(X.suave(1, 4, q) * (1 - X.suave(37, a.n, q)))
+        p.caj = p.caj[0] * (1 - w) + Pw(q) * w, unit(p.caj[1] * (1 - w) + unit(Aw(q)) * w), *p.caj[2:]
+    a.agarra(g)
+    return solto.balanca(a, g, sai=9)
+
+
+CRAVA = (-.125, -.685, .936)                                           # a pega da direita com a ponta de baixo assente no chão
+
+
 FAZ = {"idle_wand-loop": idle_wand, "walk_wand-loop": walk_wand, "run_wand-loop": run_wand, "wand_1": wand_1, "wand_2": wand_2,
        "idle_2h-loop": idle_2h, "walk_2h-loop": walk_2h, "run_2h-loop": run_2h, "staff_1": staff_1, "hit_2h": hit_2h, "dash_2h": dash_2h, "death_2h": death_2h,
-       "orb_1": orb_1, "idle_book-loop": idle_book, "walk_book-loop": walk_book, "run_book-loop": run_book, "book_1": book_1}
+       "orb_1": orb_1, "idle_book-loop": idle_book, "walk_book-loop": walk_book, "run_book-loop": run_book, "book_1": book_1,
+       "cast_wand": cast_wand, "cast_orb": cast_orb, "cast_book": cast_book, "cast_staff": cast_staff}
 
 
 # ---------------------------------------------------------------- efeitos, em segundos
@@ -609,6 +793,26 @@ def _efeitos_do_orbe():
                 orbe=dict(centro=[[S(k + 1), *(round(float(v), 3) for v in c)] for k, c in enumerate(C)], brilho=[[0, 0], [S(3), .15], [S(5), .45], [S(8), 1.1], [t, 1.5], [S(14), .25], [S(20), 0]]),
                 tiros=[dict(t=t, em=[round(v, 3) for v in em], dir=[round(float(v), 3) for v in unit(d)], vel=ORBE_VEL, tamanho=.6)],
                 explosao=[dict(t=round(t + float(np.linalg.norm(d)) / ORBE_VEL, 4), em=list(ORBE_ALVO), raio=.85, dura=.36)])
+
+
+def _efeitos_da_magia(n):
+    """Os do `cast`: a chama da arma cresce até ao choque, sai toda na onda, à volta do ponto em que a arma bate, e volta. Com o livro é a da mão, como sem arma."""
+    c, a = B.EFEITOS["cast"], acao(n)
+    p = a.P[17]
+    if n == "cast_book":
+        em = PALMA_NO_CHAO[:2]
+    elif n == "cast_orb":
+        em = a.orbe[20][:2]
+    elif n == "cast_staff":
+        em = CRAVA[:2]
+    else:                                                              # onde a varinha mira
+        R, t = M.lugar(p, "varinha")
+        em = (t - R[:, 2] * t[2] / R[2, 2])[:2]
+    e = dict(arma=[[0, .7]] if n == "cast_book" else [[0, 1], [S(6), .8], [S(12), 1.5], [S(17.5), 1.7], [S(18), .2], [S(33), .25], [S(40.5), 1]], mao=c["mao"] if n == "cast_book" else [[0, 0]],
+             pes=c["pes"], passos=[[S(10.4), "D"], [S(16.6), "E"]], onda=[dict(c["onda"][0], em=[round(float(v), 3) for v in em])])
+    if n == "cast_orb":
+        e["orbe"] = dict(centro=[[S(k + 1), *(round(float(v), 3) for v in x)] for k, x in enumerate(a.orbe)], brilho=[[0, 0], [S(6), .4], [S(12), 1], [S(17.5), 1.5], [S(22), .2], [S(28), 0]])
+    return e
 
 
 def efeitos(nomes):
@@ -637,7 +841,7 @@ def efeitos(nomes):
         "dash_2h": lambda: dict(arma=[[0, 1], [S(4), .6], [S(14), .6], [S(23), 1]], mao=apagada, **so("dash")),
         "death_2h": lambda: dict(apaga=B.EFEITOS["death"]["apaga"], arma=[[0, 1], [S(3), .5], [S(12), .7], [S(22), .35], [S(50), 0]], **{k: v for k, v in B.EFEITOS["death"].items() if k in ("pes", "emissao")}, mao=[[0, 0], [S(18.6), 0], *[x for x in B.EFEITOS["death"]["mao"] if x[0] > S(19)]],
                                  larga=dict(arma="cajado", curva=[[S(q), *(round(float(v), 4) for v in t), *(round(float(v), 5) for v in _quat_gl(R))] for q, t, R in acao("death_2h").queda]))}
-    return {n: F[n]() for n in nomes}
+    return {n: _efeitos_da_magia(n) if n.startswith("cast") else F[n]() for n in nomes}
 
 
 def _quat_gl(R):
@@ -646,7 +850,7 @@ def _quat_gl(R):
 
 
 def arma_de(n):
-    return "cajado" if "2h" in n or n == "staff_1" else "livro" if "book" in n else "orbe" if "orb" in n else "varinha"
+    return "cajado" if "2h" in n or "staff" in n else "livro" if "book" in n else "orbe" if "orb" in n else "varinha"
 
 
 # ---------------------------------------------------------------- contas da arma

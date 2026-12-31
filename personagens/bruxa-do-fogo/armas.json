@@ -1,5 +1,5 @@
 {
- "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF, e servem às duas versões. No ficheiro: varinha e cajado com a origem na pega da direita e +Z ao comprido, para o lado do polegar; orbe com a origem no centro da bola e livro no lombo, os dois com +Y para cima. pega_*, ponta e fim: metros ao longo de +Z. orbe: posicao é a palma; o centro vai a palma + flutua.acima, em metros no mundo (não roda com a mão); na orb_1 vai por orbe.centro, em acoes/bruxa_efeitos.json, e fica sempre a menos de 0,9 m do peito. chama: eixo e metros a contar da origem; forca 1 = a do cajado; largura e altura da chama em metros. dedos: graus das três falanges de cada dedo e do polegar (oposição, abertura, 2.ª, 3.ª), como em conceitos/armas_2.py. conjuntos: modo = família de ações a usar; acoes = as ações dessa família em acoes/bruxa_acoes.glb; por_cima = ossos que tomam a pose de outra ação enquanto toca hit, dash ou death; larga_na_morte = segundo em que a arma se solta da mão (na do cajado a curva está em acoes/bruxa_efeitos.json).",
+ "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF, e servem às duas versões. No ficheiro: varinha e cajado com a origem na pega da direita e +Z ao comprido, para o lado do polegar; orbe com a origem no centro da bola e livro no lombo, os dois com +Y para cima. pega_*, ponta e fim: metros ao longo de +Z. orbe: posicao é a palma; o centro vai a palma + flutua.acima, em metros no mundo (não roda com a mão); na orb_1 e na cast_orb vai por orbe.centro, em acoes/bruxa_efeitos.json, e fica sempre a menos de 0,9 m do peito. chama: eixo e metros a contar da origem; forca 1 = a do cajado; largura e altura da chama em metros. dedos: graus das três falanges de cada dedo e do polegar (oposição, abertura, 2.ª, 3.ª), como em conceitos/armas_2.py. conjuntos: modo = família de ações a usar; acoes = as ações dessa família em acoes/bruxa_acoes.glb; golpes = os ataques leves e, no fim da lista, a magia forte (cast_*), que não entra na cadeia; é a mesma de acoes.cast; por_cima = ossos que tomam a pose de outra ação enquanto toca hit, dash ou death; larga_na_morte = segundo em que a arma se solta da mão (na do cajado a curva está em acoes/bruxa_efeitos.json).",
  "armas": {
   "varinha": {
    "mao": "direita",
@@ -157,11 +157,12 @@
     "varinha"
    ],
    "modo": "wand",
-   "golpes": ["wand_1", "wand_2"],
+   "golpes": ["wand_1", "wand_2", "cast_wand"],
    "acoes": {
     "parado": "idle_wand-loop",
     "andar": "walk_wand-loop",
     "correr": "run_wand-loop",
+    "cast": "cast_wand",
     "hit": "hit",
     "dash": "dash",
     "death": "death",
@@ -179,11 +180,12 @@
     "orbe"
    ],
    "modo": "orb",
-   "golpes": ["orb_1"],
+   "golpes": ["orb_1", "cast_orb"],
    "acoes": {
     "parado": "idle-loop",
     "andar": "walk-loop",
     "correr": "run-loop",
+    "cast": "cast_orb",
     "hit": "hit",
     "dash": "dash",
     "death": "death",
@@ -196,11 +198,12 @@
     "livro"
    ],
    "modo": "book",
-   "golpes": ["book_1"],
+   "golpes": ["book_1", "cast_book"],
    "acoes": {
     "parado": "idle_book-loop",
     "andar": "walk_book-loop",
     "correr": "run_book-loop",
+    "cast": "cast_book",
     "hit": "hit",
     "dash": "dash",
     "death": "death",
@@ -218,11 +221,12 @@
     "cajado"
    ],
    "modo": "2h",
-   "golpes": ["staff_1"],
+   "golpes": ["staff_1", "cast_staff"],
    "acoes": {
     "parado": "idle_2h-loop",
     "andar": "walk_2h-loop",
     "correr": "run_2h-loop",
+    "cast": "cast_staff",
     "hit": "hit_2h",
     "dash": "dash_2h",
     "death": "death_2h"

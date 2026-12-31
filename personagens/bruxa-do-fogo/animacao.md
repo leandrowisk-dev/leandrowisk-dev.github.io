@@ -1,6 +1,6 @@
 # Bruxa do Fogo: ações
 
-`acoes/bruxa_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 25 clipes: os 8 desta tabela, sem arma, e 17 com arma (secção "Com arma"); as mesmas ações estão dentro de `bruxa-do-fogo` e `bruxa-do-fogo_leve`, `.glb` e `.fbx`. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) e `folha_geral.jpg`. O fogo das imagens é um substituto simples.
+`acoes/bruxa_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 29 clipes: os 8 desta tabela, sem arma, e 21 com arma (secção "Com arma"); as mesmas ações estão dentro de `bruxa-do-fogo` e `bruxa-do-fogo_leve`, `.glb` e `.fbx`. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) e `folha_geral.jpg`. O fogo das imagens é um substituto simples.
 
 | Ação | Quadros | Segundos | Ciclo | Raiz | Efeito | Cancela a partir de |
 |---|---|---|---|---|---|---|
@@ -24,12 +24,12 @@ Tempos em segundos; os mesmos números, com as forças, em `acoes/bruxa_efeitos.
 | `walk-loop` | direito 0,00 (q1), esquerdo 0,60 (q19) | acesa |
 | `run-loop` | direito 0,00 (q1), esquerdo 0,333 (q11) | acesa, 60% |
 | `attack_1` | direito 0,21 (q7,4), esquerdo não sai | **sai 0,25** (bola, 12 m/s em frente); volta de 0,63 a 0,88 |
-| `cast` | direito, atrás, 0,31 (q10,4); esquerdo, à frente, 0,52 (q16,6) | cresce até 0,37; **sai 0,55** (aro de fogo); volta de 1,07 a 1,32 |
+| `cast` | direito, atrás, 0,31 (q10,4); esquerdo, à frente, 0,52 (q16,6) | cresce até 0,37; **sai 0,55** (onda de fogo); volta de 1,07 a 1,32 |
 | `dash` | sai o esquerdo 0,09; chega o direito 0,44 (uma pegada em cada) | acesa, 60% |
 | `hit` | esquerdo, atrás, 0,11 | cai a 30%, volta aos 0,42 |
 | `death` | esquerdo 0,13, direito 0,30 | ver abaixo |
 
-As pegadas do andar, do correr e da investida são obrigatórias; as dos golpes estão na tabela para quem as quiser. `cast`: palma direita assente de 0,55 a 0,82, 0,20 m à direita e 0,50 m à frente da raiz; é o centro do aro.
+As pegadas do andar, do correr e da investida são obrigatórias; as dos golpes estão na tabela para quem as quiser. `cast`: palma direita assente de 0,55 a 0,82, 0,20 m à direita e 0,50 m à frente da raiz; é o centro da onda.
 
 ### `death`
 | Segundo | Corpo | Fogo |
@@ -59,6 +59,10 @@ A família de cada arma está em `armas.json`, `conjuntos` (`golpes`, `acoes`). 
 | `orb_1`: fecha as duas mãos à volta do orbe, carrega-o ao lado das costelas direitas e empurra com as duas palmas | 32 | 1,03 | carga 0,13 a 0,23; bola 0,323; explosão 0,43, a 2,5 m; pé esquerdo entra a 0,31 e volta a 0,83 | 0,80 |
 | `book_1`: varre as páginas e ergue a palma | 40 | 1,30 | coluna de fogo 0,433, a 2,5 m | 0,80 |
 | `staff_1`: volta larga, passo à frente | 46 | 1,50 | bola 0,45 | 0,95 |
+| `cast_staff`: ergue o cajado com as duas mãos e crava a ponta no chão | 43 | 1,40 | onda 0,55, no ponto do choque | 0,95 |
+| `cast_wand`: varinha ao alto, chicotada para o chão, joelho dobrado | 43 | 1,40 | onda 0,55, onde a varinha aponta | 0,95 |
+| `cast_orb`: orbe entre as mãos ao alto, empurrado até um palmo do chão | 43 | 1,40 | onda 0,55, debaixo do orbe | 0,95 |
+| `cast_book`: livro aberto na esquerda, a palma direita bate no chão | 43 | 1,40 | onda 0,55, sob a palma | 0,95 |
 | `hit_2h`, `dash_2h` | 16, 25 | 0,50; 0,80 | como `hit` e `dash` | |
 | `death_2h` | 91 | 3,00 | larga o cajado 0,067; `apaga` 1,93 | |
 
@@ -69,13 +73,16 @@ A família de cada arma está em `armas.json`, `conjuntos` (`golpes`, `acoes`). 
 - **Tiros em andamento**: parada, toque-os inteiros (a anca empurra e o calcanhar de trás sobe; a bola do pé fica no sítio, 0,0 mm). A andar e a correr, com uma máscara de `Spine` para cima (com braços e trança). No tiro a varinha aponta a 5° para cima e 0° para os lados, parada; o balanço da anca dela leva-a até 11° para os lados a andar e 12° a correr, com 4 a 8° para baixo: mande a bola para o alvo, não pelo eixo da varinha. Não provado num motor.
 - **`death_2h`**: até 0,067 o cajado segue a mão; daí em diante segue `larga.curva` ([segundo, x, y, z, quaternião]), solto do osso. Cai de ponta à frente dela e fica no chão, 2 m à frente. Posição nos eixos deste ficheiro (frente -Y, z para cima); quaternião x, y, z, w já nos eixos do glTF (Y para cima), giro no mundo quando ela olha para +Z.
 - **Efeitos novos** em `acoes/bruxa_efeitos.json`: `arma` (força da chama da arma, 1 = a dela em `armas.json`), `tiros` (segundo, `em` de onde sai, `dir`, `vel`, `tamanho`), `coluna`, `orbe`, `larga`, `encadeia`. A chama da mão está a 0 com varinha, orbe e cajado; na `death_2h` volta aos 0,63, quando ela tenta reacendê-la.
-- **Efeitos da `orb_1`**: `orbe.brilho` ([segundo, força]: clarão à volta do orbe e emissão dele, cresce na carga até 1,5 no disparo), `tiros` (bola de 0,60 m de diâmetro, 13 m/s) e `explosao` (segundo, `em` o centro, `raio`, `dura`): uma bola de fogo cheia que abre em 0,14 s e se apaga até 0,36 s. No jogo, a explosão dispara quando a bola acerta, no ponto do choque; `t` e `em` da explosão servem para um alvo a 2,5 m. Saíram `aro`, `orbe.solta`, `orbe.impacto`, `orbe.apanha` e `orbe.voltas`. O `aro` continua no `cast`.
+- **Efeitos da `orb_1`**: `orbe.brilho` ([segundo, força]: clarão à volta do orbe e emissão dele, cresce na carga até 1,5 no disparo), `tiros` (bola de 0,60 m de diâmetro, 13 m/s) e `explosao` (segundo, `em` o centro, `raio`, `dura`): uma bola de fogo cheia que abre em 0,14 s e se apaga até 0,36 s. No jogo, a explosão dispara quando a bola acerta, no ponto do choque; `t` e `em` da explosão servem para um alvo a 2,5 m. Saíram `aro`, `orbe.solta`, `orbe.impacto`, `orbe.apanha` e `orbe.voltas`.
+- **Magia forte**: `cast_staff`, `cast_wand`, `cast_orb` e `cast_book` são o `cast` com a arma na mão: mesmas pernas, mesmos tempos, mesma onda. Imagens: `cast_armas.gif` e `cast_armas_folha.jpg`. Na `cast_orb` o orbe vai por `orbe.centro` e `orbe.brilho`, como na `orb_1`.
+- **`onda`** (campo novo, no `cast` e nos quatro `cast_*`; substitui o `aro`): `t` (segundo em que nasce), `em` (centro no chão, x e y a contar da raiz), `raio` (1,6 m no fim), `dura` (0,7 s) e `alto` (0,55 m de chama ao nascer). É uma parede de fogo só, em anel fechado, sem chamas soltas: abre depressa e trava (raio = 0,16 + 1,44 x (1 - (1 - f)^2,4), com f de 0 a 1 em `dura`), baixa a menos de metade enquanto abre e apaga-se no último terço, com brasa rente ao chão por dentro. Receita em `animacoes/previa.js`, função `onda`.
 
 Medido, na versão leve: ciclos fecham a 0,00° e as outras a 0,05°; pés como nas ações de origem, 5,4 mm num quadro da `staff_1`, ao levantar. Mão esquerda na haste a 0,0 mm, 3,5 mm no pior quadro do `walk_2h-loop`. Chama do cajado nunca a menos de 0,60 m da cara. Punho até 33° com a varinha, 28° com o cajado, 30° no `dash_2h`. O cajado não toca no corpo; passa a 4 mm da saia no `hit_2h`.
 
 Limites:
 - Orbe e livro: a mão direita de palma para cima dobra 41° no parado, como na ação sem arma, e até 50° no correr; a esquerda, sob o livro, até 33° no correr.
 - `orb_1`: as duas mãos dobram 56° para trás no empurrão, com as palmas para a frente. A mão esquerda sai depressa da anca (85° do braço num quadro, aos 0,07 s) e a coxa esquerda passa pela abertura da saia, até 50 mm, ao dar o passo. As fivelas estão coladas ao corpo, não têm osso solto: atrasam-se a trança, a saia e a ombreira.
+- `cast_*`: herdam do `cast` a coxa a passar pela frente da saia, até 79 mm; pés como nele. Na `cast_wand` a varinha pára a 14° do centro da onda. Na `cast_orb` os aros chegam a 6 mm das mãos num quadro, na volta (1,00 s). Na `cast_staff` o cajado passa a 12 mm da saia. Na `cast_book` o punho direito dobra 67° com a palma no chão. No jogo, a onda nasce da ação e fica no sítio: não segue a raiz.
 - A beira do livro encosta ao pulso em todas as ações: vem do encaixe.
 - `dash` com livro: ele entra no joelho direito de 0,13 a 0,40. Esconder ou fechar o livro nesse tempo.
 - `staff_1` e `dash_2h`: a coxa passa pela frente da saia até 61 e 73 mm, como no `dash`.
