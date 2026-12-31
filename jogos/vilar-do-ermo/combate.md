@@ -178,6 +178,7 @@ Piloto sem habilidades nem lacaios nas armas; 10 lutas por linha. Vida perdida j
 | Varinha | 46 | 92 | 92 | 14,6 s, 9% | 17,8 s, 31% |
 
 - **Varinha:** a melhor de longe num só; em bando demora mais um terço que o Cajado. O 4º tiro empurra 1,2 m, e não 0,5: no chefe perde 26 a 51% da vida, em vez de 74 a 131%, com o mesmo dano.
+- **O vale inteiro, Normal, 8 jornadas cada, até ao nível 8,6:** Varinha 0,8 mortes e 23,5 min; Cajado 0,6 e 18 min. Nenhuma travou. Em Pedralva a Varinha perde 57% da vida por luta e o Cajado 38%.
 - **Tentado e deixado:** andar mais depressa a atirar (0,7 a 0,9) não mudou nada além do acaso.
 - **Besta:** contra não usar Suprema, poupa 0,5 s num chefe e nada em comuns; o Ofício poupa 1,4 a 2,2 s e 0,5 a 0,7 s. Ocupar 3 lacaios custa 1,1 s: é preço a sério.
 - **Tentado e desfeito:** pisão a 24 passa dos 150% na pior combinação em grupo (151%); 2 lugares em vez de 3 não ajudou com clareza.
