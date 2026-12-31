@@ -1137,7 +1137,12 @@ func vestir_armadura(familia: String) -> void:
 
 
 func dar_peca(encaixe: String, poder: int, raridade: String) -> void:
-	partida.heroi.guardar(Itens.sortear(partida.sorte, int(poder), raridade, encaixe))
+	partida.heroi.guardar(Itens.de_raridade(partida.sorte, encaixe, int(poder), raridade))
+
+
+## Prende a sorte da partida: o roteiro que escolhe entre sorteados vê sempre os mesmos.
+func prender_a_sorte(semente: int) -> void:
+	partida.sorte.seed = int(semente)
 
 
 ## Uma armadura inteira e uma arma, pelo id da família. Só o desenho: não muda a ficha.
