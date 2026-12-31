@@ -67,8 +67,10 @@ func teste_muita_gente_num_golpe_e_uma_pancada_so() -> void:
 	igual(_que_tocam("dano").size(), 1, "o que ele leva é outro som")
 	s.frade = null
 	s.queue_free()
-	ele.free()
-	gente.free()
+	for quem: Lutador in [ele, gente]:
+		if quem.ator:
+			quem.ator.free()  # nunca entrou em cena: não sai com o dono
+		quem.free()
 	Som.calar()
 
 
