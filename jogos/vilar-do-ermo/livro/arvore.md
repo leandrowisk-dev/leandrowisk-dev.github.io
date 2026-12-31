@@ -1,45 +1,61 @@
 # Árvore
-**O que é.** A página do livro onde se gastam os pontos: habilidades, variações, passivas, especialização e Ultimate.
-**Para que serve.** Como eu cresço e o que escolho. Cada nível dá um ponto, e nenhum ponto é só enchimento.
+**O que é.** A página do livro onde se gastam os pontos: habilidades, graus e as escolhas de cada uma.
+**Para que serve.** O jogador monta a própria build. Nenhuma vem pronta, e nenhum ponto é só enchimento.
 
 ## Decidido
 ### Pontos
-1. **1 por nível, a partir do 2,** e mais 3 por expulsar as três cidades. No nível 30: **29 a 32.**
-2. A árvore toda pede mais de 240. Uma build inteira custa uns 20: 4 habilidades, 4 variações, a especialização e a Ultimate com a dela. Sobram uns 12 para dizer como.
-3. **Habilidade:** 3 graus de 1 ponto. Estilhaço, Avançar, Estalar e Cortejo dão o 1º grau de graça. **Variação:** 1 ponto, uma por habilidade. **Passiva:** 1 a 3 graus.
-4. **Uma especialização por vez.** Pede nível 5, o nó dela e 3 pontos gastos.
-5. **Trocar é de graça,** em qualquer lugar sem luta, quantas vezes quiser. Morrer não tira nada.
-6. **Provar:** no Santuário, qualquer habilidade já aberta pelo nível pode ser usada antes de gastar.
+1. **1 por nível, a partir do 2,** e mais um nos níveis 4, 8 e 12. No nível 30: **32.** Uma build completa pediria 53: escolhe-se o que falta.
+2. **Tudo custa 1 ponto:** aprender, cada grau até ao 5, cada ajuste, a transformação. Golpe, Estilhaço e Os mortos se erguem já vêm aprendidos.
+3. **Uma escolha por ramo:** dois ajustes, entre dois cada um, e uma transformação, entre três. Tocar na outra troca, e o ponto acompanha.
+4. **Cada escolha abre por nível,** e só pede a habilidade aprendida. Dá para ir direto à transformação.
+5. **Trocar é de graça,** fora da luta, quantas vezes quiser. Morrer não tira nada.
+6. **Peça com "+1 grau"** leva uma habilidade ao grau 6, no máximo. A Ultimate, não.
 
-### De nível em nível
-| Nível | Vem |
-|---|---|
-| 1 | **Estilhaço de osso,** a principal |
-| 2, 3 | Avançar, Estalar |
-| 4 | Um lacaio a mais. Também nos níveis 12, 18 e 24 |
-| **5** | **A especialização, o Cortejo e o 4º espaço** |
-| **8** | **A primeira Ultimate** |
-| 10 | O 1º anel |
-| 15 | Amuleto; **Emenda:** o que a especialização dá sobe um quarto, ou o que ela custa cai à metade |
-| 25 | **Grau 4** numa habilidade à escolha |
-| 30 | O Nível de mestre |
+### Os grupos
+<!-- GRUPOS -->
+| Grupo | Para | Habilidades | Abre | Ajustes | Transformação |
+|---|---|---|---|---|---|
+| **Básica** | Encher a mana, sem parar | Golpe da arma | 1 | 2 e 4 | 7 |
+| **Principal** | Gastar a mana em muitos | Estilhaço de osso, Corrente do livro | 1 | 2 e 3 | 5 |
+| **Exército** | Os mortos, e as ordens deles | Os mortos se erguem, Toque de avançar, Cortejo | 2 | 3 e 5 | 7 |
+| **Corpos** | Juntar gente e estourar quem caiu | Estalar ossos, Cova antiga | 3 | 4 e 6 | 8 |
+| **Elementos** | Prender com gelo, cobrar com fogo | Sopro frio, Vela posta, Apagar | 4 | 5 e 7 | 9 |
+| **Suprema** | O botão que decide | Ofício de trevas, Ossário de pé | 6 | 8 e 10 | 11 |
+<!-- FIM GRUPOS -->
 
-### As sete abas
-<!-- GALHOS -->
-| Aba | Para | Habilidades (nível) | Ultimate | Passivas |
-|---|---|---|---|---|
-| **Tronco** | As Especializações e as passivas de qualquer classe | as 6 especializações (5) | – | Mão pesada, Cinza fina, Brasa guardada, Pano grosso, Mão certa, Passo leve, Mão aberta, Vigília longa, Último alento, Olho certo |
-| **Mortos que servem** | Mandar no exército | Toque de avançar (2), Cortejo (5), Mandador (8), Ceifa geral (10) | Cabido | Roçadoura larga, Ossos fortes, Fio novo, Passo junto, Paga dos mortos, Livro cheio, Ossos teimosos |
-| **Osso** | Estourar, furar e cercar | Estalar ossos (3), Estilhaço de osso (1), Costelas da terra (9), Mó de ossos (12) | Ossário de pé | Lasca fina, Osso duro, Pancada funda |
-| **Cova** | Corpos, terra e Veneno | Cova antiga (4), Vala aberta (4), Bolor (8), De cova a cova (10) | Vala comum | Osso limpo, Cova que paga, Terra pesada |
-| **Brasa de finados** | Acender muitos e apagar de uma vez | Vela posta (5), Apagar (7), Rasto de cera (12), Cinza nos olhos (10) | Ofício de trevas | Lume que dura, Mão no lume, Cinza quieta |
-| **Frio** | Travar, partir o gelo e sugar mana | Sopro frio (3), Drenar (8), Chão de vidro (11), Pegada fria (13) | Noite branca | Gelo grosso, Frio na mão, Estilhaços de gelo |
-| **Ladainha** | Marcar, calar e soltar o raio | Mortalha (6), Alcunha (7), Corrente do livro (9), Calar (11) | Dia de ira | Ferro vivo, Letra firme, Voz baixa |
-<!-- FIM GALHOS -->
+### As escolhas
+O que cada uma faz, com os números de cada grau: [árvore livre](../revisao/arvore-livre.md).
+<!-- ESCOLHAS -->
+| Habilidade | Ajuste 1 | Ajuste 2 | Transformação |
+|---|---|---|---|
+| **Golpe da arma** | Enche mais mana ou Bate mais forte | Bater protege ou Mais críticos | Abre a guarda ou Embala ou Aponta o alvo |
+| **Estilhaço de osso** | Vai e volta ou Mais larga | Custa menos ou Marca mais fundo | Três em leque ou Fica cravada ou Vira gelo |
+| **Corrente do livro** | Salta mais uma ou Mais forte na primeira | Custa menos ou Prende os pés | Volta à mão ou Pelo osso ou Morde o mesmo |
+| **Os mortos se erguem** | Pega dois ou Protegidos por você | Mortos dão vida ou Levantam outra vez | Mortos de gelo ou Mortos em brasa ou Mortos apressados |
+| **Toque de avançar** | Dura mais ou Chegam inteiros | Marca o alvo ou Quedas prolongam | Seguram o ponto ou Primeiro golpe pesado ou Fazem uma roda |
+| **Cortejo** | Chama de mais longe ou Custa menos | Os a mais ficam ou Erguer dá escudo | Volta depressa ou Grito de guerra ou Vão-se com estrondo |
+| **Estalar ossos** | Alcança mais longe ou Mais forte no centro | Estoura e se ergue ou Grupo dá mana | Atordoa ou Estoura duas vezes ou Vira fogo |
+| **Cova antiga** | A terra cede ou Terra mole | Num instante ou Puxa de mais longe | Puxa duas vezes ou Levanta sozinho ou Caem dentro |
+| **Sopro frio** | Chega mais longe ou Mais forte de perto | O efeito fica mais ou Corpos dão mana | Congela na hora ou Vira uma faixa ou Vira fogo |
+| **Vela posta** | Atira mais longe ou Queima ao cravar | Tomba no fim ou Luz que protege | Atira em dobro ou Anda com o exército ou Vira chama fria |
+| **Apagar** | Mais gente, mais dano ou Forte num só | Devolve mais mana ou Fumo nos olhos | Passa o lume ou Guarda a força ou Cobra as feridas |
+| **Ofício de trevas** | Velas mais largas ou A contagem protege | Velas dão mana ou Último estrondo maior | Dez velas ou Cresce com as quedas ou Somem com você |
+| **Ossário de pé** | Pisão mais largo ou À sombra dela | Pisão dá mana ou Mais tempo de pé | Besta que abraça ou Besta que desaba ou Besta da porta |
+<!-- FIM ESCOLHAS -->
+
+### As especializações
+7. **Uma regra nova com um preço.** A primeira no nível 5, outra no 10, de famílias diferentes. Não custam ponto. Jogar sem nenhuma é válido.
+<!-- PEDRAS -->
+| Especialização | Regra nova | Preço |
+|---|---|---|
+| **Procissão** | O exército se ergue a cada 1 s, e não 3. Lacaios batem 12% mais, e cada queda deles dá 5 de mana | O seu golpe fere 15% menos e enche 15% menos mana |
+| **Pira** | O Estalar gasta dois corpos, se houver: o segundo estoura a até 4 m, com 30% da força | O exército para de se erguer com 4 de pé, e o seu golpe enche 10% menos mana |
+| **Mão Fria** | O golpe sai de longe, é de frio e atravessa 3 pessoas | Fere 15% menos e enche 15% menos mana |
+<!-- FIM PEDRAS -->
 
 ### O que cada habilidade custa
-7. **A principal é o Estilhaço de osso:** sem recarga, quem manda é a mana. É ela que dá sentido ao golpe comum. As outras têm recarga **e** custo. As que custam 0 devolvem mana.
-8. **Toda build precisa de onde gastar a mana.** Quem larga o Estilhaço deixa sobrar um quarto dela: por isso, até à etapa 3, as seis builds que se jogam levam-no na barra.
+8. **A principal é o Estilhaço de osso:** sem recarga, quem manda é a mana. É ela que dá sentido ao golpe comum. As outras têm recarga **e** custo. As que custam 0 devolvem mana.
+9. "Leva" diz em que etapa a habilidade entra no jogo. As que ainda não estão nos grupos acima vêm depois.
 <!-- CUSTOS -->
 | Habilidade | Mana | Recarga | Leva |
 |---|---|---|---|
@@ -69,24 +85,11 @@
 | **Calar** | 15 | 16 s | 8 |
 <!-- FIM CUSTOS -->
 
-### As seis especializações
-<!-- CAMINHOS -->
-| Especialização | Dá | Custa | Como se joga | Casal, Vilar, Pedralva |
-|---|---|---|---|---|
-| **Procissão** | O exército se ergue a cada 1 s, e não 3, a até 8 m dele. Lacaios batem 10% mais. Cada queda feita por eles dá 5 de mana | O golpe dele tem 35% menos força e gera metade da mana | Anda atrás da fila e aponta. Sem lacaios, a mana seca | sofre: começa com 3 lacaios; comum; brilha: manda a fila na frente |
-| **Abade** | Só 3 lacaios, enormes: 1,5 vez o dano e 1,3 vez a vida, e mais 0,15 por lugar além de 3. O golpe deles pega 3, e cada um vale 2 para dominar a praça | Perder um é perder um terço; Estalar quase não se usa | Os três aguentam; ele bate por trás e cuida para nenhum cair | comum; brilha: aguenta o golpe junto; sofre se a Rezadeira solta um dos 3 |
-| **Pira** | O estouro do Estalar é de fogo: quem ele pega fica com Queimadura. O exército para de se erguer com 4 de pé, para sobrar corpo | Lacaios batem 30% menos | Derruba o primeiro, estoura o corpo no meio dos outros, repete | comum; brilha: o estouro abre a linha, uma vez a cada 8 s; comum: o beco junta gente, mas falta corpo no início |
-| **Cova Rasa** | Corpo no chão dá Veneno a quem está a 2,5 m: 2 por segundo, e cresce com ele. O corpo dura 6 s a mais | O exército se ergue devagar, um a cada 6 s; o golpe dele fere 20% menos | Deixa os corpos onde caem, recua para o meio deles e prende o grupo ali | sofre: gente espalhada; comum: corpo na boca da ponte; brilha: o beco segura todos no Veneno |
-| **Mão Fria** | O golpe sai de longe e é de frio. Cada tipo de arma tem o seu jeito de o lançar (armas.md) | Dano 75%, e o golpe gera metade da mana; lacaios −10% | Os lacaios seguram; ele mantém 5 m e alinha três | brilha: pega a mensageira de longe; sofre: a linha fechada quebra a lâmina; dê a volta; comum: rua reta ajuda, cerco atrapalha |
-| **Silêncio** | Os lacaios ficam no livro. Cada nome guardado: 2,5% mais dano e 2% menos dano recebido. Quem ele derruba dá 5 de mana | Ninguém o protege: 4 atacam por vez. Cada tropeço apaga 1 nome | Enche o livro, entra sozinho, sai do aviso e bate na lâmina presa | brilha: rápido, ninguém para erguer; comum: a janela é dele; sofre: sem isca, a não ser com Avançar |
-<!-- FIM CAMINHOS -->
-
 ### Ultimates
-9. **Uma equipada,** em botão próprio e maior que os outros.
-10. **Recarga longa, em toda classe:** 60 s, fechados na etapa 2. Não custa mana. A recarga corre sempre, também entre lutas, menos enquanto ela dura; "menos recarga" das peças não a encurta.
-11. Cada uma é um momento diferente, tem 3 variações, e está em pelo menos uma build. Em mais da metade das builds ela é o centro.
-12. **Entra primeiro:** Ofício de trevas, com a animação dele, `ult_tenebrae`, que já chegou. A Besta do Ossário é modelo novo: quatro apoios, crânio de touro, 3,62 m, sem vão. Até lá, um lacaio aumentado com costelas nas costas.
-
+10. **Uma equipada,** em botão próprio e maior que os outros. Aprender outra troca: os pontos da primeira voltam todos, e a recarga em curso passa para a nova.
+11. **Recarga longa, em toda classe:** 60 s, e não custa mana. A recarga corre sempre, também entre lutas, menos enquanto ela dura; "menos recarga" das peças não a encurta.
+12. Cada uma é um momento diferente. **No jogo:** Ofício de trevas e Ossário de pé. As outras quatro vêm depois.
+13. **Ossário de pé:** a Besta do Ossário é um só corpo, grande, e ocupa lugares do exército. Os lacaios que ela substitui voltam com a vida que tinham.
 <!-- ULTIMATES -->
 | Ultimate | O momento | O que faz | O que se vê e se ouve | Gesto | Custo na tela | Leva |
 |---|---|---|---|---|---|---|
@@ -98,32 +101,17 @@
 | **Dia de ira** | transforma-se | Por 8 s ele é outro: não para, não tropeça, anda 20% mais depressa, e cada meio segundo um raio sai dele para alguém a até 9 m: 16 de dano, e Paralisia | A tinta sobe-lhe pelo braço até o rosto, e os olhos clareiam. Depois do último raio o som fica abafado por 4 s | ult_wrath | até 2 raios ao mesmo tempo e um brilho no material: +3 desenhos | 8 |
 <!-- FIM ULTIMATES -->
 
-### A tela, 1280 × 720, sem aproximar nem rolar
-```
-+-----------+--------------------------------------------+---------------+
-| TRONCO    |  (O)     (O)     (O)     (O)     [ULT]     | Estilhaço     |
-| Mortos    |  [v]     [v]     [v]     [v]      [v]      | grau 1 de 3   |
-| OSSO      |  [v]     [v]     [v]     [v]      [v]      | agora, depois |
-| Cova      |  [v]     [v]     [v]     [v]      [v]      | produz        |
-| Brasa     |                                            | aproveita     |
-| Frio      |  [p]  [p]  [p]   as passivas da escola     | [ Provar    ] |
-| Ladainha  |                                            | [ ESCREVER  ] |
-+-----------+--------------------------------------------+---------------+
-| Pontos 3 | (1) (2) (3) (4) [ULT] [Espec.]  | o que produz e aproveita   |
-+-----------------------------------------------------------------------+
-```
-13. Abas de 176 × 88 à esquerda; uma escola por vez no meio, 774 × 616: cinco colunas de 154, habilidade de 100, variação e passiva de 84; painel de 330 à direita, com botões de 300 × 80; embaixo, a faixa de 104 com a build, sempre à vista.
-14. Tocar mostra; quem gasta é o botão. No topo do painel, o filtro: fere, trava, protege, ergue, manda, anda.
-15. **Builds prontas:** um toque mostra o caminho de pontos de cada uma, e escreve o que os pontos alcançam.
-16. Escrito, verde-água. Possível, âmbar. Fechado, cinza com o que falta. O que ainda não foi construído não aparece.
+### Quem não sabe por onde começar
+14. Ao subir de nível, três sugestões, cada uma com o motivo escrito. Nunca uma build pronta.
+15. As luzes da barra dizem o que falta: enche, limpa, junta, defende, comanda, decide. Avisam, não proíbem.
 
 ### O que ele já tem no vale
-17. **Nada se perde.** Cada treino vira 1 ponto, e cada grau de habilidade além do 1º também, soltos para gastar de novo. Níveis, peças e habilidades ficam.
+16. **Nada se perde.** Jogo salvo com a árvore antiga recebe todos os pontos soltos para gastar de novo. Níveis e peças ficam.
 
 ## O que não faz
-- A árvore não dá peça, elemento de arma nem atributo.
+- A árvore não dá peça, elemento de arma nem atributo. Não tem passivas de "um pouco por cento".
 - Não há segunda árvore. Depois do 30, o Nível de mestre (`../builds.md`).
 
 ## Com quem se liga
-Com a [sinergia](sinergia.md): o painel diz o que cada nó produz e aproveita. Com o [combate](combate.md): o grupo "Árvore" da conta.
-Catálogos: [nós](dados/necromante/arvore.json), [habilidades](dados/necromante/habilidades.json).
+Com a [sinergia](sinergia.md): o painel diz o que cada escolha produz e aproveita. Com o [combate](combate.md): o grupo "Árvore" da conta.
+Catálogos: [árvore](dados/necromante/arvore_livre.json), [habilidades](dados/necromante/habilidades.json). O [catálogo antigo](dados/necromante/arvore.json) só serve ao simulador das builds do livro (`simular.py`) e às especializações por fazer; o jogo não o lê.

@@ -68,7 +68,7 @@ func teste_nada_na_tela_diz_calor_dizimo_nem_brasa() -> void:
 					# id de uma palavra só, em minúsculas, é nome de código, e não frase
 					if proibido.search(frase) and (frase.contains(" ") or frase != frase.to_lower()):
 						achados.append("%s: %s" % [arq, frase])
-	for tabela: String in ["arvore", "eventos", "defesas", "locais", "mundo", "itens", "classes/necromante", "armas", "vilas"]:
+	for tabela: String in ["arvore_livre", "eventos", "defesas", "locais", "mundo", "itens", "classes/necromante", "armas", "vilas"]:
 		if FileAccess.file_exists("res://dados/%s.json" % tabela):
 			_procurar(Dados.tabela(tabela), tabela, proibido, achados)
 	igual(achados, [] as Array[String], "textos")

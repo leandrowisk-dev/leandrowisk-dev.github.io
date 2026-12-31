@@ -1,44 +1,20 @@
 """
-Copia do livro para o jogo só o que a leva de agora usa: a árvore (com o texto e os números das variações), as builds prontas, as linhas das
-peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), e os poderes lendários (poderes.json).
+Copia do livro para o jogo só o que a leva de agora usa: as linhas das peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), e os poderes lendários (poderes.json).
 
     python3 jogos/vilar-do-ermo/projeto/testes/copiar_do_livro.py [--conferir]
 
 `conta` é do simulador e nunca vem. Habilidade, arma, elemento e crítico ficam escritos à mão nos dados do jogo, e a conferência
-diz se algum número deles saiu do livro.
+diz se algum número deles saiu do livro. A árvore é de livro/livre.py --copia.
 """
 import json
 import pathlib
 import sys
 
-LEVAS = [1, 2]
 DADOS = pathlib.Path(__file__).resolve().parents[1] / "dados"
 LIVRO = DADOS.parents[1] / "livro/dados"
-# O livro descreve a build inteira; isto é o que ela já faz nesta etapa (sem Vala, sem frio nos lacaios).
-AGORA = {
-    "fogueira": {"passos": ["Derrube o primeiro", "Estale o corpo no meio dos outros", "Sem corpo? Abra uma Cova", "Bata para encher a mana e repita"]},
-    "fila_gelada": {"resumo": "O exército volta depressa, e o frio atrasa quem ele cerca.",
-                    "passos": ["Ande atrás da fila: ela se refaz depressa", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Estale um corpo para prender o resto"],
-                    "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira."},
-    "oficio": {"passos": ["A Vela vai com o lacaio mais forte e acende o grupo", "Bata em todos: cada golpe acende uma vela", "Com três ou quatro a arder, Apague", "Quem se apaga acende o vizinho: recomece"]},
-}
-# Da árvore, o que no jogo se diz com menos palavras (cabe no painel), ou que o livro remete para outro capítulo.
-TEXTOS = {
-    "voto_mao_fria": {"texto": "O golpe sai de longe e é de frio. Com o cajado, uma lâmina de 6 m que atravessa três; com a pá, uma fenda de 5 m que para no primeiro"},
-    "lasca_fina": {"texto": "Sangramento tira 10% mais"},
-    "lume_que_dura": {"texto": "Queimadura tira 12% mais"},
-    "frio_na_mao": {"texto": "Quem bate nele de perto fica com Lentidão, uma vez a cada 6 s; com o 2º grau, a cada 4 s", "por_extenso": True},
-}
-# Decidido na B1a e diferente do livro: o corpo da Cova antiga rende o mesmo que qualquer outro.
-ABAS = ["tronco", "mortos", "osso", "cova", "brasa", "frio"]
 # Poder que ainda não se joga não cai, não é prêmio e não aparece no Livro: as Rubricas pedem uma tela para escolher a habilidade.
 AINDA_NAO = ["rubrica_frio", "rubrica_fogo"]
-# Onde o livro diz a regra por palavras que o jogo lê de outro modo.
-MUDA = {
-    "vela_que_cai": {"tomba": {"dano": 20, "raio_m": 3.0}},
-    "vela_de_sete": {"a_cada_vezes": 0.5, "dura_vezes": 0.5},
-    "despedida": {"no_fim_estoura": {"dano_parte": 0.6, "corre_s": 1.5, "corre_vezes": 1.6}},
-}
+# Onde o livro diz o efeito por palavras que o jogo lê de outro modo.
 NO_JOGO = {
     "cera_nova": [{"velas": {"fica": [2, 3]}}],
     "cinza_quente": [{"animo": {"pct": [15, 25], "por_s": 5.0}}],
@@ -53,49 +29,11 @@ FALTA_NO_EFEITO = {
 }
 
 
-def na_etapa(b):
-    """A barra e a ordem dos pontos nesta etapa: o que ainda não existe sai, e no lugar da Ultimate do livro entra a que existe."""
-    agora = b["na_etapa_2"]
-    (ult, dela), = agora["ultimate"].items()
-    do_livro, dela_no_livro = next(iter(b["ultimate"].items()))
-    troca = {do_livro: ult, dela_no_livro: dela}
-    ordem = [troca.get(n, n) for n in b["arvore"]]
-    quer = [v for v in agora["habilidades"].values() if v not in ordem]
-    fim = ordem.index(dela)
-    ordem[fim:fim] = quer
-    fora = {n for h, v in b["habilidades"].items() if agora["habilidades"].get(h) != v for n in (v,)}
-    return list(agora["habilidades"]), [n for n in ordem if n not in fora]
-
-
 def ler(nome, de=LIVRO):
     return json.loads((de / nome).read_text())
 
 
-arvore, habs, builds = ler("necromante/arvore.json"), ler("necromante/habilidades.json")["itens"], ler("necromante/builds.json")["itens"]
-itens = {}
-for id_, no in arvore["itens"].items():
-    if no.get("leva") not in LEVAS:
-        continue
-    n = {k: v for k, v in no.items() if k not in ("conta", "leva", "cidades", "numero", "atributo")}
-    if no["tipo"] == "habilidade":
-        n |= {k: habs[id_][k] for k in ("nome", "papel", "produz", "aproveita", "na_mao")}
-    elif no["tipo"] == "ultimate":
-        n |= {k: habs[id_][k] for k in ("nome", "papel", "produz", "aproveita", "na_mao")}
-    elif no["tipo"] == "variacao":
-        letra = habs[no["de"]]["letras"][id_]
-        n |= {"nome": letra["nome"], "texto": letra["texto"], "muda": MUDA.get(id_, letra["muda"]), "papel": habs[no["de"]]["papel"], "produz": letra.get("produz", [])}
-    itens[id_] = n
-prontas = {}
-for id_, b in builds.items():
-    if "na_etapa_2" not in b:
-        continue
-    prontas[id_] = {k: b[k] for k in ("nome", "caminho", "resumo", "passos", "forte", "fraco")}
-    prontas[id_] |= AGORA.get(id_, {})
-    prontas[id_]["arma"] = {k: v for k, v in b["pecas"]["arma"].items() if k in ("familia", "elemento")}
-    prontas[id_]["barra"] = na_etapa(b)[0]
-    prontas[id_]["arvore"] = [n for n in na_etapa(b)[1] if n in itens]
-for id_, t in TEXTOS.items():
-    itens[id_] |= t
+habs = ler("necromante/habilidades.json")["itens"]
 # --- as linhas das peças, as raridades e a ficha ---
 ETAPAS = ["B1b", "2"]
 ELEMENTOS_DA_LINHA = {"fogo": "fogo", "frio": "frio"}
@@ -134,11 +72,6 @@ por_familia = pecas_do_jogo["ficha"]["familias"] = json.loads(json.dumps(pecas_d
 por_familia["ataque"]["linhas"] += [*(f"dano_de_{e}_pct" for e in ELEMENTOS_DA_LINHA), "em_vulneravel_pct", "area_pct"]
 por_familia["utilidade"]["linhas"] += ["duracao_pct"]
 
-regras = {k: arvore["regras"][k] for k in ("ponto_por_nivel", "desfazer_custa", "desfazer_em", "caminhos_por_vez", "variacoes_por_habilidade", "espacos")}
-novo = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. custo = pontos por grau; pede = grau mínimo de outro nó; gastos = pontos já postos antes; gratis = o 1º grau vem com o nível.",
-        "regras": regras, "abas": {a: arvore["galhos"][a] | ({"o_que_e": "As Especializações e as passivas"} if a == "tronco" else {}) for a in ABAS}, "itens": itens, "builds": prontas}
-texto = json.dumps(novo, ensure_ascii=False, indent=1) + "\n"
-alvo = DADOS / "arvore.json"
 OURO = ler("comum/jogo/ouro.json")
 ouro = {"_leia": "Copiado de livro/dados/comum/jogo/ouro.json por testes/copiar_do_livro.py: mude lá e copie de novo. por_10 = a cada 10 de Poder. Preço arredonda ao inteiro mais perto, Ferro para cima, nunca menos de 1. O ouro de cada dificuldade está em dificuldade.json."}
 ouro |= {k: v for k, v in OURO.items() if k not in ("_leia", "dificuldade", "medido", "metas", "linhas_da_peca", "no_lugar_do_desfazer", "morte_tira_ouro")}
@@ -169,14 +102,11 @@ lendarios = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mud
 texto_poderes, alvo_poderes = json.dumps(lendarios, ensure_ascii=False, indent=1) + "\n", DADOS / "poderes.json"
 if "--conferir" not in sys.argv:
     alvo_poderes.write_text(texto_poderes)
-    alvo.write_text(texto)
     alvo_pecas.write_text(texto_pecas)
     alvo_ouro.write_text(texto_ouro)
-    print(len(itens), "nós,", len(prontas), "builds")
+    print(len(linhas), "linhas de peça,", len(poderes), "poderes")
 
-erros = [] if alvo.read_text() == texto else ["arvore.json não é a cópia do livro"]
-
-
+erros = []
 if alvo_pecas.read_text() != texto_pecas:
     erros.append("pecas.json não é a cópia do livro")
 if not alvo_ouro.exists() or alvo_ouro.read_text() != texto_ouro:
