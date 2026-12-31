@@ -65,7 +65,6 @@ Gerado por `../fonte/exporta.py`. Como usar: [`../guia.md`](../guia.md).
 | `casa/grau_peca.png` | 64x64 | Grau que vem de uma peça |  | pecas_c.py |
 | `fundo/veludo.jpg` | 1920x1080 | Atrás de toda tela cheia |  | fundos.py |
 | `fundo/chapa.jpg` | 480x780 | Dentro das molduras, esticada |  | fundos.py |
-| `fundo/mapa.jpg` | 1374x933 | O vale. Ocupa 916x622 |  | pecas_c.py (geografia lida do mapa de hoje) |
 | `moldura/fio_divisor.png` | 640x32 | Separa blocos dentro do cartão |  | exporta.py |
 | `botao/aviso.png` | 64x64 | Número do que há por ver, 28 a 32 |  | exporta.py |
 | `botao/conta.png` | 68x68 | Recarga, corpos, poções. Aro branco, tingir |  | exporta.py |

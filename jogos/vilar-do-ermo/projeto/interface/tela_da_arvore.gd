@@ -1,35 +1,44 @@
 class_name TelaDaArvore
 extends Control
-## A página Habilidades: grupos à esquerda, as habilidades do grupo em cima, a escolhida no centro com o que a muda em volta,
-## e a leitura à direita. Tocar só mostra; quem gasta o ponto é o osso (ou o mais, ao lado dos graus).
-## O que há em cada página vem de `PaginasDaArvore`.
+## A página Habilidades, em duas vistas. "arvore": o castanheiro morto, uma habilidade em cada galho, três caminhos para o ponto e a barra.
+## "ramo": o galho de uma habilidade, com os graus, os dois ajustes e a transformação, e a leitura à direita. Tocar só mostra; quem gasta
+## o ponto é o lacre. Os nós são lugares de toque; o desenho sai todo de `_desenhar`, por camadas, para serem poucos lotes.
 
-const M := 14.0
+const LADO := 356.0
+const DE_PE := 512.0
+const APAGADO := Color(0.55, 0.56, 0.58)
+const SUGERE := 3
 
 var heroi: Heroi
-## Só no marco se apaga, se troca e se prova.
+## Fora da luta: apaga-se, troca-se e prova-se.
 var pode_refazer := false
-var _grupo := "principal"
-var _pagina := ""
+## Habilidade do ramo aberto, `Arvore.ESPECIAL`, ou "" = a árvore toda.
+var _ramo := ""
 var _escolhido := ""
 var _nos: Dictionary = {}
-var _abas: Dictionary = {}
-## Páginas sem habilidade no centro: "grupo/página" -> botão.
-var _listas: Dictionary = {}
-var _centro := Control.new()
-var _mais := BotaoToque.new("")
-var _painel := PanelContainer.new()
-var _cabeca := Control.new()
-## O que o texto passa do lugar rola: o osso fica sempre à vista.
+var _galhos := GalhosDaArvore.new()
+var _veu := Control.new()
+var _desenho := Control.new()
+var _voltar := FichaDoHeroi.botao("Árvore toda", 24, Vector2(190, 62))
+var _raiz := BotaoToque.new("")
+var _linha := Control.new()
+var _sub := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
+var _titulo := Estilo.nome("", 34)
+var _da_barra := Estilo.nome("Na sua barra", 27)
+## O que o texto passa do lugar rola: o lacre fica sempre à vista.
 var _rolo := Rolo.new(8)
-var _escrever := FichaDoHeroi.botao("Usar 1 ponto", 36, Vector2(336, 98), true)
-var _provar := FichaDoHeroi.botao("Provar", 26, Vector2(336, 74))
-var _raspar := FichaDoHeroi.botao("Apagar tudo", 23, Vector2(150, 74))
+var _sugestoes: Array[BotaoToque] = []
+var _tres: Array[Dictionary] = []
+var _escrever := FichaDoHeroi.botao("Usar 1 ponto", 40, Vector2(336, 104), true)
+var _provar := FichaDoHeroi.botao("Provar", 25, Vector2(336, 66))
+var _raspar := FichaDoHeroi.botao("Apagar tudo", 23, Vector2(150, 54))
 var _certeza := false
 var _espacos: Array[BotaoToque] = []
-var _linha := Estilo.nome("", 27)
-var _baixo := Control.new()
 var _area := Rect2()
+## Quanto a pintura estica em cada direção, e quanto os aros crescem.
+var _k := Vector2.ONE
+var _m := 1.0
+var _canto := Vector2.ZERO
 
 
 func _init() -> void:
@@ -38,50 +47,53 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(Estilo.veludo())
-	for g in PaginasDaArvore.grupos():
-		var curto := String(Arvore.abas()[g]["nome"]).get_slice(" ", 0)
-		var b := BotaoToque.new("")
-		b.name = "Aba " + curto
-		b.draw.connect(_desenhar_grupo.bind(b, g, curto))
-		b.tocado.connect(_abrir_grupo.bind(g))
-		_abas[g] = b
-		add_child(b)
-		for p in PaginasDaArvore.do_grupo(g):
-			if p["centro"] == "":
-				var l := FichaDoHeroi.botao(p["nome"], 25, Vector2(100, 60))
-				l.name = "Página %s %s" % [curto, p["nome"]]
-				l.tocado.connect(_abrir_pagina.bind(p["id"]))
-				_listas["%s/%s" % [g, p["id"]]] = l
-				add_child(l)
-	_centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_centro.draw.connect(_desenhar_o_centro)
-	add_child(_centro)
+	var breu := ColorRect.new()
+	breu.color = Color("05070a")
+	for c: Control in [breu, _galhos, _veu, _desenho]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(c)
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_veu.draw.connect(_desenhar_o_veu)
+	_desenho.draw.connect(_desenhar)
 	for id: String in Arvore.itens():
 		var n := NoDaArvore.novo(id)
 		n.tocado.connect(tocar_no.bind(id))
 		_nos[id] = n
 		add_child(n)
-	_mais.name = "Mais"
-	Estilo.vestir(_mais)
-	_mais.draw.connect(func() -> void: Folhas.no_meio(_mais, "luta", "s_mais", _mais.size / 2.0, 38.0, Estilo.TEXTO if not _mais.disabled else Estilo.APAGADO))
-	_mais.tocado.connect(func() -> void:
-		if not _mais.disabled:
-			tocar_no(_pagina)
-			_ao_escrever())
-	add_child(_mais)
-	add_child(_painel)
-	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_painel.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 21.0))
-	_painel.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())
-	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 6)
-	_painel.add_child(coluna)
-	_cabeca.custom_minimum_size.y = 76.0
-	_cabeca.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cabeca.draw.connect(_desenhar_a_cabeca)
-	coluna.add_child(_cabeca)
-	coluna.add_child(_rolo)
+	_raiz.name = "Especializações"
+	_raiz.tocado.connect(_abrir_ramo.bind(Arvore.ESPECIAL))
+	_voltar.name = "Árvore toda"
+	_voltar.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_voltar.add_theme_font_override("font", Estilo.texto())
+	_voltar.tocado.connect(_abrir_ramo.bind(""))
+	_voltar.draw.connect(func() -> void:
+		var p := PackedVector2Array([Vector2(26, _voltar.size.y / 2.0 - 11.0), Vector2(15, _voltar.size.y / 2.0), Vector2(26, _voltar.size.y / 2.0 + 11.0)])
+		_voltar.draw_polyline(p, Color(0, 0, 0, 0.7), 8.0)
+		_voltar.draw_polyline(p, Estilo.TEXTO, 4.0))
+	for b: BotaoToque in [_raiz, _voltar]:
+		for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			var vazia := StyleBoxEmpty.new()
+			vazia.content_margin_left = 40.0
+			b.add_theme_stylebox_override(e, vazia)
+		add_child(b)
+	_linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_linha.draw.connect(_desenhar_os_pontos)
+	add_child(_linha)
+	_titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_titulo.add_theme_constant_override("line_spacing", -6)
+	_titulo.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())  # a altura só se mede depois de saber a largura
+	_rolo.toca_e_vira = true
+	for c: Control in [_sub, _titulo, _da_barra, _rolo]:
+		add_child(c)
+	for i in SUGERE:
+		var b := BotaoToque.new("")
+		b.name = "Sugestão %d" % (i + 1)
+		for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(e, StyleBoxEmpty.new())
+		b.tocado.connect(_tocar_na_sugestao.bind(i))
+		b.draw.connect(_desenhar_sugestao.bind(b, i))
+		_sugestoes.append(b)
+		add_child(b)
 	_escrever.name = "Escrever"
 	_escrever.tocado.connect(func() -> void:
 		if not _escrever.disabled:
@@ -90,55 +102,51 @@ func _ready() -> void:
 	_provar.tocado.connect(func() -> void:
 		if not _provar.disabled:
 			_ao_provar())
-	add_child(_baixo)
-	_baixo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_baixo.add_child(_linha)
+	_provar.add_theme_font_override("font", Estilo.texto())
 	for i in 4:
 		var b := BotaoToque.new("")
 		b.name = "Espaço %d" % (i + 1)
-		b.size = Vector2(80, 80)
 		for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			b.add_theme_stylebox_override(e, StyleBoxEmpty.new())
 		b.tocado.connect(_ao_tocar_no_espaco.bind(i))
 		b.draw.connect(_desenhar_espaco.bind(b, i))
 		_espacos.append(b)
-		_baixo.add_child(b)
+		add_child(b)
 	_raspar.name = "Apagar"
 	_raspar.tocado.connect(_ao_raspar)
-	_baixo.add_child(_raspar)
-	for b: BotaoToque in [_escrever, _provar, _raspar] + _listas.values():
+	_raspar.add_theme_font_override("font", Estilo.texto())
+	for b: BotaoToque in [_escrever, _provar, _raspar]:
 		b.clip_text = true
 		b.resized.connect(Estilo.caber.bind(b))
-	add_child(_provar)
-	add_child(_escrever)
+		add_child(b)
 	resized.connect(_arrumar)
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_galhos.largar())
 	hide()
 
 
+## `aba` = "" ou o nome de um grupo do livro: abre já no ramo da primeira habilidade dele.
 func abrir(quem: Heroi, em_marco: bool, aba := "") -> void:
 	heroi = quem
 	pode_refazer = em_marco
 	_certeza = false
+	_ramo = ""
+	_escolhido = ""
+	var g := aba.to_lower()
+	if g == Arvore.ESPECIAL:
+		_ramo = g
+	elif Arvore.abas().has(g):
+		_ramo = LugaresDaArvore.habilidades().filter(func(id: String) -> bool: return Arvore.item(id)["galho"] == g)[0]
+		_escolhido = _ramo
 	show()
-	_ir_ao_grupo(aba.to_lower() if Arvore.abas().has(aba.to_lower()) else _grupo)
+	_rolo.ao_alto()
 	atualizar()
 
 
-func _ir_ao_grupo(g: String) -> void:
-	_grupo = g
-	var p := PaginasDaArvore.do_grupo(g)[0]
-	_pagina = p["id"]
-	_escolhido = p["centro"]
-
-
-func _abrir_grupo(g: String) -> void:
-	_ir_ao_grupo(g)
-	_mudou()
-
-
-func _abrir_pagina(p: String) -> void:
-	_pagina = p
-	_escolhido = ""
+func _abrir_ramo(qual: String) -> void:
+	_ramo = qual
+	_escolhido = qual if qual != Arvore.ESPECIAL else ""
 	_mudou()
 
 
@@ -149,34 +157,30 @@ func _mudou() -> void:
 	atualizar()
 
 
-## Só mostra o que é, e vai à página dele.
+## Só mostra o que é, e vai ao ramo dele.
 func tocar_no(id: String) -> void:
-	_grupo = Arvore.item(id)["galho"]
-	if Arvore.item(id)["tipo"] in ["habilidade", "ultimate", "molde"]:
-		_pagina = id
-	elif not _da_pagina().has(id):
-		_pagina = PaginasDaArvore.de_no(id)
+	_ramo = LugaresDaArvore.ramo_de(id)
 	_escolhido = id
 	_mudou()
 
 
-func _da_pagina() -> Array:
-	var p := _pagina_aberta()
-	return p["ajustes"] + p["transforma"]
-
-
-func _pagina_aberta() -> Dictionary:
-	var todas := PaginasDaArvore.do_grupo(_grupo)
-	for p in todas:
-		if p["id"] == _pagina:
-			return p
-	return todas[0]
+## A primeira vez marca-a na árvore; a segunda abre o ramo, para ler tudo.
+func _tocar_na_sugestao(i: int) -> void:
+	if i >= _tres.size():
+		return
+	if _escolhido == _tres[i]["id"]:
+		tocar_no(_escolhido)
+	else:
+		_escolhido = _tres[i]["id"]
+		_mudou()
 
 
 func _ao_escrever() -> void:
 	var valeu := _escolhido != "" and heroi.escrever(_escolhido, pode_refazer)
 	Som.tocar("pronta" if valeu else "recusa", -4.0)
-	atualizar()
+	if valeu and _ramo == "":
+		_escolhido = ""
+	atualizar(valeu)
 
 
 ## O segundo botão: devolve um ponto do que é dele, ou empresta o que ainda não aprendeu.
@@ -201,6 +205,7 @@ func _ao_raspar() -> void:
 		Som.tocar("toque", -8.0)
 	else:
 		heroi.raspar()
+		_escolhido = ""
 		Som.tocar("ossos", -4.0)
 	atualizar()
 
@@ -215,75 +220,120 @@ func _ao_tocar_no_espaco(i: int) -> void:
 
 ## O nó tocado é uma habilidade que ele já pode levar?
 func _levavel() -> bool:
-	return _escolhido != "" and Arvore.item(_escolhido)["tipo"] == "habilidade" and heroi.aberta(_escolhido) and _escolhido not in heroi.espacos
+	return _ramo != "" and _vai_a_barra() and heroi.aberta(_escolhido) and _escolhido not in heroi.espacos
 
 
-func atualizar() -> void:
+func _vai_a_barra() -> bool:
+	return _escolhido != "" and Arvore.item(_escolhido)["tipo"] == "habilidade"
+
+
+func atualizar(cresce := false) -> void:
 	if heroi == null:
 		return
-	var p := _pagina_aberta()
-	for g: String in _abas:
-		Estilo.vestir(_abas[g], g == _grupo)
-		(_abas[g] as Control).queue_redraw()
-	for chave: String in _listas:
-		var l: BotaoToque = _listas[chave]
-		l.visible = chave.get_slice("/", 0) == _grupo
-		Estilo.vestir(l, chave.get_slice("/", 1) == _pagina)
+	if _ramo == "":
+		_tres = Sugestoes.tres(heroi, pode_refazer)
+		if not _tres.any(func(s: Dictionary) -> bool: return s["id"] == _escolhido):
+			_escolhido = _tres[0]["id"] if not _tres.is_empty() else ""
+	var do_ramo: Array[String] = []
+	if _ramo != "":
+		do_ramo.assign(LugaresDaArvore.do_ramo(_ramo))
 	for id: String in _nos:
 		var n: NoDaArvore = _nos[id]
-		n.visible = Arvore.item(id)["galho"] == _grupo if n.forma == "pagina" else id in p["ajustes"] or id in p["transforma"]
+		n.visible = n.forma == "habilidade" if _ramo == "" else id == _ramo or id in do_ramo
 		if n.visible:
-			n.por(heroi, pode_refazer, id == _escolhido, id == _pagina)
-	_mais.visible = p["centro"] != "" and int(Arvore.item(p["centro"])["graus"]) > 1 and not heroi.cheio(p["centro"])
-	_mais.disabled = not _mais.visible or heroi.falta_para(p["centro"], pode_refazer) != ""
-	_mais.queue_redraw()
-	_linha.text = TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "Sem ponto"
-	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO_FRACO)
-	_raspar.text = "Certeza?" if _certeza else "Apagar tudo"
-	_raspar.visible = pode_refazer and heroi.gastos() > 0
-	for i in _espacos.size():
-		_espacos[i].visible = i < Arvore.espacos(heroi.nivel)
-		_espacos[i].queue_redraw()
+			n.por(heroi, pode_refazer, id == _escolhido)
+	_galhos.mostrar("arvore" if _ramo == "" else "ramo")
+	_galhos.acender(_acesos(), cresce)
+	_voltar.visible = _ramo != ""
+	_raiz.visible = _ramo == ""
 	_dizer()
 	_arrumar()
+
+
+# --- o que está aceso ---
+
+func _acesos() -> Dictionary:
+	var saida := {}
+	if _ramo == "":
+		for id: String in LugaresDaArvore.ARVORE:
+			if Arvore.existe(id) and heroi.grau(id) > 0:
+				saida[id] = GalhosDaArvore.TEM
+		var alvo := LugaresDaArvore.ramo_de(_escolhido) if _escolhido != "" else ""
+		if LugaresDaArvore.ARVORE.has(alvo) and not saida.has(alvo) and heroi.falta_para(alvo, pode_refazer) == "":
+			saida[alvo] = GalhosDaArvore.PODE
+		return saida
+	var do_ramo := LugaresDaArvore.do_ramo(_ramo)
+	if _ramo == Arvore.ESPECIAL and do_ramo.any(heroi.tem) or _ramo != Arvore.ESPECIAL and heroi.grau(_ramo) > 0:
+		saida["meio"] = GalhosDaArvore.TEM
+	for id in do_ramo:
+		var g := LugaresDaArvore.galho(id)
+		var cor := GalhosDaArvore.TEM if heroi.tem(id) else GalhosDaArvore.PODE
+		if heroi.tem(id) or id == _escolhido and (_nos[id] as NoDaArvore).pode:
+			saida[g] = cor
+			var base := g.get_slice("_", 0)
+			if base != "t" and saida.get(base) != GalhosDaArvore.TEM:
+				saida[base] = cor
+	return saida
 
 
 # --- a leitura ---
 
 func _dizer() -> void:
 	Cartao.esvaziar(_rolo.dentro)
+	var na_arvore := _ramo == ""
+	_rolo.visible = not na_arvore
+	_sub.visible = not na_arvore
+	_raspar.visible = na_arvore and pode_refazer and heroi.gastos() > 0
+	_raspar.text = "Certeza?" if _certeza else "Apagar tudo"
+	Estilo.caber(_raspar)
+	for i in SUGERE:
+		_sugestoes[i].visible = na_arvore and i < _tres.size()
+		_sugestoes[i].queue_redraw()
 	_provar.hide()
 	_escrever.hide()
-	_cabeca.visible = _escolhido != ""
-	_cabeca.queue_redraw()
-	if _escolhido != "":
-		_dizer_o_no()
+	if na_arvore:
+		_titulo.text = "Para o seu ponto" if heroi.pontos > 0 else ("A seguir" if not _tres.is_empty() else "Está tudo escrito")
+	elif _escolhido == "":
+		_sub.text = "Mudam uma regra, e cobram por isso"
+		_titulo.text = "Especializações"
+		_falar("Não gastam ponto, e trocar é grátis.", 24)
+		_falar("A primeira abre no nível 5. No nível 10 cabe outra, de outra família.", 23, Estilo.TEXTO_FRACO)
 	else:
-		_rolo.dentro.add_child(Cartao.meio(Estilo.nome("Escolha uma", 30)))
-		_falar("Cada especialização muda uma regra e cobra por isso. Não gasta ponto.", 24)
-		_falar("A primeira abre no nível 5; no 10, outra de outra família.", 23, Estilo.TEXTO_FRACO)
+		_sub.text = TextosDaArvore.que_e(heroi, _escolhido)
+		_titulo.text = Arvore.item(_escolhido)["nome"]
+		for par: Array in TextosDaArvore.do_no(heroi, _escolhido):
+			_falar(par[0], 24 if par[1] else 22, Estilo.TEXTO if par[1] else Estilo.TEXTO_FRACO)
+	_titulo.add_theme_color_override("font_color", Estilo.TEXTO if na_arvore else NoDaArvore.PODE)
+	if _escolhido != "":
+		_por_os_botoes()
+	_da_barra.visible = na_arvore or _vai_a_barra() and heroi.aberta(_escolhido)
+	_da_barra.text = "Toque onde levar" if _levavel() else "Na sua barra"
+	for i in _espacos.size():
+		_espacos[i].visible = _da_barra.visible and i < Arvore.espacos(heroi.nivel)
+		_espacos[i].queue_redraw()
 	Estilo.crescer(_rolo)
 
 
-func _dizer_o_no() -> void:
-	var i := Arvore.item(_escolhido)
-	for par in TextosDaArvore.do_no(heroi, _escolhido):
-		_falar(par[0], 24 if par[1] else 22, Estilo.TEXTO if par[1] else Estilo.TEXTO_FRACO)
+func _por_os_botoes() -> void:
 	var falta := heroi.falta_para(_escolhido, pode_refazer)
 	var cheio := heroi.cheio(_escolhido)
-	var troca := TextosDaArvore.troca(heroi, _escolhido)
-	if falta != "" and not cheio:
-		_rolo.dentro.add_child(Cartao.linha("cadeado", falta + ".", Cartao.BRASA, 22))
-	elif troca != "":
-		_rolo.dentro.add_child(Cartao.linha("troca", troca, NoDaArvore.PODE, 22))
-	if _levavel():
-		_rolo.dentro.add_child(Cartao.linha("marcador", "Toque num lugar da barra para levá-la.", Estilo.VERDE, 22))
+	if _ramo != "":
+		var troca := TextosDaArvore.troca(heroi, _escolhido)
+		if falta != "" and not cheio:
+			_rolo.dentro.add_child(Cartao.linha("cadeado", falta + ".", Cartao.BRASA, 22))
+		elif troca != "":
+			_rolo.dentro.add_child(Cartao.linha("troca", troca, NoDaArvore.PODE, 22))
+		var par := Sugestoes.par(heroi, _escolhido)
+		if not par.is_empty():
+			_rolo.dentro.add_child(Cartao.linha("elo", "Combina com %s, %s." % [LugaresDaArvore.nome(par["com"]), par["porque"]], Estilo.VERDE, 22))
 	_escrever.show()
 	_escrever.disabled = cheio or falta != ""
-	_escrever.text = "Já é sua" if cheio else ("Usar 1 ponto" if heroi.custo(_escolhido) > 0 else "Escolher")
+	_escrever.text = "Já é sua" if cheio else (("Usar 1 ponto" if heroi.custo(_escolhido) > 0 else "Escolher") if falta == "" or heroi.pontos > 0 or _ramo != "" else "Sem ponto")
 	Estilo.caber(_escrever)
+	if _ramo == "":
+		return
 	var tira := heroi.tem(_escolhido)
-	_provar.visible = tira or i["tipo"] == "habilidade" and heroi.grau(_escolhido) == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
+	_provar.visible = tira or Arvore.item(_escolhido)["tipo"] == "habilidade" and heroi.grau(_escolhido) == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
 	_provar.disabled = not pode_refazer
 	if tira:
 		_provar.text = ("Tirar 1 ponto" if heroi.custo(_escolhido) > 0 else "Tirar") if pode_refazer else "Tirar: fora da luta"
@@ -296,94 +346,264 @@ func _falar(texto: String, letra: int, cor := Estilo.TEXTO) -> void:
 	_rolo.dentro.add_child(Cartao.quebra(Estilo.rotulo(texto, letra, cor)))
 
 
-func _desenhar_a_cabeca() -> void:
-	if _escolhido == "" or heroi == null:
-		return
-	var i := Arvore.item(_escolhido)
-	var meio := Vector2(38, 38)
-	if i["tipo"] in ["habilidade", "ultimate", "molde"]:
-		Caras.por(_cabeca, "%s-%d" % [_escolhido, 1 if heroi.grau(_escolhido) > 0 else 0], Rect2(2, 2, 72, 72))
-	else:
-		Caras.anel(_cabeca, "suprema" if i["tipo"] != "ajuste" else "redondo", meio, 74.0 if i["tipo"] == "ajuste" else 58.0)
-		Folhas.no_meio(_cabeca, "luta", "s_" + PaginasDaArvore.sinal(_escolhido), meio, 34.0, Estilo.VERDE if heroi.tem(_escolhido) else Estilo.TEXTO)
-	var larg := _cabeca.size.x - 88.0
-	var nome: String = i["nome"]
-	var tam := Estilo.que_caiba(nome, 30, larg, Estilo.titulo())
-	_cabeca.draw_string(Estilo.titulo(), Vector2(86, 36), nome, HORIZONTAL_ALIGNMENT_LEFT, larg, tam, Estilo.TEXTO)
-	var g := int(i["graus"])
-	_cabeca.draw_string(Estilo.texto(), Vector2(86, 63), "Grau %d de %d" % [heroi.grau(_escolhido), g] if g > 1 else TextosDaArvore.TIPOS[i["tipo"]], HORIZONTAL_ALIGNMENT_LEFT, larg, 22, Estilo.TEXTO_FRACO)
+# --- o desenho ---
 
-
-# --- desenho do meio ---
-
-func _desenhar_grupo(b: BotaoToque, g: String, nome: String) -> void:
-	var aberto := g == _grupo
-	var cor := Estilo.ABA_ABERTA if aberto else Estilo.TEXTO
-	var pode := heroi != null and heroi.pontos > 0 and _nos.keys().any(func(id: String) -> bool: return Arvore.item(id)["galho"] == g and heroi.falta_para(id, pode_refazer) == "")
+## O escuro onde se lê, e por baixo das abas.
+func _desenhar_o_veu() -> void:
+	var noite := Color("05070a")
 	if size.y > size.x:
-		var letra := Estilo.que_caiba(nome, 22, b.size.x - 12.0, Estilo.titulo())
-		Folhas.no_meio(b, "luta", "s_" + PaginasDaArvore.do_grupo_sinal(g), Vector2(b.size.x / 2.0, 29), 30.0, cor)
-		b.draw_string(Estilo.titulo(), Vector2(0, b.size.y - 13.0), nome, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, letra, cor)
+		_degrade(Rect2(0, 0, size.x, 190), Color(noite, 0.96), Color(noite, 0.0), false)
+		_degrade(Rect2(0, _area.end.y - 90.0, size.x, 90), Color(noite, 0.0), noite, false)
+		_veu.draw_rect(Rect2(0, _area.end.y, size.x, size.y - _area.end.y), noite)
 	else:
-		Folhas.no_meio(b, "luta", "s_" + PaginasDaArvore.do_grupo_sinal(g), Vector2(30, b.size.y / 2.0), 30.0, cor)
-		b.draw_string(Estilo.titulo(), Vector2(54, b.size.y / 2.0 + 9.0), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.que_caiba(nome, 24, b.size.x - 74.0, Estilo.titulo()), cor)
-	if pode:
-		var p := Vector2(b.size.x - 15.0, 15.0)
-		Folhas.no_meio(b, "luta", "conta", p, 26.0, NoDaArvore.PODE)
-		Folhas.no_meio(b, "luta", "s_mais", p, 15.0, NoDaArvore.PODE)
+		var x := size.x - LADO - 42.0
+		_degrade(Rect2(x - 80.0, 0, 120, size.y), Color(noite, 0.0), Color(noite, 0.86), true)
+		_degrade(Rect2(x + 40.0, 0, size.x - x - 40.0, size.y), Color(noite, 0.86), Color(noite, 0.95), true)
+		_degrade(Rect2(0, 0, size.x, 84), Color(noite, 0.8), Color(noite, 0.0), false)
+		_degrade(Rect2(0, size.y - 70.0, x, 70), Color(noite, 0.0), Color(noite, 0.8), false)
 
 
-## A habilidade no aro grande, a espinha até às transformações e uma costela para cada ajuste: verde na que está escrita.
-func _desenhar_o_centro() -> void:
-	var p := _pagina_aberta()
-	if heroi == null or not _centro.visible:
+func _degrade(r: Rect2, de: Color, ate: Color, deitado: bool) -> void:
+	_veu.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([de, ate, ate, de] if deitado else [de, de, ate, ate]))
+
+
+## Um ponto da pintura, na tela.
+func _na_tela(p: Vector2) -> Vector2:
+	return _canto + p * _k
+
+
+func _desenhar() -> void:
+	if heroi == null or not is_visible_in_tree():
 		return
-	var canto := _centro.position
-	var meio := _centro.size.x / 2.0
-	var ajustes: Array = p["ajustes"]
-	if p["centro"] == "" and (ajustes.is_empty() or ajustes.size() > 1 and (_nos[ajustes[1]] as Control).position.x < _centro.position.x + meio):
-		return
-	var de := 118.0 * _aperto() if p["centro"] != "" else 0.0
-	var ate := _centro.size.y
-	var e := Folhas.regiao("telas", "espinha").size
-	var larg := 30.0
-	var passo := e.y * larg / e.x
-	var y := de - 6.0
-	while y < ate:
-		var parte := minf(1.0, (ate - y) / passo)
-		Folhas.por(_centro, "telas", "espinha", Rect2(meio - larg / 2.0, y, larg, passo * parte), Color.WHITE, Rect2(0, 0, 1, parte))
-		y += passo
-	for i in ajustes.size():
-		var n: NoDaArvore = _nos[ajustes[i]]
-		var a_esquerda := n.position.x + n.size.x / 2.0 < canto.x + meio
-		var beira := (n.position.x + n.size.x if a_esquerda else n.position.x) - canto.x
-		var alto := n.position.y - canto.y + n.size.y * 0.25
-		var r := Rect2(minf(beira, meio), alto, absf(meio - beira), 26.0)
-		if a_esquerda:
-			Folhas.por(_centro, "telas", "costela" if n.grau > 0 else "costela_apagada", r)
+	var a_vista: Array[NoDaArvore] = []
+	for n: NoDaArvore in _nos.values():
+		if n.visible:
+			a_vista.append(n)
+	if _ramo != "":
+		_por_os_graus()
+	for n in a_vista:  # os aros
+		var peca: String = {"ajuste": "no_ajuste", "transforma": "no_transforma"}.get(n.forma, "coroa_grande" if _ramo != "" else ("coroa_suprema" if Classe.e_suprema(n.id) else "coroa"))
+		_peca(peca, _meio(n), TAMANHO[peca] * _m)
+	if _ramo == Arvore.ESPECIAL:
+		_peca("coroa_grande", _na_tela(LugaresDaArvore.CENTRO), TAMANHO["coroa_grande"] * _m)
+	for n in a_vista:  # o fundo de cada escolha: aceso, ao alcance ou escuro
+		if n.forma != "habilidade" and (n.grau > 0 or n.pode):
+			Folhas.no_meio(_desenho, "telas", "halo", _meio(n), 84.0 * _m, Color(0.1, 0.8, 0.5, 0.75) if n.grau > 0 else Color(0.75, 0.5, 0.22, 0.6))
+	for n in a_vista:  # as figuras
+		_figura(n)
+	if _ramo == Arvore.ESPECIAL:
+		Folhas.no_meio(_desenho, "luta", "s_suprema", _na_tela(LugaresDaArvore.CENTRO), 66.0 * _m, NoDaArvore.PODE)
+	if _ramo == "":
+		_por_a_raiz()
+	for n in a_vista:  # os cravos, as marcas e a mira
+		if n.forma == "habilidade":
+			_cravos(n)
+		_marca(n)
+	for n in a_vista:
+		_mira(n)
+	for por_fora: bool in [true, false]:  # os nomes: primeiro todos os contornos
+		for n in a_vista:
+			_nome(n, por_fora)
+		_letras_soltas(por_fora)
+
+
+const TAMANHO := {"coroa": 128.0, "coroa_suprema": 140.0, "coroa_grande": 196.0, "no_ajuste": 108.0, "no_transforma": 150.0, "grau_no": 42.0}
+
+
+func _peca(nome: String, onde: Vector2, lado: float, cor := Color.WHITE) -> void:
+	Folhas.no_meio(_desenho, "telas", nome, onde, lado, cor)
+
+
+func _meio(n: Control) -> Vector2:
+	return n.position + n.size / 2.0
+
+
+## Só o nó do centro de um ramo, e os da árvore, são habilidades. Os outros mostram o sinal do que mudam.
+func _figura(n: NoDaArvore) -> void:
+	var c := _meio(n)
+	if n.forma == "habilidade":
+		var tem := n.grau > 0
+		var lado := (118.0 if _ramo != "" else (76.0 if Classe.e_suprema(n.id) else 62.0)) * _m
+		var ic := Caras.figura(Caras.do_golpe(n.id, heroi) if n.id == "golpe" else n.id)
+		Folhas.no_meio(_desenho, "luta", ic + ("" if tem else "_cinza"), c, lado, Color(1.12, 1.12, 1.12) if tem else APAGADO)
+	else:
+		Folhas.no_meio(_desenho, "luta", "s_" + String(Arvore.item(n.id)["simbolo"]), c, (44.0 if n.forma == "ajuste" else 50.0) * _m, Estilo.ABA_ABERTA if n.grau > 0 else (Estilo.TEXTO if n.pode else Color("7d7568")))
+
+
+## Um cravo por escolha: aceso, por escolher, ou tapado.
+func _cravos(n: NoDaArvore) -> void:
+	var c := _meio(n)
+	var raio := (72.5 if _ramo != "" else (47.5 if Classe.e_suprema(n.id) else 41.5)) * _m
+	var escolhas := Arvore.escolhas(n.id)
+	for i in mini(escolhas.size(), LugaresDaArvore.CRAVOS.size()):
+		var a := deg_to_rad(LugaresDaArvore.CRAVOS[i])
+		var p := c + Vector2(cos(a), -sin(a)) * raio
+		if heroi.tem(escolhas[i]):
+			_peca("cravo_tem", p, 34.0 * _m)
+		elif n.grau > 0 and heroi.nivel >= Arvore.nivel(escolhas[i]):
+			_peca("cravo_pode", p, 13.0 * _m)
 		else:
-			_centro.draw_set_transform(Vector2(r.position.x * 2.0 + r.size.x, 0), 0.0, Vector2(-1, 1))
-			Folhas.por(_centro, "telas", "costela" if n.grau > 0 else "costela_apagada", r)
-			_centro.draw_set_transform(Vector2.ZERO)
-	if p["centro"] == "":
+			_peca("cravo_falta", p, 11.0 * _m)
+
+
+func _marca(n: NoDaArvore) -> void:
+	var m := n.marca()
+	if m == "" or n.forma == "habilidade" and (_ramo != "" or m == "tem"):
 		return
-	var id: String = p["centro"]
-	var i := Arvore.item(id)
-	var alto_do_aro := 112.0 * _aperto()
-	Caras.por(_centro, "%s-%d" % [id, 1 if heroi.grau(id) > 0 else 0], Rect2(meio - alto_do_aro / 2.0, 0, alto_do_aro, alto_do_aro))
-	var nome: String = i["nome"]
-	var cabe := meio - alto_do_aro / 2.0 - 16.0
-	var tam := Estilo.que_caiba(nome, 32, cabe, Estilo.titulo())
-	_centro.draw_string(Estilo.titulo(), Vector2(0, alto_do_aro * 0.5 + 2.0), nome, HORIZONTAL_ALIGNMENT_LEFT, cabe, tam, Estilo.TEXTO)
-	var h: Dictionary = heroi.habilidades().get(id, {"mana": 0})
-	Folhas.no_meio(_centro, "luta", "s_mana", Vector2(10, alto_do_aro * 0.5 + 25.0), 20.0, Color("7db4ff"))
-	_centro.draw_string(Estilo.texto(), Vector2(26, alto_do_aro * 0.5 + 32.0), "%d de mana" % int(h["mana"]) if int(h["mana"]) > 0 else ("Não gasta mana" if i["tipo"] != "molde" else "Vale sempre"), HORIZONTAL_ALIGNMENT_LEFT, cabe - 26.0, 22, Estilo.TEXTO_FRACO)
-	var g := int(i["graus"])
-	var x := meio + alto_do_aro / 2.0 + 16.0
-	_centro.draw_string(Estilo.titulo(), Vector2(x, alto_do_aro * 0.5 - 4.0), "Grau %d" % heroi.grau(id) if g > 1 else ("Suprema" if i["tipo"] == "ultimate" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)
-	if g > 1:
-		for k in g:
-			Folhas.no_meio(_centro, "luta", "s_losango", Vector2(x + 12.0 + k * 33.0, alto_do_aro * 0.5 + 24.0), 28.0, Estilo.VERDE if k < heroi.grau(id) else Color("565c60"))
+	if n.forma == "habilidade":
+		_peca("marca_" + m, _meio(n) - Vector2(0, 11.0 * _m if m == "falta" else 0.0), 30.0)
+	else:
+		_peca("marca_" + m, _meio(n) + Vector2.ONE * (34.0 if n.forma == "ajuste" else 40.0) * _m, 30.0)
+
+
+## Quatro cantos à volta do que está escolhido; na árvore, à volta de quem o tem.
+func _mira(n: NoDaArvore) -> void:
+	if _escolhido == "" or n.id != (_escolhido if _ramo != "" else LugaresDaArvore.ramo_de(_escolhido)):
+		return
+	var lado := (Vector2(196, 196) if _ramo != "" and n.forma == "habilidade" else (Vector2(132, 132) if n.forma != "transforma" else Vector2(138, 138))) * _m
+	Estilo.moldura("cantos").por(_desenho.get_canvas_item(), Rect2(_meio(n) - lado / 2.0, lado))
+
+
+## Os nós de grau, no galho do meio.
+func _por_os_graus() -> void:
+	if _ramo == Arvore.ESPECIAL:
+		return
+	for i in int(Arvore.item(_ramo)["graus"]):
+		var p := _na_tela(LugaresDaArvore.GRAU + Vector2(i * LugaresDaArvore.ENTRE_GRAUS, -6.0 * sin(i * 0.8)))
+		_peca("grau_no", p, 42.0 * minf(_m, _k.x * 1.12))
+		if i < heroi.grau(_ramo):
+			_peca("cravo_tem", p, 50.0 * minf(_m, _k.x * 1.12))
+
+
+## A raiz do tronco: uma luz por Especialização.
+func _por_a_raiz() -> void:
+	var quais := Arvore.da_aba(Arvore.ESPECIAL, "caminho")
+	for i in quais.size():
+		var n: NoDaArvore = _nos[quais[i]]
+		n.por(heroi, pode_refazer, false)
+		var p := _na_tela(LugaresDaArvore.RAIZ) + Vector2((i - (quais.size() - 1) / 2.0) * 46.0, 0)
+		_peca("grau_no", p, 40.0)
+		if n.grau > 0:
+			_peca("cravo_tem", p, 48.0)
+		elif n.pode:
+			_peca("cravo_pode", p, 18.0)
+		else:
+			_peca("marca_falta", p, 24.0)
+
+
+func _escrever_em(t: String, onde: Vector2, letra: int, cor: Color, por_fora: bool, largura := 170.0) -> void:
+	var p := onde - Vector2(largura / 2.0, 0)
+	if por_fora:
+		_desenho.draw_string_outline(Estilo.texto(), p, t, HORIZONTAL_ALIGNMENT_CENTER, largura, letra, 7, Color(0.02, 0.02, 0.025, 0.9))
+	else:
+		_desenho.draw_string(Estilo.texto(), p, t, HORIZONTAL_ALIGNMENT_CENTER, largura, letra, cor)
+
+
+func _nome(n: NoDaArvore, por_fora: bool) -> void:
+	var c := _meio(n)
+	var letra := 24 if _ramo != "" and n.forma == "habilidade" else (22 if _k.x > 0.9 else 20)
+	var cor := Estilo.TEXTO if n.grau > 0 or n.escolhido else Estilo.TEXTO_FRACO
+	var baixo := {"ajuste": 74.0, "transforma": 78.0}.get(n.forma, 116.0 if _ramo != "" else (80.0 if Classe.e_suprema(n.id) else 76.0)) as float
+	var y := c.y + baixo * _m + (4.0 if _m < 1.0 else 0.0)
+	var t := LugaresDaArvore.nome(n.id) if n.forma == "habilidade" and _ramo == "" else String(Arvore.item(n.id)["nome"])
+	var cabe := 200.0 if _k.x > 0.9 else 150.0
+	var linhas := _em_linhas(t, letra, cabe)
+	var meia := 0.0
+	for l in linhas:
+		meia = maxf(meia, Estilo.texto().get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x / 2.0)
+	c.x = clampf(c.x, _area.position.x + 6.0 + meia, maxf(_area.end.x - 6.0 - meia, 0.0))
+	for l in linhas:
+		_escrever_em(l, Vector2(c.x, y), letra, cor, por_fora, 260.0)
+		y += letra
+	if n.forma == "habilidade" and _ramo != "":
+		_escrever_em("grau %d de %d" % [n.grau, n_graus(n.id)], Vector2(c.x, y), 22, Estilo.TEXTO_FRACO, por_fora)
+	elif n.falta_nivel:
+		if n.forma == "habilidade":
+			_escrever_em("nível %d" % Arvore.nivel(n.id), Vector2(c.x, c.y + 22.0 * _m), 20, Estilo.TEXTO, por_fora)
+		elif n.forma == "ajuste":
+			_escrever_em("nível %d" % Arvore.nivel(n.id), Vector2(c.x, y), 20, Estilo.TEXTO_FRACO, por_fora)
+
+
+static func n_graus(id: String) -> int:
+	return int(Arvore.item(id)["graus"])
+
+
+static func _em_linhas(t: String, letra: int, cabe: float) -> Array[String]:
+	if Estilo.texto().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x <= cabe or not " " in t:
+		return [t]
+	var palavras := t.split(" ")
+	var melhor: Array[String] = [t]
+	var menor := INF
+	for i in range(1, palavras.size()):
+		var a := " ".join(palavras.slice(0, i))
+		var b := " ".join(palavras.slice(i))
+		var larga := maxf(Estilo.texto().get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x, Estilo.texto().get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x)
+		if larga < menor:
+			menor = larga
+			melhor = [a, b]
+	return melhor
+
+
+func _letras_soltas(por_fora: bool) -> void:
+	if _ramo == "":
+		_escrever_em("Especializações", _na_tela(LugaresDaArvore.RAIZ) + Vector2(0, 38), 20, Estilo.TEXTO, por_fora)
+		if size.x > size.y:
+			var x := 32.0
+			for par: Array in [["tem", "tem"], ["pode", "pode"], ["falta", "falta nível"]]:
+				if not por_fora:
+					_peca("marca_" + par[0], Vector2(x + 12.0, size.y - 25.0), 25.0)
+				if por_fora:
+					_desenho.draw_string_outline(Estilo.texto(), Vector2(x + 30.0, size.y - 18.0), par[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 7, Color(0, 0, 0, 0.9))
+				else:
+					_desenho.draw_string(Estilo.texto(), Vector2(x + 30.0, size.y - 18.0), par[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO_FRACO)
+				x += 52.0 + Estilo.texto().get_string_size(par[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	elif _ramo == Arvore.ESPECIAL:
+		_escrever_em("Especializações", _na_tela(LugaresDaArvore.CENTRO) + Vector2(0, 116.0 * _m), 24, Estilo.TEXTO, por_fora, 220.0)
+	else:
+		var t := Arvore.escolhas(_ramo, "transformacao")
+		if not t.any(heroi.tem):
+			var nivel := Arvore.nivel(t[0])
+			var texto := "uma destas, no nível %d" % nivel if heroi.nivel < nivel else "escolha uma destas"
+			var p := _na_tela(LugaresDaArvore.DO_RAMO["t_0"])
+			_escrever_em(texto, Vector2(minf(p.x - 14.0, _area.end.x - 125.0), p.y - (76.0 if size.x > size.y else 132.0) * _m), 20, Estilo.TEXTO_FRACO, por_fora, 260.0)
+
+
+func _desenhar_os_pontos() -> void:
+	if heroi == null:
+		return
+	var tem := heroi.pontos > 0
+	var cor := NoDaArvore.PODE if tem else Estilo.TEXTO_FRACO
+	var n := str(heroi.pontos)
+	var x := Estilo.numero().get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	var t := "ponto para usar" if heroi.pontos == 1 else ("pontos para usar" if tem else "ponto: suba de nível")
+	for passo: int in [0, 1]:
+		for par: Array in [[Estilo.numero(), Vector2(0, 34), n, 40, cor], [Estilo.texto(), Vector2(x + 10.0, 32), t, 22, Estilo.TEXTO]]:
+			if passo == 0:
+				_linha.draw_string_outline(par[0], par[1], par[2], HORIZONTAL_ALIGNMENT_LEFT, -1, par[3], 7, Color(0, 0, 0, 0.85))
+			else:
+				_linha.draw_string(par[0], par[1], par[2], HORIZONTAL_ALIGNMENT_LEFT, -1, par[3], par[4])
+
+
+func _desenhar_sugestao(b: BotaoToque, i: int) -> void:
+	if i >= _tres.size() or heroi == null:
+		return
+	var s := _tres[i]
+	var marcada: bool = s["id"] == _escolhido
+	if marcada:
+		Folhas.liso(b, "telas", Rect2(Vector2.ZERO, b.size), Color(1.0, 0.6, 0.27, 0.16))
+		Folhas.liso(b, "telas", Rect2(0, 0, 4, b.size.y), NoDaArvore.PODE)
+	var c := Vector2(44, b.size.y / 2.0)
+	var h := LugaresDaArvore.ramo_de(s["id"])
+	Folhas.no_meio(b, "luta", "conta", c, 66.0)
+	if h == Arvore.ESPECIAL:
+		Folhas.no_meio(b, "luta", "s_" + String(Arvore.item(s["id"])["simbolo"]), c, 34.0, NoDaArvore.PODE)
+	else:
+		Folhas.no_meio(b, "luta", Caras.figura(Caras.do_golpe(h, heroi) if h == "golpe" else h) + ("" if heroi.grau(h) > 0 or heroi.falta_para(s["id"], pode_refazer) == "" else "_cinza"), c, 56.0)
+	var larg := b.size.x - 88.0 - (26.0 if marcada else 4.0)
+	b.draw_string(Estilo.numero(), Vector2(86, b.size.y / 2.0 - 4.0), s["titulo"], HORIZONTAL_ALIGNMENT_LEFT, larg, Estilo.que_caiba(s["titulo"], 24, larg, Estilo.numero()), Estilo.TEXTO)
+	b.draw_string(Estilo.texto(), Vector2(86, b.size.y / 2.0 + 22.0), s["motivo"], HORIZONTAL_ALIGNMENT_LEFT, larg, Estilo.que_caiba(s["motivo"], 21, larg), Estilo.TEXTO_FRACO)
+	if marcada:
+		Folhas.no_meio(b, "luta", "s_segue", Vector2(b.size.x - 16.0, b.size.y / 2.0), 20.0, NoDaArvore.PODE)
 
 
 func _desenhar_espaco(b: BotaoToque, i: int) -> void:
@@ -391,56 +611,58 @@ func _desenhar_espaco(b: BotaoToque, i: int) -> void:
 		return
 	var h := heroi.espacos[i] if i < heroi.espacos.size() else ""
 	if _levavel():
-		Folhas.no_meio(b, "luta", "halo", b.size / 2.0, 120.0, Color(NoDaArvore.PODE, 0.7))
+		Folhas.no_meio(b, "luta", "halo", b.size / 2.0, 118.0, Color(NoDaArvore.PODE, 0.7))
 	if h != "":
-		Caras.por(b, "%s-%s" % [h, "1" if heroi.aberta(h) else "0"], Rect2(Vector2(4, 4), b.size - Vector2(8, 8)))
+		Caras.por(b, "%s-%s" % [h, "1" if heroi.aberta(h) else "0"], Rect2(Vector2(5, 5), b.size - Vector2(10, 10)))
 	else:
-		Folhas.no_meio(b, "luta", "redondo", b.size / 2.0, 76.0, Color(0.7, 0.7, 0.7))
+		Folhas.no_meio(b, "luta", "redondo", b.size / 2.0, 74.0, Color(0.7, 0.7, 0.7))
 
 
 # --- lugares na tela ---
-
-## Quanto as alturas encolhem numa tela baixa. Nada desce de 58 px de toque.
-func _aperto() -> float:
-	return clampf(_area.size.y / 520.0, 0.72, 1.0)
-
 
 func _arrumar() -> void:
 	if size.x < 10.0 or _nos.is_empty():
 		return
 	var em_pe := size.y > size.x
-	var topo := Livro.alto(size) + 8.0
-	var botoes: Array = _abas.values()
-	var fim: float
+	var topo := Livro.alto(size)
 	if em_pe:
-		var larg := (size.x - M * 2.0 - 6.0 * (botoes.size() - 1)) / botoes.size()
-		for i in botoes.size():
-			_por(botoes[i], Rect2(M + i * (larg + 6.0), topo, larg, 86))
-		_area = Rect2(M, topo + 96.0, size.x - M * 2.0, 560)
-		_por(_baixo, Rect2(M, _area.end.y + 10.0, _area.size.x, 84))
-		_por(_painel, Rect2(M, _area.end.y + 104.0, _area.size.x, size.y - _area.end.y - 104.0 - 124.0))
-		_por(_provar, Rect2(M, size.y - 106.0, _area.size.x * 0.42, 80))
-		_por(_escrever, Rect2(size.x - M - _area.size.x * 0.55, size.y - 114.0, _area.size.x * 0.55, 100))
-		fim = _area.end.y
+		_area = Rect2(0, topo, size.x, size.y - DE_PE - topo)
+		_canto = Vector2(0, topo - 62.0)
+		_k = Vector2(size.x / LugaresDaArvore.LARGO, (_area.end.y - _canto.y) / LugaresDaArvore.PINTURA.y)
+		_m = 0.8
 	else:
-		var passo := (size.y - topo - 8.0) / botoes.size()
-		for i in botoes.size():
-			_por(botoes[i], Rect2(M, topo + i * passo, 176, minf(passo - 6.0, 92.0)))
-		var painel := 336.0
-		_por(_escrever, Rect2(size.x - painel - 8.0, size.y - 110.0, painel, 100))
-		_por(_provar, Rect2(size.x - painel, size.y - 194.0, painel - 16.0, 76))
-		var ate := _provar.position.y if _provar.visible else _escrever.position.y
-		_por(_painel, Rect2(size.x - painel, topo + 4.0, painel - 14.0, ate - topo - 18.0))
-		_area = Rect2(206, topo, size.x - painel - 206.0 - 24.0, size.y - topo - 98.0)
-		_por(_baixo, Rect2(_area.position.x, size.y - 90.0, _area.size.x, 84))
-		fim = _area.end.y
-	_por_a_pagina(fim)
-	var quantos := 3 if heroi == null else Arvore.espacos(heroi.nivel)
-	for i in 4:
-		_espacos[i].position = Vector2(i * 84.0, 2.0)
-	_raspar.size = Vector2(160, 74)
-	_raspar.position = Vector2(_baixo.size.x - 160.0, 5)
-	_linha.position = Vector2(quantos * 84.0 + 14.0, 22)
+		_area = Rect2(0, topo - 24.0, size.x - LADO - 26.0, size.y - topo + 24.0)
+		_canto = Vector2.ZERO
+		_k = size / LugaresDaArvore.PINTURA
+		_m = 1.0
+	_galhos.onde = Rect2(_canto, LugaresDaArvore.PINTURA * _k)
+	for c: Control in [_galhos, _veu, _desenho]:
+		c.queue_redraw()
+	for id: String in _nos:
+		_por_o_no(_nos[id])
+	_por(_raiz, Rect2(_na_tela(LugaresDaArvore.RAIZ) - Vector2(95, 30), Vector2(190, 84)))
+	_raiz.position.y = minf(_raiz.position.y, _area.end.y - 84.0)
+	_por(_linha, Rect2(28 if not em_pe else 16, topo + 2.0, 330, 44))
+	_linha.queue_redraw()
+	_por(_voltar, Rect2(20 if not em_pe else 4, topo + 48.0, 200, 60))
+	_por_a_leitura(em_pe)
+
+
+func _por_o_no(n: NoDaArvore) -> void:
+	var p: Vector2
+	var lado := 90.0
+	if n.forma != "habilidade":
+		p = LugaresDaArvore.DO_RAMO[LugaresDaArvore.galho(n.id)]
+	elif _ramo != "":
+		p = LugaresDaArvore.CENTRO
+		lado = 150.0
+	else:
+		p = LugaresDaArvore.ARVORE.get(n.id, Vector2(442, 560))
+		lado = 112.0
+	lado = maxf(lado * _m, 84.0)
+	var c := _na_tela(p)
+	c.x = clampf(c.x, _area.position.x + 52.0, _area.end.x - 60.0 * _m)
+	_por(n, Rect2(c - Vector2.ONE * lado / 2.0, Vector2(lado, lado)))
 
 
 func _por(c: Control, r: Rect2) -> void:
@@ -448,36 +670,41 @@ func _por(c: Control, r: Rect2) -> void:
 	c.size = r.size
 
 
-func _por_a_pagina(fim: float) -> void:
-	var p := _pagina_aberta()
-	var k := _aperto()
-	var em_cima: Array[Control] = []
-	for q in PaginasDaArvore.do_grupo(_grupo):
-		em_cima.append(_nos[q["centro"]] if q["centro"] != "" else _listas["%s/%s" % [_grupo, q["id"]]])
-	var n := em_cima.size()
-	var larg := minf((_area.size.x - 10.0 * (n - 1)) / n, 260.0)
-	for i in n:
-		_por(em_cima[i], Rect2(_area.position.x + i * (larg + 10.0), _area.position.y, larg, 84.0 * k))
-	var y := _area.position.y + 84.0 * k + 8.0
-	_centro.position = Vector2(_area.position.x, y)
-	if p["centro"] != "":
-		_por(_mais, Rect2(_area.end.x - 92.0, y + 14.0 * k, 88, 84.0 * k + 4.0))
-		y += 124.0 * k
-	var ajustes: Array = p["ajustes"]
-	var transforma: Array = p["transforma"]
-	var resta := fim - y
-	var colunas := 2 if resta / maxf(ceilf(ajustes.size() / 2.0), 1.0) >= 80.0 else 3
-	var filas := ceili(ajustes.size() / float(colunas))
-	var do_ajuste := 0.0
-	if filas > 0:
-		do_ajuste = minf(92.0, resta / filas) if transforma.is_empty() else minf(92.0, (resta - 126.0) / filas)
-		var w := _area.size.x * (0.42 if colunas == 2 else 0.325)
-		for i in ajustes.size():
-			_por(_nos[ajustes[i]], Rect2(_area.position.x + (_area.size.x - w) * (i % colunas) / (colunas - 1), y + floorf(i / float(colunas)) * do_ajuste, w, do_ajuste - 4.0 * k))
-		y += filas * do_ajuste + 2.0
-	_centro.size = Vector2(_area.size.x, y - _centro.position.y)
-	if not transforma.is_empty():
-		var w := (_area.size.x - 14.0 * (transforma.size() - 1)) / transforma.size()
-		for i in transforma.size():
-			_por(_nos[transforma[i]], Rect2(_area.position.x + i * (w + 14.0), y, w, minf(fim - y - 6.0, 176.0)))
-	_centro.queue_redraw()
+func _por_a_leitura(em_pe: bool) -> void:
+	var na_arvore := _ramo == ""
+	var x := 18.0 if em_pe else size.x - LADO - 20.0
+	var w := size.x - 36.0 if em_pe else LADO
+	var y := _area.end.y + 8.0 if em_pe else Livro.alto(size) - 4.0
+	var fim := size.y - 14.0
+	if em_pe:
+		_por(_escrever, Rect2(size.x - 14.0 - minf(372.0, size.x * 0.56), fim - 104.0, minf(372.0, size.x * 0.56), 104))
+		_por(_provar, Rect2(x, fim - 90.0, _escrever.position.x - x - 12.0, 76))
+	else:
+		_por(_escrever, Rect2(size.x - 22.0 - 372.0, fim - 104.0, 372, 104))
+		_por(_provar, Rect2(x, _escrever.position.y - 74.0, w - 8.0, 66))
+	var chao := _escrever.position.y - 8.0
+	if _provar.visible and not em_pe:
+		chao = _provar.position.y - 8.0
+	if _da_barra.visible and not na_arvore and not em_pe:  # num ramo, por baixo da habilidade: o cartão fica todo para ler
+		for i in 4:
+			_por(_espacos[i], Rect2(24.0 + i * 68.0, size.y - 78.0, 64, 64))
+		_por(_da_barra, Rect2(26, size.y - 114.0, 260, 34))
+	elif _da_barra.visible:  # os lugares da barra, por cima dos botões
+		var lado := 80.0
+		for i in 4:
+			_por(_espacos[i], Rect2(x + i * (lado + 8.0), chao - lado, lado, lado))
+		_por(_da_barra, Rect2(x, chao - lado - 40.0, w, 34))
+		_por(_raspar, Rect2(x + w - 164.0, chao - lado - 50.0, 158, 50) if not em_pe else Rect2(x + w - 166.0, chao - lado + 6.0, 160, 64))
+		chao -= lado + 52.0
+	_titulo.custom_minimum_size.x = w
+	if na_arvore:
+		_por(_titulo, Rect2(x, y, w, 40))
+		var passo := minf((chao - y - 42.0) / SUGERE, 84.0)
+		for i in SUGERE:
+			_por(_sugestoes[i], Rect2(x - 12.0, y + 42.0 + i * passo, w + 12.0, passo - 4.0))
+		return
+	_por(_sub, Rect2(x, y, w, 28))
+	_titulo.size = Vector2(w, 0)
+	_por(_titulo, Rect2(x, y + 26.0, w, 0))
+	var alto := _titulo.get_minimum_size().y if _titulo.get_line_count() <= 1 else 78.0
+	_por(_rolo, Rect2(x, y + 32.0 + alto, w, maxf(chao - y - 32.0 - alto, 60.0)))

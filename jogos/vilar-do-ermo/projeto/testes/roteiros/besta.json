@@ -20,8 +20,7 @@
   {"espera": 0.9, "foto": "9-os-lacaios-voltam"},
   {"espera": 1.0, "tocar": "Bolsa"},
   {"espera": 0.4, "tocar": "Habilidades"},
-  {"espera": 0.5, "tocar": "Aba Suprema"},
-  {"espera": 0.4, "foto": "10-duas-supremas"},
+  {"espera": 0.9, "foto": "10-duas-supremas"},
   {"tocar": "Nó Ossário de pé"},
   {"espera": 0.4, "foto": "11-no"},
   {"fim": true}

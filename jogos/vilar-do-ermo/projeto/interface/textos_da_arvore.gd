@@ -37,8 +37,19 @@ static func do_no(heroi: Heroi, id: String) -> Array[Array]:
 				saida.append(["Sem %s na barra, não faz nada." % Arvore.item(i["pede"])["nome"], true])
 		_:
 			saida.append([String(i["texto"]) + ".", true])
-			saida.append(["Muda %s. Uma escolha por fila; trocar é grátis." % Arvore.item(i["de"])["nome"], false])
+			var outras := Arvore.escolhas(i["de"], i["ramo"]).filter(func(e: String) -> bool: return e != id).map(func(e: String) -> String: return Arvore.item(e)["nome"])
+			saida.append(["Ou %s. É uma só, e trocar é grátis." % " ou ".join(outras), false])
 	return saida
+
+
+## A linha por cima do nome: o que é, e de quem.
+static func que_e(heroi: Heroi, id: String) -> String:
+	var i := Arvore.item(id)
+	if i.has("ramo"):
+		return "%s, %s" % [LugaresDaArvore.nome(i["de"]), {"ajuste_1": "1º ajuste", "ajuste_2": "2º ajuste"}.get(i["ramo"], "transformação")]
+	if int(i["graus"]) > 1:
+		return "%s, grau %d de %d" % [TIPOS[i["tipo"]].get_slice(",", 0), heroi.grau(id), int(i["graus"])]
+	return TIPOS[i["tipo"]]
 
 
 static func _do_molde(id: String, g: int) -> String:

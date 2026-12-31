@@ -1,23 +1,9 @@
 class_name Cartao
 extends RefCounted
-## As linhas de que se fazem os cartões do mapa, das missões e das lojas: foto, crânios de perigo, prêmio com o seu sinal.
+## As linhas de que se fazem os cartões do mapa, das missões e das lojas: crânios de perigo, prêmio com o seu sinal.
 
 const BRASA := Color("ff8a4a")
 const VELA := Color("ffd98a")
-
-
-## A foto do lugar, num fio de osso. `qual` = nome em `fotos.jpg`.
-static func foto(qual: String, alto: float) -> Control:
-	var c := _livre(alto)
-	c.draw.connect(func() -> void:
-		if qual == "" or not Folhas.tem("fotos", qual):
-			return
-		var r := Folhas.regiao("fotos", qual)
-		var e := maxf(c.size.x / r.size.x, c.size.y / r.size.y)
-		var lado := c.size / e
-		c.draw_texture_rect_region(Folhas.imagem("fotos.jpg"), Rect2(Vector2.ZERO, c.size), Rect2(r.position + (r.size - lado) / 2.0, lado))
-		Estilo.moldura("fio_vazio").por(c.get_canvas_item(), Rect2(Vector2.ZERO, c.size)))
-	return c
 
 
 ## Sinal e texto numa linha. `peca` = símbolo da folha da luta.

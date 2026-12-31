@@ -167,13 +167,17 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 					Oficina.pagar_troca(h, t.escolhida, Oficina.trocaveis(t.escolhida)[0], 3)
 					t.atualizar(),
 				"baú": func() -> void: _patio(hud, h, "bau", "", 1),
+				"árvore toda": func() -> void: hud.arvore.abrir(h, true),
 				"árvore": func() -> void:
-					hud.arvore.abrir(h, true, "Mortos")
+					hud.arvore.abrir(h, true)
 					hud.arvore.tocar_no("avancar"),
-				"passivas": func() -> void:
-					hud.arvore.abrir(h, true, "Tronco")
-					hud.arvore._abrir_pagina("passivas"),
-				"tronco": func() -> void: hud.arvore.abrir(h, false, "Tronco")}
+				"uma escolha": func() -> void:
+					hud.arvore.abrir(h, true)
+					hud.arvore.tocar_no("estouro_largo"),
+				"especializações": func() -> void:
+					hud.arvore.abrir(h, true, "especial")
+					hud.arvore.tocar_no("voto_pira"),
+				"árvore, em luta": func() -> void: hud.arvore.abrir(h, false, "basica")}
 			for nome: String in telas:
 				hud.descansar()
 				(telas[nome] as Callable).call()
