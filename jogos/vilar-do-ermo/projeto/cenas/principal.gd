@@ -840,6 +840,14 @@ func pecas_no_corpo() -> int:
 	return partida.heroi.equipado.size()
 
 
+func trancadas() -> int:
+	return partida.heroi.bolsa.filter(Itens.trancada).size()
+
+
+func marcadas() -> int:
+	return partida.heroi.bolsa.filter(Itens.e_sucata).size()
+
+
 func pecas_na_bolsa() -> int:
 	return partida.heroi.bolsa.size()
 
