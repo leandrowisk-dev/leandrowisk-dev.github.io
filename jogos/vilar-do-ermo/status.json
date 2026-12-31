@@ -29,10 +29,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T15:37:50+00:00",
-      "estado": "aprovado",
-      "nota": "Nível 30, salto de degraus e rugido da Besta: 723 regras e 279 provas do robô.",
-      "fim": "2026-12-31T18:41:23+00:00"
+      "inicio": "2026-12-31T19:18:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando o jogo inteiro com o visual novo."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -48,9 +47,10 @@
     },
     "interface": {
       "inicio": "2026-12-31T18:04:22+00:00",
-      "estado": "em_andamento",
-      "nota": "Colocando no jogo o visual das seis classes."
+      "estado": "concluido",
+      "nota": "Visual das seis classes construído. Falta passar nos testes.",
+      "fim": "2026-12-31T19:18:30+00:00"
     }
   },
-  "atualizado": "2026-12-31T18:41:23+00:00"
+  "atualizado": "2026-12-31T19:18:30+00:00"
 }
