@@ -584,8 +584,12 @@ func _golpear() -> void:
 	_alvo_do_tiro = alvo
 	if alvo:
 		olhar_para(alvo.global_position)
-	elif direcao != Vector3.ZERO:
-		olhar_para(global_position + direcao)
+	else:
+		var lenha := partida.lenha_em(global_position, float(Dados.tabela("mundo")["conquista"]["tranqueira"]["heroi_vira_a_m"]))
+		if not lenha.is_empty():
+			olhar_para(Palco.na_tranqueira(lenha, global_position))
+		elif direcao != Vector3.ZERO:
+			olhar_para(global_position + direcao)
 	# depois do acerto já pode andar ou usar outro botão; só o golpe seguinte espera o fim
 	var ritmo := float(regra["ritmo"]) * (comando.heroi.vezes("velocidade_ataque_pct") + _ceifas * float(comando.heroi.muda("golpe_que_ceifa").get("ritmo_pct", 0.0)) / 100.0)
 	_sopra = _arma.has("velas") and velas_acesas >= int(_arma["velas"]["quantas"])

@@ -78,6 +78,12 @@ func _usar() -> void:
 	await _ate(func() -> bool: return not j.frade.preso(), 5.0)
 
 
+## Põe-no fora das lajes, para contar só o peso dos lacaios.
+func _afastar(a: AtividadeAnta) -> void:
+	j.levar_para(_fora(a, a.raio + 1.0))
+	a.pisadas.clear()
+
+
 func _esfriar(a: Atividade) -> void:
 	j.mundo.tomar(a.local["dono"], true)
 
@@ -294,6 +300,7 @@ func teste_anta_nao_abre_com_dois_e_abre_com_tres() -> void:
 		j.levar_para(a.ponto("laje", i))
 		igual(j.uso_aqui(), "Deixar", "na laje %d" % i)
 		await _usar()
+		_afastar(a)
 		igual(a.postos.size(), i + 1, "lajes com lacaio")
 		if i == 1:
 			await _passos(200)
@@ -321,6 +328,7 @@ func teste_anta_espera_tres_segundos_e_nunca_prende() -> void:
 		j.levar_para(a.ponto("laje", i))
 		await _usar()
 	await _ate(func() -> bool: return a.aberta, 6.0)
+	a.pisadas.clear()
 	j.levar_para(a.ponto("usar"))
 	a.postos[0].morrer()
 	await _passos(120)
@@ -382,6 +390,7 @@ func teste_anta_nao_prende_lacaio_no_corredor() -> void:
 		await _usar()
 	await _ate(func() -> bool: return a.aberta, 6.0)
 	_sozinho()
+	a.pisadas.clear()
 	j.levar_para(a.ponto("usar"))
 	var livre := j.lacaios.filter(func(l: Lacaio) -> bool: return l.posto == Vector3.INF)[0] as Lacaio
 	livre.position = a.ponto("dentro").lerp(a.ponto("usar"), 0.55)
@@ -602,7 +611,7 @@ func _bater_em(a: AtividadeMoinho, parte: float) -> void:
 	await _passos(3)
 
 
-func teste_moinho_so_lacaio_abre_a_comporta() -> void:
+func teste_moinho_os_lacaios_abrem_a_comporta() -> void:
 	var a := await _abrir("moinho_do_passadico", 5) as AtividadeMoinho
 	j.levar_para(j.terreno.limitar(a.centro, a.ponto("comporta") + Vector3(-1.5, 0, 1.0), 0.3))
 	confere(await _ate(func() -> bool: return a.girando(), 20.0), "a comporta não abriu: %.0f" % a.comporta)
@@ -728,7 +737,7 @@ func teste_todo_lugar_tem_texto_e_as_letras_sao_ensaiadas() -> void:
 	for a in j.atividades.todas:
 		var t: Dictionary = TextosDosLugares.TEXTOS.get(a.local["tipo"], {})
 		igual(t.size(), 4, "textos de %s" % a.id)
-		for texto: String in [t["primeira"], t["mapa"], t["premio"]] + [a.frase(), a.local["nome"]] + (TextosDosLugares.no_mapa(a, false)["linhas"] as Array) + (t["ganha"] as Array).map(func(g: Array) -> String: return g[1]):
+		for texto: String in [t["primeira"], t["mapa"], t["premio"]] + [a.frase(), a.local["nome"]] + (TextosDosLugares.no_mapa(a, false)["linhas"] as Array) + TextosDosLugares.ganha(a.local["tipo"]).map(func(g: Array) -> String: return g[1]):
 			for i in texto.length():
 				confere(ensaiadas.contains(texto[i]), "%s: a letra '%s' não foi ensaiada" % [a.id, texto[i]])
 	await _fechar()

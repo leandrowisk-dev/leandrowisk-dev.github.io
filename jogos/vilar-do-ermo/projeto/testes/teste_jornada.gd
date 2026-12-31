@@ -3,7 +3,7 @@ extends CasoDeJornada
 
 
 # 3
-func teste_so_o_lacaio_derruba_a_tranqueira() -> void:
+func teste_ele_sozinho_abre_a_lenha_e_os_lacaios_tambem() -> void:
 	await _abrir()
 	_sem_gente()
 	var t: Dictionary = j.regiao.lugar("pedralva").tranqueiras[0]
@@ -17,14 +17,15 @@ func teste_so_o_lacaio_derruba_a_tranqueira() -> void:
 	confere(lado != Vector3.INF, "não há onde ficar ao lado da lenha")
 	j.levar_para(lado)
 	var inteira: float = c.tranqueiras[t["id"]]
-	var resistiu := [0]
-	Eventos.tranqueira_resistiu.connect(func(_o: Vector3) -> void: resistiu[0] += 1)
-	for i in 3:
+	j.comecou = true
+	for i in 2:
 		j.frade.olhar_para(Regiao.em3(t["c"]))
 		(j.frade as Frade).pedir("atacar")
 		await _passos(80)
-	igual(c.tranqueiras[t["id"]], inteira, "vida da lenha depois de três golpes do Venâncio")
-	confere(resistiu[0] >= 1, "a lenha não avisou que o golpe dele não serve")
+	var ferida: float = c.tranqueiras[t["id"]]
+	confere(ferida < inteira and ferida > 0.0, "a lenha depois de dois golpes dele: %.0f de %.0f" % [ferida, inteira])
+	j.levar_para(lado + (lado - Regiao.em3(t["c"])).normalized() * 0.5)
+	inteira = ferida
 	_exercito(3)
 	confere(await _ate(func() -> bool: return c.tranqueiras[t["id"]] < inteira, 12.0), "os lacaios não bateram na lenha")
 	confere(await _ate(func() -> bool: return not j.terreno.fechadas.has(t["id"]), 30.0), "a lenha acabou e a passagem não abriu")
@@ -32,13 +33,12 @@ func teste_so_o_lacaio_derruba_a_tranqueira() -> void:
 
 
 # 4
-func teste_dobre_so_anda_com_lacaio_e_mais_lacaio_anda_mais() -> void:
+func teste_o_dobre_anda_com_ele_sozinho_e_os_lacaios_so_apressam() -> void:
 	await _abrir()
 	var c := _vencer_ate_o_dobre("casal_do_souto")
 	j.levar_para(c.praca())
-	confere(not c.pode_dobrar(j.frade.position), "deixou tocar o dobre sem lacaio")
-	_exercito(1)
-	await _ate(func() -> bool: return j.lacaios[0].pronto and j.sem_luta > 1.1, 5.0)
+	_exercito(0)
+	await _ate(func() -> bool: return j.sem_luta > 1.1, 5.0)
 	igual(j.uso_aqui(), "Dobre", "botão no meio da praça")
 	(j.frade as Frade).pedir("usar")
 	confere(await _ate(func() -> bool: return c.etapa == Conquista.Etapa.DOBRANDO, 4.0), "o toque não começou o dobre")
@@ -57,8 +57,16 @@ func teste_dobre_so_anda_com_lacaio_e_mais_lacaio_anda_mais() -> void:
 		var antes := c.dobre
 		await _passos(60)
 		andou.append(c.dobre - antes)
-	confere(andou[0] < 0.0, "sem lacaio o dobre andou %.3f" % andou[0])
-	confere(andou[1] > 0.0 and andou[2] > andou[1] * 1.5, "um lacaio %.3f, três %.3f" % [andou[1], andou[2]])
+	confere(andou[0] > 0.0, "sozinho o dobre andou %.3f" % andou[0])
+	confere(andou[1] > andou[0] * 1.05 and andou[2] > andou[1] * 1.05, "sozinho %.3f, com um %.3f, com três %.3f" % andou)
+	while not j.lacaios.is_empty():
+		var l: Lutador = j.lacaios[-1]
+		j.perder_lacaio(l)
+		l.queue_free()
+	c.dobre = 0.3
+	j.levar_para(j.terreno.limitar(c.praca(), c.praca() + Vector3(0, 0, 12), 0.4))
+	await _passos(60)
+	confere(c.dobre < 0.3, "com a praça vazia recua: %.3f" % c.dobre)
 	await _fechar()
 
 

@@ -107,7 +107,6 @@ func _ready() -> void:
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: Som.tocar("vitoria", -3.0, 0.0))
 	Eventos.quarteirao_caiu.connect(func(_l: String, _q: int) -> void: Som.tocar("cortejo", -3.0, 0.0))
 	Eventos.tranqueira_ferida.connect(func(_i: String, _o: Vector3, _p: float) -> void: _espacado("machado_preso", -9.0, 0.22))
-	Eventos.tranqueira_resistiu.connect(func(_o: Vector3) -> void: Som.tocar("recusa", -4.0))
 	Eventos.sino_tocou.connect(func(_o: Vector3) -> void: Som.tocar("sino_rebate", -2.0, 0.0))
 	Eventos.ordem_anunciada.connect(func(_q: Node3D, _r: float, _s: float) -> void: Som.tocar("alerta", -2.0))
 	Eventos.nome_anunciado.connect(func(_q: Node3D, _r: float, _s: float) -> void: Som.tocar("reza", -3.0, 0.03))

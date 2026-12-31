@@ -1,6 +1,6 @@
 class_name AtividadeMoinho
 extends Atividade
-## Moinho: os lacaios abrem a comporta, a mó gira, e ele bate quando a marca passa na frente dele. Três seguidas, cada
+## Moinho: à pancada, dele ou dos seus, a comporta abre, a mó gira, e ele bate quando a marca passa na frente dele. Três seguidas, cada
 ## volta mais ligeira.
 
 var comporta := 0.0
@@ -84,12 +84,12 @@ func _limpar() -> void:
 func frase() -> String:
 	match estado:
 		Estado.LIVRE:
-			return "Leve os lacaios até a comporta" if not luta.lacaios.is_empty() else "Só os lacaios abrem a comporta"
+			return "Bata na comporta até ela abrir"
 		Estado.FECHADA:
 			return "A água volta em %s" % relogio()
 		Estado.ANDANDO:
 			if comporta > 0.0:
-				return "Os lacaios abrem a comporta"
+				return "Bata na comporta até ela abrir"
 			return "Junto à mó, bata quando a marca chegar: %d de %d" % [seguidas, (regra()["voltas_s"] as Array).size()]
 	return ""
 

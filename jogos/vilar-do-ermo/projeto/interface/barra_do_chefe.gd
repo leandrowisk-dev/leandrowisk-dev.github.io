@@ -1,6 +1,6 @@
 class_name BarraDoChefe
 extends Control
-## No alto da tela: nome e vida do chefe acordado, ou quanto falta do dobre e quantos lacaios o empurram.
+## No alto da tela: nome e vida do chefe acordado, ou quanto falta do dobre e quem segura a praça.
 
 ## Onde fica o meio da lança; por baixo dela, a barra de cambalear. A janela vai de 40 a 380 dos 420 da imagem.
 const MEIO := 51.0
@@ -12,7 +12,7 @@ var _chefe: Lutador
 var _visto := 1.0
 var _dobre := -1.0
 var _no_circulo := 0
-var _precisa := 0
+var _ele_segura := false
 
 
 func _init() -> void:
@@ -27,10 +27,10 @@ func _ready() -> void:
 		_visto = 1.0)
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _limpar())
 	Eventos.voltou.connect(_limpar)
-	Eventos.dobre_andou.connect(func(parte: float, lacaios: int, precisa: int) -> void:
+	Eventos.dobre_andou.connect(func(parte: float, ajudantes: int, ele: bool) -> void:
 		_dobre = parte
-		_no_circulo = lacaios
-		_precisa = precisa)
+		_no_circulo = ajudantes
+		_ele_segura = ele)
 	Eventos.dobre_acabou.connect(func(_c: bool) -> void: _dobre = -1.0)
 
 
@@ -51,8 +51,8 @@ func passo(delta: float) -> void:
 
 func _draw() -> void:
 	if _dobre >= 0.0:
-		var texto := TextosDoDobre.lacaios_na_praca(_no_circulo, _precisa)
-		_barra(texto, _dobre, _dobre, Estilo.MELHOR if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.VIDA_BAIXA))
+		var texto := TextosDoDobre.na_praca(_no_circulo, _ele_segura)
+		_barra(texto, _dobre, _dobre, Estilo.MELHOR if _no_circulo > 0 or _ele_segura else Estilo.VIDA_BAIXA)
 	elif is_instance_valid(_chefe):
 		_barra(_chefe.nome.left(1).to_upper() + _chefe.nome.substr(1), _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)
 		_cambalear((_chefe as Campones).estados)

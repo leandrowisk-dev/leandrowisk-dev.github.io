@@ -21,7 +21,9 @@ var ondas: Array[Bando] = []
 ## De 0 a 1.
 var dobre := 0.0
 var tranqueiras: Dictionary = {}
+## Quantos ajudantes seguram a praça, e se ele está lá.
 var no_circulo := 0
+var ele_segura := false
 ## O plano próprio do lugar.
 var defesa: Defesa
 ## Tempo dele aqui dentro, da primeira luta até agora.
@@ -30,8 +32,6 @@ var tempo := 0.0
 var cartao := ""
 ## Dano feito aqui por fonte (`Habito.FONTES`).
 var golpes: Dictionary = {}
-var _socorro := 0.0
-var _socorros := 0
 ## Vida de cada lenha sem um golpe.
 var lenha_inteira: Dictionary = {}
 var _sinos: Dictionary = {}
@@ -263,10 +263,11 @@ func tranqueira_perto(de: Vector3, ate: float) -> Dictionary:
 	return melhor if carro.is_empty() else carro
 
 
-func ferir_tranqueira(id: String, quanto: int) -> void:
-	if defesa.ferir_carro(id, quanto * float(_r["tranqueira"]["dano_do_lacaio_vezes"])) or float(tranqueiras.get(id, 0.0)) <= 0.0:
+func ferir_tranqueira(id: String, quanto: int, e_ele := false) -> void:
+	var tira := quanto * float(_r["tranqueira"]["dano_do_heroi_vezes" if e_ele else "dano_do_lacaio_vezes"])
+	if defesa.ferir_carro(id, tira) or float(tranqueiras.get(id, 0.0)) <= 0.0:
 		return
-	tranqueiras[id] = maxf(float(tranqueiras[id]) - quanto * float(_r["tranqueira"]["dano_do_lacaio_vezes"]), 0.0)
+	tranqueiras[id] = maxf(float(tranqueiras[id]) - tira, 0.0)
 	for t in planta.tranqueiras:
 		if t["id"] == id:
 			Eventos.tranqueira_ferida.emit(id, Regiao.em3(t["c"]), float(tranqueiras[id]) / defesa.vida_da_lenha(t))
@@ -383,7 +384,7 @@ func reforcar(quem: Lutador) -> bool:
 # --- dobre ---
 
 func pode_dobrar(de: Vector3) -> bool:
-	return etapa == Etapa.DOBRE and de.distance_to(praca()) <= float(_r["dobre"]["comeca_a"]) and not luta.lacaios.is_empty()
+	return etapa == Etapa.DOBRE and de.distance_to(praca()) <= float(_r["dobre"]["comeca_a"])
 
 
 func comecar_dobre() -> void:
@@ -392,7 +393,6 @@ func comecar_dobre() -> void:
 	etapa = Etapa.DOBRANDO
 	dobre = 0.0
 	_ondas_dadas = 0
-	_socorro = 0.0
 	ondas.clear()
 
 
@@ -400,12 +400,13 @@ func _dobrar(delta: float) -> void:
 	var c := praca()
 	var raio := float(_regra_dobre["raio"])
 	no_circulo = luta.lacaios.filter(func(l: Lacaio) -> bool: return l.pronto and l.vivo() and _ouve(l) and l.position.distance_to(c) <= raio).size()
-	var precisa := int(_regra_dobre["lacaios"])
-	if no_circulo > 0:
-		dobre += delta / float(_regra_dobre["segundos"]) * minf(float(no_circulo) / precisa, float(_r["dobre"]["ganho_maximo"]))
+	ele_segura = _heroi().vivo() and _heroi().position.distance_to(c) <= raio
+	var ritmo := _ritmo_do_dobre()
+	if ritmo > 0.0:
+		dobre += delta / float(_regra_dobre["segundos"]) * ritmo
 	else:
-		dobre = maxf(dobre - delta * float(_r["dobre"]["sem_lacaio_perde_por_s"]) / float(_regra_dobre["segundos"]), 0.0)
-	Eventos.dobre_andou.emit(minf(dobre, 1.0), no_circulo, precisa)
+		dobre = maxf(dobre - delta * float(_r["dobre"]["sem_ninguem_perde_por_s"]) / float(_regra_dobre["segundos"]), 0.0)
+	Eventos.dobre_andou.emit(minf(dobre, 1.0), no_circulo, ele_segura)
 	var quando: Array = _r["dobre"]["ondas_em"][str(int(_regra_dobre["ondas"]))]
 	if _ondas_dadas < quando.size() and dobre >= float(quando[_ondas_dadas]):
 		_ondas_dadas += 1
@@ -416,7 +417,6 @@ func _dobrar(delta: float) -> void:
 		b.repartir_o_premio(int(_regra_dobre.get("onda_vale", _regra_dobre["onda"])))
 		ondas.append(b)
 		b.despertar()
-	_socorrer(delta)
 	if dobre >= 1.0:
 		etapa = Etapa.TOMADA
 		_fechar_a_conta()
@@ -427,27 +427,16 @@ func _dobrar(delta: float) -> void:
 		parar_dobre()
 
 
+## Ele sozinho chega; cada ajudante no círculo só apressa.
+func _ritmo_do_dobre() -> float:
+	var deles := minf(float(no_circulo) / int(_regra_dobre["lacaios"]), float(_r["dobre"]["ganho_maximo"]))
+	var sozinho := float(_r["dobre"]["sozinho"])
+	return maxf(deles, sozinho + (1.0 - sozinho) * minf(deles, 1.0)) if ele_segura else deles
+
+
 ## O sino só ouve quem ele ergueu: os emprestados do ossário não contam.
 func _ouve(l: Lacaio) -> bool:
 	return not l.emprestado or bool(Dados.tabela("defesas")["dobre"]["emprestado_conta"])
-
-
-## Sem inimigo, sem corpo e sem lacaio dele na praça, ninguém terminaria: vem uma pessoa, que não dá prêmio.
-func _socorrer(delta: float) -> void:
-	var s: Dictionary = Dados.tabela("defesas")["dobre"]["socorro"]
-	if no_circulo > 0 or not luta.corpos.is_empty() or em_luta():
-		_socorro = 0.0
-		return
-	_socorro += delta
-	if _socorro >= float(s["a_cada_s"]):
-		_socorro = 0.0
-		_socorros += 1
-		var b := _bando("%s_socorro_%d" % [planta.id, _socorros], planta.praca["c"], _portas_da_praca())
-		b.chama_vizinhos = false
-		b.por(s["tipo"], planta.praca["c"])
-		b.membros[0]["sem_premio"] = true
-		ondas.append(b)
-		b.despertar()
 
 
 func _fechar_a_conta() -> void:

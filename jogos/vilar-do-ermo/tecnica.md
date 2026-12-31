@@ -36,7 +36,7 @@ Quem depende de quem em `jogo/`:
 | `interface/mesa.gd` | A mesa comum do Mapa, das Missões e das Ondas: onde cai a pintura e cada folha; em pé estica as folhas e continua a madeira até ao fim |
 | `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas, baús e Tormentos, na mesa de `missoes.jpg` e `baus.jpg` |
 | `interface/medidor_das_ondas.gd`, `faixa_da_onda.gd` | Onda, tempo e Almas no alto da tela; a frase grande que cala as outras |
-| `textos_do_dobre.gd` | O que a barra da praça diz dos lacaios |
+| `textos_do_dobre.gd` | O que a barra da praça diz de quem a segura |
 | `mosteiro.gd` | Aldara, Rui e o baú: onde ficam no pátio e em cada fortaleza vencida, a banca, a fala da visita |
 | `habito.gd` | Do dano da última conquista tira o hábito, troca gente nos quarteirões livres e dá a frase |
 | `mundo/caminho_de_estrada.gd` | Rota entre duas cidades pelos pontos da estrada, e pelo terreno até a praça |
@@ -298,7 +298,9 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
   - `nivel_previsto`: `Campones.vida_prevista(força, medida)` usa o maior entre o do lugar e o da dificuldade.
   - **Nas Ondas** a dificuldade do mundo não entra. `Dificuldade.do_degrau(d)` é a faixa: dela vêm experiência, ouro, Poder, raridade e a vida prevista; vida e dano continuam a ser só os do degrau.
   - Telas: `TelaDasOndas` modo `TORMENTOS` (da entrada, de Missões ou do aviso; `Voltar` regressa a quem a abriu), Opções (segundo seletor, só com as Ondas abertas: os abertos e o próximo trancado) e a folha `tormento` em Missões. Os textos saem dos números, em `interface/textos_da_dificuldade.gd`.
-  - Medir: `testes/medir_tormento.tscn -- --dificuldade=tormento_2 --minutos=20 [--dano= --teto= --atacam= --poder=]` joga o campo do vale tomado; `--carreira=30 --nivel=13 --degrau=4` leva um herói das Ondas ao campo e outra vez, e diz os minutos de cada nível. Ver: `abrir_tormentos()`, `prova("degraus", n, true)` (com aviso); roteiros `tormento` e `tormento-peso`.
+  - Medir: `testes/medir_tormento.tscn -- --dificuldade=tormento_2 --minutos=20 [--dano= --teto= --atacam= --poder= --gente= --vivos=40]` joga o campo do vale tomado; `--carreira=30 --nivel=13 --degrau=4` leva um herói das Ondas ao campo e outra vez, e diz os minutos de cada nível. Ver: `abrir_tormentos()`, `prova("degraus", n, true)` (com aviso); roteiros `tormento` e `tormento-peso`.
+- **Mais gente no campo:** `dificuldade.json`, `gente_no_campo` (1,25 / 1,4 / 1,55) multiplica os bandos, quem vem atrás e a horda do mato, sempre com o prêmio repartido pela mesma conta. O que não cabe nos 40 vivos espera e entra quando o bando cai a `segunda_leva_a` (`horda.json`, 0,5).
+- **Memória do 3D:** `MundoCoberto.cobrir(v)` / `descobrir(v, escala)` é a única maneira de tapar o mundo: `disable_3d` sozinho não solta nada, só com a escala a 0,1. `Folhas.virar()` solta a pintura da página anterior. Com o robô a correr, `RitmoDaHorda.travado` prende a nitidez, para a medida não depender da máquina. Roteiro `memoria`; passo `memoria(rótulo)` da prova falha acima de 155 MB; `volta_do_mundo()` compara a imagem antes e depois de tapar.
 - `Jornada.trocar_dificuldade(id)` é a única porta, e recusa o que está fechado. Vale já para quem dorme e para quem ainda vem; quem luta fica como nasceu. Em luta de chefe fica em `dificuldade_pedida` e entra quando ela acaba.
 - `Campones.medir()` refaz vida e dano a partir de `_base` (o Normal): trocar e voltar dá exatamente os mesmos números. O limite do golpe aplica-se primeiro no Normal, depois a dificuldade, depois o limite dela (`teto_do_golpe_pct`).
 - **Nada muda sozinho.** Saíram `folga`, `alivio`, `cabo_na_folga` e o que contava mortes para aliviar. A cidade tem sempre a mesma gente, e os especiais batem x1,5 da primeira cidade em diante (`defesas.json`, `aperto.especiais`).
@@ -385,6 +387,11 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
   `uso.convite_m`, `respiro_s`, `folga_fora_s`, `veio_a_m`, `acorda_a_m`.
 - Save, lugares: `usados` (feitos), `lugares` (id -> segundos até abrir), `gume`, `brasa`, `elites`. O que estava no meio recomeça. Save antigo: `usados` vale como feito.
 - Para a cena, `Atividade.marcas()` diz o que acende no chão, `frase()` o que falta, `rotulo()` o que o botão diz, `cerca()` onde os lacaios não entram.
+- **Nenhum lugar pede ajudantes** (as seis classes; prova em `teste_sozinho.gd`, com a classe de prova):
+  - Lenha e comporta: o golpe que não acha gente bate na pilha (`Jornada.golpe_no_vazio`, `Palco.lenha_em`), e o tiro para nela. Sem ninguém por perto ele vira-se para ela. `mundo.json`, `conquista.tranqueira`: `dano_do_heroi_vezes`, `dano_do_lacaio_vezes`, `heroi_a_m`, `heroi_vira_a_m`.
+  - Anta: a laje pisada fica em baixo `pisada_s`; quando a pedra abre, o tempo recomeça. "Deixar" só aparece com um ajudante livre.
+  - Dobre: `conquista.dobre.sozinho` é a parte do ritmo que ele faz só por estar no círculo. O "socorro" (a pessoa que vinha dar um corpo) saiu: já não há como ficar preso.
+- **Prêmio da classe:** `reforco` e `fio` em `dados/classes/<id>.json`. `reforco.faz`: `lacaio_de_elite`, ou `fio` (`pct` a mais de dano por `dura_s`). `fio.em`: `lacaios` ou `heroi`. Os textos vêm da mesma ficha, por `TextosDosLugares.ganha(tipo)`. Classe nova: os dois blocos são obrigatórios.
 - Atividade nova: uma classe em `jogo/lugares/`, uma linha em `Atividades._init`, textos em `TextosDosLugares`, pontos em `mundo/locais.gd`.
 
 ### A fortaleza vencida (`conquista.gd`, `mosteiro.gd`, `mundo/gente_do_mosteiro.gd`)

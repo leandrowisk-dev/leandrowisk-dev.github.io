@@ -30,7 +30,7 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 |---|---|---|
 | Para onde ir | Lugar pequeno: seguro, dá pouco | Lugar grande: escola dura com 3 lacaios, dá o maior salto |
 | O corpo | **Erguer:** 8 de calor, mais exército | **Colher:** 20 ou 12 de calor agora |
-| O lacaio | Guardar: bate, serve de isca e faz o dobre andar | **Deixar o corpo no chão para o Estalar:** o estouro fere todos em volta |
+| O lacaio | Guardar: bate, serve de isca e apressa o dobre | **Deixar o corpo no chão para o Estalar:** o estouro fere todos em volta |
 | A cidade tomada | **Tributo:** lacaios e itens com o tempo, mas a vila tenta retomar | **Arrancar os nomes:** força na hora e para sempre, mas o mundo endurece 1 |
 | O ponto de nível | Venâncio, exército ou habilidade | |
 | Onde lutar | Puxar o grupo para o chão frio, que cura lacaios e ergue de graça | Avançar rápido, com chão vivo que dá mais calor |
@@ -38,8 +38,8 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 ## 4. O exército é o coração
 **Problema medido:** só colher vencia 98% e misturar 95%. Cinco regras resolvem isso:
 
-1. **Só lacaio derruba tranqueira.** O golpe do Venâncio nela não faz nada.
-2. **Só lacaio que ele ergueu faz o dobre andar** (seção 6); o emprestado do ossário luta, mas não conta (`defesas.md`, 5).
+1. **Tranqueira cai à pancada, de quem for.** O golpe do herói conta uma vez, o do lacaio duas. Nenhum lugar do vale pede ajudantes: servem às seis classes.
+2. **O herói na praça faz o dobre andar sozinho**, a 60% do ritmo cheio (seção 6). Os lacaios que ele ergueu só o apressam; o emprestado do ossário luta, mas não conta (`defesas.md`, 5).
 3. **Sem lacaio de pé, a vila perde o medo:** 4 (Combate) atacam o Venâncio por vez, ninguém hesita nem recua.
 4. **Dízimo:** cada inimigo derrubado por lacaio devolve 2 (Combate) de calor. O exército sustenta; colher é socorro.
 5. **Colher rende menos** (35 e 20 viram 20 e 12) e **erguer custa menos** (15 vira 8).
@@ -131,15 +131,15 @@ Mesma semente, mesmo lugar.
 ### Tomar uma cidade
 | Etapa | Gatilho | Efeito | Bordas |
 |---|---|---|---|
-| **1. Entrar** | Chegar à tranqueira | Lacaios a até 8 m batem nela sozinhos, com o dobro do dano (Etapa B); cai em 0,6 s | 3 lacaios iniciais levam 8 a 13 s nas vilas da fatia. Sem lacaio: voltar ao marco |
+| **1. Entrar** | Chegar à tranqueira | Lacaios a até 8 m batem nela sozinhos, com o dobro do dano (Etapa B); cai em 0,6 s | 3 lacaios iniciais levam 8 a 13 s nas vilas da fatia. Sem lacaio: o golpe do herói também a derruba |
 | **2. Quarteirões** | Vencer todos os grupos dali | Vira **marco** (volta da morte, ossário), as casas apagam, abre um baú, devolve 40% do calor (Etapa B) | Morrer no meio repovoa só o quarteirão incompleto |
 | **3. Sino de rebate** | 6 s depois de um grupo acordar | Acorda mais um grupo do mesmo quarteirão, uma vez só | Vencer antes dos 6 s evita. Casal e aldeia não têm |
 | **4. Chefe** | Último quarteirão tomado | Sai na praça com 3 de guarda; chama um grupo ao perder parte da vida | Morrer aqui repõe o chefe inteiro |
-| **5. Dobre** | Chefe caído, Venâncio a 3 m do centro, botão Corpo | Ele toca a campainha; a barra enche com lacaios dentro do círculo, enquanto vêm 1 a 3 ondas | Abaixo |
+| **5. Dobre** | Chefe caído, Venâncio a 3 m do centro, botão Corpo | Ele toca a campainha; a barra enche com ele dentro do círculo, e mais depressa com lacaios, enquanto vêm 1 a 3 ondas | Abaixo |
 
 - **Defensores são finitos.** Os de fora do quadro esperam em casa e saem por porta a 9 m ou mais, quando restam 2 do grupo; por grupo, até 3 pessoas saem de casa nas vilas grandes (Etapa B).
   As ondas do dobre são os últimos.
-- **Dobre:** contam só os lacaios que ele ergueu. Com 2 no círculo no casal, 3 nas vilas, enche em 14, 20 ou 26 s na fatia; mais lacaios
+- **Dobre:** ele sozinho faz 60% do ritmo; dos lacaios contam só os que ele ergueu. Com 2 no círculo no casal, 3 nas vilas, enche em 14, 20 ou 26 s na fatia; mais lacaios
   aceleram até 1,5 vez. Sem nenhum, cai meio segundo por segundo, nunca abaixo de zero. O Venâncio pode sair do círculo e lutar.
   Se ele morrer, a barra zera, mas o chefe não volta.
 - **Tomada** = dobre completo. Quem sobrou vira as costas, corre e some em 3 s.
@@ -384,8 +384,8 @@ Primeiro os cortes de `defesas.md`, seção 7; depois item do tributo, Corredeir
 ## 13. Critérios (sim ou não)
 1. Do mosteiro dá para andar até os três lugares sem tela de carregamento e tomá-los em qualquer ordem.
 2. Os três lugares têm 5, 32 e 78 casas, e a mesma semente gera sempre o mesmo mapa.
-3. O golpe do Venâncio não fere tranqueira; o do lacaio, sim, e ela abre quando a vida acaba.
-4. O dobre não avança sem lacaio no círculo e avança mais rápido com mais lacaios.
+3. O golpe do Venâncio e o do lacaio ferem a tranqueira, e ela abre quando a vida acaba.
+4. O dobre avança com o herói sozinho no círculo, mais rápido com lacaios, e recua com a praça vazia.
 5. Cada conquista dá uma peça à escolha entre 3; o limite de lacaios vem do nível, e no 10 há 7 de pé.
 6. O piloto mediano que só colhe, mesmo usando o ossário, não conquista nenhum lugar; o que mistura cumpre as metas de `defesas.md`, seção 6.
 7. A F de cada conquista é maior que a da anterior nas seis ordens possíveis.

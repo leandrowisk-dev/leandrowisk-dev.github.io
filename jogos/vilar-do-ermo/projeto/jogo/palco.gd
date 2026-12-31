@@ -272,9 +272,15 @@ func dar_gume(_pct: float, _segundos: float) -> void:
 	pass
 
 
-## Tranqueira fechada que os lacaios podem bater: {id, c, ...}, ou vazio.
+## Tranqueira fechada em que se pode bater: {id, c, ...}, ou vazio.
 func tranqueira_perto(_de: Vector3, _ate: float) -> Dictionary:
 	return {}
+
+
+## A lenha (ou comporta) fechada cuja pilha passa a menos disto deste ponto, ou vazio.
+func lenha_em(onde: Vector3, ate: float) -> Dictionary:
+	var t := tranqueira_perto(onde, 6.0)
+	return t if not t.is_empty() and na_tranqueira(t, onde).distance_to(Vector3(onde.x, 0, onde.z)) <= ate else {}
 
 
 ## O golpe não achou ninguém (pode ter batido em lenha).
@@ -287,8 +293,15 @@ func abrir_passagem(id: String) -> void:
 	terreno.abrir(id)
 
 
-func ferir_tranqueira(_id: String, _dano: int) -> void:
+func ferir_tranqueira(_id: String, _dano: int, _e_ele := false) -> void:
 	pass
+
+
+## O ponto da pilha mais perto daqui: ela é comprida, e bate-se em qualquer lado.
+static func na_tranqueira(t: Dictionary, de: Vector3) -> Vector3:
+	var ao_longo := Vector3(cos(float(t["giro"])), 0, -sin(float(t["giro"])))
+	var c := Vector3(t["c"].x, 0, t["c"].y)
+	return c + ao_longo * clampf((de - c).dot(ao_longo), -float(t["larg"]) / 2.0, float(t["larg"]) / 2.0)
 
 
 # --- o que a Partida faz quando alguém em cena avisa ---

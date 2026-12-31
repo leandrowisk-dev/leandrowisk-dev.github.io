@@ -299,10 +299,7 @@ func _um_de(nomes: Array) -> String:
 
 ## O ponto da frente da pilha mais perto dele.
 func _na_lenha() -> Vector3:
-	var g: float = _lenha["giro"]
-	var ao_longo := Vector3(cos(g), 0, -sin(g))
-	var c := Vector3(_lenha["c"].x, 0, _lenha["c"].y)
-	return c + ao_longo * clampf((position - c).dot(ao_longo), -float(_lenha["larg"]) / 2.0, float(_lenha["larg"]) / 2.0)
+	return Palco.na_tranqueira(_lenha, position)
 
 
 func _ate_a_lenha() -> float:

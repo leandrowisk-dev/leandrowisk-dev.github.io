@@ -79,7 +79,7 @@ func _correr(passo: float) -> void:
 	position += rumo * passo
 	var ate := daqui + rumo * passo
 	var parou := _palco.terreno.limitar(daqui, ate, 0.05) if _palco.terreno else ate
-	if _resta <= 0.0 or parou.distance_to(ate) > 0.02:
+	if _resta <= 0.0 or parou.distance_to(ate) > 0.02 or pegos.is_empty() and not _palco.lenha_em(parou, CORPO).is_empty():
 		_acabar(parou)
 		_ao_parar()
 		queue_free()

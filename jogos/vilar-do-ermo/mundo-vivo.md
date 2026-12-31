@@ -41,9 +41,9 @@ As paisagens se misturam numa faixa de 8 m. Cada uma tem chão, 3 plantas, 1 ped
 
 | Lugar (raio) | Por que ir | O que se faz | Risco | Frio | Fatia |
 |---|---|---|---|---|---|
-| **Cemitério** (8 m) | 1 lacaio de elite | **Memória:** a campainha acende covas em ordem; pisar nelas na mesma ordem: 3, 4 e 5 covas | Errar chama 2 inimigos; 3 erros fecham por 4 min | Cada cova fica acesa mais tempo | 2 |
-| **Anta de pedra** (9 m) | Item Lavrado | **Pesos:** deixar 1 lacaio em cada uma das 3 lajes para a tampa abrir; entrar quase sozinho | Um grupo vem tirar os lacaios das lajes | Bastam 2 lajes | 2 |
-| **Moinho** (8 m) | +20% de dano dos lacaios por 3 min | **Compasso:** abrir a comporta e tocar Atacar quando a marca da mó passa, 3 vezes seguidas | 3 erros trazem o moleiro | Folga maior no compasso | 2 |
+| **Cemitério** (8 m) | 1 reforço da classe (Necromante: lacaio de elite) | **Memória:** a campainha acende covas em ordem; pisar nelas na mesma ordem: 3, 4 e 5 covas | Errar chama 2 inimigos; 3 erros fecham por 4 min | Cada cova fica acesa mais tempo | 2 |
+| **Anta de pedra** (9 m) | Item Lavrado | **Pesos:** 3 lajes em baixo ao mesmo tempo. A que o herói pisa fica 14 s; um lacaio deixado nela segura-a sempre | Um grupo vem tirar os lacaios das lajes | Bastam 2 lajes | 2 |
+| **Moinho** (8 m) | +20% de dano por 3 min (dos lacaios, ou do herói se a classe não os tem) | **Compasso:** abrir a comporta e tocar Atacar quando a marca da mó passa, 3 vezes seguidas | 3 erros trazem o moleiro | Folga maior no compasso | 2 |
 | **Carvoaria** (9 m) | Calor acima do máximo, até +60 | **Ganância:** quanto mais tempo junto ao forno, mais calor e mais gente vendo a fumaça | Ondas aos 5, 10 e 16 s | Metade do calor, ninguém vem | 2 |
 | **Ermida** (9 m) | +5 de calor máximo para sempre | **Sozinho:** o exército não entra; apagar 5 velas antes que a primeira reacenda (12 s) | Perde 2 de calor por segundo, com um guarda | O exército entra, sem perda | 2 |
 | **Pedreira** (11 m) | Uma arma | **Isca:** as pedras caem onde ele está; parar junto do veio, sair, e a pedra o quebra | 15 de dano nele, 30 no lacaio, 40 no inimigo | Sem guardas | 2 |

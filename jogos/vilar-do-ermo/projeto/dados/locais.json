@@ -53,22 +53,22 @@
       "sequencias": [3, 4, 5], "acesa_s": 0.6, "intervalo_s": 0.25, "pisar_a": 0.9, "tempo_por_sequencia_s": 25,
       "erro": {"inimigos": 2, "vem_de_m": 14}, "erros_maximo": 3, "fecha_s": 240, "respiro_s": 1.5,
       "ar": {"bruma": 11, "feixes": 4},
-      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "magico"}},
+      "premio": {"reforco": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "magico"}},
       "frio": {"acesa_s": 0.9}
     },
     "anta": {
       "nome": "Anta", "fatia": 2, "raio": 9, "atividade": "pesos", "dura_s": 60, "repete_s": 0,
-      "lajes": 3, "raio_das_lajes": 6.0, "lacaios_por_laje": 1, "minimo_lacaios": 3, "abre_s": 1.5, "fecha_apos_soltar_s": 3.0,
+      "lajes": 3, "raio_das_lajes": 6.0, "minimo_de_lajes": 3, "pisada_a_m": 1.0, "pisada_s": 14.0, "abre_s": 1.5, "fecha_apos_soltar_s": 3.0,
       "tampa_abre_por_dentro": true, "pegar_s": 1.5,
       "guarda": {"so_tipos": ["restolha", "corredeira", "vizinha"], "grupo": [3, 4], "vem_de_m": 16, "quando": "ao_abrir", "alvo_preferido": "lacaio_na_laje"},
       "premio": {"item": 1, "raridade_minima": "raro"},
-      "frio": {"minimo_lacaios": 2, "lajes": 2}
+      "frio": {"minimo_de_lajes": 2, "lajes": 2}
     },
     "moinho": {
       "nome": "Moinho", "fatia": 2, "raio": 8, "encosta_no_rio": true, "atividade": "compasso", "dura_s": 25, "repete_s": 300,
-      "comporta_vida": 60, "quem_fere_comporta": "lacaio", "voltas_s": [1.6, 1.4, 1.2], "folga_s": 0.18, "botao": "atacar",
+      "comporta_vida": 60, "voltas_s": [1.6, 1.4, 1.2], "folga_s": 0.18, "botao": "atacar",
       "erros_maximo": 3, "erro": {"inimigos": 1, "vem_de_m": 10, "so_tipos": ["cepo"]},
-      "premio": {"gume": {"lacaio_dano_pct": 20, "dura_s": 180}},
+      "premio": {"fio": {"pct": 20, "dura_s": 180}},
       "frio": {"folga_s": 0.24}
     },
     "carvoaria": {

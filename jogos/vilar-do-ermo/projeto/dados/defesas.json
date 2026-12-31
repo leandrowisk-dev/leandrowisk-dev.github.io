@@ -67,5 +67,5 @@
     "lacaios": {"ligada": true, "parte_minima": 0.45, "troca_por": "miliciano", "por_quarteirao": 1},
     "golpe": {"ligada": true, "parte_minima": 0.45, "troca_por": "corredeira", "por_quarteirao": 1}
   },
-  "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0}}
+  "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35}
 }

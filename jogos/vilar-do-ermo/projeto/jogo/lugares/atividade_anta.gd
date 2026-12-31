@@ -1,10 +1,13 @@
 class_name AtividadeAnta
 extends Atividade
-## Anta: um lacaio parado em cada laje pesa bastante para a pedra da entrada descer. Quem solta a laje tem 3 s.
+## Anta: com peso nas três lajes a pedra da entrada desce. A que ele pisa fica em baixo `pisada_s`: sozinho, pisa-as todas a tempo.
+## Um ajudante parado numa delas segura-a enquanto lá estiver. Sem peso bastante, a pedra sobe em 3 s.
 ## Por dentro ela sempre abre: com ele no corredor ou lá no fundo, a pedra não sobe.
 
 ## Laje -> quem está nela.
 var postos: Dictionary = {}
+## Laje -> quantos segundos fica ainda em baixo, das que ele pisou.
+var pisadas: Dictionary = {}
 var aberta := false
 ## Lacaios a caminho de fora do corredor.
 var _saindo: Array = []
@@ -24,7 +27,7 @@ func rotulo() -> String:
 		return "Pegar" if ponto_perto("dentro", 1.5) >= 0 else ""
 	var i := ponto_perto("laje")
 	var na_boca := ponto_perto("usar") >= 0
-	if i >= 0 and not postos.has(i) and (not na_boca or _ate_ele(ponto("laje", i)) < _ate_ele(ponto("usar"))):
+	if i >= 0 and not postos.has(i) and _livre_para(i) != null and (not na_boca or _ate_ele(ponto("laje", i)) < _ate_ele(ponto("usar"))):
 		return "Deixar"
 	return "Abrir" if na_boca else ""
 
@@ -51,7 +54,12 @@ func valer() -> void:
 
 
 func faltam() -> int:
-	return maxi(int(regra()["minimo_lacaios"]) - postos.size(), 0)
+	return maxi(int(regra()["minimo_de_lajes"]) - em_baixo().size(), 0)
+
+
+## As lajes que têm peso agora.
+func em_baixo() -> Array:
+	return range((local["pontos"]["laje"] as Array).size()).filter(func(i: int) -> bool: return postos.has(i) or pisadas.has(i))
 
 
 func _recusar(quantos: int) -> void:
@@ -60,18 +68,23 @@ func _recusar(quantos: int) -> void:
 
 
 static func _quantos(n: int) -> String:
-	return "falta 1 lacaio nas lajes" if n == 1 else "faltam %d lacaios nas lajes" % n
+	return "falta peso em %d %s" % [n, "laje" if n == 1 else "lajes"]
 
 
-## O lacaio livre mais perto fica nesta laje.
-func _deixar(i: int) -> void:
+## O ajudante livre mais perto desta laje, ou `null`.
+func _livre_para(i: int) -> Lacaio:
 	var onde := ponto("laje", i)
 	var melhor: Lacaio = null
 	for l: Lacaio in luta.lacaios:
 		if l.pronto and l.posto == Vector3.INF and l.dura == INF and (melhor == null or l.position.distance_to(onde) < melhor.position.distance_to(onde)):
 			melhor = l
+	return melhor
+
+
+func _deixar(i: int) -> void:
+	var onde := ponto("laje", i)
+	var melhor := _livre_para(i)
 	if melhor == null:
-		_recusar(faltam())
 		return
 	if estado == Estado.LIVRE:
 		comecar()
@@ -80,7 +93,30 @@ func _deixar(i: int) -> void:
 	Eventos.no_lugar.emit("laje", onde)
 
 
+func _esperar(_delta: float) -> void:
+	_pisar()
+
+
+## A laje debaixo dos pés dele desce, e fica em baixo um bom bocado.
+func _pisar() -> void:
+	var i := ponto_perto("laje", float(regra()["pisada_a_m"]))
+	if i < 0:
+		return
+	if estado == Estado.LIVRE:
+		comecar()
+	if not pisadas.has(i) and not postos.has(i):
+		Eventos.no_lugar.emit("laje", ponto("laje", i))
+	pisadas[i] = float(regra()["pisada_s"])
+
+
 func _andar(delta: float, _sem_luta: float) -> void:
+	for i: int in pisadas.keys():
+		pisadas[i] = float(pisadas[i]) - delta
+		if float(pisadas[i]) <= 0.0:
+			pisadas.erase(i)
+			if not postos.has(i):
+				Eventos.no_lugar.emit("laje_solta", ponto("laje", i))
+	_pisar()
 	for i: int in postos.keys():
 		if not is_instance_valid(postos[i]) or not (postos[i] as Lacaio).vivo():
 			postos.erase(i)
@@ -88,8 +124,8 @@ func _andar(delta: float, _sem_luta: float) -> void:
 	for b in chamados:
 		for c in b.vivos:
 			c.prefere = em_postos()
-	var pesam := postos.values().filter(func(l: Lacaio) -> bool: return l.position.distance_to(l.posto) < 0.8).size()
-	if pesam >= int(regra()["minimo_lacaios"]):
+	var pesam := em_baixo().filter(func(i: int) -> bool: return pisadas.has(i) or (postos[i] as Lacaio).position.distance_to((postos[i] as Lacaio).posto) < 0.8).size()
+	if pesam >= int(regra()["minimo_de_lajes"]):
 		_solta = 0.0
 		for l: Variant in _saindo.duplicate():
 			_soltar_quem_saiu(l)
@@ -163,6 +199,8 @@ func _esvaziar() -> void:
 
 func abrir() -> void:
 	aberta = true
+	for i: int in pisadas:  # tempo de chegar à entrada
+		pisadas[i] = float(regra()["pisada_s"])
 	luta.terreno.abrir(porta())
 	Eventos.no_lugar.emit("porta_abre", _boca())
 	if not _vieram:
@@ -188,6 +226,7 @@ func _limpar() -> void:
 		if is_instance_valid(l):
 			(l as Lacaio).posto = Vector3.INF
 	postos.clear()
+	pisadas.clear()
 	_segura = 0.0
 	_solta = 0.0
 	_vieram = false
@@ -199,13 +238,17 @@ func _limpar() -> void:
 func frase() -> String:
 	match estado:
 		Estado.LIVRE:
-			return "Deixe um lacaio em cada laje: 0 de %d" % int(regra()["minimo_lacaios"])
+			return "Ponha peso nas lajes: 0 de %d" % int(regra()["minimo_de_lajes"])
 		Estado.FECHADA:
 			return "A pedra assenta: %s" % relogio()
 		Estado.ANDANDO:
 			if aberta:
 				return "Aberta. Entre e pegue" if _solta <= 0.0 else "Fecha em %d s: falta peso" % maxi(ceili(float(regra()["fecha_apos_soltar_s"]) - _solta), 1)
-			return "Lajes com lacaio: %d de %d" % [postos.size(), int(regra()["minimo_lacaios"])]
+			var sobe := INF
+			for i: int in pisadas:
+				if not postos.has(i):
+					sobe = minf(sobe, float(pisadas[i]))
+			return "Lajes com peso: %d de %d%s" % [em_baixo().size(), int(regra()["minimo_de_lajes"]), "" if sobe == INF else ". Sobe em %d s" % ceili(sobe)]
 	return ""
 
 
@@ -214,8 +257,8 @@ func marcas() -> Array[Dictionary]:
 	if estado not in [Estado.LIVRE, Estado.ANDANDO]:
 		return saida
 	for i in (local["pontos"]["laje"] as Array).size():
-		var cheia := postos.has(i)
-		if cheia or postos.size() < int(regra()["minimo_lacaios"]):
+		var cheia := postos.has(i) or pisadas.has(i)
+		if cheia or faltam() > 0:
 			saida.append({"c": ponto("laje", i), "raio": 1.0, "cor": CERTO if cheia else CONVITE, "alto": 1.4 if cheia else (7.0 if estado == Estado.LIVRE and i == 1 else 2.4)})
 	if aberta:
 		saida.append({"c": ponto("usar"), "raio": 0.9, "cor": CERTO, "alto": 4.0})

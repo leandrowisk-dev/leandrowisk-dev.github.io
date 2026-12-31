@@ -52,7 +52,6 @@ var _escudo_salvo := 0
 var _ultimate_salva := 0.0
 var _fim := 0.0
 var _uso := ""
-var _resposta_da_lenha := 0.0
 var _primeiro: Bando
 var _exercito_salvo := 0
 ## Quantos dos salvos eram emprestados do ossário.
@@ -283,7 +282,6 @@ func _physics_process(delta: float) -> void:
 	tempo += delta
 	if dificuldade_pedida != "" and not em_luta_de_chefe():
 		trocar_dificuldade(dificuldade_pedida)
-	_resposta_da_lenha -= delta
 	var c := Vector2(frade.position.x, frade.position.z)
 	if camponeses.any(func(q: Campones) -> bool: return q.na_luta() and q.distancia(frade) < 16.0):
 		sem_luta = 0.0
@@ -316,7 +314,7 @@ func _physics_process(delta: float) -> void:
 		gume_s -= delta
 		if gume_s <= 0.0:
 			gume_pct = 0.0
-			_vestir_lacaios()
+			_por_o_fio()
 	if Engine.get_physics_frames() % 6 == 0:
 		_sentir_o_chao(c)
 	if Engine.get_physics_frames() % 30 == 0 and sem_luta > 2.0 and comecou:
@@ -519,11 +517,21 @@ func _vestir_lacaios() -> void:
 func dar_gume(pct: float, segundos: float) -> void:
 	gume_pct = pct
 	gume_s = segundos
+	_por_o_fio()
+
+
+## O dano a mais é dos ajudantes ou dele, conforme a classe.
+func _por_o_fio() -> void:
+	heroi.fio_pct = 0.0 if _fio_nos_ajudantes() else gume_pct
 	_vestir_lacaios()
 
 
+func _fio_nos_ajudantes() -> bool:
+	return Classe.atual()["fio"]["em"] == "lacaios"
+
+
 func bencao_do_lacaio() -> float:
-	return gume_pct
+	return gume_pct if _fio_nos_ajudantes() else 0.0
 
 
 func _subiu(n: int) -> void:
@@ -714,16 +722,16 @@ func tranqueira_perto(de: Vector3, ate: float) -> Dictionary:
 	return atividades.tranqueira_perto(de, ate)
 
 
-func ferir_tranqueira(id: String, quanto: int) -> void:
+func ferir_tranqueira(id: String, quanto: int, e_ele := false) -> void:
 	atividades.ferir(id, quanto)
 	for l: String in conquistas:
-		(conquistas[l] as Conquista).ferir_tranqueira(id, quanto)
+		(conquistas[l] as Conquista).ferir_tranqueira(id, quanto, e_ele)
 
 
 func golpe_no_vazio(onde: Vector3) -> void:
-	if _resposta_da_lenha <= 0.0 and not tranqueira_perto(onde, 1.8).is_empty():
-		_resposta_da_lenha = 3.0
-		Eventos.tranqueira_resistiu.emit(onde)
+	var t := lenha_em(onde, float(_m["conquista"]["tranqueira"]["heroi_a_m"]))
+	if not t.is_empty():
+		ferir_tranqueira(t["id"], heroi.dano(), true)
 
 
 func _abrir_tranqueira(id: String) -> void:
@@ -1277,6 +1285,7 @@ func _repor(d: Dictionary) -> void:
 	var gume: Array = d.get("gume", [0.0, 0.0])
 	gume_pct = float(gume[0])
 	gume_s = float(gume[1])
+	heroi.fio_pct = 0.0 if _fio_nos_ajudantes() else gume_pct
 	_escudo_salvo = int(d.get("escudo", 0))
 	_ultimate_salva = clampf(float((d["heroi"] as Dictionary).get("recarga_da_ultimate", 0.0)), 0.0, float(heroi.habilidades()[heroi.ultimate() if heroi.ultimate() != "" else heroi.da_classe()["ultimate"]["habilidade"]]["recarga_s"]))
 	comecou = d.get("comecou", false)

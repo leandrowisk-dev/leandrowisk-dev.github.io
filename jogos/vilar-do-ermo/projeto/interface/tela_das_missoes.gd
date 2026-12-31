@@ -83,7 +83,7 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 		if saida.size() >= 3:
 			break
 		var t: Dictionary = TextosDosLugares.TEXTOS[a.local["tipo"]]
-		saida.append({"id": a.id, "tipo": "lugar", "nome": a.local["nome"], "conta": "Daqui até lá", "relogio": "%d m" % roundi(a.distancia()), "diz": t["mapa"], "ganha": t["ganha"]})
+		saida.append({"id": a.id, "tipo": "lugar", "nome": a.local["nome"], "conta": "Daqui até lá", "relogio": "%d m" % roundi(a.distancia()), "diz": t["mapa"], "ganha": TextosDosLugares.ganha(a.local["tipo"])})
 	return saida
 
 

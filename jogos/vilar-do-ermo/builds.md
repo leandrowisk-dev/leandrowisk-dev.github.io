@@ -293,7 +293,7 @@ O caminho técnico está em `expansao.md`. Aqui, o que o desenho garante.
 | Atributos e joias | Tudo. Cada classe só diz o principal | Nada |
 | Mundo | Cidades, Tormento, Masmorras, missões, chefes; Nível de mestre: Capítulo e Enfermaria | Nível de mestre: Coro e Cinzas |
 
-**Regra (Diretor): toda classe comanda os mortos, cada uma do seu jeito**, porque tomar cidade exige lacaio. Lenha, Dominar a praça, anta e Santuário valem para todas sem exceção escrita.
+**Regra (Diretor): toda classe comanda os mortos, cada uma do seu jeito**, mas **nenhum lugar do vale exige ajudantes** (decisão 1 de `interface/identidade/direcao.md`, feita): lenha, praça, anta e moinho fazem-se com o herói sozinho, e quem tem ajudantes só vai mais depressa.
 **Classe nova** = uma pasta em `livro/dados/`. Nada do que é das outras muda.
 A peça só cai com linha que a classe usa.
 

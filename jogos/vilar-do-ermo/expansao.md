@@ -13,7 +13,7 @@ ainda sem commit. **Medido** = lido de arquivo ou medida existente. **Estimado**
 ## 1. O que cresce por dados e o que está preso
 | Mais um | Já vem de dados | Preso no código | Custo hoje |
 |---|---|---|---|
-| **Classe** | Kits e tempos do modelo (`elenco.json`) | Só há o Venâncio: `frade.gd:17,37,44`, `heroi.gd:60,64`, `palco.gd:99`, `aquecimento.gd:100`. Cidade exige lacaio: lenha (`mundo.json:100`), dobre (`conquista.gd:421`) | **Alto:** mexer em cerca de 10 arquivos, modelo novo e uma saída para quem não tem exército |
+| **Classe** | Kits e tempos do modelo (`elenco.json`) | Só há o Venâncio: `frade.gd:17,37,44`, `heroi.gd:60,64`, `palco.gd:99`, `aquecimento.gd:100`. Cidade já não exige lacaio | **Alto:** mexer em cerca de 10 arquivos, modelo novo e uma saída para quem não tem exército |
 | **Inimigo**, corpo que já existe | Uma linha em `rpg.json:127`, com `base` e `_vezes` (`campones.gd:134`); peso no sorteio (`rpg.json:183`); aquecimento sozinho | "Pesados" fixos (`bando.gd:11`) | **Baixo** |
 | **Inimigo**, jeito novo de lutar | Ordem, chamar pelo nome, varrer, dar a volta, ficar longe | Um arquivo de 771 linhas com 21 estados (`campones.gd:12`) | **Médio**, e cada um encarece o próximo |
 | **Habilidade** | Tempos, preço, recarga, graus (`rpg.json:30`) | `match` pelo nome (`frade.gd:242`), função vazia em `palco.gd:180` e a cheia em `luta.gd:132`; botão por nome em `hud.gd:12,62,121`, `caras.gd:9,12`, `controle.gd:6`, `ficha_do_heroi.gd:139` | **Alto:** umas 8 edições. "Levar três de seis" não existe: cada botão é uma habilidade |
@@ -205,7 +205,7 @@ O 11 vale sozinho: se dois heróis jogam bem no mesmo processo, a rede vira tran
 | Subir a versão do save sem migração | Passo 1 antes de tudo |
 | Mudar o endereço do jogo perde o save: ele fica no navegador, preso ao endereço | Antes da mudança, um código para levar o save |
 | Dentro de moldura, o save depende de o navegador aceitar armazenamento de terceiros ([doc][web]) | Mesmo código serve de cópia |
-| Classe sem exército não toma cidade: lenha, dobre e anta pedem lacaio | Decisão do Game designer. Sugiro: toda classe é vilão que **comanda os mortos**, de um jeito diferente |
+| ~~Classe sem exército não toma cidade: lenha, dobre e anta pedem lacaio~~ **Resolvido:** fazem-se com o herói sozinho | Decisão do Game designer. Sugiro: toda classe é vilão que **comanda os mortos**, de um jeito diferente |
 | Builds multiplicam a medida de dificuldade | `medir_jornada.py` com 3 ou 4 builds fixas, não todas |
 | Página estoura com personagem novo | Venâncio leve é a encomenda mais valiosa para região, exército e multiplayer |
 | `campones.gd` e `jornada.gd` (771 e 901 linhas) incham | Passos 7 e 9, na hora em que houver uso |

@@ -10,7 +10,7 @@ const TEXTOS := {
 	"beber": ["Vida baixa: toque em Poção", "Vida baixa: Q bebe uma poção"],
 	"sem_pocao": ["Sem poção: volta uma a cada 30 s, ou todas num Santuário"],
 	"esquivar": ["Golpe no chão: toque em Esquiva para sair", "Golpe no chão: Shift esquiva"],
-	"tranqueira": ["Derrube a lenha para passar"],
+	"tranqueira": ["Bata na lenha até ela abrir"],
 	"sino": ["O sino chamou mais gente"],
 	"capataz": ["O Capataz dá ordem: derrube-o no grito"],
 	"rezadeira": ["Ela cura os dela. Bata nela"],
@@ -103,7 +103,6 @@ func _ready() -> void:
 	Eventos.primeiro_erguido.connect(func() -> void:
 		_livre = minf(_livre, 0.3)
 		dizer("seta"))
-	Eventos.tranqueira_resistiu.connect(func(_o: Vector3) -> void: _lembrar("tranqueira"))
 	Eventos.sino_tocou.connect(func(_o: Vector3) -> void: dizer("sino"))
 	Eventos.ordem_anunciada.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("capataz"))
 	Eventos.nome_anunciado.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("rezadeira"))
@@ -121,8 +120,8 @@ func _ready() -> void:
 		if s > 0.0:
 			dizer("da_pa"))
 	Eventos.investida_anunciada.connect(func(_q: Node3D) -> void: dizer("investida"))
-	Eventos.dobre_andou.connect(func(_p: float, _l: int, _q: int) -> void: dizer("dobrando"))
-	Eventos.dobre_andou.connect(func(_p: float, l: int, _q: int) -> void:
+	Eventos.dobre_andou.connect(func(_p: float, _l: int, _e: bool) -> void: dizer("dobrando"))
+	Eventos.dobre_andou.connect(func(_p: float, l: int, _e: bool) -> void:
 		if l == 0 and jornada != null and not jornada.lacaios.is_empty():
 			dizer("emprestado"))
 	Eventos.noticia.connect(func(texto: String) -> void: _recados.append(texto))
@@ -294,12 +293,6 @@ static func frases() -> Array[String]:
 	saida.append_array(TextosDosLugares.frases())
 	saida.append("Correu a notícia: Quem manda em é")
 	return saida
-
-
-## Repete, porque ele está fazendo de novo o que não adianta.
-func _lembrar(o_que: String) -> void:
-	if o_que not in _fila:
-		_fila.append(o_que)
 
 
 ## Do toque no Ofício de trevas até o fogo do estrondo baixar, a tela é dele: nenhum conselho fala.

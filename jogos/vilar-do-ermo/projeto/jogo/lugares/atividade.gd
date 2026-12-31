@@ -189,7 +189,7 @@ func cerca() -> Dictionary:
 	return {}
 
 
-## Coisa que só os lacaios quebram (comporta).
+## Coisa que se quebra à pancada, dele ou dos seus (comporta).
 func tranqueira(_de: Vector3, _ate: float) -> Dictionary:
 	return {}
 

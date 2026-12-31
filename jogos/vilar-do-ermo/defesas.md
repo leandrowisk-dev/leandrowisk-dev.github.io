@@ -311,7 +311,7 @@ O save conta lacaios só pelo número: precisa guardar quantos são emprestados.
     "golpe": {"parte_minima": 0.45, "troca_por": "corredeira", "por_quarteirao": 1}
   },
   "coluna": {"ligada": true, "com_conquistas": 2, "espera_s": 5, "avisa_perto_m": 45, "entre_avisos_s": 11, "chega_em_s": 90, "pessoas": 8, "capatazes": 1, "forca_menos": 1, "xp_vezes": 1.5, "itens": 1, "vezes_por_vale": 1},
-  "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0, "xp": 0, "item": false}}
+  "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35}
 }
 ```
 `centro` das linhas é (x, avanço). Uma casa ou marco no arco: a vaga anda até o ponto livre mais perto, a até 1 m.

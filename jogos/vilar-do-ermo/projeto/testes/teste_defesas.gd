@@ -90,11 +90,17 @@ func teste_o_sino_so_ouve_quem_ele_ergueu() -> void:
 		j.nascer_do_marco(j.cortejo.lugar(i), false, true)
 	await _ate(func() -> bool: return j.lacaios.all(func(l: Lacaio) -> bool: return l.pronto), 4.0)
 	c.comecar_dobre()
+	j.levar_para(j.terreno.limitar(c.praca(), c.praca() + Vector3(0, 0, 9), 0.4))  # fora do círculo: contam só eles
+	for l: Lacaio in j.lacaios:
+		l.position = c.praca()
+		l.posto = c.praca()
 	c._ondas_dadas = 9
 	await _passos(90)
 	igual(c.no_circulo, 0, "emprestados que o dobre ouviu")
 	igual(c.dobre, 0.0, "dobre só com emprestados")
-	j.nascer_do_marco(j.frade.position + Vector3(1, 0, 0))
+	j.nascer_do_marco(c.praca() + Vector3(1, 0, 0))
+	var dele := j.lacaios[-1] as Lacaio
+	dele.posto = c.praca() + Vector3(1, 0, 0)
 	confere(await _ate(func() -> bool: return c.dobre > 0.0, 5.0), "o dobre não ouviu o lacaio dele")
 	await _fechar()
 
@@ -106,23 +112,6 @@ func teste_a_primeira_onda_vem_no_primeiro_toque() -> void:
 	c.comecar_dobre()
 	await _passos(2)
 	igual(c._ondas_dadas, 1, "ondas com a barra em zero")
-	await _fechar()
-
-
-func teste_dobre_sem_ninguem_manda_uma_pessoa_sem_premio() -> void:
-	await _abrir()
-	var c := _ate_o_dobre(CASAL)
-	j.levar_para(c.praca())
-	c.comecar_dobre()
-	c._ondas_dadas = 9
-	await _passos(roundi(60.0 * 20.0) - 30)
-	igual(j.camponeses.size(), 0, "gente antes dos 20 s")
-	confere(await _ate(func() -> bool: return j.camponeses.size() == 1, 3.0), "ninguém veio em 20 s")
-	var xp := j.heroi.xp
-	var pecas := j.despojos.no_chao.size()
-	j.camponeses[0].apanhar(999, j.frade)
-	igual(j.heroi.xp, xp, "experiência depois do socorro")
-	igual(j.despojos.no_chao.size(), pecas, "peças depois do socorro")
 	await _fechar()
 
 

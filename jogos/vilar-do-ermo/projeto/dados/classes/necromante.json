@@ -19,14 +19,16 @@
       "varinha": ["A Varinha atira sem você parar de andar. O 4º tiro fura a fila"],
       "sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
       "emprestado": ["O sino só ouve quem você ergueu"],
-      "tranqueira": ["Só os lacaios derrubam a lenha. Fique por perto"],
+      "tranqueira": ["Bata na lenha para passar. Os lacaios ajudam"],
       "rezadeira": ["Ela cura os dela e solta seus mortos. Bata nela"],
-      "dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
+      "dobrando": ["Segure a praça: os lacaios no círculo apressam o dobre"],
       "marco": ["Este Santuário é seu: enche as poções e devolve os mortos"],
       "gelo": ["No gelo ele não se mexe. Estale ao lado: o gelo parte"],
       "guarda": ["Linha fechada aguenta. Bata na lâmina presa, estale, ou derrube quem grita"]
     }
   },
+  "reforco": {"_leia": "O prêmio 'um reforço da sua classe'. faz = lacaio_de_elite, ou fio (pct a mais de dano por dura_s).", "faz": "lacaio_de_elite", "texto": "1 lacaio de elite", "ganhou": "um lacaio de elite, maior e mais forte, é seu", "sinal": "cranio"},
+  "fio": {"_leia": "O fio novo do moinho: a quem dá o dano a mais (lacaios ou heroi) e como se diz.", "em": "lacaios", "texto": "Lacaios batem +{pct}% por {min} min", "ganhou": "lacaios com +{pct}% de dano por {min} minutos", "sinal": "cranio"},
   "arma": "cajado",
   "atributo_principal": "saber",
   "dano_base": 15,

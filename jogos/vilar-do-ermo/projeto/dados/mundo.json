@@ -100,7 +100,7 @@
     }
   },
   "conquista": {
-    "tranqueira": {"quem_fere": "lacaio", "cai_s": 0.6, "lacaio_ataca_a": 8.0, "dano_do_lacaio_vezes": 2.0},
+    "tranqueira": {"_leia": "O golpe do herói também a parte, sem ninguém com ele; quem o acompanha só a parte mais depressa.", "cai_s": 0.6, "lacaio_ataca_a": 8.0, "dano_do_lacaio_vezes": 2.0, "dano_do_heroi_vezes": 1.0, "heroi_a_m": 1.2, "heroi_vira_a_m": 2.6},
     "sino_de_rebate": {"raio_do_sino": 14.0, "atraso_s": 6.0, "acorda_grupos": 1, "uma_vez_por_quarteirao": true, "silencia_ao_tomar_quarteirao": true},
     "reforco_de_porta": {
       "_leia": "gente_de_casa = quantos, fora os defensores do posto, saem das casas em cada grupo; so os tipos daqui",
@@ -115,10 +115,10 @@
     },
     "chefe": {"aparece_com_quarteiroes_faltando": 0, "guarda": 3, "espera_s": 5.0, "chama": "dobre.onda"},
     "dobre": {
-      "_leia": "onda (em cada lugar) = quantos vêm; onda_vale = quantos valem de prémio: mais gente, a mesma experiência e o mesmo ouro.",
+      "_leia": "onda (em cada lugar) = quantos vêm; onda_vale = quantos valem de prémio: mais gente, a mesma experiência e o mesmo ouro. sozinho = a parte do ritmo cheio que o herói faz só por estar na praça; cada ajudante no círculo soma, até dobre.lacaios deles darem o ritmo cheio (sem o herói lá, contam só eles).",
       "animacao": "summon", "ritmo": 1.25, "comeca_a": 3.0,
-      "ganho_por_s": "lacaios_no_circulo / dobre.lacaios", "ganho_maximo": 1.5,
-      "sem_lacaio_perde_por_s": 0.5,
+      "sozinho": 0.6, "ganho_maximo": 1.5,
+      "sem_ninguem_perde_por_s": 0.5,
       "ondas_em": {"1": [0.0], "2": [0.0, 0.5], "3": [0.0, 0.4, 0.7]}
     },
     "sobreviventes_fogem_s": 3.0,

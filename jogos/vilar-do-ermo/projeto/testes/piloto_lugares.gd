@@ -166,7 +166,7 @@ func _na_anta(a: AtividadeAnta) -> Vector3:
 	if a.aberta:
 		return _usar_em(a.ponto("dentro"), "Pegar")
 	for i in (a.local["pontos"]["laje"] as Array).size():
-		if not a.postos.has(i) and a.faltam() > 0:
+		if i not in a.em_baixo() and a.faltam() > 0:
 			return _usar_em(a.ponto("laje", i), "Deixar")
 	return _ate(a.ponto("usar"))
 

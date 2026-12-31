@@ -76,7 +76,7 @@ func teste_conselho_nao_aparece_em_luta_nem_com_a_barra_aberta() -> void:
 	Eventos.aviso.emit("conselho", 0.5)
 	igual(await _ver(0.8), [] as Array[String], "no meio da luta")
 	j.sem_luta = 9.0
-	Eventos.dobre_andou.emit(0.3, 5, 2)
+	Eventos.dobre_andou.emit(0.3, 5, true)
 	igual(await _ver(0.8), [] as Array[String], "com o dobre a andar")
 	Eventos.dobre_acabou.emit(true)
 	igual(await _ver(0.8), ["conselho"] as Array[String], "depois")
@@ -105,7 +105,7 @@ func teste_nome_de_lugar_atrasado_nao_aparece() -> void:
 
 
 func teste_a_barra_do_dobre_diz_o_que_falta() -> void:
-	igual([TextosDoDobre.lacaios_na_praca(1, 2), TextosDoDobre.lacaios_na_praca(5, 2)], ["Traga lacaios à praça: 1 de 2", "Os seus seguram a praça"], "5 de 2 não se entende")
+	igual([TextosDoDobre.na_praca(0, true), TextosDoDobre.na_praca(3, true), TextosDoDobre.na_praca(0, false)], ["Você segura a praça", "Os seus seguram a praça", "Volte ao meio da praça"], "quem segura")
 
 
 func teste_o_nivel_novo_apaga_o_que_esperava() -> void:

@@ -295,7 +295,11 @@ const NO_FEMININO := {"comum": "comum", "magico": "mágica", "raro": "rara", "le
 
 
 func dar(regra: Dictionary, uma_vez: bool) -> String:
-	if regra.has("lacaio_de_elite"):
+	if regra.has("reforco"):
+		var dele: Dictionary = Classe.atual()["reforco"]
+		if dele["faz"] == "fio":
+			luta.dar_gume(float(dele["pct"]), float(dele["dura_s"]))
+			return dele["ganhou"]
 		if luta.pode_ter_elite():
 			if luta.contas() >= luta.contas_maximas:
 				_dar_lugar()
@@ -303,15 +307,15 @@ func dar(regra: Dictionary, uma_vez: bool) -> String:
 			luta.lacaios.append(l)
 			Eventos.contas_mudaram.emit(luta.contas())
 			Eventos.lacaio_erguido.emit(l.position)
-			return "um lacaio de elite, maior e mais forte, é seu"
+			return dele["ganhou"]
 		regra = regra["se_ja_ha_dois"]
 	if regra.has("se_esgotar") and not uma_vez:
 		return "você sai com o escudo cheio"
 	if regra.has("se_esgotar"):
 		regra = regra["se_esgotar"]
-	if regra.has("gume"):
-		luta.dar_gume(float(regra["gume"]["lacaio_dano_pct"]), float(regra["gume"]["dura_s"]))
-		return "lacaios com +%d%% de dano por %d minutos" % [int(regra["gume"]["lacaio_dano_pct"]), roundi(float(regra["gume"]["dura_s"]) / 60.0)]
+	if regra.has("fio"):
+		luta.dar_gume(float(regra["fio"]["pct"]), float(regra["fio"]["dura_s"]))
+		return TextosDosLugares.do_fio("ganhou")
 	if regra.has("vida_maxima"):
 		luta.heroi.vida_fixa += int(regra["vida_maxima"])
 		luta.heroi.mudou.emit()

@@ -87,7 +87,7 @@ static func no_mapa(ev: EventoDoMapa) -> Array[String]:
 
 ## [sinal, texto] de cada coisa que se ganha.
 static func ganha(ev: EventoDoMapa) -> Array[Array]:
-	return [["bau", "Escolha a peça"]] as Array[Array] if ev is Transbordo else [["cranio", "1 lacaio de elite"]] as Array[Array]
+	return [["bau", "Escolha a peça"]] as Array[Array] if ev is Transbordo else [TextosDosLugares.do_reforco()] as Array[Array]
 
 
 ## A Fome, na página do mosteiro.

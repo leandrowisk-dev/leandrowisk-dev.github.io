@@ -115,6 +115,10 @@ func elemento_da_arma() -> String:
 # --- números ---
 
 ## Tudo o que soma num campo, cada coisa com a sua parte da conta e o seu tipo.
+## Dano a mais por uns minutos, ganho num lugar do campo. Quem o conta é a `Jornada`.
+var fio_pct := 0.0
+
+
 func fontes(campo: String) -> Array[Dictionary]:
 	return (Conta.uma_vez([self, campo], _fontes.bind(campo)) as Array[Dictionary]).duplicate()
 
@@ -130,6 +134,8 @@ func _fontes(campo: String) -> Array[Dictionary]:
 		_por(saida, "atributo", float((_atributos["lista"][a]["ponto"] as Dictionary).get(campo, 0.0)) * alem)
 	_da_arvore(saida, campo)
 	_por(saida, "poder", float(do_momento.get(campo, 0.0)))
+	if campo == "dano_pct":
+		_por(saida, "bencao", fio_pct)
 	_teto_das_passivas(saida, campo)
 	saida.append_array(registro.fontes(campo))
 	return saida

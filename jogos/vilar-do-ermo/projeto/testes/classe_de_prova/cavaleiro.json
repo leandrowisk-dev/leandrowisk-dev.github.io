@@ -3,6 +3,8 @@
   "nome": "Cavaleiro da Morte",
   "quem": "Cavaleiro",
   "recurso": {"id": "furia", "nome": "Fúria"},
+  "reforco": {"faz": "fio", "pct": 30, "dura_s": 300, "texto": "Você bate +30% por 5 min", "ganhou": "você bate +30% por 5 minutos", "sinal": "espada"},
+  "fio": {"em": "heroi", "texto": "Você bate +{pct}% por {min} min", "ganhou": "você bate +{pct}% por {min} minutos", "sinal": "espada"},
   "cara": {
     "luz": "7a4cff", "clara": "b49cff", "cor_do_recurso": "6a35f0",
     "folha": "cavaleiro", "arco": "arco_cavaleiro.png", "peca_do_meio": "res://testes/classe_de_prova/batidas.tscn",
