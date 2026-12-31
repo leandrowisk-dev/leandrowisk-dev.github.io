@@ -12,14 +12,15 @@
       "fim": "2026-12-31T06:45:05+00:00"
     },
     "programador": {
-      "inicio": "2026-12-31T14:29:33+00:00",
-      "estado": "pendente",
-      "nota": "Tormentos em pausa: primeiro o visual que sirva às seis classes."
+      "inicio": "2026-12-31T15:37:50+00:00",
+      "estado": "em_andamento",
+      "nota": "Tormentos 1 a 3."
     },
     "combate": {
       "inicio": "2026-12-31T11:52:52+00:00",
-      "estado": "em_andamento",
-      "nota": "Varinha equilibrada; a Besta vai ganhar um rugido que atrai os inimigos."
+      "estado": "concluido",
+      "nota": "Varinha equilibrada, e a Besta ruge e atrai os inimigos.",
+      "fim": "2026-12-31T15:37:50+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -28,10 +29,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T11:06:25+00:00",
-      "estado": "aprovado",
-      "nota": "Ondas testadas: 714 regras e 276 provas do robô, tudo certo.",
-      "fim": "2026-12-31T13:35:00+00:00"
+      "inicio": "2026-12-31T15:37:50+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando nível 30, salto de degraus e o rugido da Besta."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -51,5 +51,5 @@
       "nota": "Novo visual do jogo para as seis classes, e não só para o necromante."
     }
   },
-  "atualizado": "2026-12-31T15:28:59+00:00"
+  "atualizado": "2026-12-31T15:37:50+00:00"
 }
