@@ -1,0 +1,14 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.5, "chamar": "dar_niveis", "com": [20]},
+  {"espera": 0.3, "chamar": "dar_exercito", "com": [6]},
+  {"espera": 0.2, "chamar": "prova", "com": ["luta_no_lugar", "vilar_do_ermo", 24]},
+  {"espera": 0.4, "chamar": "escrever_arvore", "com": [["voto_pira", "estilhaco_que_volta", "estalar", "cova_antiga", "sopro", "estouro_largo", "oficio_de_trevas"], ["estilhaco", "cova_antiga", "estalar", "sopro"]]},
+  {"espera": 3.0, "foto": "pronta"},
+  {"espera": 0.1, "tocar": "Cova"},
+  {"espera": 0.7, "chamar": "por_mana", "com": [12]},
+  {"espera": 0.3, "foto": "espera-e-sem-mana"},
+  {"espera": 0.1, "tocar": "Trevas"},
+  {"espera": 1.6, "foto": "velas"},
+  {"fim": true}
+]

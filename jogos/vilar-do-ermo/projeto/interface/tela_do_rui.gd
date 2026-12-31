@@ -88,7 +88,7 @@ func _por_montes() -> void:
 	_vestidas.por("No corpo", Itens.ENCAIXES.map(func(e: String) -> Dictionary: return heroi.equipado.get(e, {})), escolhida, nota, serve)
 	_bolsa.por("Na bolsa", heroi.bolsa, escolhida, nota, serve)
 	_todas.visible = aba == DESMANCHAR
-	_todas.disabled = heroi.soltas_ate("magico").is_empty()
+	_todas.disabled = heroi.soltas_ate("magico", true).is_empty()
 
 
 func _sem_peca() -> String:
@@ -312,11 +312,12 @@ func _fazer_com_a_peca() -> void:
 
 
 func _desmanchar_muitas() -> void:
-	var quais := heroi.soltas_ate("magico")
+	var quais := heroi.soltas_ate("magico", true)
 	var rende := 0
 	for i in quais:
 		rende += Precos.desmancha(i)
-	perguntar("Desmanchar %d %s até Mágicas por %d de Ferro?\nAs trancadas e as vestidas ficam." % [quais.size(), "peça" if quais.size() == 1 else "peças", rende], "Desmanchar", func() -> void: _feito(Oficina.desmanchar_ate(heroi, "magico") > 0, true))
+	var alem := quais.size() - heroi.soltas_ate("magico").size()
+	perguntar("Desmanchar %d %s por %d de Ferro?\n%s As trancadas e as vestidas ficam." % [quais.size(), "peça" if quais.size() == 1 else "peças", rende, "Vão as até Mágicas." if alem == 0 else "Vão as até Mágicas e mais %d que você marcou como sucata." % alem], "Desmanchar", func() -> void: _feito(Oficina.desmanchar_ate(heroi, "magico") > 0, true))
 
 
 ## `sai`: a peça já não existe. Salva-se antes de mostrar, para ninguém fechar e sortear outra vez.

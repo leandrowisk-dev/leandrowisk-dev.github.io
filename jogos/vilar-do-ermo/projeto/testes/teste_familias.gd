@@ -200,7 +200,7 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		for i in h.bolsa.size():
 			f._tocar_na_bolsa(i) if i != f._escolha else f.atualizar()
 			await get_tree().process_frame
-			for b: Control in [f._quadro, f._vestir, f._trancar, f._nome, f._rolo]:
+			for b: Control in [f._quadro, f._vestir, f._sucata, f._ordenar, f._nome, f._rolo]:
 				confere(Rect2(Vector2.ZERO, tamanho).encloses(b.get_global_rect()), "%s: %s sai da tela com %s: %s" % [tamanho, b.name, Itens.nome(h.bolsa[i]), b.get_global_rect()])
 		# a letra é sempre a inteira
 		h.bolsa = [Itens.feita("peito", 20, "aco_do_copista", "raro", {"armadura": 7, "cura_da_pocao_pct": 6.3})] as Array[Dictionary]
@@ -217,6 +217,6 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		for i in 3:
 			f._arrumar()
 			await get_tree().process_frame
-		confere(Rect2(Vector2.ZERO, tamanho).encloses(f._quadro.get_global_rect()), "%s: a página do herói passa da tela: %s" % [tamanho, f._quadro.get_global_rect()])
+		confere(Rect2(Vector2.ZERO, tamanho).encloses(f._dos_atributos.get_global_rect()), "%s: a página do herói passa da tela: %s" % [tamanho, f._dos_atributos.get_global_rect()])
 		f.queue_free()
 		await get_tree().process_frame

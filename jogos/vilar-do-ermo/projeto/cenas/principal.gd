@@ -86,6 +86,7 @@ func _ready() -> void:
 	for quem: String in hud.patio:
 		(hud.patio[quem] as TelaDoPatio).fechou.connect(_fechou_o_patio)
 		(hud.patio[quem] as TelaDoPatio).mexeu.connect(_guardar)
+		(hud.patio[quem] as TelaDoPatio).quer_opcoes.connect(_abrir_opcoes)
 	_escutar()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
@@ -346,6 +347,9 @@ func _mostrar_opcoes() -> void:
 
 func _fechar_opcoes() -> void:
 	hud.opcoes.hide()
+	if _antes_das_opcoes == Fase.PATIO:  # a loja ficou aberta por baixo
+		fase = Fase.PATIO
+		return
 	if _antes_das_opcoes in [Fase.FICHA, Fase.MAPA]:  # veio da engrenagem do Livro: volta à mesma página
 		fase = _antes_das_opcoes
 		hud.livro.show()
@@ -837,6 +841,14 @@ func nivel() -> int:
 
 func pecas_no_corpo() -> int:
 	return partida.heroi.equipado.size()
+
+
+func trancadas() -> int:
+	return partida.heroi.bolsa.filter(Itens.trancada).size()
+
+
+func marcadas() -> int:
+	return partida.heroi.bolsa.filter(Itens.e_sucata).size()
 
 
 func pecas_na_bolsa() -> int:

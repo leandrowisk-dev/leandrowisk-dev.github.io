@@ -1,16 +1,16 @@
 class_name Minimapa
 extends BotaoToque
-## O vale à volta dele, num aro de osso. Em cima no mapa é em cima na tela. Tocar abre o mapa grande.
+## O vale à volta dele, num aro de ferro. Em cima no mapa é em cima na tela. Tocar abre o mapa grande.
 ## Mostra só o que muda o caminho: ele, o destino, o evento de agora, elite e chefe à vista, e o lugar por fazer.
 
 ## Metros do centro ao aro, e pontos da foto por metro.
 const ALCANCE := 34.0
 const POR_METRO := 2.0
 const LADO_MAXIMO := 1400.0
-const CHAO := Color("141a1e")
-const RUA := Color("56686a")
-const CASA := Color("26323a")
-const TRACO := Color("050708")
+const CHAO := Color("15130f")
+const RUA := Color("8d8268")
+const CASA := Color("302c26")
+const TRACO := Color("060504")
 const AGUA := Color("1d4a4e")
 
 var jornada: Jornada
@@ -24,7 +24,7 @@ var _franja := 24.0
 func _init() -> void:
 	super("")
 	name = "Mapa"
-	size = Vector2(150, 150)
+	size = Vector2(128, 128)
 	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		add_theme_stylebox_override(e, StyleBoxEmpty.new())
 
@@ -99,10 +99,9 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var c := size / 2.0
-	var lado := size.x * Caras.SOBRA
-	var r := lado * 0.36
-	Folhas.no_meio(self, "luta", "redondo", c, lado)
+	var r := size.x * 0.425
 	if not is_instance_valid(jornada) or not is_instance_valid(jornada.frade):
+		Folhas.no_meio(self, "luta", "mapa_aro", c, size.x * 1.26)
 		return
 	var camera := get_viewport().get_camera_3d()
 	var giro := camera.global_rotation.y if camera else 0.0
@@ -145,3 +144,4 @@ func _draw() -> void:
 	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 32.0, TRACO)
 	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 24.0, Color("53f0c0"))
 	draw_set_transform(Vector2.ZERO)
+	Folhas.no_meio(self, "luta", "mapa_aro", c, size.x * 1.26)

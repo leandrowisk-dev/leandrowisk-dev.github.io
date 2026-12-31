@@ -7,11 +7,12 @@ signal pediu(o_que: String)
 ## A tela do desenho tem 1280x720. O que é do polegar prende-se à borda de baixo e do lado dele; o que é de ler, à de cima.
 const DESENHO := Vector2(1280, 720)
 ## [x, y, lado] de cada botão da luta no desenho; as habilidades vão por espaço da barra.
-const LUGAR := {"atacar": [1174.0, 612.0, 156.0], "esquivar": [1024.0, 642.0, 100.0], "beber": [918.0, 600.0, 94.0], "corpo": [826.0, 512.0, 94.0]}
-const DAS_HABILIDADES := [[1036.0, 530.0], [1114.0, 458.0], [1220.0, 458.0], [1026.0, 388.0]]
-const HABILIDADE := 94.0
-const DA_ULTIMATE := [934.0, 466.0, 112.0]
-## Numa tela mais baixa do que isto as esferas encolhem; os botões, nunca.
+## Uma volta de raio 160 em torno de Atacar: entre dois toques vizinhos há sempre 12.
+const LUGAR := {"atacar": [1152.0, 610.0, 136.0], "esquivar": [1004.7, 672.5, 84.0], "beber": [900.0, 672.5, 84.0], "corpo": [900.0, 568.0, 84.0]}
+const DAS_HABILIDADES := [[995.9, 575.1], [1045.4, 490.7], [1134.7, 450.9], [1230.5, 470.6]]
+const HABILIDADE := 84.0
+const DA_ULTIMATE := [1200.0, 368.0, 98.0]
+## Numa tela mais baixa do que isto a câmera sobe um pouco, para quem vem de baixo não entrar atrás dos globos.
 const BAIXA := 640.0
 ## Quanto um texto pode esperar a vez, e quanto leva a surgir ou sumir.
 const ESPERA_S := 14.0
@@ -37,8 +38,11 @@ var tamanho := 1.0
 var _polegar := Direcional.new()
 var heroi: Heroi
 var mosteiro: Mosteiro
+## Quem está em jogo: sabe o que cada habilidade lhe custa, com os descontos.
+var _dele: Frade
 var _jogo := Control.new()
 var _medidor := Esferas.new()
+var _baculo := Baculo.new()
 var _minimapa := Minimapa.new()
 var _do_livro := BotaoDoLivro.new()
 var _escondidos := GolpeEscondido.new()
@@ -98,6 +102,7 @@ func _ready() -> void:
 	_jogo.add_child(convite)
 	_polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(_polegar)
+	_jogo.add_child(_baculo)
 	_jogo.add_child(_medidor)
 	for nome: String in ["atacar", "esquivar", "beber", "corpo"] + _habilidades:
 		_botoes[nome] = BotaoAcao.criar(nome, _lado_de(nome))
@@ -154,7 +159,7 @@ func _ready() -> void:
 
 
 ## A laje do botão de usar vem da folha da luta, com um fio de luz por baixo do nome.
-static var _DO_USO := CaixaRelicario.nova("laje", Vector2(60, 60), 8.0, 0.0, "", "luta")
+static var _DO_USO := CaixaRelicario.nova("laje", Vector2(64, 60), 8.0, 0.0, "", "luta")
 
 
 func _vestir_o_uso() -> void:
@@ -192,7 +197,7 @@ func _atualizar_heroi() -> void:
 	_atualizar_a_experiencia()
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
-		(_botoes[h] as BotaoAcao).custo = heroi.custo(h)
+		(_botoes[h] as BotaoAcao).custo = ceili(float((_dele.regra_de(h) if is_instance_valid(_dele) else heroi.habilidades()[h])["mana"]))
 	_por_a_barra()
 	_do_livro.por_ver = heroi.novas + heroi.pontos
 	if livro.visible:
@@ -205,12 +210,29 @@ func _por_a_barra() -> void:
 	for h in _habilidades:
 		if h == _ultimate:
 			_no_lugar(h, DA_ULTIMATE[0], DA_ULTIMATE[1])
+			if not _em_pe():  # botões maiores numa tela baixa: não encosta no minimapa
+				(_botoes[h] as Control).position.y = maxf((_botoes[h] as Control).position.y, area().position.y + 142.0)
 			(_botoes[h] as Control).visible = heroi != null and heroi.ultimate() == h
 			continue
 		var i := barra.find(h)
 		(_botoes[h] as Control).visible = i >= 0 and (heroi == null or heroi.aberta(h))
 		if i >= 0:
 			_no_lugar(h, DAS_HABILIDADES[i][0], DAS_HABILIDADES[i][1])
+	_ligar_o_ferro(barra)
+
+
+## A haste e a volta seguem os botões que estão à mostra.
+func _ligar_o_ferro(barra: Array) -> void:
+	var meio := func(nome: String) -> Vector2: return (_botoes[nome] as Control).position + (_botoes[nome] as Control).size / 2.0
+	_baculo.lado = lado
+	_baculo.vida = _medidor.position + _medidor.da_vida()
+	_baculo.mana = _medidor.position + _medidor.da_mana()
+	_baculo.haste.assign([meio.call("beber"), meio.call("esquivar"), meio.call("atacar")])
+	_baculo.volta.assign([meio.call("esquivar")])
+	for h: String in barra + [_ultimate]:
+		if _botoes.has(h) and (_botoes[h] as Control).visible:
+			_baculo.volta.append(meio.call(h))
+	_baculo.queue_redraw()
 
 
 ## Mostra ou esconde o que só serve jogando.
@@ -365,20 +387,26 @@ func conselho() -> String:
 func dizer_onde(texto: String) -> void:
 	if _onde.text != texto:
 		_onde.text = texto
+		_por_o_objetivo()
 
 
-## Em tela baixa só cabe uma linha entre o minimapa e os botões: a tarefa toma o lugar do nome.
-func _so_uma_linha() -> void:
-	var baixa: bool = area().size.y < BAIXA and area().size.x > area().size.y
-	var tapa: bool = baixa and _objetivo.text != ""
-	_onde.self_modulate.a = 0.0 if tapa else 1.0
-	_objetivo.position.y = _onde.position.y + (0.0 if baixa else 32.0 * Estilo.letra)
+## O lugar e a tarefa ficam entre a barra do alto e o livro: com chefe ou evento a coluna estreita e a tarefa parte em linhas.
+func _por_o_objetivo() -> void:
+	var cheio := _chefe.visible or _medidor_do_evento.visible
+	var livre: float = _do_livro.position.x - 16.0 - (_chefe.position.x + _chefe.size.x + 8.0 if cheio and not _em_pe() else 24.0)
+	var larg := clampf(livre, 150.0, 420.0)
+	_onde.add_theme_font_size_override("font_size", Estilo.que_caiba(_onde.text, 30, larg, Estilo.titulo()))
+	for l: Label in [_onde, _objetivo]:
+		if l.size.x != larg:
+			l.size.x = larg
+			l.position.x = _do_livro.position.x - 16.0 - larg
+	_objetivo.position.y = _onde.position.y + 34.0 * Estilo.letra
 
 
 func dizer_objetivo(texto: String) -> void:
 	if _objetivo.text != texto:
 		_objetivo.text = texto
-		_so_uma_linha()
+		_por_o_objetivo()
 
 
 ## Quem está em jogo agora: as pontas e a barra perguntam a ele.
@@ -391,8 +419,8 @@ func seguir(jornada: Jornada) -> void:
 	_minimapa.seguir(jornada)
 	_escondidos.frade = jornada.frade
 	voz.calar()
-	var dele := jornada.frade as Frade
-	(_botoes[_ultimate] as BotaoAcao).repor(dele.falta_a_ultimate(), float(dele.da_ultimate()["recarga_s"]))
+	_dele = jornada.frade as Frade
+	(_botoes[_ultimate] as BotaoAcao).repor(_dele.falta_a_ultimate(), float(_dele.da_ultimate()["recarga_s"]))
 
 
 ## Fecha a tela em `segundos` depois de `daqui_a`, e abre de novo.
@@ -422,8 +450,13 @@ func _no_lugar(nome: String, x: float, y: float) -> void:
 ## O meio de Atacar: o canto de baixo do lado dos botões.
 func _centro_do_ataque() -> Vector2:
 	var util := area()
-	var longe := (DESENHO - Vector2(LUGAR["atacar"][0], LUGAR["atacar"][1])) * Vector2(tamanho, maxf(tamanho * 0.9, 1.0))
+	var longe := (DESENHO - Vector2(LUGAR["atacar"][0], LUGAR["atacar"][1])) * tamanho
 	return Vector2(util.end.x - longe.x if lado > 0.0 else util.position.x + longe.x, util.end.y - longe.y - (90.0 if util.size.y > util.size.x else 0.0))
+
+
+func _em_pe() -> bool:
+	var janela := get_window().size
+	return janela.y > janela.x
 
 
 ## A parte da tela sem recorte nem canto redondo.
@@ -471,7 +504,7 @@ func _dizer_os_quadros() -> void:
 func _arrumar() -> void:
 	# em pé a tela é estreita: aumenta tudo, senão o botão fica menor que o dedo
 	var janela := get_window()
-	var em_pe := janela.size.y > janela.size.x
+	var em_pe := _em_pe()
 	# deitada e comprida (celular), a tela tem sempre 1280 de largura: senão botão e letra encolhiam com a altura
 	janela.content_scale_factor = 1.75 if em_pe else clampf(janela.size.x / maxf(janela.size.y, 1.0) / DESENHO.aspect(), 1.0, 1.28)
 	var tela := get_viewport().get_visible_rect().size
@@ -480,42 +513,39 @@ func _arrumar() -> void:
 		(_botoes[nome] as BotaoAcao).medir(_lado_de(nome) * tamanho)
 	for nome: String in LUGAR:
 		_no_lugar(nome, LUGAR[nome][0], LUGAR[nome][1])
-	_por_a_barra()
-	# as esferas, no meio de baixo; botões maiores empurram-nas para o outro lado
-	var baixa := util.size.y < BAIXA
-	_medidor.medir(112.0 if baixa else 136.0)
+	# os globos, no meio de baixo; botões maiores empurram-nos para o outro lado
 	var meio := util.get_center().x
 	var pede := 0.0
 	if not em_pe:
-		var beira := _centro_do_ataque().x - lado * (LUGAR["atacar"][0] - LUGAR["beber"][0] + LUGAR["beber"][2] / 2.0 + 8.0) * tamanho
-		pede = maxf(0.0, _medidor.size.x / 2.0 + 6.0 - absf(beira - meio))
-	var y := util.end.y - (66.0 if baixa else 80.0)
+		var beira := _centro_do_ataque().x - lado * (LUGAR["atacar"][0] - LUGAR["beber"][0] + LUGAR["beber"][2] / 2.0 + 6.0) * tamanho
+		pede = maxf(0.0, _medidor.size.x / 2.0 - absf(beira - meio))
+	var y := util.end.y - 60.0
 	if em_pe:
-		y = util.end.y - 90.0 - (DESENHO.y - DAS_HABILIDADES[3][1] + HABILIDADE / 2.0) * tamanho - 96.0
+		y = util.end.y - 90.0 - (DESENHO.y - DA_ULTIMATE[1]) * tamanho - 156.0
 	_medidor.position = Vector2(meio - pede * lado, y) - _medidor.size / 2.0
+	_por_a_barra()
 	_uso.size = Vector2(184, 84)
 	_uso.position = Vector2(_medidor.position.x + (_medidor.size.x - _uso.size.x) / 2.0, _medidor.position.y - _uso.size.y - 12.0)
 	_polegar.descanso = Vector2(util.position.x + 193.0 if lado > 0.0 else util.end.x - 193.0, util.end.y - 145.0)
-	_minimapa.position = Vector2(util.end.x - 100.0, util.position.y + 92.0) - _minimapa.size / 2.0
-	_do_livro.position = Vector2(util.end.x - 234.0, util.position.y + 72.0) - _do_livro.size / 2.0
-	_chefe.size.x = 504.0 if util.size.x >= 1240.0 else 470.0
-	_chefe.position = Vector2(clampf(meio - _chefe.size.x / 2.0, util.position.x + 8.0, util.end.x - 290.0 - _chefe.size.x) if not em_pe else meio - _chefe.size.x / 2.0, util.position.y + (8.0 if not em_pe else 290.0))
+	_minimapa.position = Vector2(util.end.x - 74.0, util.position.y + 76.0) - _minimapa.size / 2.0
+	_do_livro.position = Vector2(util.end.x - 190.0, util.position.y + 58.0) - _do_livro.size / 2.0
+	_chefe.size.x = 420.0
+	_chefe.position = Vector2(meio - _chefe.size.x / 2.0, util.position.y + (0.0 if not em_pe else 200.0))
 	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
 	_medidor_do_evento.position = _chefe.position + Vector2(0, 4)
 	_quadros.position = util.position + Vector2(24, 12)
-	var linha := util.position.y + 172.0
+	_onde.position.y = util.position.y + 14.0
 	for l: Label in [_onde, _objetivo]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		l.size = Vector2(420, 30)
-		l.position = Vector2(util.end.x - 24.0 - l.size.x, linha)
-		linha += (32.0 if l == _onde else 29.0) * Estilo.letra
-	_so_uma_linha()
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if l == _objetivo else TextServer.AUTOWRAP_OFF
+		l.size.y = 30.0
+	_por_o_objetivo()
 	_anuncio.set_meta("cabe", tela.x - (2.0 * 290.0 if not em_pe else 30.0))  # entre os cantos: o relógio do mapa fica livre
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.24 if not em_pe else 520.0)
 	var larg := minf(util.size.x - 60.0, 700.0)
 	_conselho.size = Vector2(larg, 40)
-	_conselho.position = Vector2(meio - larg / 2.0, util.position.y + (118.0 if not em_pe else 420.0))
+	_conselho.position = Vector2(meio - larg / 2.0, util.position.y + (84.0 if not em_pe else 300.0))
 	_escondidos.tapam.assign(_botoes.values() + [_medidor, _minimapa, _do_livro])
 
 
@@ -542,8 +572,11 @@ func _so_as_urgentes() -> void:
 
 
 func _process(delta: float) -> void:
+	var havia := _chefe.visible or _medidor_do_evento.visible
 	_chefe.passo(delta)
 	_medidor_do_evento.passo(delta, _chefe.visible)
+	if havia != (_chefe.visible or _medidor_do_evento.visible):
+		_por_o_objetivo()
 	_so_as_urgentes()
 	_dizer_os_quadros()
 	if not get_tree().paused and not _ensaio:

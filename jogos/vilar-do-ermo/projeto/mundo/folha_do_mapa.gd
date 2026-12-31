@@ -207,7 +207,7 @@ func _marco(id: String, lado: float) -> void:
 		_do_campo(id, c, lado)
 		return
 	var vencida := l == null or estado.tomado(id)
-	Folhas.no_meio(self, "luta", "redondo" if vencida else "suprema", c, lado * 1.07)
+	Caras.anel(self, "redondo" if vencida else "suprema", c, lado)
 	Folhas.no_meio(self, "luta", "s_abadia" if l == null else "s_torre", c, lado * 0.42, Estilo.VERDE if vencida else Cartao.BRASA)
 	if l and vencida:
 		_certo(c + Vector2(lado * 0.36, lado * 0.32), 14.0)

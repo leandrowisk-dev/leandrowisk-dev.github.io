@@ -17,6 +17,8 @@ var _andou := 0.0
 var _de := 0.0
 ## O botão mora noutro lugar (`por_botao_em`): o texto fica com a altura toda.
 var _fora := false
+## Tocar no próprio texto também vira a página (só onde não há botões lá dentro).
+var toca_e_vira := false
 
 
 func _init(separa := 6) -> void:
@@ -35,7 +37,12 @@ func _init(separa := 6) -> void:
 	mais.name = "Ver mais"
 	mais.custom_minimum_size = Vector2(170, DO_BOTAO)
 	Estilo.por_letra(mais, 22)
-	FichaDoHeroi.pintar(mais, false)
+	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		mais.add_theme_stylebox_override(e, StyleBoxEmpty.new())
+	mais.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mais.draw.connect(func() -> void:  # a seta diz para que lado
+		var r := Rect2(mais.size.x - 24.0, mais.size.y / 2.0 - 9.0, 20, 20)
+		Folhas.por(mais, "telas", "sobe", r if _no_fim() else Rect2(r.position, Vector2(r.size.x, -r.size.y)), Estilo.VERDE))
 	mais.tocado.connect(_virar)
 	mais.hide()
 	add_child(mais)
@@ -158,7 +165,8 @@ func _no_fim() -> bool:
 
 
 func _dizer() -> void:
-	mais.text = "Voltar acima" if sobra() and _no_fim() else "Ver mais"
+	mais.text = ("Voltar acima" if sobra() and _no_fim() else "Ver mais") + "      "
+	mais.queue_redraw()
 
 
 func _input(evento: InputEvent) -> void:
@@ -172,6 +180,8 @@ func _input(evento: InputEvent) -> void:
 			_de = _rolado
 		elif not toque.pressed and toque.index == _dedo:
 			_dedo = -1
+			if toca_e_vira and sobra() and not arrastou() and mostra(toque.position):
+				_virar()
 		return
 	var puxa := evento as InputEventScreenDrag
 	if puxa and puxa.index == _dedo:

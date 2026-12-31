@@ -19,10 +19,10 @@ static func desmanchar(heroi: Heroi, item: Dictionary) -> int:
 	return rende
 
 
-## Todas as da bolsa até esta raridade, menos as trancadas. Devolve o Ferro que deram.
+## Todas as da bolsa até esta raridade e as marcadas para sucata, menos as trancadas. Devolve o Ferro que deram.
 static func desmanchar_ate(heroi: Heroi, raridade: String) -> int:
 	var rende := 0
-	for item in heroi.soltas_ate(raridade):
+	for item in heroi.soltas_ate(raridade, true):
 		rende += desmanchar(heroi, item)
 	return rende
 

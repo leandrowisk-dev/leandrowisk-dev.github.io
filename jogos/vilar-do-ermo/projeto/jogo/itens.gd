@@ -1,6 +1,6 @@
 class_name Itens
 extends RefCounted
-## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, familia, poder, raridade, fixa, extras, elemento, trancada}.
+## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, familia, poder, raridade, fixa, extras, elemento, trancada, sucata}.
 ## `familia` diz o nome, o visual e, na arma, o tipo de golpe (dados/familias.json). `poder` vai de 10 a 60 e não muda o visual.
 ## `fixa` e `extras` guardam os números já arredondados: são os que valem e os que se mostram. Só o Ferreiro lhes mexe (`Oficina`), que
 ## junta à peça {de, melhorias, ferro, trocas, linha_trocada, a_escolher}. O que falta ali vale zero, e `de`, o que ela tem.
@@ -171,6 +171,11 @@ static func nascida(item: Dictionary) -> String:
 ## Trancada, não se vende nem se desmancha.
 static func trancada(item: Dictionary) -> bool:
 	return item.get("trancada", false) == true
+
+
+## Marcada para o malho: o botão de muitas do Ferreiro leva-a, seja de que raridade for.
+static func e_sucata(item: Dictionary) -> bool:
+	return item.get("sucata", false) == true
 
 
 ## "Lanterna dos Mortos", "Pá de Coveiro de geada", "Capuz do Copista".

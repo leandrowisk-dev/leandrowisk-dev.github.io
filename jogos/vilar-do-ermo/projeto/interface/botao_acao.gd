@@ -1,7 +1,7 @@
 class_name BotaoAcao
 extends Button
-## Botão redondo de ação. Diz sem palavras: pronto (a cores), a carregar (cinza, fatia que se abre e segundos no pé), sem mana
-## (cinza e gota riscada), sem quem o faça (cinza e 0). Apagado ainda se toca: treme e recusa.
+## Botão redondo de ação. Diz sem palavras: pronto (a cores), a carregar (escuro, ponteiro e segundos), sem mana
+## (cinza e a gota com o que custa), sem corpo no chão (cinza e a caveira riscada). Apagado ainda se toca: treme e recusa.
 
 var acao := ""
 var cor := Estilo.TEXTO
@@ -31,7 +31,11 @@ var _velas := 0
 var _de_frio := false
 var _de_quantas := 0
 ## O que custa, e se há mana para isso. Quem sabe é o HUD.
-var custo := 0
+var custo := 0:
+	set(v):
+		custo = v
+		_ver_a_mana()
+var _mana := 0
 var _tem_mana := true
 ## Estalar: quantos ossos há para estourar. -1 = este botão não conta.
 var _quantos := -1
@@ -79,10 +83,8 @@ func _ready() -> void:
 		if qual == acao:
 			_recarga = maxf(falta, 0.01))
 	Eventos.mana_mudou.connect(func(m: int, _maxima: int) -> void:
-		var tem := m >= custo
-		if tem != _tem_mana:
-			_tem_mana = tem
-			queue_redraw())
+		_mana = m
+		_ver_a_mana())
 	if acao == "estalar":
 		Eventos.corpos_a_mao.connect(func(n: int) -> void:
 			_quantos = n
@@ -100,6 +102,12 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			_soltar(false))
+
+
+func _ver_a_mana() -> void:
+	if (_mana >= custo) != _tem_mana:
+		_tem_mana = _mana >= custo
+		queue_redraw()
 
 
 func _notification(aviso: int) -> void:
@@ -209,30 +217,40 @@ func _pronta() -> bool:
 
 func _draw() -> void:
 	var meio := size / 2.0
-	var lado := size.x * Caras.SOBRA
-	var r := lado * 0.345
+	var lado := size.x
+	var r := lado * Caras.ICONE / 2.0
 	var espera := _recarga > 0.0 and _cargas < 0
 	var falta_mana := custo > 0 and not _tem_mana and _abre_em == 0
-	if _da_ultimate and _pronta():  # a luz dos mortos respira atrás dela
-		Folhas.no_meio(self, "luta", "halo", meio, lado * (1.86 + 0.12 * sin(_relogio * 3.0)), Color(Estilo.LUZ, 0.75 + 0.2 * sin(_relogio * 3.0)))
-	var acende := aceso and not espera and not falta_mana and _cargas != 0
+	var sem_corpo := _quantos == 0 and _abre_em == 0
+	if _da_ultimate and _pronta():  # a luz dos mortos respira atrás dela, e um fio aceso em volta
+		var folego := sin(_relogio * 3.0)
+		Folhas.no_meio(self, "luta", "halo", meio, lado * (1.95 + 0.1 * folego), Color(Estilo.LUZ, 0.6 + 0.2 * folego))
+	var acende := aceso and not espera and not falta_mana and not sem_corpo and _cargas != 0
+	if _cargas >= 0:  # a poção à mão está sempre a cores: cinza é não haver nenhuma
+		acende = _cargas > 0
 	if acao == "corpo":
 		acende = _usos[0] or _usos[1]
 	Caras.por(self, "%s-%s" % [acao, "1" if acende else "0"], Rect2(Vector2.ZERO, size), Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
+	if _da_ultimate and _pronta():
+		Folhas.no_meio(self, "luta", "fio_aceso", meio, lado * 1.03, Color(Estilo.LUZ.lightened(0.25), 0.9))
 	if espera:
 		_fatia(meio, r, _recarga / _recarga_toda)
 	elif _cargas >= 0 and _recarga > 0.0:  # a próxima dose a encher
-		draw_arc(meio, r + 3.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 40, Color(1.0, 0.5, 0.45), 4.0, true)
+		draw_arc(meio, r + 2.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 40, Color(1.0, 0.5, 0.45), 4.0, true)
+	# um sinal só, no meio: o que falta para poder
 	if _abre_em > 0:
-		Folhas.no_meio(self, "luta", "s_cadeado", meio, lado * 0.3, Estilo.TEXTO)
+		Folhas.no_meio(self, "luta", "s_cadeado", meio, lado * 0.36, Estilo.TEXTO)
 	elif espera:
-		_conta(meio + Vector2(0, r - lado * 0.05), size.x * 0.44, str(ceili(_recarga)), Color("cfd8d6"))
+		_no_centro(meio, str(ceili(_recarga)), Estilo.degrau(lado * 0.42))
 	elif falta_mana:
-		Folhas.no_meio(self, "luta", "sem_mana", meio + Vector2(0, r - 3.0), 38.0)
+		Folhas.no_meio(self, "luta", "sem_mana", meio - Vector2(0, lado * 0.02), lado * 0.66)
+		_no_centro(meio + Vector2(0, lado * 0.06), str(custo), Estilo.degrau(lado * 0.27))
+	elif sem_corpo:
+		Folhas.no_meio(self, "luta", "sem_corpo", meio, lado * 0.62)
 	if _cargas >= 0:
-		_conta(meio + Vector2(size.x * 0.42 , size.y * 0.37), 36.0, str(_cargas), Color("d9b56a") if _cargas > 0 else Estilo.PIOR)
-	elif _quantos >= 0 and _abre_em == 0:
-		_conta(meio + Vector2(size.x * 0.41, size.y * 0.37), 36.0, str(_quantos), Estilo.VERDE if _quantos > 0 else Estilo.APAGADO)
+		_conta(meio + Vector2(lado * 0.38, lado * 0.30), 36.0, str(_cargas), Color.WHITE if _cargas > 0 else Estilo.PIOR)
+	elif _quantos > 0 and _abre_em == 0:
+		_conta(meio + Vector2(lado * 0.38, lado * 0.30), 36.0, str(_quantos), Color.WHITE)
 	if _da_ultimate and _velas > 0:  # a contar: uma chama por vela, em volta
 		var quais: Array[PackedVector2Array] = []
 		var tintas: Array[Color] = []
@@ -266,7 +284,13 @@ func _fatia(c: Vector2, r: float, falta: float) -> void:
 	draw_colored_polygon(p, Color(0, 0, 0, 0.66))
 
 
-## Um número num círculo de osso.
+func _no_centro(c: Vector2, n: String, letra: int) -> void:
+	var onde := Vector2(c.x - 40.0, c.y + letra * 0.34)
+	draw_string_outline(Estilo.numero(), onde, n, HORIZONTAL_ALIGNMENT_CENTER, 80.0, letra, 8, Color(0, 0, 0, 0.8))
+	draw_string(Estilo.numero(), onde, n, HORIZONTAL_ALIGNMENT_CENTER, 80.0, letra, Color.WHITE)
+
+
+## Um número num cravo de ferro, na beira do aro.
 func _conta(c: Vector2, lado: float, n: String, tinta: Color) -> void:
 	Folhas.no_meio(self, "luta", "conta", c, lado, tinta)
 	var letra := Estilo.degrau(lado * (0.72 if n.length() < 2 else 0.6))

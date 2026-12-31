@@ -278,6 +278,26 @@ func teste_trancada_ou_vestida_sobrevive_as_muitas() -> void:
 		confere(b.vender(h, trancada) > 0, "destrancada, vende-se")
 
 
+func teste_marcada_para_sucata_vai_no_malho_e_so_no_malho() -> void:
+	var h := _heroi()
+	for rara: String in ["raro", "raro", "comum"]:
+		h.guardar(_peca(rara, 10))
+	h.trancar(h.bolsa[0], true)
+	h.marcar_sucata(h.bolsa[0], true)
+	confere(Itens.e_sucata(h.bolsa[0]) and not Itens.trancada(h.bolsa[0]), "marcar destranca")
+	igual([h.soltas_ate("comum").size(), h.soltas_ate("comum", true).size()], [1, 2], "a mercadora não leva a marcada")
+	h.trancar(h.bolsa[0], true)
+	confere(not Itens.e_sucata(h.bolsa[0]), "trancar desmarca")
+	h.marcar_sucata(h.bolsa[1], true)
+	Oficina.desmanchar_ate(h, "magico")
+	igual(h.bolsa.size(), 1, "fica só a trancada")
+	h.marcar_sucata(h.bolsa[0], true)
+	var volta: Dictionary = JSON.parse_string(JSON.stringify(h.bolsa[0]))
+	confere(Itens.e_sucata(volta), "a marca volta do save")
+	h.vestir(0)
+	confere(not Itens.e_sucata(h.equipado["peito"]), "vestir desmarca")
+
+
 func teste_bau_de_40_guarda_e_devolve() -> void:
 	var h := _heroi()
 	for i in 41:

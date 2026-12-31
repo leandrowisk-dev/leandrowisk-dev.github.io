@@ -37,8 +37,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(Estilo.veludo())
 	add_child(_titulo)
-	_fechar = FichaDoHeroi.botao("Fechar", 28, Vector2(190, 80))
-	_fechar.name = "Fechar"
+	_fechar = Livro._de_sinal("Fechar", "fecha")
 	_fechar.tocado.connect(func() -> void: fechou.emit())
 	add_child(_fechar)
 	_inicio = FichaDoHeroi.botao("Tela de início", 27, Vector2(250, 80))
@@ -147,10 +146,9 @@ func _arrumar() -> void:
 		return
 	var em_pe := size.y > size.x
 	_titulo.position = Vector2(M + 6.0, M + 8.0)
-	_fechar.size = Vector2(190, 80)
-	_fechar.position = Vector2(size.x - M - 190.0, M)
+	_fechar.position = Vector2(size.x - 20.0 - _fechar.size.x, 4)  # o mesmo canto do Livro
 	_inicio.size = Vector2(250, 80)
-	_inicio.position = _fechar.position - Vector2(262, 0)
+	_inicio.position = Vector2(_fechar.position.x - 270.0, 6)
 	var linhas: Array = EM_PE if em_pe else DEITADA
 	var de := Vector2(M + 6.0, M + 88.0)
 	var alto := (size.y - M - de.y + (0.0 if not em_pe else -20.0)) / linhas.size()
