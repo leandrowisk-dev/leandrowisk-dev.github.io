@@ -149,5 +149,31 @@
    "nome": "A maior parte dos eventos planejados espera.",
    "texto": "Poucos e bons agora; os outros viram variações deles."
   }
- ]
+ ],
+ "telas": {
+  "titulo": "Telas novas",
+  "texto": "O desenho para onde o jogo vai. A luta e o inventário estão em construção; no jogo ainda está a versão antiga. Toque para ver em tamanho cheio.",
+  "imagens": [
+   {
+    "arquivo": "../nova/1-luta.jpg",
+    "nome": "Luta"
+   },
+   {
+    "arquivo": "../nova/2-inventario.jpg",
+    "nome": "Inventário"
+   },
+   {
+    "arquivo": "../nova/3-arvore.jpg",
+    "nome": "Árvore de habilidades"
+   },
+   {
+    "arquivo": "../nova/3b-ramo.jpg",
+    "nome": "De perto: as escolhas de uma habilidade"
+   },
+   {
+    "arquivo": "../nova/4-mapa.jpg",
+    "nome": "Mapa"
+   }
+  ]
+ }
 }

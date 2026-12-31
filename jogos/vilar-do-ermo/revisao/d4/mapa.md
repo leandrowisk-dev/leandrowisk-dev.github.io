@@ -162,3 +162,6 @@ O usuário disse que os efeitos dos elementos são feios e que o desenho dos men
 1. **Efeitos (Arte), primeiro:** fogo, frio, sangue e osso refeitos: animação de chama a sério, luz no chão e em quem está perto, fumo e brasas, marca que fica, impacto com peso. Prova antes/depois a correr no jogo.
 2. **Telas (Interface):** direção de arte antes de código. Quatro telas inteiras (luta, inventário, árvore, mapa) numa direção só, com peças em 3D de materiais verdadeiros (osso, ferro, couro, pergaminho) renderizadas, em vez de desenhadas por código; poucas peças grandes e boas; uma coisa principal por tela. O usuário vê as quatro na página do estúdio antes de se construir o resto. A tela da árvore livre já nasce assim.
 3. Livro da Bruxa do Fogo e varinha nova esperam. No máximo 2 agentes, como sempre.
+
+## Decisões do Diretor sobre as telas novas (2026-12-31)
+Direção aprovada (`interface/nova/direcao.md`). Viajar para fortaleza por vencer leva ao ponto do jogador mais próximo. A engrenagem fica ao lado do fechar. Trancar: segurar a peça. Atributos: tocar nos quatro números. Especializações: três nós na raiz do tronco. Apagar tudo: dentro de Minhas builds. No mapa mostra-se o Perigo que o jogo tem, não um nível inventado. Ordem: luta e inventário, depois árvore e mapa.

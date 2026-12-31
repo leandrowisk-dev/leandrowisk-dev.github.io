@@ -102,7 +102,7 @@ def _jogo(slug: str) -> dict:
     for o in (plano or {}).get("escolha", {}).get("opcoes", []):
         o["imgs"] = [_imagem(pasta / "interface/telas" / f"{o['id']}-{t}.jpg", f"{slug}-tela-{o['id']}-{t}", 1600) for t in ("luta", "bolsa")]
     for i in (plano or {}).get("telas", {}).get("imagens", []):
-        i["img"] = _imagem(pasta / "interface/telas" / i["arquivo"], f"{slug}-tela-{i['arquivo'].removesuffix('.jpg')}", 1600)
+        i["img"] = _imagem(pasta / "interface/telas" / i["arquivo"], f"{slug}-tela-{Path(i['arquivo']).stem}", 1600)
     if amostra := (plano or {}).get("amostra"):
         web = pasta / amostra["pasta"]
         if (web / "index.html").exists():
