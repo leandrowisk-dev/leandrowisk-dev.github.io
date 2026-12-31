@@ -304,7 +304,7 @@ func _desenhar_a_cabeca() -> void:
 	if i["tipo"] in ["habilidade", "ultimate", "molde"]:
 		Caras.por(_cabeca, "%s-%d" % [_escolhido, 1 if heroi.grau(_escolhido) > 0 else 0], Rect2(2, 2, 72, 72))
 	else:
-		Folhas.no_meio(_cabeca, "luta", "suprema" if i["tipo"] != "ajuste" else "redondo", meio, 80.0)
+		Caras.anel(_cabeca, "suprema" if i["tipo"] != "ajuste" else "redondo", meio, 74.0 if i["tipo"] == "ajuste" else 58.0)
 		Folhas.no_meio(_cabeca, "luta", "s_" + PaginasDaArvore.sinal(_escolhido), meio, 34.0, Estilo.VERDE if heroi.tem(_escolhido) else Estilo.TEXTO)
 	var larg := _cabeca.size.x - 88.0
 	var nome: String = i["nome"]

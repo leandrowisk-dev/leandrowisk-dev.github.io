@@ -68,4 +68,4 @@ func _draw() -> void:
 	if c == Vector2.ZERO:
 		return
 	Folhas.no_meio(self, "luta", "argola", c, RAIO * 2.0 if _dedo >= 0 else 150.0, Color(Estilo.TEXTO, 0.4 if _dedo >= 0 else 0.16))
-	Folhas.no_meio(self, "luta", "redondo", _ponto if _dedo >= 0 else c, 72.0, Color(1, 1, 1, 0.9 if _dedo >= 0 else 0.55))
+	Folhas.no_meio(self, "luta", "orbe_vazio", _ponto if _dedo >= 0 else c, 72.0, Color(1, 1, 1, 0.9 if _dedo >= 0 else 0.55))

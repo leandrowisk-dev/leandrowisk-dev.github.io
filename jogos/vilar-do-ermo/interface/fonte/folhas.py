@@ -38,16 +38,18 @@ def juntar(pecas, lado):
 
 
 def luta():
-    p = {'laje': ler('laje/normal')}
-    for n in ('atacar', 'redondo', 'suprema', 'conta', 'sem_mana', 'aviso'):
+    p = {'laje': ler('moldura/placa')}
+    for n in ('atacar', 'redondo', 'suprema', 'conta', 'sem_mana', 'sem_corpo', 'aviso'):
         p[n] = ler('botao/' + n)
     for f in sorted((DE / 'habilidade').glob('*.png')):
         p['ic_' + f.stem] = ler('habilidade/' + f.stem)
         if f.stem != 'livro':
-            p['ic_%s_cinza' % f.stem] = cinza(p['ic_' + f.stem])
+            c = cinza(p['ic_' + f.stem])  # escuro e com um sinal por cima: chega em dois terços
+            p['ic_%s_cinza' % f.stem] = c.resize((c.width * 2 // 3, c.height * 2 // 3), Image.LANCZOS)
     for n in ('vazio', 'vida', 'mana', 'vidro', 'aro'):
         p['orbe_' + n] = ler('orbe/' + n)
     p['chefe'], p['cranio'], p['halo'] = ler('moldura/chefe'), ler('moldura/cranio'), ler('queda/halo')
+    p |= {'chefe_vida': ler('moldura/chefe_vida'), 'mapa_aro': ler('moldura/mapa'), 'haste': ler('moldura/haste'), 'elo': ler('moldura/elo'), 'ponta_haste': ler('moldura/ponta'), 'nicho': ler('moldura/nicho')}
     for f in sorted((DE / 'simbolo').glob('*.png')):
         p['s_' + f.stem] = ler('simbolo/' + f.stem)
     s = 4
@@ -58,6 +60,9 @@ def luta():
     im = Image.new('RGBA', (128 * s, 128 * s))
     ImageDraw.Draw(im).ellipse((2 * s, 2 * s, 126 * s, 126 * s), outline='white', width=9 * s)
     p['argola'] = im.resize((128, 128), Image.LANCZOS)
+    im = Image.new('RGBA', (176 * s, 176 * s))
+    ImageDraw.Draw(im).ellipse((2 * s, 2 * s, 174 * s, 174 * s), outline='white', width=5 * s)
+    p['fio_aceso'] = im.resize((176, 176), Image.LANCZOS)
     p['branco'] = Image.new('RGBA', (16, 16), 'white')
     return p
 
@@ -72,7 +77,7 @@ def telas():
     p['cranio'], p['evento'] = ler('moldura/cranio'), ler('mapa/evento')
     for n in ('espinha', 'costela', 'costela_apagada'):
         p[n] = ler('moldura/' + n)
-    p['desce'] = ler('simbolo/desce')
+    p['desce'], p['cantos'] = ler('simbolo/desce'), ler('casa/cantos')
     return p
 
 
@@ -81,15 +86,15 @@ def itens():
 
 
 def letras():
-    """Almendra sem algarismos: número nunca se escreve nela, e o que falta vem da Alegreya Sans 800.
-    A licença reserva o nome Almendra, por isso a mudada chama-se outra coisa."""
+    """IM Fell Double Pica SC sem algarismos: número nunca se escreve nela, e o que falta vem da Alegreya Sans 800.
+    Mudada, chama-se outra coisa."""
     de, para = JOGO / 'interface/letras', JOGO / 'projeto/interface/letras'
     para.mkdir(parents=True, exist_ok=True)
-    for n in ('AlegreyaSans-700.ttf', 'AlegreyaSans-800.ttf', 'OFL-almendra.txt', 'OFL-alegreya-sans.txt'):
+    for n in ('AlegreyaSans-700.ttf', 'AlegreyaSans-800.ttf', 'OFL-im-fell.txt', 'OFL-alegreya-sans.txt'):
         shutil.copy(de / n, para / n)
-    fica = sorted(c for c in TTFont(de / 'Almendra-700.ttf').getBestCmap() if not 0x30 <= c <= 0x39)
-    subprocess.run([sys.executable, '-m', 'fontTools.subset', str(de / 'Almendra-700.ttf'), '--unicodes=' + ','.join('%X' % c for c in fica),
-                    '--layout-features=*', '--output-file=' + str(para / 'relicario-titulo.ttf')], check=True)
+    fica = sorted(c for c in TTFont(de / 'IMFellDPSC.ttf').getBestCmap() if (0x20 <= c <= 0x17F or 0x2010 <= c <= 0x2026) and not 0x30 <= c <= 0x39)
+    subprocess.run([sys.executable, '-m', 'fontTools.subset', str(de / 'IMFellDPSC.ttf'), '--unicodes=' + ','.join('%X' % c for c in fica),
+                    '--layout-features=kern', '--output-file=' + str(para / 'relicario-titulo.ttf')], check=True)
     f = TTFont(para / 'relicario-titulo.ttf')
     for r in f['name'].names:
         if r.nameID in (1, 3, 4, 6, 16):
@@ -108,10 +113,14 @@ if __name__ == '__main__':
     if velho.exists() and 'fotos' in (v := json.loads(velho.read_text())):
         mapa['fotos'] = v['fotos']  # de `fotos.py`
     velho.write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
-    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png'):
+    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'fundo/cripta.jpg', 'fundo/bolsa_6x4.png', 'fundo/bolsa_8x3.png', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png'):
         shutil.copy(DE / f, PARA / Path(f).name)
     # a luz da peça no chão, numa folha só: feixe, aro, halo e branco (as frações estão em `jogo/peca_no_chao.gd`)
     luz = Image.new('RGBA', (512, 512), (255, 255, 255, 0))
     luz.paste(ler('queda/feixe'), (0, 0)); luz.paste(ler('queda/aro'), (80, 0)); luz.paste(ler('queda/halo'), (80, 200))
     luz.save(PARA / 'queda.png', optimize=True)
+    # a peça tocada, grande: uma imagem por peça, lida só quando se toca nela
+    (PARA / 'grande').mkdir(exist_ok=True)
+    for f in sorted((DE / 'grande').glob('*.png')):
+        shutil.copy(f, PARA / 'grande' / f.name)
     letras()
