@@ -75,6 +75,9 @@ func acertar(quem: Lutador) -> bool:
 func _alvo(c: Campones, r: Dictionary) -> Lutador:
 	if not c.partida.no_quadro(c.position):
 		return null
+	var chama := c.quem_o_chama()
+	if chama and _ve(c, chama, r):
+		return chama
 	if _ve(c, c.partida.heroi_perto(c.position), r):
 		return c.partida.heroi_perto(c.position)
 	var melhor: Lutador = null

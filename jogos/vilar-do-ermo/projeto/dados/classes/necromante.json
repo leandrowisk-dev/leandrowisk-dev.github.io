@@ -65,9 +65,9 @@
     },
     "ossario_aberto": {
       "nome": "Ossário de pé", "curto": "Besta", "faz": "erguer_a_besta", "mira": false,
-      "dica": "A Besta do Ossário luta 12 segundos por você. Leve-os até os pés dela.", "elemento": "",
+      "dica": "A Besta do Ossário ruge e chama-os para si, e pisa por 12 segundos. Fique perto dela.", "elemento": "",
       "fatia": 2, "nivel": 6, "animacao": "cast", "gesto": "ult_ossuary", "ritmo": 1.0, "efeito_anim_s": 0.9, "livre_anim_s": 1.1, "recarga_s": 60.0, "mana": 0,
-      "dura_s": 12.0, "a_cada_s": 1.5, "dano": 20, "raio_m": 3.0, "lugares": 3, "vida_dela": 6.0, "estado_do_primeiro": "atordoamento", "faixa_meia_m": 1.4, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
+      "dura_s": 12.0, "a_cada_s": 1.5, "dano": 20, "raio_m": 3.0, "lugares": 3, "vida_dela": 6.0, "estado_do_primeiro": "atordoamento", "ruge_m": 8.0, "ruge_s": 3.0, "faixa_meia_m": 1.4, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
       "papel": ["ergue", "fere"], "produz": ["atordoamento", "lacaio"], "aproveita": ["corpo", "lacaio"], "na_mao": "Um chefe do seu lado: dar-lhe espaço, e levá-los até os pés dele"
     },
     "sopro": {

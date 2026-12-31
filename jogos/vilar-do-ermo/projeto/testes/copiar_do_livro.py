@@ -219,7 +219,7 @@ igual("Tenebrário", [ten["golpe"]["alcance"], ten["golpe"]["alvos"], ten["combo
 igual("velas do Tenebrário", [ten["velas"]["sem_acertar_s"], ten["velas"]["apaga_uma_a_cada_s"]], [ex["sem_acertar_s"], ex["depois_apaga_uma_a_cada_s"]])
 igual("silêncio", ofi["silencio_s"], LEND["oficio"]["silencio_antes_da_ultima_s"])
 bes, dela = h_["ossario_aberto"], habs["ossario_aberto"]
-igual("Besta", [bes[k] for k in ("dura_s", "a_cada_s", "dano", "raio_m", "lugares", "vida_dela", "mana", "recarga_s")], [dela[k] for k in ("dura_s", "a_cada_s", "dano", "raio_m", "lugares", "vida_vezes")] + [ult["mana"], ult["recarga_s"]])
+igual("Besta", [bes[k] for k in ("dura_s", "a_cada_s", "dano", "raio_m", "lugares", "ruge_m", "ruge_s", "vida_dela", "mana", "recarga_s")], [dela[k] for k in ("dura_s", "a_cada_s", "dano", "raio_m", "lugares", "ruge_m", "ruge_s", "vida_vezes")] + [ult["mana"], ult["recarga_s"]])
 igual("teto da Besta", bes["teto_por_uso_pct"], ofi["teto_por_uso_pct"])
 igual("teto da Ultimate", [ofi["teto_por_uso_pct"][k] for k in ("chefe", "forte")], [ult["teto_por_uso_em_chefe_pct"], ult["teto_por_uso_em_forte_pct"]])
 q, chao, rpg = ler("rpg.json", DADOS)["quedas"], LEND["fica_no_chao"], ler("rpg.json", DADOS)

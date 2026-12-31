@@ -56,6 +56,9 @@ func _ready() -> void:
 		Som.tocar("golpe_grave", 2.0, 0.04, 0.62)
 		if pegou > 0:
 			Som.tocar("estalo_ossos", -3.0, 0.05, 0.75))
+	Eventos.besta_rugiu.connect(func(_q: Node3D, _r: float, _s: float) -> void:  # osso e corno, muito graves
+		Som.tocar("corno", 1.0, 0.0, 0.5)
+		Som.tocar("estrondo", -4.0, 0.0, 0.7))
 	Eventos.besta_caiu.connect(func(_o: Vector3) -> void: Som.tocar("ossos", 1.0, 0.0, 0.6))
 	Eventos.besta_desabou.connect(func(_a: Vector3, _b: Vector3, _m: float) -> void: Som.tocar("estrondo", 0.0, 0.0, 0.85))
 	Eventos.trevas_acenderam.connect(func(_q: Node3D, velas: int) -> void:

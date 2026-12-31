@@ -1857,6 +1857,11 @@ func pisadas() -> int:
 	return partida.meu.besta.pisadas if partida.meu.besta else -1
 
 
+## Quantas vezes a Besta dele já rugiu; -1 sem Besta.
+func rugidos() -> int:
+	return partida.meu.besta.rugidos if partida.meu.besta else -1
+
+
 func suprema_dele() -> String:
 	return partida.heroi.ultimate()
 

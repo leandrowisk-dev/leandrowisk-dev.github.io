@@ -80,6 +80,8 @@ static func na_faixa(c: Lutador, p: Vector3, de: float, ate: float, meia: float)
 
 ## O Venâncio, se está mais ou menos ao alcance do passo; senão, o morto mais perto.
 func _alvo(c: Campones) -> Lutador:
+	if c.quem_o_chama():
+		return c.provocador
 	var f := c.partida.heroi_perto(c.position)
 	var melhor: Lutador = f if f.vivo() else null
 	for l in c.partida.mortos():

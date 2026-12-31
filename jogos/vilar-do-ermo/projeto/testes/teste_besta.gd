@@ -249,3 +249,51 @@ func teste_um_uso_tem_teto_no_chefe_e_no_forte() -> void:
 	igual([1000 - chefe.vida, 1000 - forte.vida], [200, 600], "20% e 60%")
 	confere(not is_instance_valid(comum) or not comum.vivo(), "o comum cai")
 	await fechar()
+
+
+func teste_ruge_duas_vezes_e_chama_os_comuns_e_as_elites_mas_nao_o_chefe() -> void:
+	await _abre()
+	var perto := _saco(Vector3(3.0, 0, -6.0))
+	var elite := _saco(Vector3(-3.0, 0, -6.0))
+	elite.virar_elite(["brasa"])
+	var longe := _saco(Vector3(0, 0, -13.0))
+	var chefe := p.criar_campones("almotace", f.position + Vector3(0, 0, -7.0), true)
+	for c: Campones in [perto, elite, longe, chefe]:
+		c.parado = true
+		c.vida_maxima = 50000
+		c.vida = 50000
+	var rugiu := [0]
+	var ouvir := func(_q: Node3D, _r: float, _s: float) -> void: rugiu[0] += 1
+	Eventos.besta_rugiu.connect(ouvir)
+	var b := await _erguer()
+	await ate(func() -> bool: return b.rugidos == 1, 2.0)
+	igual([perto.quem_o_chama(), elite.quem_o_chama(), longe.quem_o_chama(), chefe.quem_o_chama()], [b, b, null, null], "comum e elite perto; longe e chefe não")
+	igual([perto._escolher_alvo(), b.max_atacantes], [b, 12], "vem a ela, e cabem mais em volta")
+	await jogar(3.1)
+	igual([perto.quem_o_chama(), b.max_atacantes], [null, 5], "passados 3 s, acaba")
+	await ate(func() -> bool: return b.rugidos == 2, 5.0)
+	confere(b.resta <= 6.0 and b.resta > 4.4, "o segundo a meio: %.1f s por gastar" % b.resta)
+	await ate(func() -> bool: return p.meu.besta == null, 8.0)
+	igual(rugiu[0], 2, "só dois")
+	Eventos.besta_rugiu.disconnect(ouvir)
+	await fechar()
+
+
+func teste_o_rugido_tira_do_heroi_quem_ja_vinha_e_acaba_com_ela() -> void:
+	await _abre()
+	var vem: Array[Campones] = []
+	for i in 6:
+		var c := _saco(Vector3(-2.5 + i, 0, -6.5))
+		c.parado = false
+		c.lutar()
+		vem.append(c)
+	var b := await _erguer()
+	await ate(func() -> bool: return b.rugidos == 1, 2.0)
+	await passos(3)
+	confere(vem.all(func(c: Campones) -> bool: return c.golpeando() or p.vez.alvo_de(c) in [null, b]), "ninguém continua a caminho dele")
+	await jogar(1.5)
+	confere(vem.any(func(c: Campones) -> bool: return p.vez.alvo_de(c) == b), "batem nela")
+	b.apanhar(99999, null)
+	await passos(3)
+	igual(vem.filter(func(c: Campones) -> bool: return c.quem_o_chama() != null).size(), 0, "caída, já não chama ninguém")
+	await fechar()

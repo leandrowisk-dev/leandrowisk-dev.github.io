@@ -48,7 +48,7 @@ GOLPES_H = {"estalar": (_e("estalar"), 2.9, 1), "sopro": (_e("sopro"), 2.6, 1),
  "ceifa": (_d("ceifa", lambda x, i: 5 * (_g(x, "golpe_vezes", i) - .5) * DE_PE), 1.5, 1),
  # Ultimates: dano de um uso inteiro
  "oficio_de_trevas": ([_of["velas"] * _of["dano"] + _of["ultima"]["dano"] * .7], 2.4, 1), "dia_de_ira": ([_di["dano"] * _di["dura_s"] / _di["a_cada_s"]], 1, 1),
- "ossario_aberto": ([_os["dano"] * _os["dura_s"] / _os["a_cada_s"]], 2.0, .9), "vala_comum": ([_va["dano_por_s"] * _va["dura_s"]], 2.6, 1), "noite_branca": ([0], 1, 1), "cabido": ([0], 1, 1)}
+ "ossario_aberto": ([_os["dano"] * _os["dura_s"] / _os["a_cada_s"]], 2.18, .9), "vala_comum": ([_va["dano_por_s"] * _va["dura_s"]], 2.6, 1), "noite_branca": ([0], 1, 1), "cabido": ([0], 1, 1)}
 DE_CORPO = {"estalar", "cortejo", "cova_a_cova", "ossario_aberto", "vala_comum"}
 DEFENDE = {h for h, x in HAB.items() if set(COMB["muitas_de_proteger"]["papel"]) & set(x["papel"]) or h in COMB["uma_protecao_de_cada_vez"]["habilidades"]}
 DURA = {"vela_posta", "rasto_de_cera"}

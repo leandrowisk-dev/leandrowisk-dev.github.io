@@ -14,6 +14,8 @@ var guardados: Array[Dictionary] = []
 ## O tempo que ainda fica de pé. Conta desde que começa a sair da terra.
 var resta := 0.0
 var pisadas := 0
+var rugidos := 0
+var _ruge_s := 0.0
 var _r: Dictionary = Dados.tabela("regras")["besta"]
 var _brilho: BaseMaterial3D
 ## A tinta de onde saem as de todas. Fica viva: sem ninguém a usá-lo, a Godot deita fora o sombreador, e montá-lo outra vez trava a luta.
@@ -63,7 +65,7 @@ func _ready() -> void:
 		_brilho = _tinta.duplicate()
 		_aceso = _brilho.emission_energy_multiplier
 		ator.malhas[0].set_surface_override_material(0, _brilho)
-	agir("spawn", 1.0, INF, _treme("nasce"))
+	agir("spawn", 1.0, INF, _treme("nasce").merged({"ruge": _r["ruge_anim_s"]}))
 
 
 ## Os instantes em que o chão sente o peso dela, como marcos da ação.
@@ -78,6 +80,10 @@ func _treme(quando: String) -> Dictionary:
 func _pensar(delta: float) -> void:
 	direcao = Vector3.ZERO
 	resta -= delta
+	if _ruge_s > 0.0:
+		_ruge_s -= delta
+		if _ruge_s <= 0.0:
+			max_atacantes = int(_r["max_atacantes"])
 	if ator.acao == "spawn":
 		return
 	if resta <= 0.0 or partida.acabou():
@@ -135,13 +141,26 @@ func _pisar(desde: float, mistura := -1.0) -> void:
 func _ao_marco(nome_dele: String) -> void:
 	if nome_dele.begins_with("treme"):
 		Eventos.besta_tremeu.emit(global_position, 1.0)
+	elif nome_dele == "ruge":
+		_rugir()
 	elif nome_dele == "cabeca":
 		partida.besta_desabou(self)
 	elif nome_dele.begins_with("pisa"):
 		pisadas += 1
 		partida.besta_pisou(self, centro(), int(nome_dele.get_slice("_", 1)))
+		if vivo() and rugidos == 1 and resta <= float(regra["dura_s"]) / 2.0:
+			_rugir()
 		if vivo() and (_alvo() == null or distancia(_alvo()) > float(_r["pisa_a_ate_m"])):
 			ator.soltar()
+
+
+## Quem está perto, menos o chefe, larga o que fazia e vem a ela. Já lhe podem bater: o corpo está todo fora da terra.
+func _rugir() -> void:
+	rugidos += 1
+	add_to_group(GRUPO)
+	_ruge_s = float(regra["ruge_s"])
+	max_atacantes = int(_r["atacantes_a_rugir"])
+	partida.besta_rugiu(self)
 
 
 ## O meio da roda em que o pisão fere, à frente dela.

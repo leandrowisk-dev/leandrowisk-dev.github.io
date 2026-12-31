@@ -300,8 +300,9 @@ func _querer_habilidade() -> String:
 	if perto.is_empty():
 		return ""
 	var dela := f.comando.heroi.ultimate()
+	var junta := 7.5 if dela == "ossario_aberto" else 5.0  # a Besta chama-os; as velas ferem ao pé dele
 	if dela != "" and f.pode_usar(dela) and f.vida > f.vida_maxima * 0.4 \
-			and (perto.filter(func(c: Campones) -> bool: return f.distancia(c) < 5.0).size() >= 4 or perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and f.distancia(c) < 5.0)):
+			and (perto.filter(func(c: Campones) -> bool: return f.distancia(c) < junta).size() >= 4 or perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and f.distancia(c) < 5.0)):
 		return dela
 	var das_novas := _querer_frio_ou_brasa(f, perto, chefe)
 	if das_novas != "":

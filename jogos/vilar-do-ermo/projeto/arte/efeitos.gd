@@ -5,6 +5,7 @@ extends Node3D
 
 const CURA := Color(0.78, 1.0, 0.35)
 const VERDE := Color(0.3, 1.0, 0.75)
+const OSSO := Color(1.0, 0.94, 0.78)
 const BRASA := Color(1.0, 0.62, 0.25)
 const VIDA := Color(1.0, 0.25, 0.22)
 const MANA := Color(0.3, 0.6, 1.0)
@@ -26,6 +27,8 @@ var _r: Dictionary = Dados.tabela("regras")["camera"]
 var _nuvens: Dictionary = {}
 var _onda := MeshInstance3D.new()
 var _tween_onda: Tween
+var _rugido := MeshInstance3D.new()
+var _tween_rugido: Tween
 var _clarao := StandardMaterial3D.new()
 var _mota := QuadMesh.new()
 var _tex: GradientTexture2D
@@ -109,6 +112,7 @@ func _ready() -> void:
 		_elementos.pancadas.soltar("rebenta", centro + Vector3(0, 0.5, 0), {"cor": PancadasAVista.OSSO, "raio": raio})
 		_soltar("terra", punho + Vector3(0, 0.25, 0))
 		camera.tremer(float(_r["tremor_da_besta"])))
+	Eventos.besta_rugiu.connect(_mostrar_o_rugido)
 	Eventos.besta_caiu.connect(func(onde: Vector3) -> void:
 		_soltar("alma", onde + Vector3(0, 1.4, 0))
 		_soltar("ossos", onde + Vector3(0, 1.8, 0), Color.TRANSPARENT, {"raio": 1.6}))
@@ -358,6 +362,12 @@ func _mao() -> Vector3:
 
 
 func _montar_onda() -> void:
+	_rugido.mesh = AnelDoCorpo._malha(1.0, 0.014)
+	_rugido.material_override = _brilho(OSSO, false)
+	(_rugido.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	_rugido.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rugido.hide()
+	add_child(_rugido)
 	_onda.mesh = AnelDoCorpo._malha(1.0, 0.035)
 	_onda.material_override = _brilho(VERDE, false)
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -549,6 +559,25 @@ func _gritar(quem: Node3D, raio: float, segundos: float, cor: Color, enquanto: i
 			g.scale = Vector3.ONE * lerpf(0.3, raio, f)
 			m.albedo_color = Color(cor, 0.5 + 0.4 * f), 0.0, 1.0, segundos)
 	t.tween_callback(g.hide)
+
+
+## O rugido da Besta: a roda abre depressa até onde ele chega e fica à volta dela, a apagar-se, enquanto os prende. Cor de osso: vermelho é perigo.
+func _mostrar_o_rugido(quem: Node3D, raio: float, segundos: float) -> void:
+	camera.tremer(float(_r["tremor_da_besta"]))
+	var ref: WeakRef = weakref(quem)
+	var m := _rugido.material_override as StandardMaterial3D
+	if _tween_rugido:
+		_tween_rugido.kill()
+	_rugido.show()
+	_tween_rugido = _novo_tween()
+	_tween_rugido.tween_method(func(s: float) -> void:
+		var dona: Besta = ref.get_ref()
+		_rugido.visible = dona != null and dona.vivo()
+		if _rugido.visible:
+			_rugido.position = dona.global_position + Vector3(0, 0.07, 0)
+			_rugido.scale = Vector3.ONE * raio * lerpf(0.15, 1.0, ease(minf(s / 0.35, 1.0), 0.4))
+			m.albedo_color = Color(OSSO, 0.95 if s < 0.6 else lerpf(0.7, 0.25, s / segundos)), 0.0, segundos, segundos)
+	_tween_rugido.tween_callback(_rugido.hide)
 
 
 ## Para onde o exército foi mandado: o anel fecha sobre o ponto e fica fraco enquanto a ordem vale.

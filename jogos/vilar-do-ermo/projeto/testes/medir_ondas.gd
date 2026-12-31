@@ -1,13 +1,13 @@
 extends CasoDeJornada
 ## Mede uma partida de Ondas com o piloto: quedas por onda, Almas, experiência, tempo e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_ondas.tscn -- [--sementes=0-3] [--arvores=manda,...] [--teto=40]
-##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--chefe=caseira] [--dano=0.6]
+##   [--ofertas=almas|ajuda|acaso] [--nivel=10] [--vagar=1] [--degrau=1] [--chefe=caseira] [--dano=0.6] [--arma=varinha_de_osso] [--suprema=ossario_aberto]
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "vagar": "1", "forca": "", "pocoes": "", "dano": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "ofertas": "acaso", "nivel": "10", "degrau": "1", "chefe": "", "vagar": "1", "forca": "", "pocoes": "", "dano": "", "arma": "", "suprema": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -29,7 +29,15 @@ func _ready() -> void:
 
 func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	await _abrir({"semente": s})
-	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a])
+	var arvore: Dictionary = ArvoreDePiloto.todas()[a]
+	if op["suprema"] == "ossario_aberto":  # os pontos do Ofício passam para a Besta
+		arvore["ordem"] = (arvore["ordem"] as Array).filter(func(id: String) -> bool: return not id.begins_with("trevas_")).map(func(id: String) -> String: return id.replace("oficio_de_trevas", "ossario_aberto"))
+		arvore["ordem"].append_array(["besta_larga", "besta_dura", "besta_que_desaba"])
+	await vale_todo(int(op["nivel"]), arvore)
+	if op["arma"] != "":
+		j.heroi.equipado["arma"]["familia"] = op["arma"]
+		j.heroi.equipado["arma"]["fixa"] = Itens.feita("arma", int(j.heroi.equipado["arma"]["poder"]), op["arma"])["fixa"]
+		j.aplicar_heroi()
 	j.horda.ritmo.por_teto(int(op["teto"]))
 	var piloto := PILOTO.new()
 	piloto.preparar(j, "misturar", s, 0.65, float(op["vagar"]))
@@ -91,7 +99,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.ondas_acabaram.disconnect(acabou)
 	conta["dores"] = dores
 	conta["vida_maxima"] = j.frade.vida_maxima
-	conta.merge({"arvore": a, "s": s, "venceu": o.venceu(), "degrau": o.degrau, "chefe": j.heroi.ondas["ultimo_chefe"], "onda": o.onda, "quedas": o.quedas_por_onda, "ganhas": o.ganhas, "t": roundi(t), "comeca": tempos, "ofertas": o.ofertas, "vida": j.frade.vida, "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
+	conta.merge({"arma": j.heroi.equipado["arma"]["familia"], "suprema": j.heroi.ultimate(), "arvore": a, "s": s, "venceu": o.venceu(), "degrau": o.degrau, "chefe": j.heroi.ondas["ultimo_chefe"], "onda": o.onda, "quedas": o.quedas_por_onda, "ganhas": o.ganhas, "t": roundi(t), "comeca": tempos, "ofertas": o.ofertas, "vida": j.frade.vida, "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
 	piloto.queue_free()
 	await _fechar()
 	return conta

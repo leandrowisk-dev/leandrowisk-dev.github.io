@@ -5,6 +5,7 @@ extends CasoDeTeste
 
 const PODER := [[1, 10], [3, 20], [6, 25], [8, 30]]
 const LUTAS := {
+	"cinco": ["cepo", "restolha", "ajudante", "vizinha", "ajudante"],  # com vida para durar: conta quantos cada pisão apanha
 	"comuns": ["cepo", "restolha", "ajudante", "vizinha", "ajudante", "restolha", "vizinha", "ajudante", "restolha", "vizinha", "cepo", "ajudante",
 		"cepo", "restolha", "ajudante", "vizinha", "ajudante", "restolha", "vizinha", "ajudante", "restolha", "vizinha", "cepo", "ajudante"],
 	"elite": ["miliciano:brasa", "vizinha", "ajudante", "restolha", "cepo", "vizinha", "ajudante", "restolha"],
@@ -16,7 +17,8 @@ var f: Frade
 var _perdeu := 0.0
 var _lugares := 3
 var _no_pisao := 0.0
-var _vidas := {}
+var _pisoes: Array[int] = []
+var _inteiros := 0.0  # alvos por pisão em danos inteiros: quem fica na beira conta a parte que leva
 
 
 func _ready() -> void:
@@ -26,19 +28,25 @@ func _ready() -> void:
 		if par.size() == 2:
 			op[par[0]] = par[1]
 	Ator.so_regras = true
+	Eventos.besta_pisou.connect(func(_c: Vector3, _r: float, _p: Vector3, n: int) -> void:
+		var a: Dictionary = Arvore.regras()["area"]
+		_pisoes.append(n)
+		_inteiros += minf(n, float(a["cheia_ate"])) + maxf(n - float(a["cheia_ate"]), 0.0) * float(a["resto_vezes"]))
 	(load("res://testes/medir_jornada.gd") as GDScript).new()._ajustar(op["ajuste"])
 	_lugares = int(Dados.tabela("classes/necromante")["habilidades"]["ossario_aberto"]["lugares"])
 	for nivel: String in String(op["niveis"]).split(","):
 		for luta: String in String(op["lutas"]).split(","):
 			for qual: String in String(op["quais"]).split(","):
 				var v: Array[Array] = []
+				_pisoes.clear()
+				_inteiros = 0.0
 				for s in int(op["sementes"]):
 					v.append(await _luta(int(nivel), luta, qual, s, Array(String(op["mais"]).split(",", false))))
 				var tempos := v.map(func(x: Array) -> float: return x[0])
 				var media := func(i: int) -> float: return snappedf(v.reduce(func(a: float, x: Array) -> float: return a + float(x[i]), 0.0) / v.size(), 0.1)
 				var m: float = media.call(0)
 				var dp := sqrt(tempos.reduce(func(a: float, t: float) -> float: return a + (t - m) * (t - m), 0.0) / v.size())
-				print("SUPREMA ", JSON.stringify({"nivel": int(nivel), "luta": luta, "qual": qual, "limpa_s": m, "tempos": tempos.map(func(x: float) -> float: return snappedf(x, 0.1)), "erro": snappedf(dp / sqrt(v.size()), 0.1), "perde_pct": media.call(1), "usou": media.call(2), "dela_pct": media.call(3)}))
+				print("SUPREMA ", JSON.stringify({"nivel": int(nivel), "luta": luta, "qual": qual, "limpa_s": m, "tempos": tempos.map(func(x: float) -> float: return snappedf(x, 0.1)), "erro": snappedf(dp / sqrt(v.size()), 0.1), "perde_pct": media.call(1), "usou": media.call(2), "dela_pct": media.call(3), "perdas": v.map(func(x: Array) -> float: return snappedf(x[1], 0.1)), "por_pisao": snappedf(float(_pisoes.reduce(func(a: int, n: int) -> int: return a + n, 0)) / maxi(_pisoes.size(), 1), 0.01), "inteiros": snappedf(_inteiros / maxi(_pisoes.size(), 1), 0.01), "pisoes": snappedf(float(_pisoes.size()) / v.size(), 0.1)}))
 	get_tree().quit()
 
 
@@ -81,6 +89,9 @@ func _luta(nivel: int, luta: String, qual: String, semente: int, mais: Array) ->
 		p.receber_campones(c)
 		if ":" in t:
 			c.virar_elite([t.get_slice(":", 1)])
+		if luta == "cinco":
+			c.vida_maxima *= 8
+			c.vida = c.vida_maxima
 		c.lutar()
 		gente.append(c)
 	var piloto: Node = (load("res://testes/piloto.gd") as GDScript).new()
