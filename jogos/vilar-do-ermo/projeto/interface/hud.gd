@@ -199,6 +199,7 @@ func _atualizar_heroi() -> void:
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
 		(_botoes[h] as BotaoAcao).custo = ceili(float((_dele.regra_de(h) if is_instance_valid(_dele) else heroi.habilidades()[h])["mana"]))
+	(_botoes["atacar"] as BotaoAcao).cara = Caras.do_golpe("atacar", heroi)
 	_por_a_barra()
 	_do_livro.por_ver = heroi.novas + heroi.pontos
 	if livro.visible:

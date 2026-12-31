@@ -212,11 +212,49 @@ def pocao():
     palco((1.0, 0.10, 0.07), 0.5); m = solto(V + "frasco_vida.glb", 1.55); poe_malha(m, (0, 0, 0), (0, 14, 20)); luz("POINT", (0, 0.5, -0.2), forca=40, cor=(1, 0.08, 0.05), tam=0.2)
 
 
-TODOS = [golpe, estilhaco, corrente, erguer, avancar, cortejo, estalar, cova, sopro, vela_posta, apagar, trevas, esquiva, pocao]
+def ossario():
+    """A Besta do Ossário, só a cabeça: crânio de boi, os cornos inteiros no quadro e os olhos acesos."""
+    palco(OSSO_, 1.0); o = [x for x in importar(JOGO + "elenco/gigante-do-ossario/gigante-do-ossario_leve.glb") if x.type in ("MESH", "ARMATURE")]; a = next(x for x in o if x.type == "ARMATURE"); o = next(x for x in o if x.type == "MESH")
+    bpy.context.view_layer.update(); m = parte(o, ["cabeca", "olhos", "queixo"], .5); o.hide_render = a.hide_render = True; m = centrar(m, 1.70, 0)
+    p = poe_malha(m, (0, 0, 0.02), (OSS_X, 0, -16)); bpy.context.view_layer.update(); c = np.array([(p.matrix_world @ v.co)[:] for v in m.vertices]); p.location.x -= (c[:, 0].min() + c[:, 0].max()) / 2; p.location.z -= (c[:, 2].min() + c[:, 2].max()) / 2; print("cabeca", c.min(0), c.max(0))
+    for x in m.materials:
+        for n in x.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED" and n.inputs["Emission Color"].is_linked: n.inputs["Emission Strength"].default_value = 5.0
+    luz("POINT", (0, 0.9, 0.1), forca=110, cor=OSSO_, tam=0.2)
+
+
+OSS_X = float(os.environ.get("OSS_X", 8))
+
+
+def _varinha(comp):
+    m = solto(V + "arma_varinha_t1.glb", comp, 1)
+    for x in m.materials:
+        for n in x.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED" and n.inputs["Emission Color"].is_linked: n.inputs["Emission Strength"].default_value = 3.0
+    return m
+
+
+def varinha():
+    """A mesma pose do Golpe: a cabeça da arma em cima à direita, e o rasto do tiro."""
+    palco(ACO_, 0.42); m = _varinha(3.0); o = poe_malha(m); o.matrix_world = Matrix.Translation((-0.52, 0, -0.62)) @ Matrix.Rotation(math.radians(24), 4, "Y") @ Matrix.Rotation(math.radians(VAR_R), 4, "Z") @ Matrix.Rotation(math.radians(VAR_G), 4, "Z") @ Matrix.Rotation(math.radians(VAR_L), 4, "X") @ Matrix.Diagonal((1.5, 1, 1.5, 1))
+    risco((0.66, 0.3, 0.80), (0.70, 0, 0.80), 0.62, 0.20, OSSO_, 2.2); luz("POINT", (0.45, -0.5, 0.62), forca=16, cor=OSSO_, tam=0.1)
+
+
+VAR_R = float(os.environ.get("VAR_R", 40))
+VAR_G, VAR_L = float(os.environ.get("VAR_G", 90)), float(os.environ.get("VAR_L", -90))
+
+
+def varinha_grande():
+    """A fotografia da ficha: a varinha sozinha, em transparente, com a luz das outras peças."""
+    s = palco(ACO_, 0.0); bpy.data.objects.remove(next(o for o in bpy.data.objects if o.type == "MESH")); s.render.resolution_x = s.render.resolution_y = 512; mundo(0.45, cor=(0.6, 0.62, 0.66))
+    o = poe_malha(_varinha(2.15)); o.matrix_world = Matrix.Rotation(math.radians(33), 4, "Y") @ Matrix.Rotation(math.radians(VAR_R), 4, "Z") @ Matrix.Rotation(math.radians(VAR_G), 4, "Z") @ Matrix.Rotation(math.radians(VAR_L), 4, "X")
+
+
+TODOS = [ossario, varinha, varinha_grande, golpe, estilhaco, corrente, erguer, avancar, cortejo, estalar, cova, sopro, vela_posta, apagar, trevas, esquiva, pocao]
 if __name__ == "__main__":
     os.makedirs(RAIZ + "/ic", exist_ok=True); quais = sys.argv[1:]
     for f in TODOS:
         if quais and f.__name__ not in quais: continue
         random.seed(1)
-        try: f(); render(f"{RAIZ}/ic/{f.__name__}.png"); brilhar(f"{RAIZ}/ic/{f.__name__}.png"); print("OK", f.__name__)
+        try: f(); render(f"{RAIZ}/ic/{f.__name__}.png"); f is varinha_grande or brilhar(f"{RAIZ}/ic/{f.__name__}.png"); print("OK", f.__name__)
         except Exception as e: import traceback; traceback.print_exc(); print("FALHOU", f.__name__)

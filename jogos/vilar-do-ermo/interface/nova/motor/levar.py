@@ -23,8 +23,9 @@ for n in ("vida", "mana"):
     im = ler("orbe_" + n).resize((224, 224), Image.LANCZOS); im.putalpha(disco(224, .985)); escuro = Image.new("RGBA", im.size, (0, 0, 0, 255)); escuro.putalpha(ImageChops.subtract(disco(224), disco(224, .80, 16)).point(lambda v: int(v * .75))); a = im.getchannel("A"); im.alpha_composite(escuro); im.putalpha(a); guarda(im, "orbe/" + n)
 # os desenhos das habilidades: redondos, a escurecer para a beira, que fica por baixo da sombra do aro
 for f in sorted((T / "ic").glob("*.png")):
-    n = {"golpe": "atacar", "erguer": "ergue", "vela_posta": "vela"}.get(f.stem, f.stem); lado = 236 if n == "atacar" else (184 if n == "trevas" else 148)
-    im = Image.open(f).convert("RGB"); w = im.width; c = {"atacar": .11, "trevas": .02}.get(n, .05) * w; im = im.crop((c, c, w - c, w - c)).resize((lado, lado), Image.LANCZOS); im = ImageEnhance.Brightness(im).enhance(1.35 if n == "atacar" else 1.12)
+    n = {"golpe": "atacar", "erguer": "ergue", "vela_posta": "vela"}.get(f.stem, f.stem); lado = 236 if n in ("atacar", "varinha") else (184 if n in ("trevas", "ossario") else 148)
+    if n == "varinha_grande": continue
+    im = Image.open(f).convert("RGB"); w = im.width; c = {"atacar": .11, "trevas": .02, "ossario": .055}.get(n, .05) * w; im = im.crop((c, c, w - c, w - c)).resize((lado, lado), Image.LANCZOS); im = ImageEnhance.Brightness(im).enhance(1.35 if n in ("atacar", "varinha") else 1.12)
     beira = disco(lado, .86, lado * .055); im = Image.composite(im, Image.new("RGB", im.size, (3, 3, 4)), beira).convert("RGBA"); im.putalpha(disco(lado, .985)); guarda(im, "habilidade/" + n)
 # sem mana e sem corpo: formas chapadas, para se lerem num relance
 def forma(d, lado=88, s=4):
@@ -37,3 +38,6 @@ guarda(forma(gota), "botao/sem_mana")
 im = Image.open(P / "simbolo/cranio.png").convert("RGBA").resize((66, 66), Image.LANCZOS); c = Image.new("RGBA", (88, 88)); c.paste((205, 190, 160, 255), (11, 11), im.getchannel("A")); r = forma(lambda d, s: (d.line((14 * s, 74 * s, 74 * s, 14 * s), fill=(10, 8, 8, 255), width=13 * s), d.line((15 * s, 73 * s, 73 * s, 15 * s), fill=(255, 140, 118, 255), width=6 * s))); c.alpha_composite(r); guarda(c, "botao/sem_corpo")
 im = ler("laje"); guarda(sombra(im), "moldura/placa")
 print("OK levar")
+# a varinha solta: a casa da bolsa e a ficha
+im = Image.open(T / "ic/varinha_grande.png").convert("RGBA"); im = im.crop(im.getbbox()); im = Image.merge("RGBA", (*ImageEnhance.Brightness(im.convert("RGB")).enhance(1.35).split(), im.getchannel("A"))); k = int(max(im.size) * 1.08); q = Image.new("RGBA", (k, k)); q.paste(im, ((k - im.width) // 2, (k - im.height) // 2))
+for pasta, lado in (("item", 192), ("grande", 320)): guarda(q.resize((lado, lado), Image.LANCZOS), pasta + "/arma_varinha_t1")
