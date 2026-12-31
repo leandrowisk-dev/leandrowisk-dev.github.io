@@ -92,7 +92,7 @@ func _passo_das_areas(delta: float) -> void:
 
 func _ferir_na(a: Dictionary) -> void:
 	var de: Campones = (a["de"] as WeakRef).get_ref()
-	for quem: Lutador in palco.herois() + palco.lacaios:
+	for quem: Lutador in palco.herois() + palco.mortos():
 		if quem.vivo() and Vector2(quem.position.x - a["onde"].x, quem.position.z - a["onde"].z).length() <= float(a["raio"]):
 			quem.apanhar(maxi(roundi(float(a["dano"]) * (1.0 if palco.e_heroi(quem) else float(a["lacaio"]))), 1), de)
 

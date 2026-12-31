@@ -737,13 +737,138 @@ func _ferir_com_a_vela(de: Comando, vela: Dictionary) -> void:
 	var pegos := _em_volta_de(f.global_position, float(vela["raio"]))
 	var beira := _na_beira(pegos, f.global_position, t.regra["id"], de, int(t.regra.get("cheia_mais", 0)))
 	f.ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int:
-		c.cabe = t.cabe(c.get_instance_id(), c.vida_maxima, "chefe" if c.ficha.get("chefe", false) else ("forte" if c.de_elite() else ""))
+		c.cabe = t.teto.cabe(c.get_instance_id(), c.vida_maxima, "chefe" if c.ficha.get("chefe", false) else ("forte" if c.de_elite() else ""))
 		return de.habilidade_em(c, float(vela["dano"]) * float(beira.get(c, 1.0)), saiu, elemento),
 	elemento, t.regra["id"], de.critico.sai(de.heroi.chance_de_critico()), func(c: Campones, tirou: int) -> void:
 		c.cabe = -1
-		t.tirou(c.get_instance_id(), tirou)
+		t.teto.tirou(c.get_instance_id(), tirou)
 		if vela["estado"] != "":
 			c.por_estado(vela["estado"], 0, f))
+
+
+# --- a Besta do Ossário ---
+
+## Ergue-se à frente dele. Os lacaios de quem ela toma o lugar afundam, sem cair: voltam com ela desfeita.
+func erguer_a_besta(regra: Dictionary, de: Lutador) -> void:
+	var c := comando_de(de)
+	var onde := de.global_position + de.global_basis.z * float(regras["besta"]["nasce_a_m"])
+	var b := Besta.nova(self, regra, c, terreno.limitar(de.global_position, onde, float(regras["besta"]["raio_m"])) if terreno else onde)
+	while contas(c.quem) > c.contas_maximas - b.lugares():
+		var sai := _o_que_menos_faz_falta(c)
+		b.guardados.append({"vida": float(sai.vida) / sai.vida_maxima, "elite": sai.elite and sai._elite_s == INF, "emprestado": sai.emprestado, "dura": sai.dura})
+		recolher_calado(sai)
+	c.besta = b
+	b.rotation.y = de.rotation.y
+	add_child(b)
+	SombraSimples.vestir(b, float(regras["besta"]["sombra_vezes"]))
+	Eventos.besta_ergueu.emit(de, b)
+	Eventos.contas_mudaram.emit(contas())
+	_espantar(b.position)
+
+
+## O emprestado primeiro, depois o comum de menos vida; os de elite por fim.
+func _o_que_menos_faz_falta(c: Comando) -> Lacaio:
+	var melhor: Lacaio = null
+	var nota := INF
+	for l: Lacaio in lacaios_de(c.quem):
+		var n := float(l.vida) - (10000.0 if l.dura != INF else 0.0) - (5000.0 if l.emprestado else 0.0) + (5000.0 if l.elite else 0.0)
+		if n < nota:
+			nota = n
+			melhor = l
+	return melhor
+
+
+## Sai de cena sem ninguém dar por queda.
+func recolher_calado(l: Lacaio) -> void:
+	lacaios.erase(l)
+	l.remove_from_group(Lutador.GRUPO)
+	l.desistir(0.6)
+
+
+func besta_pisou(b: Besta, centro: Vector3, qual: int) -> void:
+	var de := b.comando
+	var f := de.quem as Frade
+	var r := b.regra
+	de.novo_golpe()
+	var pegos := _em_volta_de(centro, float(r["raio_m"]))
+	Eventos.besta_pisou.emit(centro, float(r["raio_m"]), b.punho(qual), pegos.size())
+	if pegos.is_empty():
+		return
+	_ferir_com_a_besta(b, pegos, centro, float(r["dano"]))
+	if b.pisadas == 1:
+		if r.has("agarra_s"):  # antes do atordoamento: quem já está parado não se para outra vez
+			_abracar(pegos, f, float(r["agarra_s"]))
+		for c in pegos:
+			c.por_estado(r["estado_do_primeiro"], 0, f)
+	if r.has("besta_mana"):
+		f.devolver_mana(float(r["besta_mana"]["mana"]))
+		de.valeu("besta_mana")
+
+
+## O de mais vida fica preso nos braços dela.
+func _abracar(pegos: Array[Campones], f: Frade, segundos: float) -> void:
+	var melhor: Campones = null
+	for c in pegos:
+		if c.vivo() and (melhor == null or c.vida > melhor.vida):
+			melhor = c
+	if melhor and melhor.por_estado("atordoamento", 0, f, segundos):
+		f.comando.valeu("besta_que_abraca")
+
+
+func _ferir_com_a_besta(b: Besta, pegos: Array[Campones], onde: Vector3, dano: float) -> void:
+	var de := b.comando
+	var com: String = b.regra["id"]
+	var elemento: String = b.regra["elemento"]
+	var beira := _na_beira(pegos, onde, com, de, int(b.regra.get("cheia_mais", 0)))
+	(de.quem as Frade).ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int:
+		c.cabe = b.teto.cabe(c.get_instance_id(), c.vida_maxima, "chefe" if c.ficha.get("chefe", false) else ("forte" if c.de_elite() else ""))
+		return de.habilidade_em(c, dano * float(beira.get(c, 1.0)), saiu, elemento),
+	elemento, com, de.critico.sai(de.heroi.chance_de_critico()), func(c: Campones, tirou: int) -> void:
+		c.cabe = -1
+		b.teto.tirou(c.get_instance_id(), tirou))
+
+
+## Os lacaios saem da terra onde ela se desfez, com a vida que tinham, e a recarga começa.
+func besta_caiu(b: Besta) -> void:
+	var c := b.comando
+	c.besta = null
+	Eventos.besta_caiu.emit(b.global_position)
+	(c.quem as Frade).recarregar_a_ultimate()
+	if c.quem.vivo() and not acabou():
+		for i in b.guardados.size():
+			if contas(c.quem) < c.contas_maximas:
+				_devolver(b.guardados[i], b.global_position + Vector3(1.3, 0, 0).rotated(Vector3.UP, TAU * i / b.guardados.size() + 0.6), c)
+	Eventos.contas_mudaram.emit(contas())
+
+
+func _devolver(g: Dictionary, onde: Vector3, c: Comando) -> void:
+	var l := nascer_lacaio(terreno.limitar(c.quem.global_position, onde, 0.3) if terreno else onde, c.quem.global_position, g["elite"], c.quem) as Lacaio
+	l.vida = maxi(roundi(l.vida_maxima * float(g["vida"])), 1)
+	l.dura = float(g["dura"])
+	if g["emprestado"]:
+		l.emprestar()
+	lacaios.append(l)
+
+
+## Besta que desaba: a queda fere numa faixa à frente dela.
+func besta_desabou(b: Besta) -> void:
+	if not b.regra.has("queda_dano") or not b.dono.vivo():
+		return
+	var rumo := b.global_basis.z
+	var comprida := float(b.regra["faixa_m"])
+	var meia := float(b.regra["faixa_meia_m"])
+	var pegos: Array[Campones] = []
+	for c in _em_volta_de(b.global_position, comprida + meia):
+		var v := c.global_position - b.global_position
+		v.y = 0.0
+		var frente := v.dot(rumo)
+		if frente > -0.5 and frente <= comprida and (v - rumo * frente).length() <= meia:
+			pegos.append(c)
+	Eventos.besta_desabou.emit(b.global_position, b.global_position + rumo * comprida, meia)
+	b.comando.novo_golpe()
+	if not pegos.is_empty():
+		_ferir_com_a_besta(b, pegos, b.global_position + rumo * comprida / 2.0, float(b.regra["queda_dano"]))
+		b.comando.valeu("besta_que_desaba")
 
 
 ## Todo corpo em volta se ergue de uma vez. Quem passa das contas dura pouco.

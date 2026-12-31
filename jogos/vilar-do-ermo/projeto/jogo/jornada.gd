@@ -452,6 +452,16 @@ func perder_lacaio(l: Lutador) -> void:
 	_observar()
 
 
+func recolher_calado(l: Lacaio) -> void:
+	super(l)
+	_observar()
+
+
+func _devolver(g: Dictionary, onde: Vector3, c: Comando) -> void:
+	super(g, onde, c)
+	_observar()
+
+
 func _observar() -> void:
 	if blocos:
 		blocos.observados = [frade] as Array[Node3D]
@@ -711,7 +721,7 @@ func _tomar(c: Conquista) -> void:
 	if mundo.tomado(id):
 		return
 	despojos.recolher_o_chao()
-	(frade as Frade).largar_as_trevas()
+	(frade as Frade).largar_a_suprema()
 	meu.apagar_o_chao()
 	elites.limpar()
 	var x: Dictionary = _m["conquista"]["xp_por_conquista"]
@@ -948,6 +958,8 @@ func levar_para(onde: Vector3) -> void:
 	frade.position = terreno.limitar(onde, onde, 0.4)
 	cortejo.recomecar(frade.position, frade.global_basis.z)
 	cerca = atividades.cerca() if not em_paz else {}
+	if meu.besta:
+		meu.besta.position = terreno.limitar(frade.position, frade.position - frade.global_basis.z * 2.5, meu.besta.raio)
 	for i in lacaios.size():
 		lacaios[i].position = terreno.limitar(frade.position, cortejo.lugar(i), 0.3) if not dentro_da_cerca(frade.position) else na_borda(i)
 	if blocos:
@@ -1095,7 +1107,7 @@ func to_dict() -> Dictionary:
 	return {"semente": regiao.semente, "heroi": dele, "foram_ao_bau": despojos.a_salvar().size(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
 		"tempo": tempo, "mortes": mortes, "dificuldade": dificuldade_pedida if dificuldade_pedida != "" else dificuldade, "quedas_em": quedas_em.duplicate(), "ofertas": ofertas.duplicate(), "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "escudo": roundi((frade as Frade).escudo),
 		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size(), "comecou": comecou, "quedas": quedas,
-		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict()).merged(mosteiro.to_dict())
+		"lacaios": lacaios.size() + (meu.besta.guardados.size() if meu.besta else 0), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict()).merged(mosteiro.to_dict())
 
 
 func _repor(d: Dictionary) -> void:
@@ -1120,7 +1132,7 @@ func _repor(d: Dictionary) -> void:
 	gume_pct = float(gume[0])
 	gume_s = float(gume[1])
 	_escudo_salvo = int(d.get("escudo", 0))
-	_ultimate_salva = clampf(float((d["heroi"] as Dictionary).get("recarga_da_ultimate", 0.0)), 0.0, float(heroi.habilidades()[heroi.da_classe()["ultimate"]["habilidade"]]["recarga_s"]))
+	_ultimate_salva = clampf(float((d["heroi"] as Dictionary).get("recarga_da_ultimate", 0.0)), 0.0, float(heroi.habilidades()[heroi.ultimate() if heroi.ultimate() != "" else heroi.da_classe()["ultimate"]["habilidade"]]["recarga_s"]))
 	comecou = d.get("comecou", false)
 	quedas = int(d.get("quedas", 0))
 	_exercito_salvo = clampi(int(d.get("lacaios", 0)), 0, heroi.contas())

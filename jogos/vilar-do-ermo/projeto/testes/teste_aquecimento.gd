@@ -28,7 +28,7 @@ func _feitos() -> Array[String]:
 func teste_tudo_dos_dados_passa_pelo_aquecimento() -> void:
 	await abrir()
 	var feitos := _feitos()
-	var pedidos: Array[String] = ["efeitos", "seta", "lacaio:comum", "lacaio:elite", "mundo:tranqueira", "tela:mapa"]
+	var pedidos: Array[String] = ["efeitos", "seta", "lacaio:comum", "lacaio:elite", "besta", "mundo:tranqueira", "tela:mapa"]
 	for tabela: String in ["regras", "rpg"]:
 		for tipo: String in Dados.tabela(tabela)["inimigos"]:
 			if not tipo.begins_with("_"):

@@ -36,6 +36,8 @@ var mana_devolvida := Torneira.new(float(heroi.da_classe()["recurso"]["devolvida
 var cura_de_item := Torneira.new(float(Dados.tabela("regras")["vida"]["cura_por_item"]["media_s"]))
 ## O Ofício de trevas que ele acendeu.
 var trevas := Trevas.new()
+## A Besta do Ossário que ele ergueu, enquanto está de pé.
+var besta: Besta
 ## As velas cravadas, da mais velha para a mais nova, e o chão que arde depois de um Estalar.
 var velas: Array[VelaPosta] = []
 var brasas: Array[Dictionary] = []
@@ -67,6 +69,11 @@ var mandado_s := 0.0
 var cura_dos_mortos := Torneira.new(1.0)
 ## Quantas vezes cada escolha fez efeito: é o que a bateria dos pilotos conta.
 var valeram: Dictionary = {}
+
+
+## A Suprema dele ainda está a acontecer: a recarga só começa quando acaba.
+func suprema_em_curso() -> bool:
+	return trevas.ativas() or besta != null
 
 
 func valeu(id: String) -> void:

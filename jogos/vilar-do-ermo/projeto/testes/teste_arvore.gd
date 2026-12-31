@@ -17,12 +17,12 @@ func teste_os_pontos_de_cada_nivel() -> void:
 		igual(h.pontos, Arvore.pontos_no(h.nivel), "ao subir ao nível %d" % h.nivel)
 
 
-func teste_ha_12_habilidades_84_escolhas_e_3_especializacoes() -> void:
+func teste_ha_13_habilidades_91_escolhas_e_3_especializacoes() -> void:
 	var de := {}
 	for id: String in Arvore.itens():
 		var tipo: String = Arvore.item(id)["tipo"]
 		de[tipo] = int(de.get(tipo, 0)) + 1
-	igual([de["habilidade"] + de["molde"] + de["ultimate"], de["ajuste"] + de["transformacao"], de["caminho"]], [12, 84, 3], "%s" % [de])
+	igual([de["habilidade"] + de["molde"] + de["ultimate"], de["ajuste"] + de["transformacao"], de["caminho"]], [13, 91, 3], "%s" % [de])
 	for h: String in Heroi.new().habilidades():
 		if Arvore.existe(h):
 			igual(int(Heroi.new().habilidades()[h]["nivel"]), Arvore.nivel(h), "o nível de %s na ficha da classe" % h)

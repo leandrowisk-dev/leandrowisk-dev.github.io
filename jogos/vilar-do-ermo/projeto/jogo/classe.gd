@@ -30,6 +30,17 @@ static func a_mostra(classe: Dictionary) -> Array[String]:
 	return saida
 
 
+## As Supremas da classe, a de sempre primeiro. Só se leva uma.
+static func supremas(classe: Dictionary) -> Array[String]:
+	var saida: Array[String] = [classe["ultimate"]["habilidade"]]
+	saida.append_array(classe["ultimate"].get("outras", []))
+	return saida
+
+
+static func e_suprema(habilidade: String) -> bool:
+	return habilidade != "" and habilidade in supremas(atual())
+
+
 ## Todas as que já existem no jogo, estejam ou não na barra: as dos espaços primeiro.
 static func do_jogo(classe: Dictionary) -> Array[String]:
 	var saida := a_mostra(classe)

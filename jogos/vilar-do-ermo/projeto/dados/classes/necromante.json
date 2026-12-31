@@ -22,7 +22,7 @@
     {"tecla": "3", "habilidade": ""},
     {"tecla": "4", "habilidade": ""}
   ],
-  "ultimate": {"tecla": "R", "habilidade": "oficio_de_trevas", "escondido": true},
+  "ultimate": {"tecla": "R", "habilidade": "oficio_de_trevas", "outras": ["ossario_aberto"], "escondido": true},
   "mao_fria": {"alcance": 6.0, "largura": 0.8, "velocidade": 14.0, "dano_vezes": 1.0, "linha_fechada": {"atravessa": 1, "dano_vezes": 0.25}},
   "habilidades": {
     "estilhaco": {
@@ -62,6 +62,13 @@
       "fatia": 2, "nivel": 6, "animacao": "cast", "gesto": "ult_tenebrae", "ritmo": 1.0, "efeito_anim_s": 0.6, "livre_anim_s": 0.83, "recarga_s": 60.0, "mana": 0,
       "velas": 7, "a_cada_s": 1.0, "raio_m": 3.5, "ultima": {"dano": 50, "raio_m": 6.0, "estado": "atordoamento"}, "silencio_s": 0.5, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
       "papel": ["fere"], "produz": ["queimadura", "atordoamento"], "aproveita": ["queimadura"], "na_mao": "Uma contagem de sete: estar no meio deles quando a última se apaga"
+    },
+    "ossario_aberto": {
+      "nome": "Ossário de pé", "curto": "Besta", "faz": "erguer_a_besta", "mira": false,
+      "dica": "A Besta do Ossário luta 12 segundos por você. Leve-os até os pés dela.", "elemento": "",
+      "fatia": 2, "nivel": 6, "animacao": "cast", "gesto": "ult_ossuary", "ritmo": 1.0, "efeito_anim_s": 0.9, "livre_anim_s": 1.1, "recarga_s": 60.0, "mana": 0,
+      "dura_s": 12.0, "a_cada_s": 1.5, "dano": 20, "raio_m": 3.0, "lugares": 3, "vida_dela": 6.0, "estado_do_primeiro": "atordoamento", "faixa_meia_m": 1.4, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
+      "papel": ["ergue", "fere"], "produz": ["atordoamento", "lacaio"], "aproveita": ["corpo", "lacaio"], "na_mao": "Um chefe do seu lado: dar-lhe espaço, e levá-los até os pés dele"
     },
     "sopro": {
       "nome": "Sopro frio", "curto": "Sopro", "faz": "soprar", "mira": true, "dica": "Sopro frio: atrasa todos à frente. De novo em quem está lento, congela", "elemento": "frio",

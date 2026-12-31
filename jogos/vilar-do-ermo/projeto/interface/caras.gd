@@ -11,7 +11,7 @@ const FIGURAS := {"atacar": "atacar", "corpo": "ergue", "esquivar": "esquiva", "
 	"cortejo": "cortejo", "cova_antiga": "cova", "sopro": "sopro", "vela_posta": "vela", "apagar": "apagar", "oficio_de_trevas": "trevas",
 	"golpe": "atacar", "erguer": "ergue"}
 ## Sem ícone desenhado ainda: o aro leva este sinal.
-const SO_O_SINAL := {"corrente": "s_elo"}
+const SO_O_SINAL := {"corrente": "s_elo", "ossario_aberto": "s_cranio"}
 const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45),
 	"sangramento": Color(0.97, 0.95, 0.88), "congelamento": Color(0.86, 0.95, 1.0)}
 const SINAIS := {"queimadura": "s_fogo", "lentidao": "s_gelo", "atordoamento": "s_grupo", "vulneravel": "s_desmancha", "sangramento": "s_mana", "congelamento": "s_gelo"}
@@ -30,7 +30,7 @@ static func nome(acao: String) -> String:
 
 
 static func cor(acao: String) -> Color:
-	return COR_DA_ULTIMATE if acao == Classe.atual()["ultimate"]["habilidade"] else CORES.get(acao, COR_DE_HABILIDADE)
+	return COR_DA_ULTIMATE if Classe.e_suprema(acao) else CORES.get(acao, COR_DE_HABILIDADE)
 
 
 static func figura(acao: String) -> String:
@@ -38,7 +38,7 @@ static func figura(acao: String) -> String:
 
 
 static func aro(acao: String) -> String:
-	return "atacar" if acao == "atacar" else ("suprema" if acao == Classe.atual()["ultimate"]["habilidade"] else "redondo")
+	return "atacar" if acao == "atacar" else ("suprema" if Classe.e_suprema(acao) else "redondo")
 
 
 ## Põe a peça no lugar pedido: "<ação>-1" acesa, "<ação>-0" apagada, "estado-<qual>". Quem chama está no próprio `_draw`.

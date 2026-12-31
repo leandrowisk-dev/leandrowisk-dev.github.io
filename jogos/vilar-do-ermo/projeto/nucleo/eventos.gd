@@ -93,19 +93,25 @@ signal pira_acendeu(onde: Vector3, raio: float)
 signal cova_abriu(onde: Vector3)
 ## A Puxada: quem estava a até `raio` vem para a cova.
 ## Quantos corpos o jogador pode estourar daqui (só quando muda).
+## A Besta do Ossário: ergueu-se; o peso dela no chão; o punho que bate (raio = até onde fere, punho = onde bate); desfez-se; caiu para a frente.
+signal besta_ergueu(quem: Node3D, besta: Node3D)
+signal besta_tremeu(onde: Vector3, forca: float)
+signal besta_pisou(centro: Vector3, raio: float, punho: Vector3, pegou: int)
+signal besta_caiu(onde: Vector3)
+signal besta_desabou(de: Vector3, ate: Vector3, meia: float)
 signal corpos_a_mao(quantos: int)
 signal cova_puxou(onde: Vector3, raio: float)
 signal lamina_saiu(lamina: Node3D)
 signal estilhaco_saiu(lasca: Node3D)
+## O tiro da Varinha: sai da ponta, e cada pessoa em que acerta. forte = o quarto, que atravessa.
+signal tiro_saiu(onde: Vector3, forte: bool, cor: Color)
+signal tiro_pegou(onde: Vector3, rumo: Vector3, forte: bool, cor: Color)
 ## A bola do Cajado. raio 0 = acabou sem pegar ninguém.
 signal bola_saiu(onde: Vector3, cor: Color)
 signal bola_rebentou(onde: Vector3, raio: float, cor: Color)
 signal estilhaco_pegou(onde: Vector3, rumo: Vector3)
 signal lacaio_estourou(onde: Vector3, raio: float)
 signal cortejo_erguido(onde: Vector3, raio: float)
-## O tiro da Varinha: sai da ponta, e cada pessoa em que acerta. forte = o quarto, que atravessa.
-signal tiro_saiu(onde: Vector3, forte: bool, cor: Color)
-signal tiro_pegou(onde: Vector3, rumo: Vector3, forte: bool, cor: Color)
 
 # vila
 ## Golpe perigoso a caminho: a área no chão, quanto falta para acertar.

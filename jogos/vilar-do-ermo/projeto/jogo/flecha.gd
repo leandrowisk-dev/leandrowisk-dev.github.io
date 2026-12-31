@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 func _no_caminho(daqui: Vector3, passo: float) -> Lutador:
 	var melhor: Lutador = null
 	var menor := passo + CORPO
-	for l: Lutador in _palco.lacaios + _palco.herois():
+	for l: Lutador in _palco.mortos() + _palco.herois():
 		if not l.vivo() or not l.is_in_group(Lutador.GRUPO):
 			continue
 		var v := l.position - daqui

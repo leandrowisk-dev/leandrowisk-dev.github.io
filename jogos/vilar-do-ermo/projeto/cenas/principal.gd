@@ -1675,6 +1675,15 @@ func velas() -> int:
 	return partida.meu.trevas.acesas
 
 
+## Quantos pisões a Besta dele já deu; -1 sem Besta.
+func pisadas() -> int:
+	return partida.meu.besta.pisadas if partida.meu.besta else -1
+
+
+func suprema_dele() -> String:
+	return partida.heroi.ultimate()
+
+
 func ultimate_falta() -> int:
 	return ceili((partida.frade as Frade).falta_a_ultimate())
 

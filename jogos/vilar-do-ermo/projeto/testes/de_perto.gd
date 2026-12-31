@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Ver de perto como o herói segura e usa uma arma: o corpo do jogo, tocado como o jogo o toca, numa folha de fotos.
 ##   xvfb-run godot --path projeto --rendering-driver opengl3 --fixed-fps 60 res://testes/de_perto.tscn -- folha=/tmp/f.png peca=varinha peito=1
+## Com `os_dois=1`, o Venâncio e a Besta do Ossário lado a lado, em três momentos da Suprema.
 
 const LADO := Vector2i(420, 480)
 ## [velocidade, pés (graus), tiros seguidos, quadros até à foto, de que lado, foco (altura), campo]
@@ -29,9 +30,15 @@ func _ready() -> void:
 	var plano := PlaneMesh.new()
 	plano.size = Vector2(80, 80)
 	chao.mesh = plano
+	var terra := StandardMaterial3D.new()
+	terra.albedo_color = Color(0.3, 0.28, 0.26)
+	chao.material_override = terra
 	_janela.add_child(chao)
 	_janela.add_child(_camera)
 	_camera.make_current()
+	if com.has("os_dois"):
+		await _os_dois(com["folha"])
+		return
 	var golpe: Dictionary = Dados.tabela("armas")["varinha"]["golpe"]
 	var folha := Image.create(LADO.x * 5, LADO.y * ceili(FOTOS.size() / 5.0), false, Image.FORMAT_RGB8)
 	for i in FOTOS.size():
@@ -72,4 +79,39 @@ func _ready() -> void:
 		folha.blit_rect(img, Rect2i(Vector2i.ZERO, LADO), Vector2i(LADO.x * (i % 5), LADO.y * (i / 5)))
 		a.queue_free()
 	folha.save_png(com.get("folha", "user://de_perto.png"))
+	get_tree().quit()
+
+
+## [gesto dele, a que segundo, gesto dela, a que segundo]
+func _os_dois(folha_em: String) -> void:
+	var lado := Vector2i(760, 760)
+	var quadros := [["ult_ossuary", 0.95, "spawn", 0.9], ["idle", 0.5, "idle", 0.5], ["idle", 1.0, "stomp", 0.45], ["idle", 1.0, "stomp", 0.72]]
+	_janela.size = lado
+	var folha := Image.create(lado.x * 4, lado.y, false, Image.FORMAT_RGB8)
+	var ele := Ator.new()
+	var ela := Ator.new()
+	for a: Ator in [ele, ela]:
+		_janela.add_child(a)
+	ele.carregar("venancio-cardo")
+	ela.carregar("gigante-do-ossario")
+	for e in ["cabeca", "peito", "bracos", "pernas", "pes"]:
+		ele.equipar(e, "1")
+	ele.equipar("arma", "varinha")
+	ele.position = Vector3(-1.9, 0, 0.6)
+	ela.position = Vector3(0.9, 0, -0.4)
+	for a: Ator in [ele, ela]:
+		a.rotation.y = 0.35
+		a.process_mode = Node.PROCESS_MODE_DISABLED
+	_camera.fov = 36.0
+	_camera.look_at_from_position(Vector3(0.5, 2.4, 9.6), Vector3(0.5, 1.7, 0.0))
+	for i in quadros.size():
+		for par: Array in [[ele, quadros[i][0], quadros[i][1]], [ela, quadros[i][2], quadros[i][3]]]:
+			(par[0] as Ator).tocador.play(par[1], 0.0)
+			(par[0] as Ator).tocador.seek(par[2], true)
+		await get_tree().process_frame
+		RenderingServer.force_draw()
+		var img := _janela.get_texture().get_image()
+		img.convert(Image.FORMAT_RGB8)
+		folha.blit_rect(img, Rect2i(Vector2i.ZERO, lado), Vector2i(lado.x * i, 0))
+	folha.save_png(folha_em)
 	get_tree().quit()

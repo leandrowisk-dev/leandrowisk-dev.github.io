@@ -11,7 +11,7 @@ A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; 
 | 1 | `drink` e o frasco da poção | B1a |
 | 2 | `staff_bolt` | B1b |
 | 3 | Pinturas a escolher pelo usuário: Do Claustro e Foice | B1b, 3 |
-| 4 | Varinha, com `wand_1` e `wand_2` | 2v |
+| 4 | ~~Varinha, com `wand_1` e `wand_2`~~ **no jogo** | 2v |
 | 5 | Marinha, a Corredeira | B1b em diante |
 | 6 | Mercador, ferreiro e quem dá missões, no corpo do lacaio | B3, B4 |
 | 7 | Uma armadura com pano próprio | 3 |
@@ -19,7 +19,7 @@ A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; 
 | 9 | Gralha | R3 |
 
 **Acabar e parar:** Livro Proibido (só modelo), `hit` do Egas, conceito do Couro da Cova.
-**Em pausa:** Senhorinha, Brás, Elvira, Garcia, Mécia, mais rendições, cão, ovelha, javali, variantes de arma, peças soltas, únicos, segunda armadura com pano, objetos da outra mão, Gigante, as outras Ultimates e `sink`, as outras cinco classes, retoques e trabalho.
+**Em pausa:** Senhorinha, Brás, Elvira, Garcia, Mécia, mais rendições, cão, ovelha, javali, variantes de arma, peças soltas, únicos, segunda armadura com pano, objetos da outra mão, as outras Ultimates e `sink`, as outras cinco classes, retoques e trabalho.
 **Cancelado:** níveis 2 a 6 de visual, `clap_*`, `attack_light_*`.
 
 ### Depois do essencial (2026-12-26, combinado com o outro estúdio): vale sobre a linha "Em pausa"
@@ -29,7 +29,7 @@ Os nove de cima chegaram; o Livro Proibido está a receber as ações. Nada dist
 | 1 | Brás, o Ajudante | aprovado | G2/R1, ou antes |
 | 2 | Elvira, a Vizinha | aprovada | G2/R1 |
 | 3 | Garcia, o Miliciano | aprovado | G2/R1 |
-| 4 | Gigante do Ossário e `ult_ossuary`: 3,5 m, 12 s em cena, pisa a cada 1,5 s | tudo, juntos | 4, depois da primeira masmorra |
+| 4 | ~~Besta do Ossário e `ult_ossuary`~~ **no jogo**, os dois juntos em `revisao/imagem/venancio-e-besta.jpg`: 3,5 m, 12 s em cena, pisa a cada 1,5 s | tudo, juntos | 4, depois da primeira masmorra |
 | 5 | Mécia, que **não luta** (`idle-loop`, `walk-loop`, `alert`, `refuse`) | modelo em diante | assembleia, fim da história |
 | 6 | **Lacaio lobo**, de osso, no esqueleto do lobo dos vivos: `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `death`, `spawn`; até 4 mil triângulos | tudo. Até lá o corpo do lobo só estoura e dá mana (`rpg.json`, `lobo.ergue`) | quando houver folga |
 
@@ -43,7 +43,7 @@ O chefe da R3 (a Lapa) é o Martim, já entregue.
 Os desenhos por fazer estão em [livro/conceitos.md](livro/conceitos.md), por ordem: Varinha, Grimório, Rolo dos mortos, Candeia, Relicário.
 | O quê | Pedido | Leva |
 |---|---|---|
-| **Varinha** | Concept art de duas ideias; depois modelo. Duas ações: `wand_1` e `wand_2`, efeito 0,12 s, repetem a cada 0,35 s | 5 |
+| ~~**Varinha**~~ **no jogo** | Concept art de duas ideias; depois modelo. Duas ações: `wand_1` e `wand_2`, efeito 0,12 s, repetem a cada 0,35 s | 5 |
 | **Grimório** | Concept art de duas ideias; a preferida é o livro da cintura, aberto na mão esquerda. Segundo corpo, sem o livro à cintura. Três ações, e só três: `book_page` (0,35 / 0,60 / 0,90 s), `book_command` (0,35 / 0,60 / 1,10 s), `book_cast` (0,45 / 0,70 / 1,10 s): efeito, cancela, dura. O braço esquerdo das três `*_light` a segurar o livro | 5 |
 | **Rolo, Candeia, Relicário** | Concept art; pendem da anca | 6 |
 | **Foice de corrente** e **Varinha de três pontas** | Variantes das aprovadas: pedir quando a leva chegar. Sem ação nova | 7 e 8 |

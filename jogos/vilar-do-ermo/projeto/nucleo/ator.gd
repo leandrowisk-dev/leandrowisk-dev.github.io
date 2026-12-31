@@ -482,6 +482,15 @@ func segurar(em: float, segundos: float) -> void:
 		tocador.speed_scale = _passo
 
 
+## Começa a ação de agora mais adiante. O que já passou não acontece.
+func saltar_para(em: float) -> void:
+	tempo = em
+	while not _marcos.is_empty() and float(_marcos[0][0]) <= em:
+		_marcos.pop_front()
+	if not so_regras:
+		tocador.seek(em, true)
+
+
 func segurando() -> bool:
 	return ocupado() and _segura_em >= 0.0 and tempo >= _segura_em
 
@@ -492,6 +501,10 @@ func soltar() -> void:
 		acao = ""
 		_vez += 1
 		_marcos.clear()
+		if _so_o_tronco and not postura.is_empty():
+			_so_o_tronco = false
+			_largar_o_tiro(float(postura["sai_s"]))
+			return  # o ciclo já está a tocar: quem chamou diz a velocidade a seguir
 		locomover(0.0)
 
 
@@ -501,10 +514,6 @@ func levantar() -> void:
 	_vez += 1
 	_marcos.clear()
 	tocador.speed_scale = 1.0
-		if _so_o_tronco and not postura.is_empty():
-			_so_o_tronco = false
-			_largar_o_tiro(float(postura["sai_s"]))
-			return  # o ciclo já está a tocar: quem chamou diz a velocidade a seguir
 	tocador.stop(true)
 	_tocar(_clipe("idle"), 0.0)
 	tocador.advance(0.0)
@@ -538,6 +547,7 @@ func ocupado() -> bool:
 ## Todas as peças usam o mesmo esqueleto do corpo, então seguem a animação sozinhas.
 ## `qual` = o nome da peça em kits/<encaixe>. Sem ela, a roupa de baixo, se o encaixe tem; senão, nada.
 func equipar(encaixe: String, qual: String) -> void:
+	_por_a_postura(encaixe, qual)
 	if _pecas.has(encaixe):
 		malhas.erase(_pecas[encaixe])
 		_pecas[encaixe].queue_free()
@@ -547,7 +557,6 @@ func equipar(encaixe: String, qual: String) -> void:
 		if qual != DE_BAIXO:
 			push_error("%s não tem a peça %s/%s" % [slug, encaixe, qual])
 		qual = DE_BAIXO
-	_por_a_postura(encaixe, qual)
 	if not ha.has(qual):
 		return
 	var origem := Dados.peca("%s/%s/%s" % [slug, encaixe, qual]).instantiate()
@@ -561,15 +570,6 @@ func equipar(encaixe: String, qual: String) -> void:
 	malha.lod_bias = malhas[0].lod_bias
 	malhas.append(malha)
 	_pecas[encaixe] = malha
-
-
-## Só uma peça, num esqueleto sem corpo à mostra (tela de carregamento: um desenho por vez).
-func vestir_so(novo_slug: String, encaixe: String, qual: String) -> void:
-	carregar(novo_slug)
-	for malha in malhas:
-		malha.hide()
-		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	equipar(encaixe, qual)
 
 
 ## Há peças que mudam como o corpo se segura (dados/posturas.json).
@@ -596,6 +596,15 @@ func _por_a_postura(encaixe: String, qual: String) -> void:
 ## A animação que faz de `ciclo` com a arma que ele tem.
 func _clipe(ciclo: String) -> String:
 	return postura["ciclos"].get(ciclo, ciclo) if not postura.is_empty() else ciclo
+
+
+## Só uma peça, num esqueleto sem corpo à mostra (tela de carregamento: um desenho por vez).
+func vestir_so(novo_slug: String, encaixe: String, qual: String) -> void:
+	carregar(novo_slug)
+	for malha in malhas:
+		malha.hide()
+		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	equipar(encaixe, qual)
 
 
 func _physics_process(delta: float) -> void:
@@ -636,6 +645,7 @@ func _physics_process(delta: float) -> void:
 		var feita := acao
 		if feita != "death":
 			acao = ""
+			_so_o_tronco = false
 			locomover(0.0)
 		terminou.emit(feita)
 
@@ -645,7 +655,6 @@ func _degelar(delta: float) -> void:
 		_gelo -= delta
 		if _gelo <= 0.0:
 			tocador.speed_scale = 2.0 * _passo
-			_so_o_tronco = false
 	elif _recupera > 0.0:
 		_recupera -= delta
 		if _recupera <= 0.0:

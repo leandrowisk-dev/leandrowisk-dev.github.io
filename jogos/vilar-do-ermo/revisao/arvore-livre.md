@@ -6,7 +6,7 @@ Decisão do Game designer, 26/12/2026. Obedece a três decisões do usuário: "q
 | O que | Onde |
 |---|---|
 | Fonte dos números e textos | `livro/dados/necromante/arvore_livre.json` |
-| O que o jogo lê | `projeto/dados/arvore_livre.json`. O jogo ainda não o abre |
+| O que o jogo lê | `projeto/dados/arvore_livre.json` |
 | Árvores dos pilotos | `projeto/testes/arvores_de_piloto.json`. Nunca à vista do jogador |
 | Conta | `livro/livre.py`, com `livro/horda_no_papel.py` |
 
@@ -15,7 +15,7 @@ Decisão do Game designer, 26/12/2026. Obedece a três decisões do usuário: "q
 ## Em dez linhas
 1. **Sai a aba Builds** e o botão que escrevia uma pronta. Entram 3 lugares para guardar as builds do próprio jogador.
 2. **Grupos que abrem por nível,** como no Diablo 4: Básica, Principal, Exército, Corpos, Frio e brasa, Suprema.
-3. **Cada habilidade:** graus de 1 a 5, um ajuste entre dois, outro ajuste entre dois, e uma transformação entre três. São 12 combinações por habilidade; hoje são 3. **São 84 escolhas.**
+3. **Cada habilidade:** graus de 1 a 5, um ajuste entre dois, outro ajuste entre dois, e uma transformação entre três. São 12 combinações por habilidade; hoje são 3. **São 91 escolhas.**
 4. **O golpe da arma e o exército também se moldam.** Não gastam espaço na barra.
 5. **As passivas saem da árvore.** Os efeitos que se sentiam viram ajustes.
 6. **As especializações fazem de pedras-chave:** uma regra nova com um preço. Uma no nível 5, outra no 10. Não custam ponto.
@@ -240,7 +240,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Caem dentro | Quem foi puxado cai dentro: Atordoamento por 1,5 s | `cova_que_prende`, já existe |
 
 #### Sopro frio
-**Frio e brasa, abre no nível 4.** Um cone de 5 m: 22 a 38 de frio e 30 a 50% de Lentidão por 3 s. Quem já está lento congela.
+**Elementos, abre no nível 4.** Um cone de 5 m: 22 a 38 de frio e 30 a 50% de Lentidão por 3 s. Quem já está lento congela.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -258,7 +258,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vira fogo | Vira fogo: +35% de dano e Queimadura. Já não atrasa | `sopro_de_brasa` |
 
 #### Vela posta
-**Frio e brasa, abre no nível 4.** Crava uma vela por 8 a 10 s: a cada segundo, 7 a 9 de fogo e Queimadura em duas pessoas a até 6 m. Duas velas no máximo.
+**Elementos, abre no nível 4.** Crava uma vela por 8 a 10 s: a cada segundo, 7 a 9 de fogo e Queimadura em duas pessoas a até 6 m. Duas velas no máximo.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -276,7 +276,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Vira chama fria | Vira frio: atrasa, e congela quem já está lento | `vela_de_gelo` |
 
 #### Apagar
-**Frio e brasa, abre no nível 4.** Quem arde a até 9 m perde de uma vez o que faltava arder, vezes 1 a 1,4, mais 8 a 16, e dá 8 de mana.
+**Elementos, abre no nível 4.** Quem arde a até 9 m perde de uma vez o que faltava arder, vezes 1 a 1,4, mais 8 a 16, e dá 8 de mana.
 
 | Grau | 1 | 2 | 3 | 4 | 5 | 6 (peça) |
 |---|---|---|---|---|---|---|
@@ -310,6 +310,24 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 | **Transformação**, nível 11 | Dez velas | 10 velas, e não sete, uma por segundo | `trevas_lentas`, já existe |
 |  | Cresce com as quedas | Cada queda na contagem soma 14% ao último estrondo, até 126% | `trevas_por_ele`, já existe |
 |  | Somem com você | Com velas acesas, quem está a mais de 4 m não o vê | `trevas_no_livro`, já existe |
+
+#### Ossário de pé
+**Suprema, abre no nível 6.** Ergue a Besta do Ossário por 12 s. Pisa a cada 1,5 s: 20 a 26 a 3 m; o primeiro pisão atordoa. Ocupa 3 lacaios, que voltam depois.
+
+| Grau | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| dano | 20 | 21 | 23 | 24 | 26 |
+| vida_dela | 6 | 6,5 | 7 | 7,5 | 8 |
+
+| Quando | Escolha uma | O que faz | id |
+|---|---|---|---|
+| **Ajuste 1**, nível 8 | Pisão mais largo | O pisão fere 0,7 m mais longe, e mais 1 pessoa leva o dano todo | `besta_larga` |
+|  | À sombra dela | A menos de 5 m da Besta, você leva 25% menos dano | `besta_guarda` |
+| **Ajuste 2**, nível 10 | Pisão dá mana | Cada pisão que acerta alguém dá 10 de mana | `besta_mana` |
+|  | Mais tempo de pé | A Besta fica mais 4 s | `besta_dura` |
+| **Transformação**, nível 11 | Besta que abraça | No primeiro pisão agarra o mais forte e segura-o por 4 s | `besta_que_abraca`, já existe |
+|  | Besta que desaba | No fim cai para a frente: 60 de dano numa faixa de 6 m | `besta_que_desaba`, já existe |
+|  | Besta da porta | Não anda: fica onde nasce, tapa a passagem e aguenta 2 vezes mais | `besta_da_porta`, já existe |
 <!-- FIM ESCOLHAS -->
 
 **Corpos:** 15 no chão; o mais velho some. Um grupo derrubado dá uma corrente de estouros. Se o celular não aguentar, vira monte de ossos com brilho, como diz `d4/1-luta.md`.

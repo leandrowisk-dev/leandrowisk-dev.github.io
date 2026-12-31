@@ -194,7 +194,7 @@ func teste_na_tela_oficio_ou_alcunha_nunca_o_nome() -> void:
 	for frase in Conselhos.frases():
 		for slug: String in Dados.tabela("elenco"):
 			var de_batismo: String = (Dados.ficha(slug)["nome"] as String).get_slice(" ", 0)
-			confere(slug in ["venancio-cardo", "lacaio-do-ermo"] or not frase.contains(de_batismo), "%s em: %s" % [de_batismo, frase])
+			confere(slug in ["venancio-cardo", "lacaio-do-ermo", "gigante-do-ossario"] or not frase.contains(de_batismo), "%s em: %s" % [de_batismo, frase])
 
 
 func teste_so_gente_comum_devolve_exatamente_o_grupo_de_antes() -> void:

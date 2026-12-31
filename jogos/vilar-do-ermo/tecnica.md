@@ -193,6 +193,20 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - A recarga começa depois da última vela, nada a encurta, e vai no save (`recarga_da_ultimate`).
 - O meio segundo de silêncio é `Som.silencio(s)`; o abanão, `regras.json` → `camera.tremor_do_estrondo`. Velas e luz saem na malha única de `elementos_a_vista.gd`: um desenho.
 
+### A Besta do Ossário, a segunda Suprema (`habilidades.ossario_aberto`; `regras.json` → `besta`; `jogo/besta.gd`)
+- `Besta extends Lutador`, equipe `frade`, em `Comando.besta` e **fora de `Palco.lacaios`**. `Palco.mortos()` = lacaios + bestas: é a lista em que a vila escolhe em quem bate. Quem só manda, cura ou separa lacaios continua em `lacaios`.
+- Gestos: `spawn` 1,5 s, depois `stomp` a partir de 2,533 s (`Ator.saltar_para`), acertos a 0,70 e 2,20 s do ciclo de 3 s: sete pisões, de 2,67 a 11,67 s. Os tempos vêm do `animacao.md` dela; `teste_besta.gd` confere os clipes.
+- O dano é da `Luta` (`besta_pisou`, `besta_desabou`), por `_em_volta_de`: quem foge nunca leva. Teto por uso em chefe e forte: `TetoPorUso`, o mesmo do Ofício.
+- Ocupa 3 lugares: os lacaios que saem ficam em `Besta.guardados` e voltam com a vida que tinham. `contas()` e o save contam-nos; a Besta em si não se grava.
+- **Uma só Suprema:** `Classe.supremas()`, `Classe.e_suprema(id)`; `Frade.ultimate()` é a que ele tem na árvore. Escrever a outra devolve todos os pontos e passa a recarga em curso. A recarga começa quando a Besta cai (`Comando.suprema_em_curso`).
+- Fica pontilhada só com o Venâncio atrás dela. A pisar, o corpo desenhado fica a 30° ou mais de estar de lado para a câmara; a regra não sabe.
+- Eventos: `besta_ergueu`, `besta_tremeu`, `besta_pisou`, `besta_caiu`, `besta_desabou`. Robô: `pisadas` (-1 sem Besta), `suprema_dele`. Roteiro `besta.json`.
+
+### A Varinha e as posturas (`armas.json` → `varinha`; `posturas.json`; `jogo/tiro_da_varinha.gd`)
+- Tiro que persegue quem ele mirou; o quarto da série atravessa a fila. Sai de `ponta` (no osso da mão) aos 0,15 s. A atirar anda a 55%.
+- `posturas.json`, por peça na mão: que ciclos ela troca (`_light`), a partir de que osso o gesto toca por cima, quanto o tronco vira para o lado dos pés, e o terço como pêndulo (`pendente`). Quem o aplica é `Ator`; peça sem postura fica como antes.
+- Eventos: `tiro_saiu`, `tiro_pegou`. Robô: `tiros`, `tiro_no_ar`, `dar_arma varinha`. Folha de fotos de perto: `testes/de_perto.tscn` (`os_dois=1` = o Venâncio com a Besta).
+
 ### Sopro, Vela posta e Apagar (`classes/necromante.json` → `habilidades`; graus e escolhas em `arvore_livre.json`)
 - O botão pede ao `Frade`; no segundo do efeito ele chama o verbo da habilidade e a `Luta` faz: `soprar`, `por_vela`, `apagar_todos`. Todos os que ferem em volta passam por `_em_volta_de`, que só devolve quem luta: quem foge sem arma nunca entra.
 - **Sopro:** quem já está lento congela; os outros ficam lentos. Quem é ferido no gelo por um Estalar ou um crítico parte-o (`Luta.depois_do_golpe`, sinal `gelo_partiu`) e fere os vizinhos.
@@ -220,7 +234,7 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `--claro 0.6` (`opcoes.claro` em `elenco.json`): comprime só o que é claro na cor, menos nas armas. É o que impede o capuz do Venâncio de estourar.
 
 ### A árvore livre (`arvore_livre.json`, `jogo/arvore.gd`; a especificação é `revisao/arvore-livre.md`)
-- 12 habilidades, 84 escolhas (7 por habilidade, em 3 ramos), 3 Especializações. O jogador monta a build sozinho: no jogo não há build pronta. As quatro árvores de `testes/arvores_de_piloto.json` só servem para medir.
+- 13 habilidades, 91 escolhas (7 por habilidade, em 3 ramos), 3 Especializações. O jogador monta a build sozinho: no jogo não há build pronta. As quatro árvores de `testes/arvores_de_piloto.json` só servem para medir.
 - **Formato:** `itens.<habilidade>` = `{tipo, grupo, abre, gratis, graus: {campo: [6 valores]}, ramos: {ajuste_1|ajuste_2|transformacao: {abre, escolhas: [{id, texto, muda}]}}}`. O 6º valor só se alcança com peça (`grau_<habilidade>`). `especializacoes.<id>` = `{familia, muda}`. `regras`: pontos por nível, espaços da barra, uma escolha por ramo, área (4 levam tudo, os outros 10%).
 - **`muda`:** `x_vezes` multiplica o campo x da habilidade, `x_mais` soma, o resto troca ou é regra nova que o verbo lê. As trocas entram primeiro, depois somas e vezes (`Frade._variar`), para nenhum ajuste ficar inútil ao lado de uma transformação.
 - `Heroi.nos` = {id: grau}. `falta_para(id, pode_refazer)` devolve o que falta ("" = pode); `escrever`, `tirar_grau`, `raspar`, `provar`, `levar`. Escrever outra escolha do mesmo ramo troca e devolve o ponto. Tudo grátis fora da luta (`Jornada.pode_refazer()`).
@@ -375,6 +389,7 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - Save: `evento`, `rasto` e `saco` no mundo; `fome` e `recordes` no herói. Sem subir a versão: save antigo abre sem eles.
 
 ## O que mudou em `nucleo/`
+- `ator.gd`: `posturas.json`, gesto só do tronco por cima do andar, pés para um lado e tronco para outro, peça pendurada, `saltar_para`. `lutador.gd`: anda a meio de um gesto com os pés no rumo certo.
 - `lutador.gd`: `anda_preso()`, a parte da velocidade que resta a meio de um gesto (0 = plantado, como sempre).
 - `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `ator.gd`: `por_cima(anim, raizes, soltos, entra, sai)` toca um gesto só em alguns ossos, por cima do ciclo; `por_cima_em()` diz o segundo (-1 = nenhum). Não é ação: golpe e esquiva cortam-no. Só imagem.
@@ -427,6 +442,8 @@ Quadro comum nessas rodadas: 90 a 210 ms, porque quem desenha é o processador.
 Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 4 a 17 ms; o sombreador custava de 250 a 2.000.
 
 ## Armadilhas
+- **Peso das animações:** `addons/pagina_leve/poses.gd` tira, ao exportar, as chaves que a interpolação já dá. Quem corre é `encolher.gd`; mexer em `plugin.gd` não muda a página. `Animation.compress()` rebenta a Godot 4.7.2.
+- **Quem já está parado não se para outra vez** (`Estados._parar`): duas travas no mesmo golpe, a mais longa primeiro.
 - `PREMUL_ALPHA_FACTOR` não compila no Compatibility da 4.7.2. Com `blend_premul_alpha` escreva `ALBEDO = cor * pow(soma, 2.3)` e `ALPHA = tapa`.
 - Quadro transparente que passa abaixo do chão sai cortado a direito: `elementos.gdshader` aproxima a metade de baixo na profundidade.
 - `medir_primeiro_uso.py`: os desenhos medidos depois de "Prêmio: três Lendárias" vêm com uns 75 a mais, porque o guião escolhe a peça sem o botão Ficar. No jogo não acontece. Meça os lugares sozinhos (`--so covas` ou `--so vale`).
@@ -488,7 +505,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 | 12 sorteadas (1 cada) | 25,2 | 1,6 | as cinco piores: 33,1 e 2,8 → 25,6 e 1,6 |
 
 O tempo a mais está todo em Pedralva quando ela é a última: as elites de lá têm 19 vezes a vida comum. Baixar `mundo.json` → `vida_por_forca` de 0,17 para 0,13 quase não mexe.
-A jornada acaba no nível 8 ou 9, com 8 a 11 pontos: 46 das 84 escolhas nunca chegam a ser escritas nela. Essas só `teste_escolhas.gd` as prova.
+A jornada acaba no nível 8 ou 9, com 8 a 11 pontos: 46 das 91 escolhas nunca chegam a ser escritas nela. Essas só `teste_escolhas.gd` as prova.
 As linhas "aperto" dizem, por cidade, vida perdida, poções, vida mais baixa e segundos abaixo de 35%: decida por elas, as mortes são poucas para separar números.
 **Gravar no vale (26/12, 32 jornadas, sem build).** O piloto veste a Rara que ganha com o poder que lhe pode gravar, e a jornada só fecha depois da visita ao pátio que vem com a última cidade. Tempo, nível e mortes param quando a cidade cai. A linha `gravar:` conta quem já gravou à saída da visita.
 

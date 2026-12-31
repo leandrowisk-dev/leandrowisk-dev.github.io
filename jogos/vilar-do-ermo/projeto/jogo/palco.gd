@@ -130,12 +130,24 @@ func no_quadro(p: Vector3) -> bool:
 
 ## Contas do terço ocupadas: cada lacaio de pé, ou nascendo de um chamado já pago, ocupa uma.
 func contas(de: Lutador = null) -> int:
-	return lacaios_de(comando_de(de).quem).size()
+	var c := comando_de(de)
+	return lacaios_de(c.quem).size() + (c.besta.lugares() if c.besta else 0)
+
+
+## Os mortos que lutam por alguém: os lacaios e a Besta. É a eles que a vila bate.
+func mortos() -> Array[Lutador]:
+	var saida := lacaios
+	for c in comandos:
+		if c.besta:
+			if saida == lacaios:
+				saida = lacaios.duplicate()
+			saida.append(c.besta)
+	return saida
 
 
 ## Sem nenhum lacaio de pé, a vila perde o medo. Antes das primeiras quedas ela ainda não sabe quem ele é.
 func sem_exercito() -> bool:
-	return lacaios.is_empty() and quedas >= int(regras["exercito"]["sem_lacaio_vale_apos_quedas"])
+	return mortos().is_empty() and quedas >= int(regras["exercito"]["sem_lacaio_vale_apos_quedas"])
 
 
 func avancando() -> bool:
@@ -271,6 +283,24 @@ func nascer_lacaio(_onde: Vector3, _olhando: Vector3, _elite := false, _de: Luta
 
 
 func confirmar_lacaio(_l: Lutador, _corpo: Corpo) -> void:
+	pass
+
+
+func erguer_a_besta(_regra: Dictionary, _de: Lutador) -> void:
+	pass
+
+
+## O punho bateu. centro = o meio da roda; qual = 0, o direito.
+func besta_pisou(_b: Besta, _centro: Vector3, _qual: int) -> void:
+	pass
+
+
+func besta_caiu(_b: Besta) -> void:
+	pass
+
+
+## Já no chão: com Besta que desaba, a queda fere.
+func besta_desabou(_b: Besta) -> void:
 	pass
 
 
