@@ -2,9 +2,10 @@ class_name BarraDoChefe
 extends Control
 ## No alto da tela: nome e vida do chefe acordado, ou quanto falta do dobre e quantos lacaios o empurram.
 
-## Até onde vai a moldura de ossos; por baixo, a barra de cambalear.
-const ALTO := 98.0
-const VERMELHO := Color("d8452a")
+## Onde fica o meio da lança; por baixo dela, a barra de cambalear. A janela vai de 40 a 380 dos 420 da imagem.
+const MEIO := 51.0
+const LANCA := Vector2(420, 44)
+const VERMELHO := Color.WHITE
 
 var jornada: Jornada
 var _chefe: Lutador
@@ -15,7 +16,7 @@ var _precisa := 0
 
 
 func _init() -> void:
-	size = Vector2(504, 108)
+	size = Vector2(420, 84)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 
@@ -61,22 +62,23 @@ func _draw() -> void:
 func _cambalear(e: Estados) -> void:
 	if e.barra <= 0.0:
 		return
-	var b := Rect2(size.x * 0.2, ALTO - 2.0, size.x * 0.6, 8.0)
+	var b := Rect2(size.x * 0.22, MEIO + 20.0, size.x * 0.56, 6.0)
 	Folhas.liso(self, "luta", b.grow(2.0), Color("0c0708"))
 	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * e.quanto_da_barra(), b.size.y)), Estilo.AVISO)
 
 
-## Nome em cima; embaixo a vida, dentro da moldura de ossos (1008x132 no arquivo; a vida corre de 80 a 928, de 54 a 82).
+## Nome em cima; embaixo a vida, dentro da lança. Só o sangue do chefe tem a textura; o dobre leva cor lisa.
 func _barra(texto: String, visto: float, parte: float, cor: Color) -> void:
-	var e := size.x / 1008.0
-	var alto := ALTO - 132.0 * e
-	var b := Rect2(80.0 * e, alto + 54.0 * e, 848.0 * e, 28.0 * e)
-	Folhas.liso(self, "luta", b, Color("0c0708"))
-	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * visto, b.size.y)), Color(1, 0.93, 0.8, 0.75))
-	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * parte, b.size.y)), cor)
-	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * parte, b.size.y * 0.35)), Color(1, 1, 1, 0.18))
-	Folhas.por(self, "luta", "chefe", Rect2(0, alto, size.x, 132.0 * e))
+	var b := Rect2(62.0, MEIO - 9.0, size.x - 124.0, 18.0)
+	Folhas.liso(self, "luta", b, Color(0.016, 0.012, 0.012))
+	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * visto, b.size.y)), Color(1, 0.86, 0.66, 0.8))
+	if cor == VERMELHO:
+		Folhas.por(self, "luta", "chefe_vida", Rect2(b.position, Vector2(b.size.x * parte, b.size.y)), cor, Rect2(0, 0, parte, 1))
+	else:
+		Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * parte, b.size.y)), cor.darkened(0.15))
+	Folhas.liso(self, "luta", Rect2(b.position + Vector2(0, 5), Vector2(b.size.x * parte, 1.5)), Color(1, 0.9, 0.85, 0.3))
+	Folhas.por(self, "luta", "chefe", Rect2(Vector2(0, MEIO - LANCA.y / 2.0), LANCA))
 	var fonte := Estilo.titulo()
-	var letra := Estilo.que_caiba(texto, 34, size.x, fonte)
-	draw_string_outline(fonte, Vector2(0, alto + 2.0), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, 8, Color(0.02, 0.02, 0.02, 0.9))
-	draw_string(fonte, Vector2(0, alto + 2.0), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.TEXTO)
+	var letra := Estilo.que_caiba(texto, 30, size.x, fonte)
+	draw_string_outline(fonte, Vector2(0, 25), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, 8, Color(0.02, 0.02, 0.02, 0.9))
+	draw_string(fonte, Vector2(0, 25), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.TEXTO)

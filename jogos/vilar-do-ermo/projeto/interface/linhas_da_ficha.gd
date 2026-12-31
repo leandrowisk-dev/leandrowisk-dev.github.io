@@ -48,6 +48,19 @@ func _medir() -> void:
 	queue_redraw()
 
 
+## [alto, baixo] de cada linha, para o `Rolo` parar entre elas. O título anda com a primeira.
+func cortes() -> Array[Vector2]:
+	var letra := _letra()
+	var saida: Array[Vector2] = []
+	var de := 0.0
+	var y := _altura(LETRA + 2)
+	for l in _linhas:
+		y += _altura(letra) * (1.0 if _cabe(l, letra) else 2.0)
+		saida.append(Vector2(de, y))
+		de = y
+	return saida
+
+
 func _draw() -> void:
 	var fonte := get_theme_default_font()
 	var letra := _letra()

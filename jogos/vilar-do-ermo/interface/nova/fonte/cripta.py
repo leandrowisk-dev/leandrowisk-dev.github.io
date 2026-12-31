@@ -1,7 +1,7 @@
 """A cripta de São Romão: o lugar da tela do herói. python3 cripta.py [rascunho] [vazia]"""
 import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from figuras import *
-R_ = "rascunho" in sys.argv; VAZIA = "vazia" in sys.argv
+R_ = "rascunho" in sys.argv; VAZIA = "vazia" in sys.argv      # vazia: o fundo do jogo, com 720 de altura e sem o Venâncio
 CX = 632                                   # eixo do Venâncio
 NICHOS = [(446, y) for y in (166, 272, 378)] + [(818, y) for y in (166, 272, 378)]; LN = 41
 
@@ -42,7 +42,7 @@ def parede(vao, x0, x1, y0, y1, mat, r0, junta=3.0, alt=(52, 84)):
 
 
 def cena():
-    s = limpar(20 if R_ else 26, escala=1 if R_ else 2, transparente=False, camera=False)
+    s = limpar(20 if R_ else 26, altura=720 if VAZIA else H, escala=1 if R_ else 2, transparente=False, camera=False)
     s.view_settings.look = "AgX - Medium High Contrast"
     c = bpy.data.cameras.new("c"); D, cy = 26.0, 2.6; c.sensor_width = 36; c.lens = 36 * D / 12.8; c.shift_y = -cy / 12.8
     o = bpy.data.objects.new("c", c); o.location = (0, cy, D); s.collection.objects.link(o); s.camera = o
@@ -53,7 +53,7 @@ def cena():
     vao = unary_union([Point(CX, yc).buffer(R0, 48), box(CX - R0, yc, CX + R0, CHAO + 5)])
     fora = unary_union([Point(CX, yc).buffer(R1 + 1, 48), box(CX - R1, yc, CX + R1, CHAO + 5)])
     nic = unary_union([box(x - LN - 11, y - LN - 11, x + LN + 11, y + LN + 13) for x, y in NICHOS])
-    parede(unary_union([fora, nic]), -40, 1330, -30, CHAO, g, r0)
+    parede(unary_union([fora, nic]), -40, 1330, -120 if VAZIA else -30, CHAO, g, r0)
     n = 13
     for i in range(n):
         a0, a1 = math.pi * i / n + 0.008, math.pi * (i + 1) / n - 0.008; ex = 10 if i == n // 2 else r0.uniform(0, 3)
@@ -75,7 +75,7 @@ def cena():
         chapa(box(x - a - 8, y - a - 8, x + a + 8, y + a + 8), -0.80, 0.06, 0.01, m_granito("vao%d" % x, 0.42))
     # lajes do chão
     rot = Matrix.Rotation(math.radians(-90), 4, "X"); yb = (296 - CHAO) / 100; z = -1.6
-    while z < 9:
+    while z < (13 if VAZIA else 9):
         h = r0.uniform(1.0, 1.5); x = -7 - r0.uniform(0, 1)
         while x < 7:
             w = r0.uniform(1.1, 2.2); b = torto(box(640 + x * 100, 296 + z * 100, 640 + (x + w) * 100, 296 + (z + h) * 100).buffer(-2.0), r0, 3); q = chapa(b, 0, 0.3, 0.05, g2, 3); q.matrix_world = Matrix.Translation((0, yb - 0.15 + r0.uniform(-0.02, 0.02), 0)) @ rot; x += w

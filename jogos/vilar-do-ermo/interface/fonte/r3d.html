@@ -7,7 +7,7 @@ const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:tru
 R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.append(R.domElement);
 const env=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
 const L=new GLTFLoader(),cache={};
-const load=n=>cache[n]??=L.loadAsync('/glb/'+n+'.glb');
+const load=n=>cache[n]??=L.loadAsync(n.startsWith('../')?n.slice(2)+'.glb':'/glb/'+n+'.glb');
 const LUZ={ // chave, contra, enchimento
  a:[[0xffdfae,3.4],[0xffb060,2.2],[0x6d5a48,.7],.5],
  b:[[0xffc890,3.2],[0xff6a20,5.0],[0x46505e,.9],.42],
@@ -42,6 +42,7 @@ window.render=async(j)=>{
  const roll=(j.roll||0)*Math.PI/180;if(roll){const a=Math.abs(Math.cos(roll)),b=Math.abs(Math.sin(roll));[mx,my]=[mx*a+my*b,mx*b+my*a]}
  let meia=j.meia||Math.max(my,mx*j.h/j.w)*(j.folga||1.06);const D=meia/Math.tan(fov*Math.PI/360)+ (j.meia?0:Math.max(z.x,z.z)*.3);
  cam.position.copy(c).addScaledVector(dir,D);cam.up.copy(cima).applyAxisAngle(dir,roll);cam.lookAt(c);
+ if(roll){cima.applyAxisAngle(dir,roll);lado.crossVectors(cima,dir).normalize()}  // a luz fica presa à fotografia, não à peça
  const tam=Math.max(z.x,z.y,z.z);
  const luz=(cor,i,x,y,zz,sh)=>{const l=new T.DirectionalLight(cor,i);l.position.copy(c).addScaledVector(lado,x*tam).addScaledVector(cima,y*tam).addScaledVector(dir,zz*tam);l.target.position.copy(c);s.add(l,l.target);
   if(sh){l.castShadow=true;const q=l.shadow.camera;q.left=q.bottom=-tam*.8;q.right=q.top=tam*.8;q.near=.001;q.far=tam*5;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0006;l.shadow.normalBias=tam*.002;l.shadow.radius=4}};

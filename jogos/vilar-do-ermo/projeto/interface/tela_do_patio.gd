@@ -6,6 +6,8 @@ extends Control
 signal fechou
 ## Algo mudou de dono ou de preço: quem escuta salva já.
 signal mexeu
+## A engrenagem.
+signal quer_opcoes
 
 const LARGURA_DAS_ABAS := {"Desmanchar": 180.0, "Trocar linha": 184.0, "Recomprar": 170.0}
 
@@ -19,6 +21,7 @@ var _abas: Dictionary = {}
 var _corpo := Control.new()
 var _moedas := Moedas.new()
 var _fechar := Livro._de_sinal("Fechar", "fecha")
+var _opcoes := Livro._de_sinal("Opções", "engrenagem")
 ## Quem atende. Nulo no baú.
 var _quem: JanelaDeQuem
 var _do_monte := PanelContainer.new()
@@ -77,6 +80,8 @@ func _ready() -> void:
 	add_child(_moedas)
 	_fechar.tocado.connect(fechar_tela)
 	add_child(_fechar)
+	_opcoes.tocado.connect(func() -> void: quer_opcoes.emit())
+	add_child(_opcoes)
 	if _quem:
 		_corpo.add_child(_quem)
 	_do_monte.add_theme_stylebox_override("panel", Estilo.moldura("fina", 17.0))
@@ -209,7 +214,7 @@ func mostrar_aba(qual: String) -> void:
 	aba = qual
 	escolhida = {}
 	for a: String in _abas:
-		Estilo.vestir(_abas[a], a == qual)
+		Estilo.vestir_aba(_abas[a], a == qual)
 	_pergunta.esquecer()
 	_rolo_dos_montes.ao_alto()
 	atualizar()
@@ -355,8 +360,9 @@ func _arrumar() -> void:
 		return
 	var em_pe := size.y > size.x
 	_fechar.position = Vector2(size.x - (78.0 if em_pe else 88.0), 4)
+	_opcoes.position = _fechar.position - Vector2(74, 0)
 	_moedas.size = Vector2(236, 66)
-	_moedas.position = Vector2(14, 4) if em_pe else Vector2(_fechar.position.x - 246.0, 4)
+	_moedas.position = Vector2(14, 4) if em_pe else Vector2(_opcoes.position.x - 246.0, 4)
 	var pedem := 0.0
 	for a: String in _abas:
 		pedem += float(LARGURA_DAS_ABAS.get(a, 146.0))

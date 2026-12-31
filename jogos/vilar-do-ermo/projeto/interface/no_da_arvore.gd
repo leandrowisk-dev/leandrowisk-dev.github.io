@@ -55,7 +55,7 @@ func _draw() -> void:
 		_:
 			var lado := clampf(size.y - 72.0, 40.0, 84.0)
 			var meio := Vector2(size.x / 2.0, 8.0 + lado / 2.0)
-			Folhas.no_meio(self, "luta", "suprema", meio, lado * 1.1, Color.WHITE if aceso else Color(0.6, 0.6, 0.6))
+			Caras.anel(self, "suprema", meio, lado * 1.02, Color.WHITE if aceso else Color(0.6, 0.6, 0.6))
 			Folhas.no_meio(self, "luta", "s_" + PaginasDaArvore.sinal(id), meio, lado * 0.46, Estilo.VERDE if grau > 0 else cor)
 			_escrever(nome, Rect2(8, lado + 8.0, size.x - 16.0, 32), 24, cor, true)
 			var sub := PaginasDaArvore.palavra(id)

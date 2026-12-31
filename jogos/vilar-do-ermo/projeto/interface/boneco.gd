@@ -5,6 +5,8 @@ extends Control
 
 ## Não roda com o dedo.
 var preso := false
+## De pé na cripta da página do herói: vista direita, sem perspetiva, com a luz da pintura.
+var da_cripta := false
 var _janela: SubViewport
 var _ator: Ator
 var _camera: Camera3D
@@ -18,11 +20,13 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func mostrar(heroi: Heroi) -> void:
+## `com`: uma peça ainda na bolsa, que ele experimenta por cima do que veste.
+func mostrar(heroi: Heroi, com := {}) -> void:
 	if _janela == null:
 		_montar()
 	for e: String in Itens.ENCAIXES:
-		var veste := Itens.modelo(heroi.equipado[e]) if heroi.equipado.has(e) else Ator.DE_BAIXO
+		var peca: Dictionary = com if com.get("encaixe", "") == e else heroi.equipado.get(e, {})
+		var veste := Itens.modelo(peca) if not peca.is_empty() else Ator.DE_BAIXO
 		if veste != _veste.get(e, Ator.DE_BAIXO):
 			_veste[e] = veste
 			_ator.equipar(e, veste)
@@ -58,19 +62,43 @@ func _montar() -> void:
 	ar.environment.ambient_light_energy = 0.75
 	ar.environment.adjustment_enabled = true  # os sombreadores que a luta já montou (ver `Ceu`)
 	_janela.add_child(ar)
-	var luz := DirectionalLight3D.new()
-	luz.light_color = Color(1.0, 0.93, 0.82)
-	luz.light_energy = 1.5
-	luz.rotation_degrees = Vector3(-32, 34, 0)
-	_janela.add_child(luz)
 	_camera = Camera3D.new()
-	_camera.fov = 20.0
-	_camera.position = Vector3(0, 1.2, 6.4)
-	_camera.rotation_degrees.x = -2.2
+	if da_cripta:
+		_acender_a_cripta(ar.environment)
+		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_camera.size = 2.25
+		_camera.position = Vector3(0, 1.005, 6.4)
+	else:
+		_por_luz(Vector3(-32, 34, 0), Color(1.0, 0.93, 0.82), 1.5)
+		_camera.fov = 20.0
+		_camera.position = Vector3(0, 1.2, 6.4)
+		_camera.rotation_degrees.x = -2.2
 	_janela.add_child(_camera)
 	_ator = Ator.new()
 	_janela.add_child(_ator)
 	_ator.carregar(Classe.atual()["slug"])
+
+
+## A tocha alta à esquerda, o luar que recorta à direita, o lume dos mortos por trás, e as velas do chão, que mostram a barra da túnica.
+func _acender_a_cripta(ar: Environment) -> void:
+	ar.ambient_light_color = Color(0.50, 0.55, 0.66)
+	ar.ambient_light_energy = 0.26
+	ar.adjustment_contrast = 1.28
+	ar.adjustment_saturation = 1.2
+	ar.adjustment_brightness = 1.0
+	_por_luz(Vector3(-34, -38, 0), Color(1.0, 0.90, 0.78), 1.35)
+	_por_luz(Vector3(-18, 128, 0), Color(0.60, 0.75, 1.0), 1.5)
+	_por_luz(Vector3(-8, 176, 0), Color(0.18, 1.0, 0.68), 0.9)
+	_por_luz(Vector3(22, -26, 0), Color(1.0, 0.76, 0.52), 0.42)
+
+
+func _por_luz(graus: Vector3, cor: Color, forca: float) -> void:
+	var luz := DirectionalLight3D.new()
+	luz.light_color = cor
+	luz.light_energy = forca
+	luz.light_specular = 0.25 if da_cripta else 0.5
+	luz.rotation_degrees = graus
+	_janela.add_child(luz)
 
 
 func _process(_delta: float) -> void:

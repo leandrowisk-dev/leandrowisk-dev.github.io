@@ -11,10 +11,9 @@
       "nota": "Livro da Bruxa do Fogo em pausa"
     },
     "programador": {
-      "inicio": "2026-12-30T17:27:11+00:00",
-      "estado": "concluido",
-      "nota": "Árvore livre: 84 escolhas a funcionar",
-      "fim": "2026-12-30T23:05:00+00:00"
+      "inicio": "2026-12-31T02:07:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Varinha do Venâncio e a Besta do Ossário"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -29,10 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-30T23:05:00+00:00",
-      "estado": "aprovado",
-      "nota": "Árvore livre: 665 testes e 234 rodadas do robô, sem falhas",
-      "fim": "2026-12-31T00:43:49+00:00"
+      "inicio": "2026-12-31T04:26:38+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando as telas novas antes de entrarem na página."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -42,14 +40,15 @@
     },
     "arte": {
       "inicio": "2026-12-30T21:51:45+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazer os efeitos de fogo, gelo, sangue e osso"
+      "estado": "concluido",
+      "nota": "Fogo, gelo, osso e trevas refeitos",
+      "fim": "2026-12-31T02:07:30+00:00"
     },
     "interface": {
-      "inicio": "2026-12-31T01:20:54+00:00",
+      "inicio": "2026-12-31T04:26:38+00:00",
       "estado": "em_andamento",
-      "nota": "Construindo no jogo a luta e o inventário novos"
+      "nota": "Luta e inventário novos prontos. Agora: árvore, mapa e missões."
     }
   },
-  "atualizado": "2026-12-31T01:20:54+00:00"
+  "atualizado": "2026-12-31T04:26:38+00:00"
 }

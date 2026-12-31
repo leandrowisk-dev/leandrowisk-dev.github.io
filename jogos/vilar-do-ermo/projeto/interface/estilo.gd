@@ -5,12 +5,12 @@ extends RefCounted
 const FUNDO := Color(0.03, 0.036, 0.038, 0.86)
 const FUNDO_CLARO := Color(0.12, 0.13, 0.13, 0.92)
 const BORDA := Color("a9b0ad")
-const TEXTO := Color("f0ead8")
-const TEXTO_FRACO := Color("bfc3bd")
-const ABA_PARADA := Color("c9ccc6")
+const TEXTO := Color("f0e6d0")
+const TEXTO_FRACO := Color("c2b7a2")
+const ABA_PARADA := Color("b9ad97")
 const ABA_ABERTA := Color("f4fff9")
-## Só sobre osso.
-const TINTA := Color("2a1a0c")
+## Sobre o lacre de cera.
+const DO_LACRE := Color("f7ead2")
 const CALOR := Color("ff9a5a")
 const VIDA := Color("c4201c")
 const VIDA_BAIXA := Color("ff7a62")
@@ -22,7 +22,7 @@ const LUZ := Color("37ffc0")
 const OURO := Color("ffcf5a")
 const AVISO := Color("ffd36a")
 const FERRO := Color("c4d2d8")
-const APAGADO := Color("8d908c")
+const APAGADO := Color("968c7c")
 const RARIDADES := {"comum": Color.WHITE, "magico": Color("6fa8ff"), "raro": Color("ffd84a"), "lendario": Color("ff8a2a")}
 ## Lendário em texto corrido.
 const LENDARIO_ESCRITO := Color("ff9d45")
@@ -113,7 +113,7 @@ static func caber(b: Button, vezes := letra) -> void:
 static var _letras: Dictionary = {}
 
 
-## Almendra: nomes, abas e botões. O ficheiro vem sem algarismos: os números saem em Alegreya Sans, sozinhos.
+## IM Fell: nomes, abas e botões. O ficheiro vem sem algarismos: os números saem em Alegreya Sans, sozinhos.
 static func titulo() -> Font:
 	return _letra("relicario-titulo", "AlegreyaSans-800")
 
@@ -166,44 +166,70 @@ static func moldura(qual: String, folga := 0.0) -> CaixaRelicario:
 	if not _caixas.has(chave):
 		match qual:
 			"grossa":
-				_caixas[chave] = CaixaRelicario.nova("moldura_grossa", Vector2(256, 256), folga, 11.0, "chapa.jpg")
+				_caixas[chave] = CaixaRelicario.nova("moldura_grossa", Vector2(80, 80), folga, 6.0, "chapa.jpg")
 			"fina":
-				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(136, 136), folga, 6.0, "chapa.jpg")
+				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(56, 56), folga, 4.0, "chapa.jpg")
 			"fio":
-				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(96, 96), folga, 5.0, "chapa.jpg")
+				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(28, 28), folga, 3.0, "chapa.jpg")
 			"fio_vazio":
-				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(96, 96), folga, 5.0)
+				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(28, 28), folga, 3.0)
 			"fina_vazia":
-				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(136, 136), folga, 6.0)
+				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(56, 56), folga, 4.0)
 			"cantos":
-				_caixas[chave] = CaixaRelicario.nova("casa_escolhida", Vector2(90, 90), folga, 10.0)
+				_caixas[chave] = CaixaRelicario.nova("cantos", Vector2(90, 90), folga, 10.0)
 			_:
-				_caixas[chave] = CaixaRelicario.nova("laje_" + qual, Vector2(60, 60), folga)
+				_caixas[chave] = CaixaRelicario.nova("laje_" + qual, Vector2(46, 46), folga)
 	return _caixas[chave]
 
 
-## Veste um botão. `osso` = a ação da tela, um por tela; `viva` = aba aberta ou escolha ligada.
+## Veste um botão. `osso` = a ação da tela, um por tela, num lacre de cera; `viva` = escolha ligada.
 static func vestir(b: Button, viva := false, osso := false) -> void:
 	var nomes := {"normal": "viva" if viva else "normal", "pressed": "tocada", "disabled": "fechada"}
 	for e: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var n: String = nomes.get(e, nomes["normal" if e == "hover" else "pressed"])
 		b.add_theme_stylebox_override(e, _de_osso(n) if osso else moldura(n, 6.0))
-	var cor := TINTA if osso else (ABA_ABERTA if viva else TEXTO)
+	var cor := DO_LACRE if osso else (ABA_ABERTA if viva else TEXTO)
 	for e: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(e, cor)
-	b.add_theme_color_override("font_disabled_color", TINTA.lightened(0.12) if osso else APAGADO)
+	b.add_theme_color_override("font_disabled_color", APAGADO)
+
+
+## Botão pequeno que não é a ação da tela: o ferro, o sinal e o nome na letra de ler.
+static func de_oficio(b: Button, sinal: String) -> void:
+	b.add_theme_font_override("font", texto())
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for e: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var c := b.get_theme_stylebox(e).duplicate() as StyleBox
+		c.content_margin_left = 44.0
+		c.content_margin_right = 8.0
+		b.add_theme_stylebox_override(e, c)
+	b.draw.connect(func() -> void: Folhas.no_meio(b, "luta", "s_" + sinal, Vector2(28, b.size.y / 2.0), 25.0, TEXTO if not b.disabled else APAGADO))
+
+
+## Aba do alto: só o nome, na letra dos títulos; a aberta leva o risco verde. Não é um botão de ferro: não decide nada.
+static func vestir_aba(b: Button, aberta: bool) -> void:
+	if not _caixas.has("aba"):
+		_caixas["aba"] = RiscoDaAba.new()
+		_caixas["aba parada"] = StyleBoxEmpty.new()
+		(_caixas["aba parada"] as StyleBox).set_content_margin_all(4.0)
+	for e: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(e, _caixas["aba" if aberta else "aba parada"])
+	for e: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(e, ABA_ABERTA if aberta else ABA_PARADA)
+	b.add_theme_constant_override("outline_size", 6)
+	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 
 
 static func _de_osso(qual: String) -> CaixaRelicario:
 	if not _caixas.has("osso " + qual):
 		var c := CaixaRelicario.nova("osso_" + qual, Vector2(150, 70), 0.0)
-		c.content_margin_left = 52.0  # as volutas
+		c.content_margin_left = 52.0  # os sinetes das pontas
 		c.content_margin_right = 52.0
 		_caixas["osso " + qual] = c
 	return _caixas["osso " + qual]
 
 
-## Veludo atrás de toda tela cheia.
+## A parede da cripta atrás de toda tela cheia.
 static func veludo() -> Control:
 	var v := Control.new()
 	v.name = "Veludo"
@@ -231,7 +257,7 @@ static func rotulo(o_texto: String, tamanho: int, cor := TEXTO) -> Label:
 	return l
 
 
-## O mesmo, em Almendra.
+## O mesmo, na letra dos títulos.
 static func nome(o_texto: String, tamanho: int, cor := TEXTO) -> Label:
 	var l := rotulo(o_texto, tamanho, cor)
 	l.theme_type_variation = &"Titulo"

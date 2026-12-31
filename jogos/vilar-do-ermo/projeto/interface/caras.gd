@@ -9,15 +9,15 @@ const COR_DE_HABILIDADE := Color("cfd8d6")
 ## Ação -> o ícone dela. O que não está aqui e não tem figura própria mostra a caveira.
 const FIGURAS := {"atacar": "atacar", "corpo": "ergue", "esquivar": "esquiva", "beber": "pocao", "estilhaco": "estilhaco", "avancar": "avancar", "estalar": "estalar",
 	"cortejo": "cortejo", "cova_antiga": "cova", "sopro": "sopro", "vela_posta": "vela", "apagar": "apagar", "oficio_de_trevas": "trevas",
-	"golpe": "atacar", "erguer": "ergue"}
+	"golpe": "atacar", "erguer": "ergue", "corrente": "corrente"}
 ## Sem ícone desenhado ainda: o aro leva este sinal.
-const SO_O_SINAL := {"corrente": "s_elo", "ossario_aberto": "s_cranio"}
+const SO_O_SINAL := {"ossario_aberto": "s_cranio"}
 const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45),
 	"sangramento": Color(0.97, 0.95, 0.88), "congelamento": Color(0.86, 0.95, 1.0)}
 const SINAIS := {"queimadura": "s_fogo", "lentidao": "s_gelo", "atordoamento": "s_grupo", "vulneravel": "s_desmancha", "sangramento": "s_mana", "congelamento": "s_gelo"}
-## Os aros do arquivo passam um pouco do que se toca; o ícone enche isto do aro.
-const SOBRA := 400.0 / 374.0
-const ICONE := 0.78
+## Quanto a imagem de cada aro passa do que se toca (a suprema leva as garras), e quanto disso o desenho enche.
+const SOBRA := {"atacar": 1.078, "redondo": 1.071, "suprema": 1.52}
+const ICONE := 0.735
 
 
 func _init() -> void:
@@ -48,12 +48,16 @@ static func por(em: CanvasItem, peca: String, onde: Rect2, tinta := Color.WHITE)
 	if partes[0] == "estado":
 		_estado(em, partes[1], c, onde.size.x, tinta)
 		return
-	var lado := onde.size.x * SOBRA
-	Folhas.no_meio(em, "luta", aro(partes[0]), c, lado, tinta)
+	anel(em, aro(partes[0]), c, onde.size.x, tinta)
 	if SO_O_SINAL.has(partes[0]):
-		Folhas.no_meio(em, "luta", SO_O_SINAL[partes[0]], c, lado * 0.5, COR_DE_HABILIDADE * tinta * (Color.WHITE if "1" in partes[1] else Color(0.6, 0.6, 0.6)))
+		Folhas.no_meio(em, "luta", SO_O_SINAL[partes[0]], c, onde.size.x * 0.46, COR_DE_HABILIDADE * tinta * (Color.WHITE if "1" in partes[1] else Color(0.6, 0.6, 0.6)))
 		return
-	Folhas.no_meio(em, "luta", figura(partes[0]) + ("" if "1" in partes[1] else "_cinza"), c, lado * ICONE, tinta)
+	Folhas.no_meio(em, "luta", figura(partes[0]) + ("" if "1" in partes[1] else "_cinza"), c, onde.size.x * ICONE, tinta)
+
+
+## O aro sozinho, do tamanho do que se toca.
+static func anel(em: CanvasItem, qual: String, c: Vector2, toque: float, tinta := Color.WHITE) -> void:
+	Folhas.no_meio(em, "luta", qual, c, toque * float(SOBRA[qual]), tinta)
 
 
 ## Cada estado tem a sua forma; o congelado é o floco fechado num bloco.
