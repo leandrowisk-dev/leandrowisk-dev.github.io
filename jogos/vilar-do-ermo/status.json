@@ -12,10 +12,9 @@
       "fim": "2026-12-31T06:45:05+00:00"
     },
     "programador": {
-      "inicio": "2026-12-31T06:45:22+00:00",
-      "estado": "concluido",
-      "nota": "Primeira partida das Ondas construída; falta o teste completo.",
-      "fim": "2026-12-31T08:45:50+00:00"
+      "inicio": "2026-12-31T08:46:21+00:00",
+      "estado": "em_andamento",
+      "nota": "Ondas: degraus cada vez mais difíceis, dez ofertas e quatro chefes."
     },
     "combate": {
       "inicio": "2026-12-31T04:36:48+00:00",
@@ -29,9 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T08:45:50+00:00",
+      "inicio": "2026-12-31T08:46:22+00:00",
       "estado": "em_andamento",
-      "nota": "Conferindo as Ondas."
+      "nota": "Testando a primeira partida das Ondas antes de entrar na página."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -52,5 +51,5 @@
       "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T08:45:50+00:00"
+  "atualizado": "2026-12-31T08:46:22+00:00"
 }
