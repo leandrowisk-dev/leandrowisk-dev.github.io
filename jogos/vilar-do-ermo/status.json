@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2026-12-31T19:59:05+00:00",
-      "estado": "em_andamento",
-      "nota": "Tormentos prontos. Agora mais inimigos no campo e menos peso na placa de vídeo."
+      "estado": "concluido",
+      "nota": "Tormentos, hordas maiores no campo e lugares para qualquer classe.",
+      "fim": "2026-12-31T22:07:17+00:00"
     },
     "combate": {
       "inicio": "2026-12-31T11:52:52+00:00",
@@ -29,10 +30,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T19:18:30+00:00",
-      "estado": "aprovado",
-      "nota": "Visual das seis classes: 725 regras e 279 provas do robô, sem falhas.",
-      "fim": "2026-12-31T20:53:41+00:00"
+      "inicio": "2026-12-31T22:07:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando tudo junto: Tormentos, Minhas builds, som novo e mapa."
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -53,5 +53,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2026-12-31T21:17:10+00:00"
+  "atualizado": "2026-12-31T22:07:17+00:00"
 }
