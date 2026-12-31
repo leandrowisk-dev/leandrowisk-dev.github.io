@@ -227,10 +227,18 @@ func _pensar() -> Vector3:
 				_pensa_golpe -= PENSA
 				return Vector3.ZERO
 			_batendo = true
-			return Vector3.ZERO
+			return _a_atirar(frade)
 	else:
 		_pensa_golpe = vagar * _sorte.randf_range(VAGAR_GOLPE[0], VAGAR_GOLPE[1])
 	return _ate(alvo.position)
+
+
+## Com a arma que deixa andar a atirar (a Varinha), recua de quem está a chegar.
+func _a_atirar(f: Frade) -> Vector3:
+	var perto := _mais_perto()
+	if not f._golpe.has("anda_a_atirar_vezes") or perto == null or f.distancia(perto) > 3.5:
+		return Vector3.ZERO
+	return ((f.position - perto.position) * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, 0.35)
 
 
 ## Resposta à defesa do lugar, antes de tudo o mais. INF = segue o costume.
@@ -292,8 +300,9 @@ func _querer_habilidade() -> String:
 	if perto.is_empty():
 		return ""
 	var dela := f.comando.heroi.ultimate()
+	var junta := 7.5 if dela == "ossario_aberto" else 5.0  # a Besta chama-os; as velas ferem ao pé dele
 	if dela != "" and f.pode_usar(dela) and f.vida > f.vida_maxima * 0.4 \
-			and (perto.filter(func(c: Campones) -> bool: return f.distancia(c) < 5.0).size() >= 4 or perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and f.distancia(c) < 5.0)):
+			and (perto.filter(func(c: Campones) -> bool: return f.distancia(c) < junta).size() >= 4 or perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and f.distancia(c) < 5.0)):
 		return dela
 	var das_novas := _querer_frio_ou_brasa(f, perto, chefe)
 	if das_novas != "":

@@ -167,7 +167,34 @@ Calor perdido por luta, antes → depois:
 
 Causa provável (leitura dos números, não medida à parte): o exército. Cada varrida ou flecha tirava lacaios, e sem eles quem matava eram os comuns.
 
+### Varinha e Besta do Ossário (2026-12-31)
+Piloto sem habilidades nem lacaios nas armas; 10 lutas por linha. Vida perdida já com armadura e Guarda.
+
+| Nível 10 | Num só, por s | Fila de 5 | Roda de 5 | Bando de 14, a recuar | Chefe, parado |
+|---|---|---|---|---|---|
+| Cajado | 37 | 97 | 156 | 10,6 s, perde 5% | 21,8 s, 43% |
+| Pá | 68 | 67 | 95 | 20,0 s, 71% | 16,7 s, 41% |
+| Tenebrário | 37 | 61 | 97 | 13,8 s, 45% | 35,2 s, 222% |
+| Varinha | 46 | 92 | 92 | 14,6 s, 9% | 17,8 s, 31% |
+
+- **Varinha:** a melhor de longe num só; em bando demora mais um terço que o Cajado. O 4º tiro empurra 1,2 m, e não 0,5: no chefe perde 26 a 51% da vida, em vez de 74 a 131%, com o mesmo dano.
+- **O vale inteiro, Normal, 8 jornadas cada, até ao nível 8,6:** Varinha 0,8 mortes e 23,5 min; Cajado 0,6 e 18 min. Nenhuma travou. Em Pedralva a Varinha perde 57% da vida por luta e o Cajado 38%.
+- **Tentado e deixado:** andar mais depressa a atirar (0,7 a 0,9) não mudou nada além do acaso.
+- **Besta, a regra:** o Ofício mata, a Besta segura. Ruge ao entrar e a meio: comuns e elites a 8 m largam o herói e atacam-na por 3 s. O chefe não obedece. O pisão não mudou.
+
+| 30 lutas iguais, Besta menos Ofício | Tempo, nível 6 | Tempo, nível 12 | Vida perdida, nível 6 | Vida perdida, nível 12 |
+|---|---|---|---|---|
+| Roda de 24 comuns | −0,6 ±0,3 s | −0,2 ±0,3 s | −6 ±3 pontos | −2 ±1 |
+| Elite com guarda | −1,4 ±0,5 s | −1,0 ±1,2 s | −10 ±5 | −3 ±5 |
+| Chefe | +0,3 ±0,3 s | **+1,2 ±0,4 s** | +6 ±4 | +10 ±5 |
+
+- **O rugido por si:** na elite, menos 10 a 17 pontos de vida perdida do que a mesma Besta calada. O piloto passou a soltá-la com 4 a 7,5 m, e não a 5 m.
+- **Ondas, 8 partidas cada, nível 10, dano deles × 0,6:** no degrau 1 vencem todas. No 10, Cajado com Ofício 5, Varinha com Ofício 5, Cajado com Besta 6. Nenhuma proibida nem obrigatória.
+- **Pior combinação:** 148%, igual a antes. Está perto do teto: com 2,28 alvos por pisão em vez dos 2,18 medidos já dava 150%.
+- **Tentado e deixado:** encurtar o rugido até 1,2 s, ou o raio para 6 m, quase não muda o que o pisão apanha. Pisão a 24 passava do teto (151%).
+
 ## 7. Aberto
+- **No chefe, a Besta fica atrás do Ofício no nível 12** (1,2 s). É a troca pedida: o chefe não ouve o rugido. Só gente a jogar diz se parece justa.
 - **Horda e elites (2026-12-27):** medidas em `revisao/d4/mapa.md`, "Equilíbrio da horda". Só o usuário responde: se as elites de Pedralva parecem duras ou injustas, e se o chão a arder se lê com 24 em cena.
 - **O iniciante ficou um pouco pior: 3,0 para 3,65 mortes por vale.** A diferença está no limite do acaso (erro de uns 0,4). Os novos quase não o matam; ele cai uma vez a mais antes de a folga agir.
   Se o usuário achar demais, `folga.sem_especiais_no_vale_com` 1 os tira na primeira morte.

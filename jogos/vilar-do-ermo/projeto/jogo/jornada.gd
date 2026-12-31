@@ -1230,6 +1230,9 @@ func pode_guardar() -> bool:
 
 
 func to_dict() -> Dictionary:
+	var tapados: Array[Dictionary] = []  # os lacaios de quem a Besta tomou o lugar também são dele
+	if meu.besta:
+		tapados.assign(meu.besta.guardados)
 	var c := {}
 	for id: String in conquistas:
 		c[id] = (conquistas[id] as Conquista).to_dict()
@@ -1239,8 +1242,8 @@ func to_dict() -> Dictionary:
 	dele["recarga_da_ultimate"] = snappedf((frade as Frade).ultimate_a_salvar(), 0.1)
 	return {"semente": regiao.semente, "heroi": dele, "foram_ao_bau": despojos.a_salvar().size(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
 		"tempo": tempo, "mortes": mortes, "dificuldade": dificuldade_pedida if dificuldade_pedida != "" else dificuldade, "quedas_em": quedas_em.duplicate(), "ofertas": ofertas.duplicate(), "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "escudo": roundi((frade as Frade).escudo),
-		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size(), "comecou": comecou, "quedas": quedas,
-		"lacaios": lacaios.size() + (meu.besta.guardados.size() if meu.besta else 0), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict()).merged(mosteiro.to_dict())
+		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size() + tapados.filter(func(g: Dictionary) -> bool: return g["elite"] and not g["emprestado"]).size(), "comecou": comecou, "quedas": quedas,
+		"lacaios": lacaios.size() + tapados.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size() + tapados.filter(func(g: Dictionary) -> bool: return g["emprestado"]).size(), "noticias": noticias.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict()).merged(mosteiro.to_dict())
 
 
 func _repor(d: Dictionary) -> void:

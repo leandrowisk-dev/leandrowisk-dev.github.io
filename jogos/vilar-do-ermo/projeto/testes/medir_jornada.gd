@@ -178,6 +178,15 @@ func _conta(o_que: String, quanto: float) -> void:
 		_cidades[onde][o_que] += quanto
 
 
+func _forcar_arma(familia: String) -> void:
+	var a: Dictionary = _j.heroi.equipado.get("arma", {})
+	if a.is_empty() or a["familia"] == familia:
+		return
+	a["familia"] = familia
+	a["fixa"] = Itens.feita("arma", int(a["poder"]), familia)["fixa"]
+	_j.aplicar_heroi()
+
+
 func _forcar_conjunto(familia: String) -> void:
 	for e: String in ["cabeca", "peito", "bracos"]:
 		if _j.heroi.equipado.has(e):
@@ -284,6 +293,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_p.set("so_osso", op.get("build", "") == "")
 	_p.set("gasta", op["gasta"] == "1")
 	_p.set("sem_ossario", op["ossario"] == "0")
+	if op.get("arma", "") != "":  # toda arma que ele vestir passa a ser desta família, com o Poder e o elemento que tinha
+		_j.heroi.mudou.connect(_forcar_arma.bind(String(op["arma"])))
 	if op.get("conjunto", "") != "":  # o piloto não junta conjuntos: as três primeiras peças de armadura que veste passam a ser deste
 		_j.heroi.mudou.connect(_forcar_conjunto.bind(String(op["conjunto"])))
 	add_child(_p)

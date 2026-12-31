@@ -305,6 +305,11 @@ func besta_pisou(_b: Besta, _centro: Vector3, _qual: int) -> void:
 	pass
 
 
+## Os que estão perto viram-se para ela.
+func besta_rugiu(_b: Besta) -> void:
+	pass
+
+
 func besta_caiu(_b: Besta) -> void:
 	pass
 

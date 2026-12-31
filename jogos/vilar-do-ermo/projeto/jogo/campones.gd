@@ -101,6 +101,8 @@ var estados: Estados
 var _vagar := 1.0
 ## Chamado pelo Cerco: por este tempo só ataca lacaio.
 var provocado := 0.0
+## Quem o provocou, se foi um só (a Besta). Sem ele, vai ao morto mais perto.
+var provocador: Lutador
 ## O que a dificuldade multiplica; `_base` = estes campos sem elas, já com a força do lugar.
 const MEDIDOS: Array[String] = ["vida", "dano", "dano_segundo", "dano_em_lacaio"]
 var _base: Dictionary = {}
@@ -651,9 +653,22 @@ func levar_a_carga() -> void:
 		tropecar()
 
 
-func provocar(segundos: float) -> void:
-	if not ficha.get("chefe", false):
-		provocado = maxf(provocado, segundos)
+func provocar(segundos: float, por: Lutador = null) -> void:
+	if ficha.get("chefe", false):
+		return
+	provocado = maxf(provocado, segundos)
+	if por == null:
+		return
+	provocador = por
+	_pausa = 0.0
+	if estado in [Estado.CHEGA, Estado.HESITA, Estado.AVANCA] and partida.vez.alvo_de(self) != por:  # golpe já no ar acaba
+		partida.vez.soltar(self)
+		_cercar()
+
+
+## Quem o chama agora, se ainda lhe pode bater.
+func quem_o_chama() -> Lutador:
+	return provocador if provocado > 0.0 and is_instance_valid(provocador) and alvejavel(provocador) else null
 
 
 ## Um elemento, uma pancada ou uma cova o deixa assim. `golpe` = o dano que trouxe o estado. Devolve se pegou.
@@ -1279,6 +1294,8 @@ func _quem_procura(delta: float) -> Lutador:
 func _escolher_alvo() -> Lutador:
 	var frade := partida.heroi_perto(position)
 	var isca: Lutador = null
+	if quem_o_chama():
+		return provocador
 	if provocado > 0.0:
 		for l in partida.mortos():
 			if alvejavel(l) and (isca == null or distancia(l) < distancia(isca)):
