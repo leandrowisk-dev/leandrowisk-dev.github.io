@@ -16,6 +16,8 @@ var resta := 0.0
 var pisadas := 0
 var _r: Dictionary = Dados.tabela("regras")["besta"]
 var _brilho: BaseMaterial3D
+## A tinta de onde saem as de todas. Fica viva: sem ninguém a usá-lo, a Godot deita fora o sombreador, e montá-lo outra vez trava a luta.
+static var _tinta: BaseMaterial3D
 var _aceso := 1.0
 var _tapa_s := 0.0
 var _tapa := 0.0
@@ -51,12 +53,15 @@ func _ready() -> void:
 	super()
 	remove_from_group(GRUPO)  # a sair da terra ninguém a acerta
 	if not Ator.so_regras:
-		_brilho = ator.malhas[0].get_active_material(0).duplicate()
+		if _tinta == null:
+			_tinta = ator.malhas[0].get_active_material(0).duplicate()
+			# o pontilhado de quando tapa o dono: sempre ligado, para o sombreador ser um só. Bem perto = inteira
+			_tinta.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			_tinta.distance_fade_min_distance = 0.0
+			_tinta.distance_fade_max_distance = 0.01
+			_tinta.get_rid()  # só aqui a Godot liga o material ao sombreador; sem isto a cópia guardada não segura nada
+		_brilho = _tinta.duplicate()
 		_aceso = _brilho.emission_energy_multiplier
-		# o pontilhado de quando tapa gente: sempre ligado, para o sombreador ser um só. Bem perto = inteira
-		_brilho.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-		_brilho.distance_fade_min_distance = 0.0
-		_brilho.distance_fade_max_distance = 0.01
 		ator.malhas[0].set_surface_override_material(0, _brilho)
 	agir("spawn", 1.0, INF, _treme("nasce"))
 

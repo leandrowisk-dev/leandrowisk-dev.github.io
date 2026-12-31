@@ -234,7 +234,7 @@ func _besta() -> void:
 	var b := Besta.nova(_palco, (partida.frade as Frade).regra_de("ossario_aberto"), partida.meu, _lugar(-1.5, 1.5))
 	_palco.add_child(b)
 	SombraSimples.vestir(b)
-	b.ator.tocador.seek(1.4, true)  # senão ficaria debaixo da terra
+	b.ator.levantar()  # senão ficaria debaixo da terra
 
 
 func _malha(slug: String, malha: String) -> void:

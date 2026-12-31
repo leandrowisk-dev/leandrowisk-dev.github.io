@@ -205,3 +205,18 @@ func teste_tem_os_gestos_que_a_regra_pede() -> void:
 		var onde := a.osso_em(mao).origin
 		confere(onde.y < no_ar - 0.8 and onde.z > 0.8 and signf(onde.x) == [-1.0, 1.0][i], "%s: %s, vinha de %.2f" % [mao, onde, no_ar])
 	a.queue_free()
+
+
+## Sem uma cópia viva, cada Besta montava o sombreador outra vez a meio da luta: 5 programas e um quadro de 1 s.
+func teste_a_tinta_fica_viva_depois_de_ela_cair() -> void:
+	await _abre()
+	var antes := Ator.so_regras
+	Ator.so_regras = false
+	var b := Besta.nova(p, f.regra_de(ELA), p.meu, Vector3(0, 0, -3))
+	p.add_child(b)
+	var a_dela := b._brilho
+	b.free()
+	Ator.so_regras = antes
+	confere(Besta._tinta != null and Besta._tinta != a_dela, "a tinta de todas não é a de uma")
+	igual(Besta._tinta.distance_fade_mode, a_dela.distance_fade_mode, "o mesmo sombreador")
+	await fechar()

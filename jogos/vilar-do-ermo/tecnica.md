@@ -442,6 +442,7 @@ Quadro comum nessas rodadas: 90 a 210 ms, porque quem desenha é o processador.
 Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 4 a 17 ms; o sombreador custava de 250 a 2.000.
 
 ## Armadilhas
+- **Cópia de material que só um nó usa:** quando o nó sai, a Godot deita fora o sombreador, e o seguinte monta-o outra vez a meio da luta (na Besta, 5 programas). Guarde uma cópia viva **e chame `get_rid()` nela**: antes disso ela não segura nada. `medir_primeiro_uso.js` escreve "PROGRAMA gémeo" quando o texto do sombreador refeito é igual ao da abertura.
 - **Peso das animações:** `addons/pagina_leve/poses.gd` tira, ao exportar, as chaves que a interpolação já dá. Quem corre é `encolher.gd`; mexer em `plugin.gd` não muda a página. `Animation.compress()` rebenta a Godot 4.7.2.
 - **Quem já está parado não se para outra vez** (`Estados._parar`): duas travas no mesmo golpe, a mais longa primeiro.
 - `PREMUL_ALPHA_FACTOR` não compila no Compatibility da 4.7.2. Com `blend_premul_alpha` escreva `ALBEDO = cor * pow(soma, 2.3)` e `ALPHA = tapa`.

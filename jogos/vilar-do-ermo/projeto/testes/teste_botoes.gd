@@ -27,7 +27,7 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 			hud._atualizar_heroi()
 			await get_tree().process_frame
 			hud._arrumar()
-			(hud._botoes[hud._ultimate] as Control).show()  # a Suprema também tem de caber; a pausa mora na engrenagem do Livro
+			(hud._botoes[hud._supremas[0]] as Control).show()  # a Suprema também tem de caber; a pausa mora na engrenagem do Livro
 			for nome: String in ["Mapa", "Bolsa", "Uso", "Atacar", "Esquiva", "Poção"]:
 				confere(hud._jogo.has_node(NodePath(nome)) and (hud._jogo.get_node(NodePath(nome)) as Control).visible, "%s: falta %s" % [tela, nome])
 			var vista := hud.get_viewport().get_visible_rect()
