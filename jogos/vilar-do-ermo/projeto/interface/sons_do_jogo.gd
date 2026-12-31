@@ -19,6 +19,16 @@ var _de_novo: Dictionary = {}
 var _onde := Vector3.ZERO
 
 
+## Uma função solta que não usa `self` não é deste nó, é do roteiro: sem isto ficava a ouvir depois de ele sair, e cada vez que a cena
+## se refaz (hoje só nos testes e no robô) somava mais um som a cada acontecimento.
+func _exit_tree() -> void:
+	for sinal: Dictionary in Eventos.get_signal_list():
+		for l: Dictionary in Eventos.get_signal_connection_list(sinal["name"]):
+			var ouve: Callable = l["callable"]
+			if ouve.get_object() == get_script():
+				Eventos.disconnect(sinal["name"], ouve)
+
+
 func _ready() -> void:
 	add_child(MusicaDoJogo.new())
 	Eventos.golpe_no_ar.connect(func(_q: Node3D) -> void: _de_quem_joga("golpe_no_ar", "golpe_ar", -6.0))

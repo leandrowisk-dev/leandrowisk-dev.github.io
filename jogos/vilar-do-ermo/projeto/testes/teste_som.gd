@@ -80,3 +80,23 @@ func teste_as_vozes_a_mais_soltam_se() -> void:
 	Som.tocar("golpe")
 	igual(Som._vozes.size(), Som.VOZES, "vozes depois do aperto")
 	Som.calar()
+
+
+## Refazer a cena (hoje só os testes e o robô o fazem) deixava 51 ouvintes do som para trás, e o seguinte tocava por cima.
+func teste_quem_sai_de_cena_deixa_de_ouvir() -> void:
+	var antes := _ouvintes()
+	for i in 3:
+		var s := SonsDoJogo.new()
+		add_child(s)
+		confere(_ouvintes() > antes, "ninguém ouve")
+		s.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	igual(_ouvintes(), antes, "ouvintes depois de sair")
+
+
+func _ouvintes() -> int:
+	var n := 0
+	for sinal: Dictionary in Eventos.get_signal_list():
+		n += Eventos.get_signal_connection_list(sinal["name"]).size()
+	return n
