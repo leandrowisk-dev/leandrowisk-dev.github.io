@@ -6,9 +6,9 @@
       "nota": "Estúdio reaberto: primeiro a leveza e a árvore, depois o visual novo no vale"
     },
     "designer": {
-      "inicio": "2026-12-30T20:12:04+00:00",
-      "estado": "pendente",
-      "nota": "Livro da Bruxa do Fogo em pausa"
+      "inicio": "2026-12-31T06:36:19+00:00",
+      "estado": "em_andamento",
+      "nota": "Definindo o jogo sem fim: ondas, Tormento 1 a 3 e nível 30."
     },
     "programador": {
       "inicio": "2026-12-31T02:07:30+00:00",
@@ -51,5 +51,5 @@
       "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T06:35:53+00:00"
+  "atualizado": "2026-12-31T06:36:19+00:00"
 }
