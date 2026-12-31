@@ -9,6 +9,9 @@ enum Fase { FORA, ONDA, RESPIRO, ESCOLHA, CHEFE, VITORIA, BAUS }
 const ID := "ondas"
 
 var fase := Fase.FORA
+## O degrau desta partida, e o que ele pediu para a próxima.
+var degrau := 1
+var _pedido := 1
 ## 1 a 5; uma a mais = o chefe.
 var onda := 0
 var resta := 0.0
@@ -32,7 +35,9 @@ var _das_quedas := 0
 var _grupo := 0
 var _lado := 0.0
 var _do_chefe: Bando
-var _nome_do_chefe := ""
+## Os que têm de cair para a partida acabar: um, ou a dupla.
+var _chefes: Array[String] = []
+var _desde_a_rezadeira := 0
 var _respiro := 0.0
 
 
@@ -40,6 +45,11 @@ func _init(da_luta: Luta, o_mundo: EstadoDoMundo, o_local: Dictionary) -> void:
 	super(da_luta, o_mundo, o_local)
 	id = ID
 	_r = Dados.tabela("ondas")
+
+
+## O lugar do mapa onde se jogam.
+func id_do_lugar() -> String:
+	return local["id"]
 
 
 ## A regra não muda com o dono do chão.
@@ -74,7 +84,7 @@ func frase() -> String:
 		Fase.ONDA:
 			return "Aguente até acabar o tempo"
 		Fase.CHEFE:
-			return "Derrube o chefe"
+			return "Derrube o chefe" if _chefes.is_empty() or _chefes[0] in _r["chefe"]["quem"] else "Falta %s" % Campones.ficha_de(_chefes[0])["nome"]
 		Fase.FORA:
 			return "Toque em Ondas para jogar"
 	return ""
@@ -89,10 +99,53 @@ func _heroi() -> Heroi:
 	return luta.comando_de(luta.heroi_perto(centro)).heroi
 
 
+# --- o degrau ---
+
+func degrau_aberto() -> int:
+	return int(_heroi().ondas["degrau_aberto"])
+
+
+## 0 = o mais alto que ele abriu. Nenhum fechado.
+func pedir_degrau(qual := 0) -> void:
+	_pedido = clampi(qual, 1, degrau_aberto()) if qual > 0 else degrau_aberto()
+
+
+## O que "outra vez" joga: vencido, o de cima; de outro modo, o mesmo.
+func degrau_a_seguir() -> int:
+	return mini(degrau + int(venceu()), degrau_aberto())
+
+
+## O que o degrau `d` faz a quem entra: {vida, dano, teto_pct}, em vezes.
+static func do_degrau(d: int) -> Dictionary:
+	var r: Dictionary = Dados.tabela("ondas")["degraus"]
+	var subiu := maxi(d, 1) - 1
+	var teto := float(paga_como()["teto_do_golpe_pct"]) + maxi(d - int(r["teto_sobe_do"]) + 1, 0)
+	return {"vida": pow(float(r["vida_por"]), subiu), "dano": float(Dados.tabela("ondas")["dano_deles"]) * pow(float(r["dano_por"]), subiu), "teto_pct": minf(teto, float(r["teto_ate_pct"]))}
+
+
+## As Almas a mais que o chefe dá neste degrau.
+static func almas_do_degrau(d: int) -> int:
+	var r: Dictionary = Dados.tabela("ondas")["degraus"]
+	return mini((d - 1) * int(r["almas_por"]), int(r["almas_ate"]))
+
+
+## Todos os degraus pagam como o Normal, seja qual for a dificuldade do mundo.
+static func paga_como() -> Dictionary:
+	return Dificuldade.de(Dificuldade.padrao())
+
+
+## A dificuldade de quem entra: a do Normal; nos primeiros degraus, quem joga na mais leve fica com ela.
+func _medida_deles() -> Dictionary:
+	var leve := Dificuldade.mais_leve(Dificuldade.padrao())
+	return Dificuldade.de(leve) if luta.dificuldade == leve and degrau <= int(_r["degraus"]["facil_ate"]) else paga_como()
+
+
 # --- uma partida ---
 
 func comecar() -> void:
 	largar()
+	degrau = mini(_pedido, degrau_aberto())
+	_desde_a_rezadeira = 0
 	almas = 0
 	ganhas = 0
 	onda = 0
@@ -102,7 +155,7 @@ func comecar() -> void:
 	fora_s = 0.0
 	_meia_alma = 0.0
 	_grupo = 0
-	_nome_do_chefe = ""
+	_chefes.clear()
 	_lado = luta.sorte.randf_range(-PI, PI)
 	estado = Estado.ANDANDO
 	_heroi().ondas["partida"] = {}
@@ -144,6 +197,11 @@ func soma(campo: String) -> float:
 	for o in ofertas:
 		total += float(_r["ofertas"][o].get(campo, 0.0))
 	return total
+
+
+func pocao_volta_vezes() -> float:
+	var v: Variant = _tem("pocao_volta_vezes")
+	return float(v) if v != null else 1.0
 
 
 func _tem(campo: String) -> Variant:
@@ -237,10 +295,11 @@ func _vem_grupo(com_elite: bool) -> void:
 				n += 1
 				if n % maxi(int(um_em) - 1, 1) == 0:  # os do meio da receita não contam: dá um terço do todo
 					g["tipo"] = "lobo"
+	_por_rezadeira(gente)
 	_poucas_a_atirar(gente)
 	var b := _bando(nome, gente, por_vez)
 	if com_elite:
-		b.trazer_elite(_poderes())
+		_trazer_elite(b)
 		chamados.push_front(b)
 	else:
 		chamados.append(b)
@@ -256,16 +315,46 @@ func _poucas_a_atirar(gente: Array[Dictionary]) -> void:
 	for g in gente:
 		if g["tipo"] == a["tipo"]:
 			ha += 1
-			if ha > int(a["no_maximo"]):
+			if ha > int(a["no_maximo"]) + int(soma("miram")):
 				g["tipo"] = a["da_lugar_a"]
 
 
+## Reza alta: uma em cada tantas entradas, no lugar de um dos fracos. Nunca duas de pé ao mesmo tempo.
+func _por_rezadeira(gente: Array[Dictionary]) -> void:
+	var um_em: Variant = _tem("rezadeira_um_em")
+	if um_em == null:
+		return
+	_desde_a_rezadeira += int(_r["entrada"]["entradas_por_grupo"])
+	if _desde_a_rezadeira < int(um_em) or gente.any(func(g: Dictionary) -> bool: return g["tipo"] == "rezadeira"):
+		return
+	if luta.camponeses.any(func(c: Campones) -> bool: return c.tipo == "rezadeira" and c.na_luta()):
+		return
+	for g in gente:
+		if g["papel"] == "fraco":
+			g["tipo"] = "rezadeira"
+			_desde_a_rezadeira = 0
+			return
+
+
+## Os sorteados, com os que as ofertas obrigam no lugar dos primeiros: duas que obrigam dão as duas.
 func _poderes() -> Array[String]:
-	var saida := Elites.sortear(luta.sorte, int(_dela()["elite_forca"]))
-	var tem: Variant = _tem("elite_tem")
-	if tem != null and tem not in saida:
-		saida[0] = tem
+	var saida: Array[String] = []
+	for o in ofertas:
+		var tem: String = _r["ofertas"][o].get("elite_tem", "")
+		if tem != "":
+			saida.append(tem)
+	var sorteados := Elites.sortear(luta.sorte, int(_dela()["elite_forca"]))
+	for p in sorteados:
+		if saida.size() < sorteados.size() and p not in saida:
+			saida.append(p)
 	return saida
+
+
+func _trazer_elite(b: Bando) -> void:
+	b.trazer_elite(_poderes())
+	for m in b.membros:
+		if m.has("elite") and soma("elite_vida_pct") > 0.0:
+			m["vida_vezes"] = 1.0 + soma("elite_vida_pct") / 100.0
 
 
 func _bando(nome: String, gente: Array[Dictionary], por_vez: int) -> Bando:
@@ -277,7 +366,7 @@ func _bando(nome: String, gente: Array[Dictionary], por_vez: int) -> Bando:
 	var pressa: Variant = _tem("entre_s")
 	b.entre_s = float(pressa if pressa != null else _r["entrada"]["entre_s"])
 	b.xp_vezes = float(_r["xp"]["parte"])
-	b.dano_vezes = float(_r["dano_deles"])
+	b.do_lugar = do_degrau(degrau).merged({"medida": _medida_deles()})
 	b.nao_vem = {"de": centro, "rumo": Regiao.em3(Planta.para_fora(local, Vector2(0, -1))) - centro, "graus": float(_r["entrada"]["nao_vem_graus"])}
 	if anterior:
 		b.esperar(anterior.falta_para_entrar())
@@ -290,14 +379,23 @@ func _bando(nome: String, gente: Array[Dictionary], por_vez: int) -> Bando:
 func _por_o_chefe() -> void:
 	var c: Dictionary = _r["chefe"]
 	var podem: Array = c["quem"].filter(func(t: String) -> bool: return t != _heroi().ondas["ultimo_chefe"]) if (c["quem"] as Array).size() > 1 else c["quem"]
-	_nome_do_chefe = podem[luta.sorte.randi() % podem.size()]
-	_heroi().ondas["ultimo_chefe"] = _nome_do_chefe
+	var qual: String = podem[luta.sorte.randi() % podem.size()]
+	_heroi().ondas["ultimo_chefe"] = qual
+	_chefes.assign([qual])
 	var gente := Bando.de_receita(Dados.tabela("horda")["receitas"][c["receita"]], luta.sorte, int(_r["forca"]), int(c["ajudantes"]))
-	_do_chefe = _bando("chefe", gente, int(c["ajudantes"]) + 1)
+	_do_chefe = _bando("chefe", gente, int(c["em_cena"]))
 	if _tem("chefe_elite") != null:
-		_do_chefe.trazer_elite(_poderes())
-	_do_chefe.por(_nome_do_chefe, Vector2(centro.x, centro.z))
-	_do_chefe.membros[-1]["vida_vezes"] = float(c["vida_vezes"])
+		_trazer_elite(_do_chefe)
+	_do_chefe.por(qual, Vector2(centro.x, centro.z))
+	var i := _do_chefe.membros.size() - 1
+	var junto: Dictionary = Dados.tabela("rpg")["inimigos"][qual].get("junto", {})
+	if not junto.is_empty():  # a dupla: quando um cai, o outro bate mais seguido
+		_chefes.append(junto["tipo"])
+		_do_chefe.por(junto["tipo"], Vector2(centro.x, centro.z))
+		_do_chefe.membros[i].merge({"par": i + 1, "ao_cair_um": junto["ao_cair_um"]})
+		_do_chefe.membros[i + 1].merge({"par": i, "ao_cair_um": junto["ao_cair_um"]})
+	for m in _do_chefe.membros.slice(i):
+		m["vida_vezes"] = float(c["vida_vezes"])
 	chamados.append(_do_chefe)
 	_do_chefe.despertar(true)
 
@@ -332,13 +430,22 @@ func queda(c: Campones) -> void:
 			_ganhar(1, c.global_position)
 	if not c.poderes.is_empty():
 		_ganhar(int(_r["almas"]["elite"]) + int(soma("elite_almas")), c.global_position)
-	if fase == Fase.CHEFE and c.tipo == _nome_do_chefe:
-		_ganhar(int(_r["almas"]["chefe"]) + int(soma("chefe_almas")), c.global_position)
+		var h := luta.heroi_perto(centro) as Frade
+		if h.vivo() and soma("elite_pocoes") > 0.0:
+			h.ganhar_pocoes(int(soma("elite_pocoes")))
+		if soma("elite_ferro") > 0.0:
+			_heroi().ganhar_ferro(int(soma("elite_ferro")))
+			Eventos.ferro_ganho.emit(int(soma("elite_ferro")), c.global_position)
+	if fase == Fase.CHEFE and c.tipo in _chefes:
+		_chefes.erase(c.tipo)
+		if not _chefes.is_empty():
+			return
+		_ganhar(int(_r["almas"]["chefe"]) + int(soma("chefe_almas")) + almas_do_degrau(degrau), c.global_position)
 		quedas_por_onda.append(quedas)
 		_dispersar()
 		fase = Fase.VITORIA
 		_respiro = float(_r["vitoria_s"])
-		Eventos.ondas_venceu.emit(c.global_position)
+		Eventos.ondas_venceu.emit(c.global_position, degrau, degrau + 1 if degrau == degrau_aberto() else 0)
 
 
 func _quedas_por_alma() -> float:
@@ -368,7 +475,7 @@ func _acabar_onda() -> void:
 	fase = Fase.RESPIRO
 	_respiro = float(_r["fim_de_onda_s"])
 	_ganhar(int(_r["almas"]["onda"]) + int(soma("onda_almas")), luta.heroi_perto(centro).global_position)
-	_heroi().ondas["partida"] = {"degrau": 1, "onda": onda, "almas": almas}
+	_heroi().ondas["partida"] = {"degrau": degrau, "onda": onda, "almas": almas}
 	(luta.heroi_perto(centro) as Frade).descansar_da_onda(float(_r["fim_de_onda_vida_pct"]), int(_r["fim_de_onda_pocoes"]))
 	Eventos.ondas_onda_acabou.emit(onda, rendeu, centro)
 
@@ -431,8 +538,9 @@ func acabar_partida(como: String) -> void:
 	var h := _heroi()
 	h.recordes["ondas_almas"] = maxi(int(h.recordes.get("ondas_almas", 0)), ganhas)
 	if como == "venceu":
-		h.recordes["ondas_degrau"] = maxi(int(h.recordes.get("ondas_degrau", 0)), 1)
-	h.ondas["partida"] = {"degrau": 1, "onda": onda, "almas": almas, "baus": true, "venceu": como == "venceu", "abertos": []}
+		h.recordes["ondas_degrau"] = maxi(int(h.recordes.get("ondas_degrau", 0)), degrau)
+		h.ondas["degrau_aberto"] = maxi(degrau_aberto(), degrau + 1)
+	h.ondas["partida"] = {"degrau": degrau, "onda": onda, "almas": almas, "baus": true, "venceu": como == "venceu", "abertos": []}
 	Eventos.ondas_acabaram.emit(como)
 
 
@@ -462,6 +570,7 @@ func retomar() -> void:
 		ganhas = int(p["almas"])
 		p.merge({"almas": _metade(int(p["almas"])), "baus": true, "venceu": false, "abertos": []}, true)
 		_heroi().recordes["ondas_almas"] = maxi(int(_heroi().recordes.get("ondas_almas", 0)), ganhas)
+	degrau = int(p["degrau"])
 	onda = int(p["onda"])
 	almas = int(p["almas"])
 	fase = Fase.BAUS
@@ -481,9 +590,9 @@ func venceu() -> bool:
 func falta_para_o_bau(qual: String) -> String:
 	var b: Dictionary = _r["baus"][qual]
 	if b.get("so_vencendo", false) and not venceu():
-		return "Só vencendo"
+		return "Só abre para quem vence o chefe"
 	if b.get("um_por_partida", false) and qual in ((_heroi().ondas["partida"] as Dictionary).get("abertos", []) as Array):
-		return "Um por partida"
+		return "Já abriu o desta partida"
 	return "Faltam %d Almas" % (int(b["almas"]) - almas) if almas < int(b["almas"]) else ""
 
 

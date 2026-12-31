@@ -4,6 +4,8 @@
  "lugar": "ermida_da_charneca",
  "forca": 3,
  "dano_deles": 0.6,
+ "_degraus": "Por degrau acima do 1: vida e dano deles multiplicam-se, e as Almas do chefe somam-se até almas_ate. O teto de um golpe é o do Normal; do teto_sobe_do em diante, +1 ponto por degrau até teto_ate_pct. Até ao facil_ate, quem joga no Fácil fica com o alívio do Fácil; fora disso, a dificuldade do mundo não entra.",
+ "degraus": {"vida_por": 1.12, "dano_por": 1.06, "almas_por": 2, "almas_ate": 20, "teto_sobe_do": 11, "teto_ate_pct": 80, "facil_ate": 3},
  "onda_s": 45,
  "ondas": [
   {"receitas": ["ceifa", "matilha"], "em_cena": 18, "elites": 0, "elite_forca": 2},
@@ -31,15 +33,19 @@
  "_almas": "quedas_por_alma = por teto de gente do aparelho: quem vê menos gente cai menos gente, e o prêmio é o mesmo.",
  "almas": {"quedas_por_alma": {"40": 15, "24": 5, "14": 3}, "das_quedas_ate": 5, "onda": 3, "elite": 3, "chefe": 15},
  "xp": {"parte": 0.6, "quedas_que_pagam": 60},
- "chefe": {"quem": ["domingos"], "ajudantes": 6, "receita": "milicia", "em_cena": 8, "vida_vezes": 2.0, "reforco": 4},
+ "chefe": {"quem": ["caseira", "estevao", "almotace", "domingos"], "ajudantes": 6, "receita": "milicia", "em_cena": 8, "vida_vezes": 2.0, "reforco": 4},
  "ofertas_na_mesa": 3,
  "ofertas": {
   "procissao": {"nome": "Procissão", "tipo": "almas", "ganha": "Cada elite vale +2 Almas", "perigo": "Vem mais uma elite por onda", "icone": "ic_cortejo", "elite_almas": 2, "elites": 1},
   "chao_em_brasa": {"nome": "Chão em brasa", "tipo": "almas", "ganha": "+4 Almas por onda vencida", "perigo": "Toda elite acende o chão", "icone": "ic_fogo", "onda_almas": 4, "elite_tem": "brasa"},
   "matilha_solta": {"nome": "Matilha solta", "tipo": "almas", "ganha": "+5 Almas por onda vencida", "perigo": "Um em cada três é lobo, e lobo não deixa corpo", "icone": "ic_ossario", "onda_almas": 5, "lobo_um_em": 3},
   "visita_do_chefe": {"nome": "Visita do chefe", "tipo": "almas", "ganha": "O chefe dá +18 Almas", "perigo": "O chefe vem com uma elite", "icone": "s_cranio", "chefe_almas": 18, "chefe_elite": true},
+  "caminho_fechado": {"nome": "Caminho fechado", "tipo": "almas", "ganha": "+4 Almas por onda vencida", "perigo": "Toda elite levanta paliçadas", "icone": "s_torre", "onda_almas": 4, "elite_tem": "muro"},
+  "ferro_quente": {"nome": "Ferro quente", "tipo": "ferro", "ganha": "Cada elite larga 2 Ferro", "perigo": "Elites com +30% de vida", "icone": "s_ferro", "elite_ferro": 2, "elite_vida_pct": 30},
   "folego": {"nome": "Fôlego", "tipo": "ajuda", "ganha": "Enche as poções agora", "perigo": "Eles entram mais depressa", "icone": "ic_pocao", "enche_pocoes": true, "entre_s": 1.2},
-  "campas_abertas": {"nome": "Campas abertas", "tipo": "ajuda", "ganha": "4 corpos no adro em cada onda", "perigo": "Vêm mais 2 pessoas de cada vez", "icone": "ic_cova", "corpos": 4, "a_mais": 2}
+  "campas_abertas": {"nome": "Campas abertas", "tipo": "ajuda", "ganha": "4 corpos no adro em cada onda", "perigo": "Vêm mais 2 pessoas de cada vez", "icone": "ic_cova", "corpos": 4, "a_mais": 2},
+  "reza_alta": {"nome": "Reza alta", "tipo": "ajuda", "ganha": "Cada elite devolve mais uma poção", "perigo": "Vêm mais Rezadeiras, que curam e soltam os seus mortos", "icone": "ic_vela", "elite_pocoes": 1, "rezadeira_um_em": 2},
+  "mira_de_longe": {"nome": "Mira de longe", "tipo": "ajuda", "ganha": "As poções voltam duas vezes mais depressa", "perigo": "Mais uma Arqueira mira em você", "icone": "s_alvo", "pocao_volta_vezes": 0.5, "miram": 1}
  },
  "_baus": "almas = preço. eventos = vezes o ouro de um evento.",
  "baus": {

@@ -77,6 +77,8 @@ var _mandado := 0.0
 var _mandado_pausa := 1.0
 var _volta := 0.0
 var _volta_ponto := Vector3.ZERO
+var _marco := Vector3.INF
+var _no_marco := 0.0
 ## Lugar na linha: enquanto tem, volta para ele, não persegue nem recua. Quem manda golpear é a `Linha`.
 var vaga := Vector3.INF
 var vaga_n := -1
@@ -102,7 +104,8 @@ var provocado := 0.0
 ## O que a dificuldade multiplica; `_base` = estes campos sem elas, já com a força do lugar.
 const MEDIDOS: Array[String] = ["vida", "dano", "dano_segundo", "dano_em_lacaio"]
 var _base: Dictionary = {}
-var _dano_do_lugar := 1.0
+## O que o lugar manda por cima da dificuldade (as Ondas): {medida, vida, dano, teto_pct}. Vazio = a dificuldade de agora e mais nada.
+var _do_lugar := {}
 ## O tipo dele avisa sempre, doa quanto doer.
 var _avisa := false
 ## Experiência vezes isto, da dificuldade com que nasceu.
@@ -152,7 +155,7 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 
 ## Vida e dano pela dificuldade de agora. Quem já luta fica como nasceu; quem dorme, ou só espera, é medido outra vez quando ela muda.
 func medir() -> void:
-	var m := partida.medida()
+	var m := medida()
 	var inteiro := vida == vida_maxima
 	for campo: String in _base:
 		ficha[campo] = _base[campo]
@@ -161,9 +164,14 @@ func medir() -> void:
 	ficha["vida"] = float(ficha["vida"]) * float(m["vida_deles"])
 	if ficha.has("dano_em_lacaio"):
 		ficha["dano_em_lacaio"] = float(ficha["dano_em_lacaio"]) * float(m["dano_em_lacaio"])
-	for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
-		if ficha.has(campo):
-			ficha[campo] = float(ficha[campo]) * _dano_do_lugar
+	if not _do_lugar.is_empty():
+		ficha["vida"] *= float(_do_lugar["vida"])
+		var teto := floorf(vida_prevista(forca) * float(_do_lugar["teto_pct"]) / 100.0)
+		for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
+			if ficha.has(campo):
+				ficha[campo] = float(ficha[campo]) * float(_do_lugar["dano"])
+				if campo != "dano_em_lacaio":
+					ficha[campo] = minf(ficha[campo], teto)
 	_xp_da_medida = float(m["experiencia"])
 	vida_maxima = roundi(float(ficha["vida"]))
 	dano = roundi(float(ficha["dano"]))
@@ -171,11 +179,21 @@ func medir() -> void:
 		vida = vida_maxima
 
 
-## Nas Ondas: mais vida (o chefe) e outro dano (o do degrau), com qualquer dificuldade. O dano conta depois do teto do golpe: quase todos
-## já batem no teto, e antes dele não mudava nada.
-func engrossar(vezes: float, dano_dele := 1.0) -> void:
+## A dificuldade que conta para esta pessoa: a do lugar, se ele tem uma sua.
+func medida() -> Dictionary:
+	return _do_lugar["medida"] if not _do_lugar.is_empty() else partida.medida()
+
+
+## Mais vida, à entrada e com qualquer dificuldade.
+func engrossar(vezes: float) -> void:
 	_base["vida"] = float(_base["vida"]) * vezes
-	_dano_do_lugar = dano_dele
+	medir()
+	vida = vida_maxima
+
+
+## O degrau das Ondas. O dano conta depois do teto do golpe: quase todos já batem nele, e antes dele nada mudava. Tem o seu por cima.
+func ser_do_lugar(regra: Dictionary) -> void:
+	_do_lugar = regra
 	medir()
 	vida = vida_maxima
 
@@ -1011,6 +1029,7 @@ func _esperar_a_vez(delta: float) -> void:
 		estado = Estado.CHEGA
 		_comecar_volta(alvo)
 		_t = float(_medo["desistir_s"])
+		_marco = Vector3.INF
 		return
 	var d := distancia(alvo)
 	var folga := float(Dados.tabela("horda")["cerco"]["folga_m"])
@@ -1047,8 +1066,23 @@ func _comecar_volta(alvo: Lutador) -> void:
 		_volta_ponto = terreno.limitar(alvo.position, _volta_ponto, raio) if terreno else _volta_ponto
 
 
+## A correr sem sair do lugar, com gente no caminho?
+func _emperrou() -> bool:
+	if estado == Estado.HESITA or position.distance_to(_marco) > 0.5:
+		_marco = position
+		_no_marco = 0.0
+	_no_marco += get_physics_process_delta_time() * _vagar
+	return _no_marco > float(_medo["emperrado"]["s"])
+
+
 func _investir() -> void:
 	var alvo := partida.vez.alvo_de(self)
+	if _emperrou():
+		partida.vez.soltar(self)
+		_pausa = float(_medo["emperrado"]["espera_s"])
+		_marco = Vector3.INF
+		_cercar()
+		return
 	if not alvejavel(alvo) or _t <= 0.0 and estado != Estado.HESITA or nao_ve(alvo):
 		partida.vez.soltar(self)
 		_cercar()

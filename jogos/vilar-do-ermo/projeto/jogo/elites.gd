@@ -143,7 +143,7 @@ func _passo_dos_muros(delta: float) -> void:
 		if float(m["aviso"]) > 0.0:
 			m["aviso"] = float(m["aviso"]) - delta
 			if float(m["aviso"]) <= 0.0:
-				(palco.terreno as TerrenoMundo).estacas[m["n"]] = {"pontos": m["pontos"], "raio": m["raio"]}
+				(palco.terreno as TerrenoMundo).fincar(m["n"], m["pontos"], m["raio"])
 				Eventos.muro_subiu.emit((m["pontos"] as Array)[0])
 			continue
 		m["dura"] = float(m["dura"]) - delta
@@ -153,7 +153,7 @@ func _passo_dos_muros(delta: float) -> void:
 
 
 func _abrir_o_muro(m: Dictionary) -> void:
-	(palco.terreno as TerrenoMundo).estacas.erase(m["n"])
+	(palco.terreno as TerrenoMundo).arrancar(m["n"])
 
 
 # --- quem é elite ---

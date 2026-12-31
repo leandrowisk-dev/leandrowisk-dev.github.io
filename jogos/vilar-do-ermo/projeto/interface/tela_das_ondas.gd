@@ -3,7 +3,7 @@ extends Control
 ## As telas das Ondas, na mesma mesa do mapa e das missões: a entrada (o que se vai jogar), as três ofertas entre as ondas e os quatro
 ## baús do fim. Só mostra e devolve o toque; quem decide é a regra (`Ondas`) e a `Jornada`.
 
-signal jogar
+signal jogar(degrau: int)
 signal voltar
 signal aceitou(qual: int)
 signal abriu(qual: String)
@@ -15,19 +15,26 @@ enum Modo { ENTRADA, OFERTAS, BAUS }
 ## O meio da base de cada baú na pintura (`interface/nova/motor/baus.py`), nas medidas da tela de 1280 x 592, e o pedaço que é dele.
 const ONDE := {"ouro": Vector2(240, 228), "ferro": Vector2(654, 228), "pecas": Vector2(240, 490), "lendario": Vector2(654, 490)}
 const DO_BAU := Rect2(-190, -176, 380, 250)
+## Em pé cada um cresce: aperta-se o vazio dos lados, e a pintura começa mais para dentro.
+const DO_BAU_EM_PE := Rect2(-165, -176, 330, 250)
+const OS_QUATRO := Rect2(66, 52, 762, 512)
 ## O que se recorta da pintura dos abertos: vai até ao baú vizinho, com a sombra da tampa.
 const RECORTE := Rect2(-190, -176, 414, 262)
 ## A parte da mesa que vem em `baus_abertos.jpg`, em frações dela (`levar_baus.py`): a pintura inteira gastava 10 MB de vídeo.
 const ABERTOS := Rect2(44.0 / 1280.0, 230.0 / 960.0, 840.0 / 1280.0, 536.0 / 960.0)
+## Em pé, o que se lê reserva ao menos esta parte da altura: marcar outra folha não faz os botões saltarem.
+const MENOS_QUE_ISTO := 0.13
 const PERIGO_NA_FOLHA := Color("7a1407")
 const ALMA := Estilo.LUZ
-const ENTRADA: Array[Array] = [["s_relogio", "Cinco ondas e um chefe", "Aguente 45 segundos em cada onda"], ["s_balanca", "Entre as ondas, uma oferta", "Dá Almas ou ajuda, e traz um perigo"], ["s_bau", "No fim, os baús", "As Almas compram ouro, ferro e peças"]]
+## As duas folhas de baixo da entrada; a de cima é a do degrau.
+const ENTRADA: Array[Array] = [["s_relogio", "Cinco ondas e um chefe", "Entre elas, escolha uma oferta com o seu perigo"], ["s_bau", "No fim, os baús", "As Almas compram ouro, ferro e peças"]]
 
 var modo := Modo.ENTRADA
 var _ondas: Ondas
 var _heroi: Heroi
 var _impede := ""
 var _marcado := -1
+var _degrau := 1
 var _aberto_em := 0
 var _mesa := Control.new()
 var _veu := Control.new()
@@ -38,8 +45,9 @@ var _coluna := VBoxContainer.new()
 var _forte := FichaDoHeroi.botao("Jogar", 40, Vector2(372, 104), true)
 var _esquerdo := FichaDoHeroi.botao("Voltar", 27, Vector2(180, 78))
 var _direito := FichaDoHeroi.botao("Outra vez", 27, Vector2(180, 78))
-var _e := 1.0
-var _canto := Vector2.ZERO
+var _menos := BotaoToque.new("")
+var _mais := BotaoToque.new("")
+var _da := Mesa.new()
 
 
 func _init() -> void:
@@ -64,6 +72,13 @@ func _ready() -> void:
 		b.tocado.connect(_marcar.bind(i))
 		add_child(b)
 		_toques.append(b)
+	for par: Array in [[_menos, "Menos", -1], [_mais, "Mais", 1]]:
+		var b: BotaoToque = par[0]
+		b.name = par[1]
+		for e: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			b.add_theme_stylebox_override(e, StyleBoxEmpty.new())
+		b.tocado.connect(_mudar_degrau.bind(par[2]))
+		add_child(b)
 	_coluna.add_theme_constant_override("separation", 5)
 	_coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_coluna)
@@ -72,6 +87,7 @@ func _ready() -> void:
 		b.resized.connect(Estilo.caber.bind(b))
 		add_child(b)
 	_forte.name = "Forte"
+	_direito.name = "Outra vez"  # escreve-se "Degrau N" a quem venceu
 	_forte.tocado.connect(_confirmar)
 	_esquerdo.tocado.connect(func() -> void:
 		if not _cedo():
@@ -79,6 +95,7 @@ func _ready() -> void:
 	_direito.tocado.connect(func() -> void:
 		if not _cedo():
 			outra_vez.emit())
+	_coluna.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())  # o texto só sabe a altura depois de saber a largura
 	resized.connect(_arrumar)
 	hide()
 
@@ -86,6 +103,7 @@ func _ready() -> void:
 ## `impede` = por que não se pode jogar agora ("" = pode).
 func abrir_entrada(o: Ondas, h: Heroi, impede: String) -> void:
 	_impede = impede
+	_degrau = o.degrau_aberto()
 	_abrir(Modo.ENTRADA, o, h)
 
 
@@ -122,6 +140,15 @@ func _cedo() -> bool:
 	return Time.get_ticks_msec() - _aberto_em < 1000.0 * float(_ondas.regra()["guarda_do_toque_s"]) and not Robo.is_processing()
 
 
+func _mudar_degrau(quanto: int) -> void:
+	var novo := clampi(_degrau + quanto, 1, _ondas.degrau_aberto())
+	if novo == _degrau:
+		return
+	Som.tocar("toque", -8.0)
+	_degrau = novo
+	_escrever_a_coluna()
+
+
 func _marcar(i: int) -> void:
 	if modo == Modo.ENTRADA or _cedo() or modo == Modo.OFERTAS and i >= _ondas.na_mesa.size():
 		return
@@ -135,7 +162,7 @@ func _confirmar() -> void:
 		return
 	match modo:
 		Modo.ENTRADA:
-			jogar.emit()
+			jogar.emit(_degrau)
 		Modo.OFERTAS:
 			aceitou.emit(_marcado)
 		Modo.BAUS:
@@ -161,8 +188,7 @@ func _escrever_a_coluna() -> void:
 	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
 	for b: BotaoToque in [_forte, _esquerdo, _direito]:
 		Estilo.caber(b)
-	_mesa.queue_redraw()
-	_alto.queue_redraw()
+	_arrumar()
 
 
 func _titulo(texto: String, cor: Color, sub := "") -> void:
@@ -178,8 +204,11 @@ func _da_entrada() -> void:
 	_titulo("Ondas", NoDaArvore.PODE, "No adro da Ermida da Charneca")
 	var recorde := int(_heroi.recordes.get("ondas_almas", 0))
 	if recorde > 0:
-		_coluna.add_child(Cartao.linha("suprema", "Recorde: %d Almas" % recorde, Estilo.OURO))
-	_coluna.add_child(Cartao.linha("cranio", "Chefe: %s" % _chefe(), Cartao.BRASA))
+		_coluna.add_child(Cartao.linha("suprema", "Recorde: %s%d Almas" % ["degrau %d, " % int(_heroi.recordes["ondas_degrau"]) if int(_heroi.recordes.get("ondas_degrau", 0)) > 0 else "", recorde], Estilo.OURO))
+	if _degrau == _ondas.degrau_aberto():
+		_coluna.add_child(Cartao.linha("sobe", "Vencer abre o degrau %d" % (_degrau + 1), ALMA))
+	else:
+		_coluna.add_child(Cartao.linha("certo", "Já vencido", ALMA))
 	_coluna.add_child(Cartao.linha("cova", "Quem cai leva metade das Almas e não perde mais nada", Estilo.VERDE))
 	if _impede != "":
 		_coluna.add_child(Cartao.linha("cadeado", _impede, Estilo.PIOR, 24, Estilo.PIOR))
@@ -217,18 +246,18 @@ func _do_bau() -> void:
 	_titulo("Baú: %s" % b["nome"], Estilo.LENDARIO_ESCRITO if id == "lendario" else NoDaArvore.PODE)
 	for l: Array in _dentro(id, b):
 		_coluna.add_child(Cartao.linha(l[0], l[1], l[2]))
-	_coluna.add_child(Cartao.linha("fogo", "Custa %d Almas" % int(b["almas"]) if falta == "" else falta, ALMA if falta == "" else Estilo.PIOR, 24, Estilo.TEXTO if falta == "" else Estilo.PIOR))
-	_forte.text = "Abrir"
+	_coluna.add_child(Cartao.linha("fogo" if falta == "" or falta.begins_with("Faltam") else "cadeado", "Custa %d Almas" % int(b["almas"]) if falta == "" else falta, ALMA if falta == "" else Estilo.PIOR, 24, Estilo.TEXTO if falta == "" else Estilo.PIOR))
+	_forte.text = "Abrir" if falta == "" or falta.begins_with("Faltam") else "Trancado"
 	_forte.disabled = falta != ""
 	_esquerdo.text = "Acabar"
-	_direito.text = "Outra vez"
+	_direito.text = "Outra vez" if _ondas.degrau_a_seguir() == _ondas.degrau else "Degrau %d" % _ondas.degrau_a_seguir()
 
 
 ## O que cada baú dá, dito antes de pagar.
 func _dentro(id: String, b: Dictionary) -> Array[Array]:
 	match id:
 		"ouro":
-			return [["moeda", "%d de ouro" % roundi(Precos.da_queda("evento", int(_ondas.regra()["forca"]), _ondas.luta.medida(), _heroi) * float(b["eventos"])), Estilo.OURO]]
+			return [["moeda", "%d de ouro" % roundi(Precos.da_queda("evento", int(_ondas.regra()["forca"]), Ondas.paga_como(), _heroi) * float(b["eventos"])), Estilo.OURO]]
 		"ferro":
 			return [["ferro", "%d de Ferro" % int(b["ferro"]), Estilo.FERRO]]
 		"pecas":
@@ -236,13 +265,17 @@ func _dentro(id: String, b: Dictionary) -> Array[Array]:
 	return [["suprema", "Uma peça Lendária: escolha 1 de 3", Estilo.LENDARIO_ESCRITO]]
 
 
-## O nome por que o vale o conhece.
-func _chefe() -> String:
-	var quem: Array = _ondas.regra()["chefe"]["quem"]
-	if quem.size() > 1:
-		return "um dos %d" % quem.size()
-	var nome: String = Campones.ficha_de(quem[0])["nome"]
-	return nome.left(1).to_upper() + nome.substr(1)
+## Quanto cresce, dito de modo curto: "+25%" ou "× 3,4".
+static func vezes(v: float) -> String:
+	return "+%d%%" % roundi((v - 1.0) * 100.0) if v < 2.0 else "× " + (("%.1f" % v) if v < 10.0 else str(roundi(v))).replace(".", ",")
+
+
+func _do_degrau() -> String:
+	if _degrau == 1:
+		return "Aqui começa a escada"
+	var um := Ondas.do_degrau(1)
+	var d := Ondas.do_degrau(_degrau)
+	return "Vida deles %s, dano %s" % [vezes(d["vida"] / um["vida"]), vezes(d["dano"] / um["dano"])]
 
 
 # --- a pintura ---
@@ -262,27 +295,33 @@ static func das_almas(em: CanvasItem, quantas: int, onde: Vector2, tam: int, cor
 	return tam + Estilo.numero().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 
 
+func _em_pe() -> bool:
+	return size.y > size.x
+
+
+## O que as folhas, ou os baús, ocupam.
 func _folhas() -> Rect2:
-	return Rect2(_canto + TelaDasMissoes.PRIMEIRA * _e, Vector2(TelaDasMissoes.TIRA.x, TelaDasMissoes.PASSO * 2.0 + TelaDasMissoes.TIRA.y) * _e)
+	return _da.na_tela(OS_QUATRO).grow_individual(-10, 0, -10, 0) if modo == Modo.BAUS and _em_pe() else _da.folhas()
 
 
 func _tira(i: int) -> Rect2:
-	return Rect2(_canto + (TelaDasMissoes.PRIMEIRA + Vector2(0, TelaDasMissoes.PASSO * i)) * _e, TelaDasMissoes.TIRA * _e)
+	return _da.tira(i)
 
 
 func _bau(i: int) -> Rect2:
-	return Rect2(_canto + ((ONDE.values()[i] as Vector2) + DO_BAU.position) * _e, DO_BAU.size * _e)
+	var dele := DO_BAU_EM_PE if _em_pe() else DO_BAU
+	return _da.na_tela(Rect2((ONDE.values()[i] as Vector2) + dele.position, dele.size))
 
 
 func _desenhar() -> void:
-	var toda := Rect2(_canto + FolhaDoMapa.PINTURA.position * _e, FolhaDoMapa.PINTURA.size * _e)
-	_mesa.draw_texture_rect(Folhas.imagem("baus.jpg" if modo == Modo.BAUS else "missoes.jpg"), toda, false)
+	Mesa.pintar(_mesa, "baus.jpg" if modo == Modo.BAUS else "missoes.jpg", _da.pintura(), size)
 	if _ondas == null:
 		return
 	match modo:
 		Modo.ENTRADA:
-			for i in 3:
-				_na_folha(i, ENTRADA[i][0], ENTRADA[i][1], [[ENTRADA[i][2], FolhaDoMapa.ESCRITO]])
+			_folha_do_degrau()
+			for i in ENTRADA.size():
+				_na_folha(i + 1, ENTRADA[i][0], ENTRADA[i][1], [[ENTRADA[i][2] if i == 0 or _degrau == 1 else "O chefe deste degrau dá +%d Almas" % Ondas.almas_do_degrau(_degrau), FolhaDoMapa.ESCRITO]])
 		Modo.OFERTAS:
 			for i in _ondas.na_mesa.size():
 				var o := _oferta(i)
@@ -290,16 +329,39 @@ func _desenhar() -> void:
 			if _marcado >= 0:
 				Estilo.moldura("cantos").por(_mesa.get_canvas_item(), _tira(_marcado).grow(3))
 		Modo.BAUS:
-			_desenhar_os_baus(toda)
+			_desenhar_os_baus(_da.pintura())
+
+
+## O degrau ao meio, e um anel de cada lado para descer e subir. O de cima do último aberto está trancado.
+func _folha_do_degrau() -> void:
+	var r := _tira(0)
+	var m := _da.da_letra()
+	for lado: int in [-1, 1]:
+		var c := _do_anel(lado)
+		var pode := _degrau > 1 if lado < 0 else _degrau < _ondas.degrau_aberto()
+		var cor := Color("e8dcc0") if pode else Color(0.45, 0.42, 0.38)
+		if lado > 0:
+			icone(_mesa, "s_mais" if pode else "s_cadeado", c, 112.0 * m, cor)
+		else:
+			Folhas.no_meio(_mesa, "luta", "redondo", c, 112.0 * m)
+			Folhas.liso(_mesa, "luta", Rect2(c - Vector2(19, 5) * m, Vector2(38, 10) * m), cor)
+	var cabe := r.size.x - 330.0 * m
+	Cartao.tinta(_mesa, "Degrau %d" % _degrau, Vector2(r.get_center().x, r.get_center().y + 4.0 * m), 0, 46 if m >= 0.9 else 34, Estilo.titulo(), FolhaDoMapa.ESCRITO, cabe)
+	Cartao.tinta(_mesa, _do_degrau(), Vector2(r.get_center().x, r.get_center().y + 38.0 * m), 0, 25 if m >= 0.9 else 21, Estilo.numero(), FolhaDoMapa.ESCRITO if _degrau == 1 else PERIGO_NA_FOLHA, cabe)
+
+
+func _do_anel(lado: int) -> Vector2:
+	var r := _tira(0)
+	return Vector2(r.get_center().x + lado * (r.size.x / 2.0 - 84.0 * _da.da_letra()), r.get_center().y)
 
 
 func _desenhar_o_alto() -> void:
 	if _ondas == null or modo == Modo.ENTRADA:
 		return
-	var onde := _folhas().position + Vector2(6.0, -34.0 * maxf(_e, 0.8))
-	var texto := "Onda %d vencida" % _ondas.onda
+	var onde := _folhas().position + Vector2(6.0, -34.0 * maxf(_da.e.x, 0.8))
+	var texto := "Degrau %d, onda %d vencida" % [_ondas.degrau, _ondas.onda]
 	if modo == Modo.BAUS:
-		texto = "Vencida" if _ondas.venceu() else ("Até a onda %d" % _ondas.onda if _ondas.onda <= _ondas.quantas() else "Até o chefe")
+		texto = "Degrau %d %s" % [_ondas.degrau, "vencido" if _ondas.venceu() else ("até a onda %d" % _ondas.onda if _ondas.onda <= _ondas.quantas() else "até o chefe")]
 	_de_osso(_alto, texto, onde, 30)
 	_almas_no_alto(onde.y)
 
@@ -320,8 +382,8 @@ func _de_osso(em: CanvasItem, texto: String, onde: Vector2, tam: int, lado := -1
 ## Uma folha: o sinal no anel, o nome em tinta e as linhas por baixo.
 func _na_folha(i: int, sinal: String, nome: String, linhas: Array) -> void:
 	var r := _tira(i)
-	var m := clampf(_e, 0.72, 1.3)
-	var pequena := _e < 0.9
+	var m := _da.da_letra()
+	var pequena := m < 0.9
 	icone(_mesa, sinal, Vector2(r.position.x + 84.0 * m, r.get_center().y), 118.0 * m)
 	var x := r.position.x + 164.0 * m
 	var cabe := r.end.x - 34.0 * m - x
@@ -336,40 +398,36 @@ func _na_folha(i: int, sinal: String, nome: String, linhas: Array) -> void:
 func _desenhar_os_baus(toda: Rect2) -> void:
 	var abertos: Array = (_heroi.ondas["partida"] as Dictionary).get("abertos", [])
 	var folha := Folhas.imagem("baus_abertos.jpg")
-	var pequena := _e < 0.9
+	var pequena := _da.e.x < 0.8
 	for i in ONDE.size():
 		var id: String = ONDE.keys()[i]
 		var r := _bau(i)
 		if id in abertos:
-			var q := Rect2(_canto + ((ONDE[id] as Vector2) + RECORTE.position) * _e, RECORTE.size * _e)
+			var q := _da.na_tela(Rect2((ONDE[id] as Vector2) + RECORTE.position, RECORTE.size))
 			_mesa.draw_texture_rect_region(folha, q, Rect2(((q.position - toda.position) / toda.size - ABERTOS.position) / ABERTOS.size * folha.get_size(), q.size / toda.size / ABERTOS.size * folha.get_size()))
 		var b: Dictionary = _ondas.regra()["baus"][id]
 		var falta := _ondas.falta_para_o_bau(id)
 		if falta != "" and id not in abertos:  # fora do alcance: fica na sombra
-			Folhas.por(_mesa, "telas", "halo", r.grow(20.0 * _e), Color(0, 0, 0, 0.75))
+			Folhas.por(_mesa, "luta", "halo", r.grow(20.0 * _da.e.x), Color(0, 0, 0, 0.75))
 		if i == _marcado:
-			Estilo.moldura("cantos").por(_mesa.get_canvas_item(), r.grow(-4.0 * _e))
+			Estilo.moldura("cantos").por(_mesa.get_canvas_item(), r.grow(-4.0 * _da.e.x))
 		var tam := 26 if not pequena else 22
-		var y := r.end.y - 6.0 * _e
+		var y := r.end.y - 6.0 * _da.e.x
 		var nome: String = b["nome"]
 		var larg := Estilo.titulo().get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 		var todo := larg + 14.0 + tam + Estilo.numero().get_string_size(str(int(b["almas"])), HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 		var x := r.get_center().x - todo / 2.0
 		_de_osso(_mesa, nome, Vector2(x, y), tam, -1, Estilo.LENDARIO_ESCRITO if id == "lendario" else Estilo.TEXTO)
 		das_almas(_mesa, int(b["almas"]), Vector2(x + larg + 14.0, y), tam, ALMA if falta == "" else Estilo.APAGADO)
+		if b.get("so_vencendo", false) and not _ondas.venceu():  # nem com Almas de sobra
+			icone(_mesa, "s_cadeado", _da.canto + (ONDE[id] as Vector2) * _da.e - Vector2(0, 52) * _da.e, 84.0 * _da.e.x)
 
 
 func _arrumar() -> void:
 	if size.x < 10.0:
 		return
-	var em_pe := size.y > size.x
-	if em_pe:
-		_e = size.x / (TelaDasMissoes.TIRA.x + 24.0)
-		_canto = Vector2(12.0 - TelaDasMissoes.PRIMEIRA.x, 0) * _e + Vector2(0, size.y * 0.14 - TelaDasMissoes.PRIMEIRA.y * _e)
-	else:
-		var p := FolhaDoMapa.PINTURA
-		_e = maxf(size.x / p.size.x, size.y / p.size.y)
-		_canto = Vector2(0, clampf((size.y - 592.0 * _e) / 2.0, size.y - p.end.y * _e, -p.position.y * _e))
+	var em_pe := _em_pe()
+	_da = Mesa.do_pedaco(size, OS_QUATRO, size.y * 0.18) if modo == Modo.BAUS else Mesa.das_folhas(size, size.y * 0.12)
 	for i in 4:
 		_toques[i].visible = modo == Modo.BAUS or modo == Modo.OFERTAS and i < 3
 		var r := _bau(i) if modo == Modo.BAUS else _tira(mini(i, 2))
@@ -377,23 +435,27 @@ func _arrumar() -> void:
 		_toques[i].size = r.size
 	var larg := size.x - 44.0 if em_pe else Mapa.LADO + 10.0
 	var x := 22.0 if em_pe else size.x - larg - 20.0
-	var fim := size.y - (30.0 if em_pe else 14.0)
 	_esquerdo.visible = modo != Modo.OFERTAS
 	_direito.visible = modo == Modo.BAUS
-	var baixo := fim
-	if _esquerdo.visible:
-		baixo = fim - 78.0
-		var meio := (larg - 12.0) / 2.0
-		_esquerdo.position = Vector2(x, baixo)
-		_esquerdo.size = Vector2(meio if _direito.visible else larg, 78)
-		_direito.position = Vector2(x + meio + 12.0, baixo)
-		_direito.size = Vector2(meio, 78)
-		baixo -= 10.0
+	var dos_dois := 88.0 if _esquerdo.visible else 0.0
+	var de := _folhas().end.y + 30.0 if em_pe else Mapa.onde_se_le(_folhas())
+	var y := size.y - 14.0 - dos_dois - 104.0
+	if em_pe:  # os botões ficam logo por baixo do que se lê
+		y = minf(y - 16.0, de + maxf(_coluna.get_combined_minimum_size().y, size.y * MENOS_QUE_ISTO) + 34.0)
 	_forte.size = Vector2(minf(larg, 420.0), 104)
-	_forte.position = Vector2(x + (larg - _forte.size.x) / 2.0, baixo - 104.0)
-	var de := (_bau(3).end.y if modo == Modo.BAUS else _folhas().end.y) + 28.0 if em_pe else Mapa.onde_se_le(_folhas())
+	_forte.position = Vector2(x + (larg - _forte.size.x) / 2.0, y)
+	var meio := (larg - 12.0) / 2.0
+	_esquerdo.position = Vector2(x, y + 114.0)
+	_esquerdo.size = Vector2(meio if _direito.visible else larg, 78)
+	_direito.position = Vector2(x + meio + 12.0, y + 114.0)
+	_direito.size = Vector2(meio, 78)
 	_coluna.position = Vector2(x, de)
-	_coluna.size = Vector2(larg, _forte.position.y - de - 10.0)
+	_coluna.size = Vector2(larg, y - de - 10.0)
+	for lado: int in [-1, 1]:
+		var b := _menos if lado < 0 else _mais
+		b.visible = modo == Modo.ENTRADA
+		b.size = Vector2(maxf(132.0 * _da.da_letra(), 96.0), _tira(0).size.y)
+		b.position = _do_anel(lado) - b.size / 2.0
 	_mesa.queue_redraw()
 	_alto.queue_redraw()
 	_veu.queue_redraw()

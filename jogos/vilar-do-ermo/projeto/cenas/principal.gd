@@ -213,6 +213,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	mapa.fechou.connect(_fechar_mapa)
 	mapa.marcou.connect(_marcar)
 	mapa.viajou.connect(_viajar)
+	mapa.quer_ondas.connect(_ir_ate_la.bind(Ondas.ID))
 	partida.mundo.entrou_no_local.connect(func(l: Dictionary) -> void: hud.anunciar(l["nome"], Estilo.TEXTO, 1.9, NOME_ESPERA_S))
 	_lugar = ""
 	_venceu = salvo.get("venceu", false)
@@ -485,6 +486,8 @@ func _mostrar_o_mapa() -> void:
 	mapa.folha.feitos = partida.usados
 	for a in partida.atividades.todas:
 		mapa.do_campo[a.id] = TextosDosLugares.no_mapa(a, a.id in partida.usados)
+	var o := partida.atividades.ondas
+	mapa.das_ondas = {"id": o.id_do_lugar(), "degrau": o.degrau_aberto(), "recorde": int(partida.heroi.recordes.get("ondas_almas", 0))} if o.aberta() else {}
 	mapa.contas_ganhas = partida.heroi.contas_a_mais()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
@@ -565,9 +568,12 @@ func _abrir_escolha() -> void:
 	_parar(Fase.ESCOLHA, false)
 	if p.has("evento"):
 		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
+		if p["evento"] == Ondas.ID:
+			hud.escolha.do_bau("Peças")
 		return
 	if p.has("ondas"):
-		hud.escolha.abrir_pecas("As Ondas", p["itens"], partida.heroi)
+		hud.escolha.abrir_pecas("", p["itens"], partida.heroi)
+		hud.escolha.do_bau("Lendário")
 		return
 	if p.has("devida"):
 		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true, partida.despojos.ensina())
@@ -660,9 +666,9 @@ func _fechar_as_ondas() -> void:
 	_comecar()
 
 
-func _jogar_ondas() -> void:
+func _jogar_ondas(degrau: int) -> void:
 	_fechar_as_ondas()
-	if not partida.jogar_ondas():
+	if not partida.jogar_ondas(degrau):
 		Eventos.recusou.emit("viajar")
 
 
@@ -679,6 +685,7 @@ func _aceitar_oferta(qual: int) -> void:
 
 func _abrir_baus() -> void:
 	_por_a_mesa()
+	Folhas.soltar()  # duas pinturas grandes: as fotos das peças voltam quando fizerem falta
 	hud.ondas.abrir_baus(partida.atividades.ondas, partida.heroi)
 
 
@@ -1678,6 +1685,14 @@ func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null
 
 func ondas_fase() -> String:
 	return (Ondas.Fase.keys()[partida.atividades.ondas.fase] as String).to_lower()
+
+
+func degrau_aberto() -> int:
+	return partida.atividades.ondas.degrau_aberto()
+
+
+func degrau_agora() -> int:
+	return partida.atividades.ondas.degrau
 
 
 func onda_agora() -> int:

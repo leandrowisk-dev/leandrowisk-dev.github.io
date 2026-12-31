@@ -1134,7 +1134,7 @@ func contar_pocoes() -> void:
 
 ## Segundos por carga, na dificuldade de agora.
 func volta_da_pocao() -> float:
-	return float(partida.medida()["pocao_volta_s"])
+	return float(partida.medida()["pocao_volta_s"]) * partida.pocao_volta_vezes()
 
 
 ## A opção do jogador; enquanto ele não mexer nela, a da dificuldade.

@@ -340,6 +340,14 @@ func teto_de_vivos() -> int:
 	return horda.teto(em_atividade())
 
 
+func pocao_volta_vezes() -> float:
+	return atividades.ondas.pocao_volta_vezes() if atividades.ondas.andando() else 1.0
+
+
+func miram_a_mais() -> int:
+	return int(atividades.ondas.soma("miram")) if atividades.ondas.andando() else 0
+
+
 ## Num evento ou numa atividade a andar cabe o pico. Nas Ondas, não.
 func em_atividade() -> bool:
 	if em_paz or atividades.ondas.andando():
@@ -1020,9 +1028,10 @@ func sem_ondas() -> String:
 
 
 ## De onde estiver: já no adro começa logo; de longe, vai como quem viaja.
-func jogar_ondas() -> bool:
+func jogar_ondas(degrau := 0) -> bool:
 	if sem_ondas() != "" or em_paz or frade.preso() or acabou():
 		return false
+	atividades.ondas.pedir_degrau(degrau)
 	if frade.position.distance_to(atividades.ondas.centro) <= atividades.ondas.raio:
 		_comecar_ondas()
 		return true
@@ -1084,10 +1093,11 @@ func abrir_bau_das_ondas(qual: String) -> bool:
 	return true
 
 
-## Acabou com os baús: o que sobrou vira ouro, e só então a partida deixa de dever.
+## Acabou com os baús: o que sobrou vira ouro, e só então a partida deixa de dever. Quem venceu, outra vez é no degrau a seguir.
 func fechar_ondas(outra_vez := false) -> void:
 	if not atividades.ondas.deve() or not despojos.pendente.is_empty():
 		return
+	atividades.ondas.pedir_degrau(atividades.ondas.degrau_a_seguir())
 	heroi.ganhar_ouro(atividades.ondas.fechar_a_conta())
 	heroi.mudou.emit()
 	if outra_vez:

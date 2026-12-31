@@ -32,6 +32,8 @@ var destino := ""
 var evento: Dictionary = {}
 ## Lugares do campo que já deram o prêmio.
 var feitos: Array = []
+## {id, degrau}: o lugar das Ondas leva o anel com o lume em vez do prego. Vazio = ainda não se abriram.
+var das_ondas: Dictionary = {}
 ## O caminho até ao que está escolhido, no chão do vale.
 var fio := PackedVector2Array()
 ## O que se vê do pergaminho, sem ficar por baixo das barras.
@@ -99,7 +101,9 @@ func onde_fica(id: String) -> Vector2:
 func marcos() -> Array[Array]:
 	var saida: Array[Array] = []
 	for l in estado.regiao.locais.lista:
-		if estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
+		if l["id"] == das_ondas.get("id", ""):
+			saida.append([l["id"], "Ondas", 84.0])
+		elif estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
 			saida.append([l["id"], l["nome"], 60.0])
 	if not evento.is_empty():
 		saida.append([EventoDoMapa.ID, evento["nome"], 110.0])
@@ -160,7 +164,7 @@ func _da_marca() -> float:
 func _draw() -> void:
 	if estado == null or _nevoa == null:
 		return
-	draw_texture_rect(Folhas.imagem("mapa.jpg"), Rect2(_canto + PINTURA.position * _e, PINTURA.size * _e), false)
+	Mesa.pintar(self, "mapa.jpg", Rect2(_canto + PINTURA.position * _e, PINTURA.size * _e), size)
 	draw_texture_rect(_nevoa, livre, false)
 	if not evento.is_empty():
 		_mare()
@@ -191,6 +195,10 @@ func _marco(id: String) -> void:
 	if id == EventoDoMapa.ID:
 		return
 	var l := estado.regiao.lugar(id)
+	if id == das_ondas.get("id", ""):
+		Folhas.no_meio(self, "luta", "halo", c + Vector2(3, 7) * m, 104.0 * m, Color(0.05, 0.02, 0.01, 0.75))
+		TelaDasOndas.icone(self, "s_fogo", c, 74.0 * m, Estilo.LUZ)
+		return
 	if l == null and id != "mosteiro":
 		_peca("prego_feito" if id in feitos else "prego", c + Vector2(4, 0) * m, 76.0 * m)
 		return
@@ -254,6 +262,11 @@ func _nome(id: String, texto: String, por_fora: bool) -> void:
 		_escrever("acaba em " + String(evento["relogio"]), c + Vector2(0, 84) * m + Vector2(0, 22), 0, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
 		return
 	var da_vila := id == "mosteiro" or estado.regiao.lugar(id) != null
+	if id == das_ondas.get("id", ""):
+		var por_baixo := c + Vector2(0, 58.0 * m if not pequena else 40.0 + 24.0 * m)
+		_escrever("Ondas", por_baixo, 0, 24 if not pequena else 22, ESCRITO_VERDE, Estilo.titulo(), por_fora)
+		_escrever("degrau %d" % int(das_ondas["degrau"]), por_baixo + Vector2(0, 21), 0, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
+		return
 	if pequena and not da_vila and id != escolhido:
 		return
 	var onde: Array = NOMES.get(id, [Vector2(0, 48), 0])

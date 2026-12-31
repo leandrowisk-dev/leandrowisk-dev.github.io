@@ -249,7 +249,7 @@ func _ligar_o_ferro(barra: Array) -> void:
 func jogando(sim: bool) -> void:
 	_jogo.visible = sim
 	if sim:
-		Folhas.soltar()
+		Folhas.para_jogar()
 
 
 ## `espera` = depois disso já não vale a pena dizer.

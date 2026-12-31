@@ -609,7 +609,7 @@ func _ondas() -> void:
 	var o := _p.atividades.ondas
 	var tela: TelaDasOndas = (_jogo.get("hud") as Hud).ondas
 	await _passo("Ondas: a entrada", 1, func() -> void: Eventos.ondas_abriram.emit(), 1.0)
-	await _passo("Ondas: onda 1", 1, func() -> void: tela.jogar.emit(), 12.0)
+	await _passo("Ondas: onda 1", 1, func() -> void: tela.jogar.emit(1), 12.0)
 	await _passo("Ondas: onda vencida", 1, func() -> void: o.resta = 0.1, 4.0)
 	await _passo("Ondas: a oferta", 1, func() -> void: tela.aceitou.emit(0), 6.0)
 	_jogo.call("prova", "com_ofertas", "procissao,matilha_solta,campas_abertas")

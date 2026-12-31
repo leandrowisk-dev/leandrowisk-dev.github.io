@@ -170,7 +170,7 @@ func passo_da_luta(delta: float) -> void:
 		if c.na_luta():
 			na_luta_agora += 1
 	var da_vez := Dados.tabela("horda")["vez"] as Dictionary
-	de_longe = Vez.por_vivos(da_vez["de_longe"], na_luta_agora)
+	de_longe = Vez.por_vivos(da_vez["de_longe"], na_luta_agora) + miram_a_mais()
 	vez.grandes = Vez.por_vivos(da_vez["grandes"], na_luta_agora)
 	for c in comandos:
 		c.passo(delta)

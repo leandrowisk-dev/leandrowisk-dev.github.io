@@ -11,6 +11,8 @@ func _nas_ondas(com := {}) -> void:
 	await _abrir(com)
 	await vale_todo()
 	o = j.atividades.ondas
+	j.heroi.ondas["degrau_aberto"] = int(com.get("degrau", 1))
+	o.pedir_degrau()
 	(j.frade as Frade).protegido = true
 	j._comecar_ondas()
 	await _passos(2)
@@ -39,12 +41,14 @@ func _ate_o_chefe() -> void:
 
 
 func _derrubar_o_chefe() -> bool:
-	await _ate(func() -> bool: return j.camponeses.any(func(c: Campones) -> bool: return c.tipo == "domingos"), 8.0)
-	for c: Campones in j.camponeses.duplicate():
-		if c.tipo == "domingos":
-			while c.vivo():
-				c.apanhar(9999, j.frade)
-				await _passos(1)
+	for tipo in o._chefes.duplicate():
+		await _ate(func() -> bool: return j.camponeses.any(func(c: Campones) -> bool: return c.tipo == tipo), 8.0)
+		confere(o.fase == Ondas.Fase.CHEFE, "com %s de pé ainda não acabou" % tipo)
+		for c: Campones in j.camponeses.duplicate():
+			if c.tipo == tipo:
+				while c.vivo():
+					c.apanhar(9999999, j.frade)
+					await _passos(1)
 	return o.fase == Ondas.Fase.VITORIA
 
 
@@ -234,7 +238,7 @@ func teste_cair_paga_metade_e_outra_vez_e_ja() -> void:
 	igual([o.almas, o.venceu()], [15, false], "metade, para baixo")
 	igual([h.nivel, h.xp, h.bolsa.size(), h.equipado.size(), h.ouro, j.mundo.conquistas()], antes, "não perde nada")
 	confere(j.frade.vivo() and j.frade.position.distance_to(o.centro) < 3.0, "de pé no adro")
-	igual(o.falta_para_o_bau("lendario"), "Só vencendo", "o Lendário fica fechado")
+	igual(o.falta_para_o_bau("lendario"), "Só abre para quem vence o chefe", "o Lendário fica fechado")
 	igual(j.sem_ondas(), "Abra primeiro os baús.", "não começa outra sem fechar a conta")
 	j.fechar_ondas(true)
 	var t := 0.0
@@ -320,25 +324,273 @@ func teste_os_quatro_baus() -> void:
 	confere(j.abrir_bau_das_ondas("lendario") and j.despojos.pendente["itens"].size() == 3, "três Lendárias para escolher")
 	j.despojos.ficar_com(0)
 	igual(h.bolsa[-1]["raridade"], "lendario", "ficou com uma")
-	igual(o.falta_para_o_bau("lendario"), "Um por partida", "e só uma por partida")
+	igual(o.falta_para_o_bau("lendario"), "Já abriu o desta partida", "e só uma por partida")
 	confere(not j.abrir_bau_das_ondas("pecas") or o.almas == 0, "faltam Almas para mais")
 	await _fechar()
 
 
-## O Cravo luta fora da praça dele: tem o dobro da vida, chama gente dos lados e a gente vem.
-func teste_o_chefe_pede_ajuda_fora_da_cidade_dele() -> void:
+## Cada chefe luta fora da praça dele: tem a vida da regra, move-se e bate, pede ajuda ao ficar ferido, a gente vem, e a partida acaba com
+## ele. Na dupla, só com os dois.
+func teste_cada_chefe_luta_pede_ajuda_e_acaba_a_partida() -> void:
+	var quais: Array = Dados.tabela("ondas")["chefe"]["quem"].duplicate()
+	igual(quais.size(), 4, "quatro chefes")
+	for quem: String in quais:
+		await _nas_ondas()
+		o._r = o._r.duplicate(true)
+		o._r["chefe"]["quem"] = [quem]
+		_calar_os_mortos()
+		await _ate_o_chefe()
+		await _ate(func() -> bool: return j.camponeses.any(func(c: Campones) -> bool: return c.tipo == quem), 8.0)
+		var chefe: Campones = j.camponeses.filter(func(c: Campones) -> bool: return c.tipo == quem)[0]
+		var normal := Campones.novo(j, quem, o.centro, 3)
+		confere(absi(chefe.vida_maxima - roundi(float(o.regra()["chefe"]["vida_vezes"]) * normal.vida_maxima)) <= 2, "%s: vida %d e %d" % [quem, chefe.vida_maxima, normal.vida_maxima])
+		normal.free()
+		j.frade.position = o.centro
+		var bateu := [false]
+		var ouve := func(q: Node3D, _a: Node3D, _d: int) -> void: bateu[0] = bateu[0] or q == chefe
+		Eventos.golpe_acertou.connect(ouve)
+		(j.frade as Frade).protegido = false
+		for i in 60 * 14:
+			await get_tree().physics_frame
+			j.frade.vida = j.frade.vida_maxima
+			if bateu[0]:
+				break
+		Eventos.golpe_acertou.disconnect(ouve)
+		(j.frade as Frade).protegido = true
+		confere(bateu[0], "%s chegou-se e acertou" % quem)
+		var pediu := [0]
+		var ouve_o_grito := func(q: Node3D) -> void: pediu[0] += int(q == chefe)
+		Eventos.pediu_ajuda.connect(ouve_o_grito)
+		var antes := o._do_chefe.membros.size()
+		chefe.apanhar(roundi(chefe.vida_maxima * 0.55), j.frade)
+		await _ate(func() -> bool: return pediu[0] > 0, 12.0)
+		Eventos.pediu_ajuda.disconnect(ouve_o_grito)
+		confere(pediu[0] > 0 and o._do_chefe.membros.size() == antes + pediu[0] * int(o.regra()["chefe"]["reforco"]), "%s pediu %d vezes, vieram %d" % [quem, pediu[0], o._do_chefe.membros.size() - antes])
+		confere(j.camponeses.size() <= int(o.regra()["chefe"]["em_cena"]), "sem passar de %d de pé" % int(o.regra()["chefe"]["em_cena"]))
+		confere(await _derrubar_o_chefe(), "%s caiu: acabou" % quem)
+		await _fechar()
+
+
+## A Paliçada fecha o caminho, não prende: quem vem de frente para o vão do meio contorna-a, em vez de empurrar até ela cair.
+func teste_ninguem_fica_preso_na_palicada() -> void:
+	await _nas_ondas()
+	var t := j.terreno as TerrenoMundo
+	var pontos: Array[Vector3] = []
+	for i in 4:
+		pontos.append(o.centro + Vector3(-1.2 + 0.8 * i, 0, 3.0))
+	t.fincar(-1, pontos, 0.42)
+	for x: float in [-1.0, 0.0, 0.03, 0.9]:
+		var p := o.centro + Vector3(x, 0, 6.0)
+		var ate := o.centro + Vector3(x, 0, -1.0)
+		var passos := 0
+		while p.distance_to(ate) > 0.5 and passos < 60 * 5:
+			p = t.limitar(p, p + (t.rumo(p, ate) - p).normalized() * 3.0 / 60.0, 0.35)
+			passos += 1
+		confere(passos < 60 * 4, "de %.2f: chegou em %.1f s" % [x, passos / 60.0])
+	t.arrancar(-1)
+	igual(t._tapadas, {}, "caída a paliçada, o chão volta como era")
+	await _fechar()
+
+
+## O mesmo com a paliçada como o jogo a levanta (curva, a 2,3 m dele), em qualquer canto do adro, campas e capela incluídas.
+func teste_a_volta_da_palicada_em_todo_o_adro() -> void:
+	await _nas_ondas()
+	var presos := 0
+	var casos := 0
+	var t := j.terreno as TerrenoMundo
+	for quanto in 700:
+		var f := o.centro + Vector3(fmod(quanto * 7.3, 24.0) - 12.0, 0, fmod(quanto * 3.1, 24.0) - 12.0)
+		if not t.livre(f): continue
+		var a := quanto * TAU / 36.0
+		var para := Vector3(sin(quanto * 1.3), 0, cos(quanto * 1.3))
+		var meio := f + para * 2.3
+		var ao_lado := para.rotated(Vector3.UP, PI / 2.0)
+		var pontos: Array[Vector3] = []
+		for i in 4:
+			var lado := i - 1.5
+			pontos.append(Vector3(meio.x, 0, meio.z) + ao_lado * 0.8 * lado - para * 0.16 * lado * lado)
+		t.arrancar(-1)
+		t.fincar(-1, pontos, 0.42)
+		var ate := f + Vector3(sin(a), 0, cos(a)) * 0.4
+		var p := meio + para * 1.0 + ao_lado * (fmod(quanto * 0.37, 3.0) - 1.5)
+		if not t.livre(p) or not t.livre(ate) or t.limitar(p, p, 0.35).distance_to(p) > 0.01: continue
+		var passos := 0
+		casos += 1
+		while p.distance_to(ate) > 1.2 and passos < 240:
+			p = t.limitar(p, p + (t.rumo(p, ate) - p).normalized() * 3.0 / 60.0, 0.35)
+			passos += 1
+		presos += int(passos >= 240)
+	t.arrancar(-1)
+	confere(casos > 400 and presos <= 3, "em volta do adro, %d presos em %d" % [presos, casos])
+	await _fechar()
+
+
+## Quem vai para bater e tem gente no caminho não corre no mesmo sítio: ao fim de 2 s dá a vez e espera.
+func teste_quem_emperra_da_a_vez() -> void:
 	await _nas_ondas()
 	_calar_os_mortos()
+	o._dispersar()
+	o.acabar_partida("caiu")
+	await _passos(5)
+	j.levar_para(o.centro)
+	var c := _boneco("miliciano", o.centro + Vector3(5, 0, 5))
+	c.parado = false
+	c.vaga = Vector3.INF
+	var preso := c.position
+	c.estado = Campones.Estado.CERCA
+	c._pausa = 0.0
+	var seguidos := 0
+	var pior := 0
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		c.position = preso
+		seguidos = seguidos + 1 if c.estado in [Campones.Estado.CHEGA, Campones.Estado.AVANCA] else 0
+		pior = maxi(pior, seguidos)
+	confere(pior > 30 and pior < 60 * 2.3, "correu %.1f s sem sair do lugar" % (pior / 60.0))
+	await _fechar()
+
+
+## O mesmo chefe nunca vem em duas partidas seguidas.
+func teste_o_chefe_nao_se_repete() -> void:
+	await _nas_ondas()
+	var antes := ""
+	var vistos := {}
+	for i in 12:
+		o._dispersar()
+		o._por_o_chefe()
+		confere(o._chefes[0] != antes, "%s outra vez" % antes)
+		antes = o._chefes[0]
+		vistos[antes] = true
+	confere(vistos.size() >= 3, "vieram %s" % [vistos.keys()])
+	await _fechar()
+
+
+## A conta do papel, em qualquer degrau: vida x 1,12, dano x 1,06 e o teto de um golpe a subir do 11 em diante, até 80%.
+func teste_os_degraus_dao_a_vida_da_conta() -> void:
+	for d: int in [1, 10, 25, 60]:
+		await _nas_ondas({"degrau": d})
+		igual(o.degrau, d, "joga o degrau pedido")
+		await _ate(func() -> bool: return j.camponeses.size() >= 6, 6.0)
+		var conta := Ondas.do_degrau(d)
+		confere(absf(float(conta["vida"]) - pow(1.12, d - 1)) < 0.001 * pow(1.12, d - 1), "vida do degrau %d" % d)
+		igual(conta["teto_pct"], minf(45.0 + maxi(d - 10, 0), 80.0), "teto do degrau %d" % d)
+		for c: Campones in j.camponeses:
+			var de_fora := Campones.novo(j, c.tipo, o.centro, 3)
+			confere(absf(c.vida_maxima - de_fora.vida_maxima * pow(1.12, d - 1)) <= pow(1.12, d - 1), "degrau %d, %s: %d de %d" % [d, c.tipo, c.vida_maxima, de_fora.vida_maxima])
+			confere(c.vida_maxima > 0 and c.dano > 0 and c.dano <= Campones.vida_prevista(3) * float(conta["teto_pct"]) / 100.0, "degrau %d, %s bate %d" % [d, c.tipo, c.dano])
+			de_fora.free()
+		await _fechar()
+
+
+## A dificuldade do mundo não conta; só o Fácil alivia, e só até ao degrau 3.
+func teste_a_dificuldade_do_mundo_nao_conta() -> void:
+	var vida := {}
+	for caso: Array in [["normal", 1], ["dificil", 1], ["facil", 1], ["normal", 4], ["facil", 4]]:
+		await _nas_ondas({"degrau": caso[1], "dificuldade": caso[0]})
+		igual(j.dificuldade, caso[0], "dificuldade do mundo")
+		await _ate(func() -> bool: return j.camponeses.any(func(c: Campones) -> bool: return c.tipo == "vizinha"), 12.0)
+		var c: Campones = j.camponeses.filter(func(q: Campones) -> bool: return q.tipo == "vizinha")[0]
+		vida[caso] = [c.vida_maxima, c.dano, c.xp()]
+		await _fechar()
+	igual(vida[["dificil", 1]], vida[["normal", 1]], "o Difícil não pesa")
+	confere(vida[["facil", 1]][0] < vida[["normal", 1]][0] and vida[["facil", 1]][1] < vida[["normal", 1]][1], "o Fácil alivia no 1: %s" % [vida])
+	igual(vida[["facil", 4]], vida[["normal", 4]], "e no 4 já não")
+
+
+## Vencer o último aberto abre o seguinte; cair não abre; outra vez, vencido, joga o de cima.
+func teste_vencer_abre_o_degrau_seguinte() -> void:
+	await _nas_ondas()
+	o.acabar_partida("caiu")
+	igual([o.degrau_aberto(), int(j.heroi.recordes.get("ondas_degrau", 0))], [1, 0], "cair não abre")
+	j.fechar_ondas(true)
+	igual(o.degrau, 1, "caiu: repete o mesmo")
 	await _ate_o_chefe()
-	await _ate(func() -> bool: return j.camponeses.any(func(c: Campones) -> bool: return c.tipo == "domingos"), 8.0)
-	var chefe: Campones = j.camponeses.filter(func(c: Campones) -> bool: return c.tipo == "domingos")[0]
-	var normal := Campones.novo(j, "domingos", o.centro, 3)
-	confere(absi(chefe.vida_maxima - 2 * normal.vida_maxima) <= 1, "vida a dobrar: %d e %d" % [chefe.vida_maxima, normal.vida_maxima])
-	normal.free()
-	var antes := o._do_chefe.membros.size()
-	j.chamar_reforco(chefe)
-	confere(o._do_chefe.membros.size() == antes + int(o.regra()["chefe"]["reforco"]), "vieram mais %d" % (o._do_chefe.membros.size() - antes))
-	confere(j.camponeses.size() <= int(o.regra()["chefe"]["em_cena"]), "sem passar de %d de pé" % int(o.regra()["chefe"]["em_cena"]))
+	var antes := o.almas
+	confere(await _derrubar_o_chefe(), "venceu")
+	confere(o.almas - antes < 15 + 2 + 5 * 3, "no degrau 1 o chefe não dá mais")
+	await _ate(func() -> bool: return o.deve(), 6.0)
+	igual([o.degrau_aberto(), int(j.heroi.recordes["ondas_degrau"])], [2, 1], "abre o 2")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	j.fechar_ondas(true)
+	igual(o.degrau, 2, "outra vez, vencido: o de cima")
+	o.acabar_partida("venceu")
+	igual(o.degrau_aberto(), 3, "abre o 3")
+	j.fechar_ondas()
+	o.pedir_degrau(1)
+	j._comecar_ondas()
+	o.acabar_partida("venceu")
+	igual([o.degrau_aberto(), int(j.heroi.recordes["ondas_degrau"])], [3, 2], "vencer um de baixo não abre nem baixa o recorde")
+	j.fechar_ondas()
+	o.pedir_degrau(99)
+	j._comecar_ondas()
+	igual(o.degrau, 3, "nenhum fechado se joga")
+	await _fechar()
+	await _abrir({"salvo": d})
+	o = j.atividades.ondas
+	igual([o.degrau_aberto(), o.degrau, o.venceu()], [2, 1, true], "fica no save, com os baús por abrir")
+	await _fechar()
+
+
+func teste_o_degrau_da_almas_a_mais() -> void:
+	igual([1, 2, 6, 11, 40].map(Ondas.almas_do_degrau), [0, 2, 10, 20, 20], "+2 por degrau, até 20")
+
+
+## As quatro ofertas do passo 2.
+func teste_as_ofertas_novas() -> void:
+	await _nas_ondas()
+	_calar_os_mortos()
+	igual((o.regra()["ofertas"] as Dictionary).size(), 10, "dez ofertas")
+	o.ofertas.assign(["caminho_fechado"])
+	confere("muro" in o._poderes(), "Caminho fechado: toda elite tem Paliçada")
+	o.ofertas.assign(["caminho_fechado", "chao_em_brasa"])
+	igual(o._poderes(), ["muro", "brasa"] as Array[String], "as duas juntas dão as duas")
+	o.ofertas.assign(["ferro_quente", "reza_alta"])
+	var f := j.frade as Frade
+	var c := _boneco("ajudante", o.centro + Vector3(4, 0, 4))
+	c.poderes.assign(["elo"])
+	f.pocoes = 0
+	var ferro := j.heroi.ferro
+	o.queda(c)
+	igual([j.heroi.ferro - ferro, f.pocoes], [2, 1], "elite: 2 Ferro e mais uma poção")
+	o._dispersar()
+	o._vem_grupo(true)
+	var elite: Dictionary = o.chamados[0].membros.filter(func(m: Dictionary) -> bool: return m.has("elite"))[0]
+	igual(elite["vida_vezes"], 1.3, "Ferro quente: +30% de vida")
+	o._dispersar()
+	for i in 2:
+		o._vem_grupo(false)
+	confere(o.chamados.any(func(b: Bando) -> bool: return b.membros.any(func(m: Dictionary) -> bool: return m["tipo"] == "rezadeira")), "Reza alta traz Rezadeiras")
+	var volta := f.volta_da_pocao()
+	var miram := j.miram_a_mais()
+	o.ofertas.assign(["mira_de_longe"])
+	igual([f.volta_da_pocao(), j.miram_a_mais()], [volta / 2.0, miram + 1], "Mira de longe")
+	o.acabar_partida("caiu")
+	igual([f.volta_da_pocao(), j.miram_a_mais()], [volta, 0], "acabada a partida, nada fica")
+	await _fechar()
+
+
+## Quem está nas Ondas já venceu o vale: ninguém lhe ensina a bater. Fora delas, volta-se a dizer.
+func teste_nas_ondas_nao_ha_dicas() -> void:
+	await _nas_ondas()
+	var c := Conselhos.new()
+	add_child(c)
+	c.jornada = j
+	var ditas: Array[String] = []
+	var ouve := func(texto: String, _s: float) -> void: ditas.append(texto)
+	Eventos.perigo.connect(ouve)
+	Eventos.aviso.connect(ouve)
+	for i in 60 * 12:
+		await get_tree().physics_frame
+	igual(ditas, [] as Array[String], "calado")
+	confere(c.vistos.is_empty(), "e nada fica como já dito: %s" % [c.vistos])
+	o.acabar_partida("caiu")
+	j.fechar_ondas()
+	c.dizer("estilhaco")
+	await _ate(func() -> bool: return not ditas.is_empty(), 3.0)
+	igual(ditas.size(), 1, "fora das Ondas fala")
+	Eventos.perigo.disconnect(ouve)
+	Eventos.aviso.disconnect(ouve)
+	c.queue_free()
 	await _fechar()
 
 

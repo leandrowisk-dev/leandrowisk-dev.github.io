@@ -33,7 +33,8 @@ Quem depende de quem em `jogo/`:
 | `mundo/cores_do_evento.gd` | Leva o evento à terra: pinta dois canais da mancha, anima a paleta e cobre o céu |
 | `arte/sinais_do_evento.gd` | As covas do Transbordo e as luzes no chão |
 | `interface/medidor_do_evento.gd`, `ponta_do_evento.gd` | Nome, relógio, nomes e Espanto no alto; a seta para quem está fora da zona |
-| `interface/tela_das_ondas.gd` | Entrada, ofertas e baús, na mesa de `missoes.jpg` e `baus.jpg` |
+| `interface/mesa.gd` | A mesa comum do Mapa, das Missões e das Ondas: onde cai a pintura e cada folha; em pé estica as folhas e continua a madeira até ao fim |
+| `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas e baús, na mesa de `missoes.jpg` e `baus.jpg` |
 | `interface/medidor_das_ondas.gd`, `faixa_da_onda.gd` | Onda, tempo e Almas no alto da tela; a frase grande que cala as outras |
 | `textos_do_dobre.gd` | O que a barra da praça diz dos lacaios |
 | `mosteiro.gd` | Aldara, Rui e o baú: onde ficam no pátio e em cada fortaleza vencida, a banca, a fala da visita |
@@ -384,12 +385,14 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 
 ### As Ondas (`ondas.json`, copiado do livro; `jogo/lugares/ondas.gd`; o desenho é `sem-fim.md`)
 - **Fases:** `FORA` → `ONDA` (relógio) → `RESPIRO` → `ESCOLHA` → … → `CHEFE` (sem relógio) → `VITORIA` → `BAUS` → `FORA`. `RESPIRO` e `VITORIA` são o tempo de se ver o fim antes de a mesa cobrir tudo.
-- **Quem entra** são bandos de `horda.json` com `Bando.de_cada_vez`, `entre_s`, `nao_vem` (o arco da capela), `xp_vezes` e `dano_vezes`. O teto é o menor entre o da onda e o do aparelho (`Jornada.teto_de_vivos`). Adro vazio = o grupo seguinte entra já.
-- **Dados:** `ondas[]` = receitas, `em_cena`, `elites`, `elite_forca` (2 = um poder, 3 = dois); `ofertas` = nome, textos, ícone e os campos que `Ondas.soma(campo)` junta (`onda_almas`, `elite_almas`, `chefe_almas`, `elites`, `corpos`, `a_mais`) ou `_tem` procura (`elite_tem`, `lobo_um_em`, `chefe_elite`, `entre_s`). Oferta nova com estes campos não pede código.
-- **O chefe** é um membro com `vida_vezes`. Pede ajuda por `Jornada.chamar_reforco`, que pergunta primeiro às Ondas; `conquista.gd` não entra nisto.
+- **Quem entra** são bandos de `horda.json` com `Bando.de_cada_vez`, `entre_s`, `nao_vem` (o arco da capela), `xp_vezes` e `do_lugar`. O teto é o menor entre o da onda e o do aparelho (`Jornada.teto_de_vivos`). Adro vazio = o grupo seguinte entra já.
+- **Dados:** `ondas[]` = receitas, `em_cena`, `elites`, `elite_forca` (2 = um poder, 3 = dois); `ofertas` = nome, textos, ícone e os campos que `Ondas.soma(campo)` junta (`onda_almas`, `elite_almas`, `chefe_almas`, `elites`, `corpos`, `a_mais`, `elite_ferro`, `elite_vida_pct`, `elite_pocoes`, `miram`) ou `_tem` procura (`lobo_um_em`, `chefe_elite`, `entre_s`, `rezadeira_um_em`, `pocao_volta_vezes`); `elite_tem` vale o de todas as ofertas. Oferta nova com estes campos não pede código.
+- **O degrau** (`degraus` em `ondas.json`): `Ondas.do_degrau(d)` dá `{vida, dano, teto_pct}`, que o bando entrega a `Campones.ser_do_lugar`. Com isso a pessoa mede-se pelo Normal (ou pelo Fácil, até `facil_ate`) e não pela dificuldade do mundo; o dano conta depois do teto do golpe e tem o teto do degrau por cima. `pedir_degrau(n)` antes de `comecar()`; `degrau_a_seguir()` é o que "Outra vez" joga.
+- **O chefe** é um membro com `vida_vezes`, um dos quatro de `chefe.quem`. A dupla (`junto`, em `rpg.json`) entra inteira e `_chefes` diz quem falta cair. Pede ajuda por `Jornada.chamar_reforco`, que pergunta primeiro às Ondas; `conquista.gd` não entra nisto.
 - **Prêmio:** `Despojos.pagar_so_xp` na queda e `bau_das_ondas` no baú. O que pede escolha fica em `despojos.pendente` (`{"evento": "ondas"}` ou `{"ondas": true}`), e a tela dos baús volta depois dela.
-- **Ver e medir:** `prova("vale_todo")`, `prova("no_adro")`, `prova("onda", n)`, `prova("onda_resta", s)`, `prova("com_ofertas", "a,b")`, `prova("dar_almas", n)`, `prova("quarenta")`, `prova("ondas_chefe_cai")`, `prova("ondas_caem")`; `ondas_fase()`, `onda_agora()`, `almas()`, `ofertas_em_vigor()`; roteiros `ondas` e `ondas-peso`. Partidas do piloto: `testes/medir_ondas.tscn -- --sementes=0-2 --arvores=manda --teto=40 --ofertas=almas`. Primeira vez de cada coisa: `medir_primeiro_uso.py --so ondas`.
-- **As pinturas dos baús** são duas, fechados e abertos, da mesma câmera (`interface/nova/motor/baus.py`, `levar_baus.py`): a tela põe a primeira e recorta da segunda só o baú que ele abriu.
+- **Ver e medir:** `prova("vale_todo")`, `prova("no_adro")`, `prova("onda", n)`, `prova("onda_resta", s)`, `prova("com_ofertas", "a,b")`, `prova("dar_almas", n)`, `prova("quarenta")`, `prova("ondas_chefe_cai")`, `prova("chefe_das_ondas", "estevao")`, `prova("degraus", n)`, `prova("ondas_caem")`; `ondas_fase()`, `onda_agora()`, `degrau_agora()`, `degrau_aberto()`, `almas()`, `ofertas_em_vigor()`; roteiros `ondas`, `ondas-baus` e `ondas-peso`. Partidas do piloto: `testes/medir_ondas.tscn -- --sementes=0-2 --arvores=manda --teto=40 --ofertas=almas|ajuda|acaso --degrau=20 --chefe=caseira`. Primeira vez de cada coisa: `medir_primeiro_uso.py --so ondas`.
+- **As pinturas dos baús** são duas, fechados e abertos, da mesma câmera (`interface/nova/motor/baus.py`, `levar_baus.py`): a tela põe a primeira e recorta da segunda só o baú que ele abriu. Aqui só se usa a folha "luta": chamar a "telas" por um halo custava a folha inteira em vídeo.
+- **Paliçadas:** `TerrenoMundo.rumo` contorna-as pela ponta mais perto. Antes, quem vinha de frente empurrava até elas caírem.
 
 ### Eventos do mundo (`eventos.json`, `jogo/regente.gd`; o desenho está em `eventos.md`)
 - Evento novo: uma linha em `eventos`, uma em `paletas`, uma classe em `jogo/eventos` e o caso dela em `Regente._novo`. `ligado: false` tira só aquele; `ligados: false` tira todos.

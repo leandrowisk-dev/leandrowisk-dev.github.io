@@ -77,6 +77,12 @@ func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
 	_arrumar()
 
 
+## A mesma escolha, mas a peça saiu de um baú das Ondas.
+func do_bau(nome: String) -> void:
+	_titulo.text = "Baú: %s" % nome
+	_arrumar()
+
+
 ## O que fazer neste Santuário. A última carta fecha sem fazer nada.
 func abrir_santuario(opcoes: Array[String]) -> void:
 	_abrir("Santuário", "O que fazer aqui?")

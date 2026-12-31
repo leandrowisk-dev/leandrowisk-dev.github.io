@@ -29,6 +29,7 @@ signal contas_maximas(total: int)
 ## Uma queda devolveu vida, por atributo de peça.
 signal roubou_vida(de: Vector3, quanto: int)
 ## Ouro que entrou. `calado` = as moedas miúdas, que não se anunciam.
+signal ferro_ganho(quanto: int, onde: Vector3)
 signal ouro_ganho(quanto: int, onde: Vector3, calado: bool)
 ## Ao pé da Aldara, do Rui ou do baú ("aldara", "rui", "bau"), tocou no botão.
 signal patio_abriu(quem: String)
@@ -205,7 +206,8 @@ signal almas_mudaram(total: int, mais: int, onde: Vector3)
 ## Fora do adro: segundos que lhe restam para voltar (0 = voltou).
 signal ondas_fora(segundos: float)
 ## `como`: "venceu", "caiu" ou "saiu". O chefe cai antes disto: `ondas_venceu`.
-signal ondas_venceu(onde: Vector3)
+## `abriu` = o degrau que passa a poder jogar (0 = já o tinha).
+signal ondas_venceu(onde: Vector3, degrau: int, abriu: int)
 signal ondas_acabaram(como: String)
 
 # mundo

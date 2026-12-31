@@ -4,6 +4,15 @@
  "lugar": "ermida_da_charneca",
  "forca": 3,
  "dano_deles": 0.6,
+ "degraus": {
+  "vida_por": 1.12,
+  "dano_por": 1.06,
+  "almas_por": 2,
+  "almas_ate": 20,
+  "teto_sobe_do": 11,
+  "teto_ate_pct": 80,
+  "facil_ate": 3
+ },
  "onda_s": 45,
  "ondas": [
   {
@@ -100,6 +109,9 @@
  },
  "chefe": {
   "quem": [
+   "caseira",
+   "estevao",
+   "almotace",
    "domingos"
   ],
   "ajudantes": 6,
@@ -146,6 +158,24 @@
    "chefe_almas": 18,
    "chefe_elite": true
   },
+  "caminho_fechado": {
+   "nome": "Caminho fechado",
+   "tipo": "almas",
+   "ganha": "+4 Almas por onda vencida",
+   "perigo": "Toda elite levanta paliçadas",
+   "icone": "s_torre",
+   "onda_almas": 4,
+   "elite_tem": "muro"
+  },
+  "ferro_quente": {
+   "nome": "Ferro quente",
+   "tipo": "ferro",
+   "ganha": "Cada elite larga 2 Ferro",
+   "perigo": "Elites com +30% de vida",
+   "icone": "s_ferro",
+   "elite_ferro": 2,
+   "elite_vida_pct": 30
+  },
   "folego": {
    "nome": "Fôlego",
    "tipo": "ajuda",
@@ -163,6 +193,24 @@
    "icone": "ic_cova",
    "corpos": 4,
    "a_mais": 2
+  },
+  "reza_alta": {
+   "nome": "Reza alta",
+   "tipo": "ajuda",
+   "ganha": "Cada elite devolve mais uma poção",
+   "perigo": "Vêm mais Rezadeiras, que curam e soltam os seus mortos",
+   "icone": "ic_vela",
+   "elite_pocoes": 1,
+   "rezadeira_um_em": 2
+  },
+  "mira_de_longe": {
+   "nome": "Mira de longe",
+   "tipo": "ajuda",
+   "ganha": "As poções voltam duas vezes mais depressa",
+   "perigo": "Mais uma Arqueira mira em você",
+   "icone": "s_alvo",
+   "pocao_volta_vezes": 0.5,
+   "miram": 1
   }
  },
  "baus": {

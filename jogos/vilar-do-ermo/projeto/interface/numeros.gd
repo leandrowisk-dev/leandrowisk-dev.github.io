@@ -58,6 +58,7 @@ func _ready() -> void:
 	Eventos.ouro_ganho.connect(func(quanto: int, onde: Vector3, calado: bool) -> void:
 		if not calado and quanto > 0:
 			_por(onde + Vector3(0, 1.5, 0), quanto, Estilo.OURO, 40, null, "+"))
+	Eventos.ferro_ganho.connect(func(quanto: int, onde: Vector3) -> void: _por(onde + Vector3(0, 1.5, 0), quanto, Estilo.FERRO, 40, null, "+"))
 	Eventos.nomes_soltos.connect(func(de: Vector3, quantos: int) -> void: _por(de + Vector3(0, 0.3, 0), quantos, Estilo.VERDE, 34, null, "+"))
 	Eventos.tranqueira_ferida.connect(func(_id: String, onde: Vector3, parte: float) -> void: _lenha = {"onde": onde + Vector3(0, 1.9, 0), "parte": parte, "t": 2.5})
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _soltos.clear())

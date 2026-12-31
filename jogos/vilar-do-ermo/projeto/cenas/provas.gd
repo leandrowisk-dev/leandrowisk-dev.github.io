@@ -442,6 +442,18 @@ func vale_todo(apresenta := false) -> void:
 	j.heroi.mudou.emit()
 
 
+## Todos os degraus até `n` abertos, com um recorde a condizer.
+func degraus(n: int) -> void:
+	j.heroi.ondas["degrau_aberto"] = n
+	j.heroi.recordes["ondas_degrau"] = n - 1
+	j.heroi.recordes["ondas_almas"] = 84
+
+
+## O chefe que vem a seguir nas Ondas.
+func chefe_das_ondas(quem: String) -> void:
+	Dados.tabela("ondas")["chefe"]["quem"] = [quem]
+
+
 func no_adro() -> void:
 	j.levar_para(j.atividades.ondas.centro)
 	Eventos.viajou.emit(Ondas.ID)
@@ -484,7 +496,7 @@ func ondas_caem() -> void:
 ## O chefe das Ondas cai pelas mãos dele.
 func ondas_chefe_cai() -> void:
 	for c: Campones in j.camponeses.duplicate():
-		if c.tipo == "domingos" and c.vivo():
+		if c.tipo in j.atividades.ondas._chefes and c.vivo():
 			c.apanhar(99999, j.frade)
 
 
@@ -495,5 +507,5 @@ func intocavel(sim: bool) -> void:
 
 ## Escreve no registro quanta memória de vídeo está em uso e quantos estão de pé.
 func memoria(onde: String) -> void:
-	print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, %d vivos" % [onde, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
-		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, j.camponeses.size()])
+	print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, %d vivos, folhas %s" % [onde, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, j.camponeses.size(), Folhas.lidas()])

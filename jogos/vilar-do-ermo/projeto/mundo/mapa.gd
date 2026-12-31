@@ -9,6 +9,12 @@ signal marcou(id: String)
 signal viajou(id: String, depois: String)
 signal fechou
 
+## Em pé, a altura que se guarda para ler o cartão.
+const LEITURA_EM_PE := 430.0
+
+## Quer jogar as Ondas: a entrada abre.
+signal quer_ondas
+
 const LADO := 362.0
 const BREU := Color(0.024, 0.016, 0.012)
 ## Viajar só compensa se poupar pelo menos isto a pé.
@@ -28,6 +34,8 @@ var do_evento: Dictionary = {}
 var do_mosteiro: Array[String] = []
 ## Lugar do campo -> {estado, feito, linhas, ganha}.
 var do_campo: Dictionary = {}
+## As Ondas, se já se abriram: {id (o lugar onde são), degrau, recorde}. Vazio = ainda não.
+var das_ondas: Dictionary = {}
 ## Aberto dentro do Livro: a barra dele já tem o fechar.
 var no_livro := false
 var _veu := Control.new()
@@ -67,7 +75,9 @@ func _ready() -> void:
 	_ir.name = "Ir até lá"
 	_ir.tocado.connect(func() -> void:
 		var id := folha.escolhido
-		if _viaja != "":
+		if id == das_ondas.get("id", ""):
+			quer_ondas.emit()
+		elif _viaja != "":
 			viajou.emit(_viaja, id if id != _viaja else "")
 		elif folha.destino == id:
 			fechou.emit()
@@ -92,8 +102,8 @@ static func escurecer(em: Control, folha_dele: Rect2) -> void:
 	var t := em.size
 	if t.y > t.x:
 		_degrade(em, Rect2(0, 0, t.x, 170), Color(BREU, 0.95), Color(BREU, 0.0), false)
-		_degrade(em, Rect2(0, folha_dele.end.y - 10.0, t.x, 60), Color(BREU, 0.0), Color(BREU, 0.94), false)
-		em.draw_rect(Rect2(0, folha_dele.end.y + 50.0, t.x, t.y), Color(BREU, 0.94))
+		_degrade(em, Rect2(0, folha_dele.end.y - 10.0, t.x, 60), Color(BREU, 0.0), Color(BREU, 0.66), false)
+		em.draw_rect(Rect2(0, folha_dele.end.y + 50.0, t.x, t.y), Color(BREU, 0.66))
 		return
 	var x := folha_dele.end.x - 10.0
 	var y := onde_se_le(folha_dele)  # as velas ficam acesas por cima do que se lê
@@ -149,6 +159,7 @@ func abrir(jogador: Vector3, frente: Vector3, destino: String) -> void:
 	folha.jogador = jogador
 	folha.frente = frente
 	folha.destino = destino
+	folha.das_ondas = das_ondas
 	_fechar.visible = not no_livro
 	show()
 	_arrumar()
@@ -244,6 +255,8 @@ func escolher(id: String) -> void:
 		_titulo("Lá você encontra")
 		_os_de_casa()
 		_textos(do_mosteiro)
+	elif id == das_ondas.get("id", ""):
+		_das_ondas()
 	else:
 		for q in estado.regiao.locais.lista:
 			if q["id"] == id:
@@ -257,11 +270,28 @@ func escolher(id: String) -> void:
 	_coluna.add_child(_rolo)
 	_ir.disabled = chega.is_empty() and sem_viagem != ""
 	_ir.text = "Viajar" if _viaja != "" and not _ir.disabled else (sem_viagem if _ir.disabled else "Ir até lá")
+	if id == das_ondas.get("id", ""):
+		_ir.disabled = false
+		_ir.text = "Jogar"
 	_marca.visible = not chega.is_empty() and (_viaja != "" or folha.destino == id)
 	_marca.text = "Tirar destino" if folha.destino == id else "Só marcar"
 	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
 	Estilo.caber(_ir)
 	_arrumar()
+
+
+## O lugar das Ondas: a mesma marca diz o degrau, e o lacre abre a entrada.
+func _das_ondas() -> void:
+	_cabeca("Ondas na Ermida", "Jogue quantas vezes quiser", Estilo.VERDE)
+	var degrau := int(das_ondas["degrau"])
+	_rolo.dentro.add_child(Cartao.linha("fogo", "Degrau %d" % degrau, Estilo.LUZ, 26))
+	if int(das_ondas["recorde"]) > 0:
+		_rolo.dentro.add_child(Cartao.linha("suprema", "Recorde: %d Almas" % int(das_ondas["recorde"]), Estilo.OURO))
+	_textos(["Vencer abre o degrau %d." % (degrau + 1)])
+	var c: Dictionary = do_campo.get(das_ondas["id"], {})
+	if not c.is_empty() and not c["feito"]:  # a Ermida ainda tem o que é dela
+		_titulo("Na Ermida, ainda por fazer")
+		_textos((c["linhas"] as Array).slice(0, 1), 22, Estilo.TEXTO_FRACO)
 
 
 func _como_chega(chega: Dictionary) -> void:
@@ -342,6 +372,7 @@ func _arrumar() -> void:
 	var fim := size.y - M
 	if size.y > size.x:  # em pé: a folha em cima, a leitura e o lacre embaixo
 		_ir.size = Vector2(minf(372.0, size.x * 0.56), 104)
+		fim = minf(fim, folha.livre.end.y + 26.0 + LEITURA_EM_PE + 234.0)  # o lacre não foge para o fundo de uma tela muito alta
 		_ir.position = Vector2(size.x - M - _ir.size.x, fim - 104.0)
 		_marca.size = Vector2(_ir.position.x - 30.0, 76)
 		_marca.position = Vector2(18, fim - 90.0)

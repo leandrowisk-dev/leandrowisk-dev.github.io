@@ -18,6 +18,8 @@ const PESO_APERTADO := 2.0
 const PESO_FECHADA := 26.0
 ## Até onde se pode chegar da borda do mundo (muda por mundo).
 const LEMBRANCAS := 3000
+## Mais perto do que isto de uma estaca, a célula fecha: a grossura dela conta-se à parte.
+const JUNTO_DA_ESTACA := 0.38
 
 var margem := 2.0
 var tamanho := Vector2.ZERO
@@ -37,8 +39,10 @@ var _da_passagem: Dictionary = {}
 var _grade := AStarGrid2D.new()
 var _grossa: AStarGrid2D
 var _lembrados: Dictionary = {}
-## Paliçadas de agora, por número: {pontos, raio}. Param o passo, mas o caminho não conta com elas: duram pouco e contornam-se.
+## Paliçadas de agora, por número: {pontos, raio}. Param o passo e fecham as células por baixo delas
+## para quem procura caminho (`_tapadas`: célula -> quantas a tapam). Não tapam a vista: `em_reta` e `folga` não as contam.
 var estacas: Dictionary = {}
+var _tapadas: Dictionary = {}
 
 
 ## `tam` = largura (x) e profundidade (avanço) em metros; o mundo vai de (0, 0) a (tam.x, -tam.y).
@@ -178,6 +182,35 @@ func fechar(id: String) -> void:
 		_lembrados.clear()
 
 
+## Sobe uma paliçada: o caminho passa a contorná-la. Sem isto, quem vinha de frente empurrava até ela cair.
+func fincar(n: int, pontos: Array[Vector3], raio: float) -> void:
+	var celulas := PackedInt32Array()
+	for q in pontos:
+		var perto := raio + JUNTO_DA_ESTACA
+		for y in range(maxi(floori((-q.z - perto) / CELULA), 0), mini(floori((-q.z + perto) / CELULA), altura - 1) + 1):
+			for x in range(maxi(floori((q.x - perto) / CELULA), 0), mini(floori((q.x + perto) / CELULA), largura - 1) + 1):
+				var i := y * largura + x
+				if i not in celulas and Vector2((x + 0.5) * CELULA, -(y + 0.5) * CELULA).distance_to(Vector2(q.x, q.z)) < perto:
+					celulas.append(i)
+	for i in celulas:
+		_tapadas[i] = int(_tapadas.get(i, 0)) + 1
+		_grade.set_point_solid(Vector2i(i % largura, i / largura))
+	estacas[n] = {"pontos": pontos, "raio": raio, "celulas": celulas}
+	_lembrados.clear()
+
+
+func arrancar(n: int) -> void:
+	if not estacas.has(n):
+		return
+	for i: int in estacas[n]["celulas"]:
+		_tapadas[i] -= 1
+		if _tapadas[i] == 0:
+			_tapadas.erase(i)
+			_grade.set_point_solid(Vector2i(i % largura, i / largura), folgas[i] < FOLGA_ANDAR)
+	estacas.erase(n)
+	_lembrados.clear()
+
+
 ## Metros livres em volta deste ponto (até 3), sem contar tranqueira.
 func folga(onde: Vector3) -> float:
 	var x := floori(onde.x / CELULA)
@@ -212,20 +245,20 @@ func rumo(de: Vector3, ate: Vector3) -> Vector3:
 	if a == b:
 		return ate
 	var chave := (a.y * largura + a.x) * largura * altura + b.y * largura + b.x
-	if folgas[a.y * largura + a.x] < FOLGA_ANDAR:  # encostado à parede, a resposta muda em centímetros: lembra por quarto de célula
+	if folgas[a.y * largura + a.x] < FOLGA_ANDAR or _tapadas.has(a.y * largura + a.x):  # encostado à parede, a resposta muda em centímetros: lembra por quarto de célula
 		chave = -(chave * 16 + (floori(de.x / CELULA * 4.0) & 3) * 4 + (floori(-de.z / CELULA * 4.0) & 3)) - 1
 	var guardado: Variant = _lembrados.get(chave)
 	if guardado == null:
 		if _lembrados.size() > LEMBRANCAS:
 			_lembrados.clear()
-		guardado = ate if em_reta(de, ate) else _esquina(de, a, b, ate)
+		guardado = ate if em_reta(de, ate, true) else _esquina(de, a, b, ate)
 		_lembrados[chave] = guardado
 	var p: Vector3 = guardado
 	return ate if p.distance_squared_to(ate) < CELULA * CELULA else p
 
 
 ## Dá para ir de um ponto ao outro em linha reta, sem encostar em nada?
-func em_reta(de: Vector3, ate: Vector3) -> bool:
+func em_reta(de: Vector3, ate: Vector3, conta_estacas := false) -> bool:
 	var d := Vector2(ate.x - de.x, ate.z - de.z)
 	var longe := d.length()
 	if longe < 0.01:
@@ -235,7 +268,7 @@ func em_reta(de: Vector3, ate: Vector3) -> bool:
 	while t < longe:
 		var x := floori((de.x + d.x * t) / CELULA)
 		var y := floori(-(de.z + d.y * t) / CELULA)
-		if x < 0 or y < 0 or x >= largura or y >= altura or folgas[y * largura + x] < FOLGA_ANDAR:
+		if x < 0 or y < 0 or x >= largura or y >= altura or folgas[y * largura + x] < FOLGA_ANDAR or conta_estacas and _tapadas.has(y * largura + x):
 			return false
 		t += 0.4
 	return true
@@ -402,7 +435,7 @@ func _esquina(de: Vector3, a: Vector2i, b: Vector2i, ate: Vector3) -> Vector3:
 		return ate if pontos.size() == 1 and _em3(pontos[0]).distance_to(de) < CELULA else (_em3(pontos[0]) if pontos.size() == 1 else ate)
 	var melhor := 1 if _em3(pontos[0]).distance_to(de) < CELULA else 0
 	for i in range(melhor + 1, mini(pontos.size(), 30)):
-		if not em_reta(de, _em3(pontos[i])):
+		if not em_reta(de, _em3(pontos[i]), true):
 			break
 		melhor = i
 	return _em3(pontos[melhor])
@@ -415,7 +448,7 @@ func _de_dentro_da_parede(de: Vector3, a: Vector2i, b: Vector2i) -> PackedVector
 	for y in range(-1, 2):
 		for x in range(-1, 2):
 			var c := a + Vector2i(x, y)
-			if not _grade.is_in_boundsv(c) or _grade.is_point_solid(c):
+			if not _grade.is_in_boundsv(c) or _grade.is_point_solid(c) or _do_outro_lado(de, c):
 				continue
 			var pontos := _grade.get_point_path(c, b, false)
 			var longe := 0.0 if pontos.is_empty() else pontos[0].distance_to(Vector2(de.x, -de.z))
@@ -425,6 +458,19 @@ func _de_dentro_da_parede(de: Vector3, a: Vector2i, b: Vector2i) -> PackedVector
 				menor = longe
 				melhor = pontos
 	return melhor if menor < INF else _grade.get_point_path(_solta(_grade, a), b, false)
+
+
+## Há uma estaca entre ele e a célula?
+func _do_outro_lado(de: Vector3, c: Vector2i) -> bool:
+	var a := Vector2(de.x, de.z)
+	var b := Vector2((c.x + 0.5) * CELULA, -(c.y + 0.5) * CELULA)
+	for m: Dictionary in estacas.values():
+		for q: Vector3 in m["pontos"]:
+			var onde := Vector2(q.x, q.z)
+			var d := Geometry2D.get_closest_point_to_segment(onde, a, b).distance_to(onde)
+			if d < float(m["raio"]) + 0.3 and d < a.distance_to(onde) - 0.05:
+				return true
+	return false
 
 
 func _em3(p: Vector2) -> Vector3:

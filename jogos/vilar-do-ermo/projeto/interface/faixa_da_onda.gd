@@ -29,7 +29,7 @@ func _ready() -> void:
 		else:
 			dizer("Onda %d" % n, "Aguente %d segundos" % int(Dados.tabela("ondas")["onda_s"]) if n == 1 else "", Estilo.TEXTO))
 	Eventos.ondas_onda_acabou.connect(func(n: int, almas: int, _o: Vector3) -> void: dizer("Onda %d vencida" % n, "", Estilo.VERDE.lightened(0.35), almas))
-	Eventos.ondas_venceu.connect(func(_o: Vector3) -> void: dizer("Vencida", "Os baús são seus", Estilo.OURO))
+	Eventos.ondas_venceu.connect(func(_o: Vector3, d: int, abriu: int) -> void: dizer("Degrau %d vencido" % d, "Abriu o degrau %d" % abriu if abriu > 0 else "Os baús são seus", Estilo.OURO))
 	Eventos.ondas_acabaram.connect(func(_c: String) -> void: _t = DURA_S)
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _t = DURA_S)
 
@@ -53,8 +53,8 @@ func passo(delta: float) -> bool:
 
 func _draw() -> void:
 	if ensaio:
-		_texto = "Onda 0123456789 vencida O chefe vem"
-		_sub = "Aguente 0123456789 segundos Os baús são seus"
+		_texto = "Onda 0123456789 vencida O chefe vem Degrau vencido"
+		_sub = "Aguente 0123456789 segundos Os baús são seus Abriu o degrau"
 		_almas = 0
 	var abre := 1.0 if ensaio else ease(clampf(_t / ENTRA_S, 0.0, 1.0), 0.35)
 	var a := 1.0 if ensaio else minf(abre, clampf((DURA_S - _t) / SAI_S, 0.0, 1.0))
