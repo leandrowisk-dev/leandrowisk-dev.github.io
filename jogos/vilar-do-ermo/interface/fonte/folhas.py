@@ -71,7 +71,7 @@ def telas():
     p = {'laje_' + n: ler('laje/' + n) for n in ('normal', 'tocada', 'fechada', 'viva', 'escolhida')}
     p |= {'osso_' + n: ler('botao/principal_' + n) for n in ('normal', 'tocada', 'fechada')}
     p |= {'moldura_' + n: ler('moldura/' + n) for n in ('grossa', 'fina', 'fio')}
-    p |= {'casa_' + f.stem: ler('casa/' + f.stem) for f in sorted((DE / 'casa').glob('*.png'))}
+    p |= {'casa_' + f.stem: ler('casa/' + f.stem) for f in sorted((DE / 'casa').glob('*.png')) if f.stem not in ('cantos', 'vazia', 'grau', 'grau_peca', 'grau_vazio')}
     p['halo'], p['divisor'], p['losango'] = ler('queda/halo'), ler('moldura/fio_divisor'), ler('simbolo/losango')
     p['cadeado'], p['sobe'], p['branco'] = ler('simbolo/cadeado'), ler('simbolo/sobe'), Image.new('RGBA', (16, 16), 'white')
     p['cranio'], p['evento'] = ler('moldura/cranio'), ler('mapa/evento')

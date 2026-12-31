@@ -173,6 +173,11 @@ static func trancada(item: Dictionary) -> bool:
 	return item.get("trancada", false) == true
 
 
+## Marcada para o malho: o botão de muitas do Ferreiro leva-a, seja de que raridade for.
+static func e_sucata(item: Dictionary) -> bool:
+	return item.get("sucata", false) == true
+
+
 ## "Lanterna dos Mortos", "Pá de Coveiro de geada", "Capuz do Copista".
 static func nome(item: Dictionary) -> String:
 	var f := _da_familia(item)

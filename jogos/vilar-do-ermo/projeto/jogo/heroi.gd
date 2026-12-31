@@ -730,17 +730,28 @@ func tirar(item: Dictionary) -> bool:
 	return true
 
 
-## As que os botões de muitas levam: da bolsa, até esta raridade, sem as trancadas.
+## As que os botões de muitas levam: da bolsa, as marcadas para sucata e as até esta raridade, sem as trancadas.
 func soltas_ate(raridade: String) -> Array[Dictionary]:
 	var ordem: Array = (Dados.tabela("pecas")["raridades"] as Dictionary).keys()
-	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and ordem.find(i["raridade"]) <= ordem.find(raridade))
+	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and (Itens.e_sucata(i) or ordem.find(i["raridade"]) <= ordem.find(raridade)))
 
 
 func trancar(item: Dictionary, sim: bool) -> void:
 	if sim:
 		item["trancada"] = true
+		item.erase("sucata")
 	else:
 		item.erase("trancada")
+	mudou.emit()
+
+
+## Marca ou desmarca para o malho. A que era de guardar deixa de estar trancada.
+func marcar_sucata(item: Dictionary, sim: bool) -> void:
+	if sim:
+		item["sucata"] = true
+		item.erase("trancada")
+	else:
+		item.erase("sucata")
 	mudou.emit()
 
 

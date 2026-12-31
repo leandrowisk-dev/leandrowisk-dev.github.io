@@ -6,7 +6,7 @@ extends Control
 ## "heroi", "arvore", "mapa", "missoes", "opcoes" ou "fechar".
 signal pediu(o_que: String)
 
-const ABAS := {"heroi": ["Aba Herói", "Herói", 128.0], "arvore": ["Aba Árvore", "Habilidades", 182.0], "mapa": ["Aba Mapa", "Mapa", 116.0], "missoes": ["Aba Missões", "Missões", 146.0]}
+const ABAS := {"heroi": ["Aba Herói", "Herói", 112.0], "arvore": ["Aba Árvore", "Habilidades", 192.0], "mapa": ["Aba Mapa", "Mapa", 104.0], "missoes": ["Aba Missões", "Missões", 146.0]}
 const VAO := 6.0
 
 var aberta := ""
@@ -33,7 +33,7 @@ func _ready() -> void:
 		var b := BotaoToque.new(ABAS[id][1])
 		b.name = ABAS[id][0]
 		b.clip_text = true
-		Estilo.por_letra(b, 27)
+		Estilo.por_letra(b, 30)
 		b.resized.connect(Estilo.caber.bind(b))
 		b.tocado.connect(func() -> void:
 			if aberta != id:
@@ -55,8 +55,11 @@ static func _de_sinal(nome: String, sinal: String) -> BotaoToque:
 	var b := BotaoToque.new("")
 	b.name = nome
 	b.size = Vector2(68, 66)
-	Estilo.vestir(b)
-	b.draw.connect(func() -> void: Folhas.no_meio(b, "luta", "s_" + sinal, b.size / 2.0, 38.0, Estilo.TEXTO))
+	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(e, StyleBoxEmpty.new())
+	b.draw.connect(func() -> void:
+		Folhas.no_meio(b, "luta", "s_" + sinal, b.size / 2.0 + Vector2(0, 2), 38.0, Color(0, 0, 0, 0.7))
+		Folhas.no_meio(b, "luta", "s_" + sinal, b.size / 2.0, 36.0, Estilo.TEXTO))
 	return b
 
 
@@ -74,14 +77,14 @@ func atualizar(heroi: Heroi) -> void:
 	_moedas.por(heroi)
 	_por_ver = {"arvore": heroi.pontos, "heroi": heroi.novas}
 	for id: String in _abas:
-		Estilo.vestir(_abas[id], id == aberta)
+		Estilo.vestir_aba(_abas[id], id == aberta)
 		(_abas[id] as Control).queue_redraw()
 
 
 func _arrumar() -> void:
 	var em_pe := size.y > size.x
 	var x := 22.0 if not em_pe else 10.0
-	var folga := 1.0 if not em_pe else (size.x - 20.0 - VAO * 3.0) / 572.0
+	var folga := 1.0 if not em_pe else (size.x - 20.0 - VAO * 3.0) / 554.0
 	for id: String in ABAS:
 		var b: BotaoToque = _abas[id]
 		b.size = Vector2(float(ABAS[id][2]) * folga, 70)
