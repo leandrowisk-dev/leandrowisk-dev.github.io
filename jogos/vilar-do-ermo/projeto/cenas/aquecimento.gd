@@ -32,22 +32,29 @@ var _trilho := ColorRect.new()
 var _fundo := ColorRect.new()
 
 
+## A porta ferrada, a mesma para todas as classes: ainda não se sabe com quem ele joga. Acende-se um ramo por classe, na cor dela.
+const DE_CADA_UMA: Array[Array] = [["estilhaco", "corrente"], ["erguer", "avancar"], ["cortejo", "oficio_de_trevas"], ["ossario_aberto", "apagar"], ["sopro", "vela_posta"], ["estalar", "cova_antiga"]]
+var _porta := GalhosDaArvore.new()
+var _acesas := -1
+
+
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fundo.color = Color(0.07, 0.08, 0.12)  # a mesma cor da página que baixa o jogo
 	_fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_fundo)
-	_fundo.add_child(Estilo.veludo())
-	var janela := Control.new()
-	janela.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	janela.draw.connect(func() -> void:
-		var h := minf(janela.size.y * 0.52, 430.0)
-		var r := Rect2(janela.size.x / 2.0 - h * 0.34, janela.size.y * 0.44 - h * 0.56, h * 0.68, h)
-		Folhas.por(janela, "luta", "halo", r, Color(Estilo.luz(), 0.4))
-		janela.draw_texture_rect(Folhas.imagem("amendoa.png"), r, false)
-		Folhas.no_meio(janela, Folhas.da_classe(), "emblema", r.get_center(), h * 0.42))
-	_fundo.add_child(janela)
+	_fundo.add_child(_porta)
+	_porta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_porta.mostrar("arvore")
+	var beira := Control.new()  # a porta sai do escuro
+	beira.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	beira.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	beira.draw.connect(_apagar_as_beiras.bind(beira))
+	_fundo.add_child(beira)
+	_fundo.resized.connect(_por_a_porta.bind(beira))
+	_por_a_porta(beira)
+	_acender(0.0)
 	for par: Array in [[Estilo.nome("Vilar do Ermo", 54), 0.75], [Estilo.rotulo("Abrindo o vale…", 24, Estilo.TEXTO_FRACO), 0.94]]:
 		var l: Label = par[0]
 		_fundo.add_child(l)
@@ -70,10 +77,49 @@ func _ready() -> void:
 	_barra.size = Vector2(0, 10)
 
 
+func _por_a_porta(beira: Control) -> void:
+	var s := _fundo.size
+	var k := minf(s.y * 0.76 / LugaresDaArvore.PINTURA.y, s.x / LugaresDaArvore.LARGO)
+	_porta.onde = Rect2(Vector2(s.x / 2.0 - LugaresDaArvore.RAIZ.x * k, maxf(s.y * 0.38 - LugaresDaArvore.PINTURA.y * k / 2.0, 0.0)), LugaresDaArvore.PINTURA * k)
+	_porta.queue_redraw()
+	beira.queue_redraw()
+
+
+func _apagar_as_beiras(em: Control) -> void:
+	var r := _porta.onde
+	r.size.x *= LugaresDaArvore.LARGO / LugaresDaArvore.PINTURA.x
+	var noite := _fundo.color
+	var nada := Color(noite, 0.0)
+	var f := Vector2(r.size.x * 0.2, r.size.y * 0.2)
+	em.draw_rect(Rect2(r.end.x, r.position.y, em.size.x - r.end.x, r.size.y), noite)
+	for q: Array in [[Rect2(r.position, Vector2(f.x, r.size.y)), noite, nada, nada, noite], [Rect2(r.end.x - f.x, r.position.y, f.x, r.size.y), nada, noite, noite, nada],
+			[Rect2(r.position, Vector2(r.size.x, f.y)), noite, noite, nada, nada], [Rect2(r.position.x, r.end.y - f.y, r.size.x, f.y), nada, nada, noite, noite]]:
+		var a: Rect2 = q[0]
+		em.draw_polygon(PackedVector2Array([a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]), PackedColorArray([q[1], q[2], q[3], q[4]]))
+
+
+## `parte` = quanto já carregou, de 0 a 1.
+func _acender(parte: float) -> void:
+	var classes: Array = Dados.tabela("pendoes")["quem"]
+	var n := mini(floori(parte * (classes.size() + 1)), classes.size())
+	if n == _acesas:
+		return
+	_acesas = n
+	var quais := {"golpe": Estilo.DESTAQUE}
+	for i in n:
+		for g: String in DE_CADA_UMA[i]:
+			quais[g] = Color(String(classes[i]["luz"]))
+	_porta.acender(quais, false)
+
+
 ## Tudo o que tem de passar por aqui: [{nome, faz, quadros}]. `quadros` = quantos o passo quer só para ele; 0 = divide um com os vizinhos.
 func lista() -> Array[Dictionary]:
 	var l: Array[Dictionary] = []
-	for som in Som.nomes():
+	var sons := Som.nomes()
+	for som in SonsDoJogo.nomes_da_classe(Classe.atual()):
+		if som not in sons:  # a ficha também usa sons de todos
+			sons.append(som)
+	for som in sons:
 		l.append({"nome": "som:" + som, "faz": Som.aquecer.bind(som), "quadros": 0})
 	for tinta: String in partida.blocos.tintas():
 		l.append({"nome": "mundo:" + tinta, "faz": func() -> void: _palco.add_child(partida.blocos.amostra(tinta, _lugar(0, 1))), "quadros": 0})
@@ -152,6 +198,7 @@ func rodar() -> void:
 		(passo["faz"] as Callable).call()
 		feitos.append(passo["nome"])
 		_barra.size.x = _trilho.size.x * (i + 1) / todos.size()
+		_acender((i + 1.0) / todos.size())
 		var quadros: int = passo["quadros"]
 		if quadros == 0 and i < todos.size() - 1 and Time.get_ticks_usec() - desde < FATIA_US:
 			continue  # ainda cabe mais coisa neste quadro
@@ -174,6 +221,7 @@ func rodar() -> void:
 		await get_tree().process_frame
 		print("AQUECEU %d coisas em %d ms" % [todos.size(), Time.get_ticks_msec() - comeco])
 	hide()
+	_porta.largar()
 	_avisar_pagina(false)
 	acabou.emit()
 

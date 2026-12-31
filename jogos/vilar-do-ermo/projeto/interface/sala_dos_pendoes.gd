@@ -144,13 +144,13 @@ func _da_classe(c: Dictionary) -> void:
 			h.add_child(v)
 			_coluna.add_child(h)
 	_coluna.add_child(FichaDoHeroi._divisor())
-	var diz := Cartao.quebra(Estilo.rotulo(Dificuldade.de(dificuldade)["diz"], 22, Estilo.TEXTO_FRACO))
-	var s := Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), dificuldade, 22, 66.0)
+	var diz := Cartao.quebra(Estilo.rotulo(TextosDaDificuldade.diz(dificuldade), 22, Estilo.TEXTO_FRACO))
+	var s := Seletor.novo("Dificuldade", Dificuldade.de_sempre().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), dificuldade, 22, 66.0)
 	s.escolheu.connect(func(id: String) -> void:
 		dificuldade = id
 		quer_dificuldade.emit(id)
 		s.mostrar(id)
-		diz.text = Dificuldade.de(id)["diz"])
+		diz.text = TextosDaDificuldade.diz(id))
 	_coluna.add_child(s)
 	_coluna.add_child(diz)
 

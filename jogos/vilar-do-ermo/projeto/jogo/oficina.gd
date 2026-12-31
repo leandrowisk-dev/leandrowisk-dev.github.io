@@ -3,9 +3,9 @@ extends RefCounted
 ## O que Rui faz: desmanchar, melhorar e trocar uma linha. Nada falha e nada muda a cara da peça.
 ## A peça melhorada guarda `de` = {poder, fixa, extras}, como nasceu, e os números de agora saem sempre daí: o arredondamento nunca se junta.
 
-## O maior Poder a que se melhora: o teto da dificuldade.
-static func teto() -> int:
-	return int(Dados.tabela("rpg")["itens"]["poder"]["maximo_no_normal"])
+## O maior Poder a que se melhora: o do maior Tormento que ele abriu, esteja ligado ou não.
+static func teto(heroi: Heroi) -> int:
+	return Dificuldade.teto_do_poder(Dificuldade.do_degrau(heroi.degrau_aberto()))
 
 
 # --- desmanchar ---
@@ -30,40 +30,40 @@ static func desmanchar_ate(heroi: Heroi, raridade: String) -> int:
 # --- melhorar ---
 
 ## O que impede de melhorar, sem falar de preço: "" = nada.
-static func parada(item: Dictionary) -> String:
-	if int(item["poder"]) >= teto():
-		return "Já está no teto: Poder %d" % teto()
+static func parada(heroi: Heroi, item: Dictionary) -> String:
+	if int(item["poder"]) >= teto(heroi):
+		return "Já está no teto: Poder %d" % teto(heroi)
 	if int(item.get("melhorias", 0)) >= int(_r()["melhorar"]["vezes"]):
 		return "Já foi melhorada %d vezes" % int(_r()["melhorar"]["vezes"])
 	return ""
 
 
-static func poder_seguinte(item: Dictionary) -> int:
-	return mini(int(item["poder"]) + int(_r()["melhorar"]["poder"]), teto())
+static func poder_seguinte(heroi: Heroi, item: Dictionary) -> int:
+	return mini(int(item["poder"]) + int(_r()["melhorar"]["poder"]), teto(heroi))
 
 
 static func pode_melhorar(heroi: Heroi, item: Dictionary) -> bool:
 	var p := Precos.melhorar(item)
-	return parada(item) == "" and heroi.pode_pagar(p.x, p.y)
+	return parada(heroi, item) == "" and heroi.pode_pagar(p.x, p.y)
 
 
 static func melhorar(heroi: Heroi, item: Dictionary) -> bool:
 	var p := Precos.melhorar(item)
-	if parada(item) != "" or not heroi.pagar(p.x, p.y):
+	if parada(heroi, item) != "" or not heroi.pagar(p.x, p.y):
 		return false
 	item["de"] = nascenca(item)
 	item["melhorias"] = int(item.get("melhorias", 0)) + 1
 	item["ferro"] = int(item.get("ferro", 0)) + p.y
-	_refazer(item, poder_seguinte(item))
+	_refazer(item, poder_seguinte(heroi, item))
 	heroi.mudou.emit()
 	return true
 
 
 ## A peça como ficaria depois da próxima melhoria (a tela mostra os dois números).
-static func melhorada(item: Dictionary) -> Dictionary:
+static func melhorada(heroi: Heroi, item: Dictionary) -> Dictionary:
 	var nova := item.duplicate(true)
 	nova["de"] = nascenca(item)
-	_refazer(nova, poder_seguinte(item))
+	_refazer(nova, poder_seguinte(heroi, item))
 	return nova
 
 

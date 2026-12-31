@@ -194,8 +194,8 @@ func _so_o_miolo() -> void:
 
 func _por_a_melhoria() -> void:
 	_so_o_miolo()
-	var pronta := Oficina.parada(escolhida)
-	var nova := Oficina.melhorada(escolhida) if pronta == "" else escolhida
+	var pronta := Oficina.parada(heroi, escolhida)
+	var nova := Oficina.melhorada(heroi, escolhida) if pronta == "" else escolhida
 	_estado.add_child(_pontos())
 	var linhas: Array[Array] = [Comparacao.linha("Poder", float(escolhida["poder"]), float(nova["poder"]), str(int(escolhida["poder"])), str(int(nova["poder"])))]
 	for monte: String in ["fixa", "extras"]:
@@ -299,8 +299,9 @@ func _fazer_com_a_peca() -> void:
 	var item := escolhida
 	match aba:
 		DESMANCHAR:
-			if item["raridade"] in TelaDaAldara.BOAS:
-				perguntar("Desmanchar %s, Poder %d, por %d de Ferro?\n%s" % [Itens.nome(item), int(item["poder"]), Precos.desmancha(item), "Não volta." if TextoDaPeca.do_livro(heroi, item) == "" else TextoDaPeca.do_livro(heroi, item) + "."], "Desmanchar", func() -> void: _feito(Oficina.desmanchar(heroi, item) > 0, true))
+			var usa := TextoDaPeca.da_build(heroi, item)
+			if item["raridade"] in TelaDaAldara.BOAS or usa != "":
+				perguntar("Desmanchar %s, Poder %d, por %d de Ferro?\n%s" % [Itens.nome(item), int(item["poder"]), Precos.desmancha(item), "Não volta." if TextoDaPeca.do_livro(heroi, item) == "" else TextoDaPeca.do_livro(heroi, item) + "."] + ("" if usa == "" else "\n" + usa), "Desmanchar", func() -> void: _feito(Oficina.desmanchar(heroi, item) > 0, true))
 			else:
 				_feito(Oficina.desmanchar(heroi, item) > 0, true)
 		MELHORAR:

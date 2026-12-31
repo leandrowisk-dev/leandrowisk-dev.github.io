@@ -34,7 +34,7 @@ Quem depende de quem em `jogo/`:
 | `arte/sinais_do_evento.gd` | As covas do Transbordo e as luzes no chão |
 | `interface/medidor_do_evento.gd`, `ponta_do_evento.gd` | Nome, relógio, nomes e Espanto no alto; a seta para quem está fora da zona |
 | `interface/mesa.gd` | A mesa comum do Mapa, das Missões e das Ondas: onde cai a pintura e cada folha; em pé estica as folhas e continua a madeira até ao fim |
-| `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas e baús, na mesa de `missoes.jpg` e `baus.jpg` |
+| `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas, baús e Tormentos, na mesa de `missoes.jpg` e `baus.jpg` |
 | `interface/medidor_das_ondas.gd`, `faixa_da_onda.gd` | Onda, tempo e Almas no alto da tela; a frase grande que cala as outras |
 | `textos_do_dobre.gd` | O que a barra da praça diz dos lacaios |
 | `mosteiro.gd` | Aldara, Rui e o baú: onde ficam no pátio e em cada fortaleza vencida, a banca, a fala da visita |
@@ -292,14 +292,20 @@ Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avança
 Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos existem, parados em 10: em 10 não mudam nada. Pelas passivas da Árvore sozinhas, 15% (`tetos.da_arvore`). `teste_conta.gd` compara 200 heróis sorteados com a conta antiga, inteiro a inteiro.
 
 ### Dificuldade (`dificuldade.json`, `jogo/dificuldade.gd`)
-- Uma linha por dificuldade; Tormentos entram como linhas novas. `espera_da_investida` (0,5 no Difícil) é o que aperta quem luta de longe: mais vida e dano só castigavam quem luta de perto. Difícil medido, mortes por vale: sem build 0,5; fogueira 0,4; coveiro 1,0. Normal, iniciante: 0,2. Tudo multiplica o Normal, que é o `mundo.json` como está. `ouro` está pronto e ninguém o lê.
-- `Jornada.trocar_dificuldade(id)` é a única porta. Vale já para quem dorme e para quem ainda vem; quem luta fica como nasceu. Em luta de chefe fica em `dificuldade_pedida` e entra quando ela acaba.
+- Uma linha por dificuldade. `espera_da_investida` (0,5 no Difícil) é o que aperta quem luta de longe: mais vida e dano só castigavam quem luta de perto. Difícil medido, mortes por vale: sem build 0,5; fogueira 0,4; coveiro 1,0. Normal, iniciante: 0,2. Tudo multiplica o Normal, que é o `mundo.json` como está. 
+- **Tormentos 1 a 3** são linhas com `pede: {degrau}`; os números vêm de `livro/dados/comum/jogo/tormento.json` e `copiar_do_livro.py` compara. `Dificuldade.aberta(id, degrau)`, `proxima`, `maior_tormento` e `que_vale` respondem pelo degrau (`Heroi.degrau_aberto`), nunca por um campo gravado: não há como abrir um por engano. `Heroi.tormento_aberto` só diz quantos já foram anunciados (`principal.gd`, `_avisar_do_tormento`: uma vez, fora da luta).
+  - `poder` {teto, ao_menos} e `chances` valem no que cai, prêmio e banca (`Itens.teto_da_queda`, `chances`). O Ferreiro usa `Oficina.teto(heroi)`: o maior aberto, ligado ou não.
+  - `nivel_previsto`: `Campones.vida_prevista(força, medida)` usa o maior entre o do lugar e o da dificuldade.
+  - **Nas Ondas** a dificuldade do mundo não entra. `Dificuldade.do_degrau(d)` é a faixa: dela vêm experiência, ouro, Poder, raridade e a vida prevista; vida e dano continuam a ser só os do degrau.
+  - Telas: `TelaDasOndas` modo `TORMENTOS` (da entrada, de Missões ou do aviso; `Voltar` regressa a quem a abriu), Opções (segundo seletor, só com as Ondas abertas: os abertos e o próximo trancado) e a folha `tormento` em Missões. Os textos saem dos números, em `interface/textos_da_dificuldade.gd`.
+  - Medir: `testes/medir_tormento.tscn -- --dificuldade=tormento_2 --minutos=20 [--dano= --teto= --atacam= --poder=]` joga o campo do vale tomado; `--carreira=30 --nivel=13 --degrau=4` leva um herói das Ondas ao campo e outra vez, e diz os minutos de cada nível. Ver: `abrir_tormentos()`, `prova("degraus", n, true)` (com aviso); roteiros `tormento` e `tormento-peso`.
+- `Jornada.trocar_dificuldade(id)` é a única porta, e recusa o que está fechado. Vale já para quem dorme e para quem ainda vem; quem luta fica como nasceu. Em luta de chefe fica em `dificuldade_pedida` e entra quando ela acaba.
 - `Campones.medir()` refaz vida e dano a partir de `_base` (o Normal): trocar e voltar dá exatamente os mesmos números. O limite do golpe aplica-se primeiro no Normal, depois a dificuldade, depois o limite dela (`teto_do_golpe_pct`).
 - **Nada muda sozinho.** Saíram `folga`, `alivio`, `cabo_na_folga` e o que contava mortes para aliviar. A cidade tem sempre a mesma gente, e os especiais batem x1,5 da primeira cidade em diante (`defesas.json`, `aperto.especiais`).
-- Segunda queda no mesmo lugar em Normal ou Difícil: `Eventos.dificuldade_oferecida`, uma vez por lugar (`quedas_em`, `ofertas`, no save; limpos na troca).
+- Segunda queda no mesmo lugar, menos no Fácil, oferece a linha de cima: `Eventos.dificuldade_oferecida`, uma vez por lugar (`quedas_em`, `ofertas`, no save; limpos na troca).
 - Medida (16 vales CVP cada, mortes por vale). Fácil iniciante 0,0; Normal mediano 0,0. Difícil mediano: sem build 0,19; fogueira 0,25; fila gelada 0,56; coveiro 0,94.
   Tentado e desfeito: vida 1,5, dano 1,5, mais um atacante, poção em 40 s, limite 68. Deu 0,19, 0,50, 0,31 e 2,81: aperta quem luta de perto e quase não toca em quem luta de longe.
-- Save: `dificuldade` no mundo. Sem ela, ou com uma que não existe: Normal.
+- Save: `dificuldade` no mundo. Sem ela, ou com uma que não existe: Normal. Com um Tormento por abrir: Difícil.
 
 ### Opções (`opcoes.json`, `interface/opcoes.gd`; guardadas em `user://opcoes.json`)
 - `Opcoes.por(nome, valor)` muda, avisa (`mudou`) e grava; `principal.gd` aplica (`_aplicar_opcao`). Regra de jogo não lê `Opcoes`. Opção nova: uma linha em `opcoes.json`, o lugar em `DEITADA` e `EM_PE` de `tela_de_opcoes.gd` e um caso em `_aplicar_opcao`.
@@ -426,6 +432,8 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 
 - `ator.gd`: `agir(..., como)`, `ponto(osso)`, `so_malha(nome)`, `falta_para_o_impacto()`. `dados.gd`: `modelo`, `precisar`, `dispensar`.
 - `som.gd`, `AVISOS`: os sons de perigo. Um deles a tocar nunca perde a voz para outro som; com as 12 cheias de avisos, o som comum cala-se. Aviso novo entra nessa lista.
+- `som.gd`, várias gravações: `nome_1`, `nome_2`... na pasta e `Som.tocar("nome")` escolhe, sem repetir a última. `IGUAIS`: cópias do mesmo som ao mesmo tempo.
+- **Sons de uma classe:** pasta `sons/<classe>/` e bloco `sons` da ficha; o aquecimento lê os da classe em jogo. Ver `som.md`.
 - `som.gd`: `silencio(segundos)` cala tudo e volta sozinho; `tocar(..., tom)` muda a altura. Servem para todo jogo.
 - `lutador.gd`: `marca_pct()`, o que a marca de um poder soma ao dano recebido. `eventos.gd`: `trevas_*`, `vela_apagou`, `foram_para_o_bau`, `girou`. Só deste jogo.
 - `eventos.gd`, etapa 2b: `sangrou`, `gelo_partiu`, `sopro_saiu`, `vela_cravada`, `vela_atirou`, `vela_tombou`, `chamas_apagadas`, `chao_ardeu`, `fagulhou`, `velas_da_arma`, `tenebrario_soprou`, `recusou_porque`. Só deste jogo.

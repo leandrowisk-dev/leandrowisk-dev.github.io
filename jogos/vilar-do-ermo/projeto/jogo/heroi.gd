@@ -59,8 +59,12 @@ var fome := 0
 var recordes: Dictionary = {}
 ## As Ondas, por herói: o degrau que pode jogar, a partida que ainda lhe deve prêmio ({} = nenhuma) e o último chefe.
 var ondas: Dictionary = ondas_de_novo()
-## O maior Tormento que abriu.
+## Quantos Tormentos o jogo já lhe disse que se abriram. Quais estão abertos diz o degrau: isto só serve para avisar uma vez.
 var tormento_aberto := 0
+## As builds que ele guardou (`Builds`), a última que usou (-1 = nenhuma) e a marca mais alta que já se deu a uma peça.
+var builds: Array[Dictionary] = []
+var build_de_agora := -1
+var marca_mais_alta := 0
 ## Bônus que vêm da luta e mudam a toda hora: {campo: pontos percentuais}. Quem cuida da luta os põe.
 var do_momento: Dictionary = {}
 ## Efeitos das peças, da árvore e das joias.
@@ -525,6 +529,22 @@ func raspar() -> int:
 	return n
 
 
+## A árvore e a barra de uma build no lugar das de agora. Os pontos são os mesmos: o que não cabe no nível dele volta para a mão.
+func trocar_a_arvore(quais: Dictionary, barra: Array) -> void:
+	provar("")
+	var total := pontos + gastos()
+	pontos = 0
+	_repor_nos(quais)
+	for id: String in nos.keys().slice(0).filter(func(x: String) -> bool: return Arvore.item(x).has("de")) + nos.keys():  # custo que subiu desde então: saem primeiro as escolhas
+		if gastos() > total:
+			nos.erase(id)
+	pontos = total - gastos()
+	for i in espacos.size():
+		var h: String = barra[i] if i < barra.size() else ""
+		espacos[i] = h if h != "" and i < Arvore.espacos(nivel) and habilidades().has(h) and aberta(h) and not Classe.e_suprema(h) and h not in espacos.slice(0, i) else ""
+	_arrumar_a_barra()
+
+
 ## Usar uma habilidade que o nível já abriu, antes de gastar o ponto. "" = acabou a prova.
 func provar(habilidade: String) -> void:
 	if habilidade == provando or habilidade != "" and (grau(habilidade) > 0 or nivel < Arvore.nivel(habilidade)):
@@ -762,10 +782,10 @@ func tirar(item: Dictionary) -> bool:
 	return true
 
 
-## As que os botões de muitas levam: da bolsa, até esta raridade, sem as trancadas. `sucata`: e as que ele marcou, seja qual for a raridade.
+## As que os botões de muitas levam: da bolsa, até esta raridade, sem as trancadas nem as de uma build guardada. `sucata`: e as que ele marcou, seja qual for a raridade.
 func soltas_ate(raridade: String, sucata := false) -> Array[Dictionary]:
 	var ordem: Array = (Dados.tabela("pecas")["raridades"] as Dictionary).keys()
-	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and ((sucata and Itens.e_sucata(i)) or ordem.find(i["raridade"]) <= ordem.find(raridade)))
+	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and Builds.com_a_peca(self, i).is_empty() and ((sucata and Itens.e_sucata(i)) or ordem.find(i["raridade"]) <= ordem.find(raridade)))
 
 
 func trancar(item: Dictionary, sim: bool) -> void:
@@ -851,7 +871,13 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate(), "ondas": ondas.duplicate(true), "tormento_aberto": tormento_aberto}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate(), "ondas": ondas.duplicate(true), "tormento_aberto": tormento_aberto,
+		"builds": builds.duplicate(true), "build_de_agora": build_de_agora, "marca_mais_alta": marca_mais_alta}
+
+
+## O degrau mais alto que ele pode jogar: os de baixo contam como vencidos, e são eles que abrem os Tormentos.
+func degrau_aberto() -> int:
+	return maxi(int(ondas.get("degrau_aberto", 1)), 1)
 
 
 static func ondas_de_novo() -> Dictionary:
@@ -899,6 +925,9 @@ func from_dict(d: Dictionary) -> void:
 	recordes = (d.get("recordes", {}) as Dictionary).duplicate()
 	ondas = _ondas_de(d.get("ondas"))
 	tormento_aberto = maxi(int(d.get("tormento_aberto", 0)), 0)
+	builds = Builds.do_save(d.get("builds"))
+	build_de_agora = clampi(int(d.get("build_de_agora", -1)), -1, builds.size() - 1)
+	marca_mais_alta = maxi(int(d.get("marca_mais_alta", 0)), 0)
 	ja_tomou.assign((d.get("ja_tomou", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	livro = {}
 	for id: Variant in d.get("livro", {}):

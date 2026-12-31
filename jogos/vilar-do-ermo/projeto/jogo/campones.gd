@@ -168,7 +168,7 @@ func medir() -> void:
 		ficha["dano_em_lacaio"] = float(ficha["dano_em_lacaio"]) * float(m["dano_em_lacaio"])
 	if not _do_lugar.is_empty():
 		ficha["vida"] *= float(_do_lugar["vida"])
-		var teto := floorf(vida_prevista(forca) * float(_do_lugar["teto_pct"]) / 100.0)
+		var teto := floorf(vida_prevista(forca, m) * float(_do_lugar["teto_pct"]) / 100.0)
 		for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
 			if ficha.has(campo):
 				ficha[campo] = float(ficha[campo]) * float(_do_lugar["dano"])
@@ -250,17 +250,18 @@ static func _da_forca(lista: Array, quanto: int) -> float:
 	return float(lista[clampi(quanto, 0, lista.size() - 1)])
 
 
-## A vida de um Venâncio sem peças, do nível com que se chega a um lugar desta força.
-static func vida_prevista(quanto: int) -> float:
+## A vida de um Venâncio sem peças, do nível com que se chega a um lugar desta força, ou a este Tormento se for mais.
+static func vida_prevista(quanto: int, medida := {}) -> float:
 	var g: Dictionary = Dados.tabela("mundo")["dificuldade"]["golpe"]
-	return float(Classe.atual()["vida"]) + float(Dados.tabela("rpg")["nivel"]["por_nivel"]["vida_maxima"]) * (_da_forca(g["nivel_previsto"], quanto) - 1.0)
+	var nivel := maxf(_da_forca(g["nivel_previsto"], quanto), float(medida.get("nivel_previsto", 0)))
+	return float(Classe.atual()["vida"]) + float(Dados.tabela("rpg")["nivel"]["por_nivel"]["vida_maxima"]) * (nivel - 1.0)
 
 
 ## Nenhum golpe sozinho o derruba de meia vida, e o que dói muito avisa no chão. O limite é o do Normal; a dificuldade multiplica
 ## o que passou por ele, e tem o seu próprio limite por cima: assim "+30%" é +30% também no golpe mais forte.
 static func _com_teto(f: Dictionary, quanto: int, medida: Dictionary) -> Dictionary:
 	var g: Dictionary = Dados.tabela("mundo")["dificuldade"]["golpe"]
-	var vida_dele := vida_prevista(quanto)
+	var vida_dele := vida_prevista(quanto, medida)
 	var maior := 0.0
 	for campo: String in ["dano", "dano_segundo"]:
 		if f.has(campo):

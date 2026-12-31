@@ -5,8 +5,11 @@ extends Control
 
 signal quer_ir(id: String)
 
+## O id da folha dos Tormentos: não é um lugar, abre a escolha deles.
+const TORMENTO := "tormento"
+
 ## tipo -> [peça que segura a folha, tamanho dela, o que é, cor de quem lê]
-const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.DESTAQUE], "evento": ["mare", 112.0, "Acontece agora", Estilo.DESTAQUE]}
+const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.DESTAQUE], "tormento": ["", 0.0, "Muda o vale inteiro", Cartao.BRASA], "evento": ["mare", 112.0, "Acontece agora", Estilo.DESTAQUE]}
 
 var _missoes: Array[Dictionary] = []
 var _escolhida := 0
@@ -70,6 +73,7 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 		var recorde := int(j.heroi.recordes.get("ondas_almas", 0))
 		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Degrau %d" % j.atividades.ondas.degrau_aberto(), "relogio": "recorde de %d Brasas" % recorde if recorde > 0 else "ainda por jogar",
 			"diz": "Vencer abre o degrau %d. Cair não tira nada." % (j.atividades.ondas.degrau_aberto() + 1), "ganha": [["bau", "Quatro baús para abrir com Brasas"], ["suprema", "Uma peça Lendária por partida"]]})
+		saida.append(_dos_tormentos(j))
 	var ev := j.regente.agora
 	if ev:
 		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDosEventos.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev).slice(1)), "ganha": TextosDosEventos.ganha(ev)})
@@ -81,6 +85,19 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 		var t: Dictionary = TextosDosLugares.TEXTOS[a.local["tipo"]]
 		saida.append({"id": a.id, "tipo": "lugar", "nome": a.local["nome"], "conta": "Daqui até lá", "relogio": "%d m" % roundi(a.distancia()), "diz": t["mapa"], "ganha": t["ganha"]})
 	return saida
+
+
+## O próximo Tormento por abrir; com todos abertos, qual está ligado.
+static func _dos_tormentos(j: Jornada) -> Dictionary:
+	var degrau := j.heroi.degrau_aberto()
+	var id := Dificuldade.proxima(degrau)
+	var ligado := "%s ligado." % Dificuldade.nome(j.dificuldade) if Dificuldade.e_tormento(j.dificuldade) else ""
+	if id == "":
+		var ultimo: String = Dificuldade.maior_tormento(degrau)
+		return {"id": TORMENTO, "tipo": "tormento", "sinal": TextosDaDificuldade.sinal(ultimo), "nome": "Tormentos", "conta": "Agora", "relogio": Dificuldade.nome(j.dificuldade), "diz": "Todos abertos. Ligue o que aguentar.", "ganha": [["bau", TextosDaDificuldade.pecas(ultimo)]]}
+	var pede := Dificuldade.pede(id)
+	return {"id": TORMENTO, "tipo": "tormento", "sinal": TextosDaDificuldade.sinal(id), "nome": "Abrir o %s" % Dificuldade.nome(id), "conta": "Degraus das Ondas", "feitos": mini(degrau - 1, pede), "de": pede, "diz": "%s. %s" % [TextosDaDificuldade.falta(id), ligado] if ligado != "" else TextosDaDificuldade.falta(id) + ".",
+		"ganha": [["bau", TextosDaDificuldade.pecas(id)]]}
 
 
 func abrir(j: Jornada) -> void:
@@ -104,7 +121,7 @@ func _escolher(i: int) -> void:
 	if _missoes.is_empty():
 		return
 	var m := _missoes[i]
-	_ir.text = "Jogar" if m["tipo"] == "ondas" else "Ir até lá"
+	_ir.text = {"ondas": "Jogar", "tormento": "Ver Tormentos"}.get(m["tipo"], "Ir até lá")
 	var t: Array = TIPOS[m["tipo"]]
 	var n := Cartao.quebra(Estilo.nome(m["nome"], 32, NoDaArvore.PODE))
 	n.add_theme_constant_override("line_spacing", -6)
@@ -120,7 +137,8 @@ func _escolher(i: int) -> void:
 	for g: Array in m["ganha"]:
 		rolo.dentro.add_child(Cartao.linha(g[0], g[1], Estilo.OURO))
 	_coluna.add_child(rolo)
-	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
+	Estilo.crescer(_coluna, 1.3 if size.y > size.x else minf(Estilo.letra, 1.1))
+	rolo.dentro.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())
 	Estilo.caber(_ir)
 	_arrumar()
 
@@ -144,10 +162,12 @@ func _desenhar() -> void:
 		var no_canto := Vector2(r.position.x + 82.0 * m, r.get_center().y)
 		if _missoes[i]["id"] == Ondas.ID:
 			TelaDasOndas.icone(_mesa, "s_fogo", no_canto, 112.0 * m, TelaDasOndas.ALMA)
+		elif _missoes[i]["id"] == TORMENTO:
+			TelaDasOndas.icone(_mesa, _missoes[i]["sinal"], no_canto, 112.0 * m, Cartao.BRASA)
 		else:
 			Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m, Estilo.DESTAQUE if t[0] == "mare" else Color.WHITE)
 		if _missoes[i].has("de"):
-			_barra(Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i])
+			barra(_mesa, Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i]["feitos"], _missoes[i]["de"])
 		if _missoes[i]["id"] == _seguida:
 			Folhas.no_meio(_mesa, "luta", "s_marcador", Vector2(r.end.x - 42.0 * m, r.position.y + 38.0 * m), 28.0, FolhaDoMapa.ESCRITO_ACESO)
 	if not _missoes.is_empty():
@@ -173,13 +193,12 @@ func _desenhar() -> void:
 
 
 ## Quarteirões vencidos: uma casa por quarteirão, cheia ou vazia.
-func _barra(r: Rect2, m: Dictionary) -> void:
-	var n: int = m["de"]
+static func barra(em: CanvasItem, r: Rect2, feitos: int, n: int) -> void:
 	var larg := (r.size.x - 6.0 * (n - 1)) / n
 	for k in n:
 		var casa := Rect2(r.position.x + k * (larg + 6.0), r.position.y, larg, r.size.y)
-		Folhas.liso(_mesa, "telas", casa, FolhaDoMapa.ESCRITO)
-		Folhas.liso(_mesa, "telas", casa.grow(-2.0), FolhaDoMapa.ESCRITO_MELHOR if k < int(m["feitos"]) else Color("b59468"))
+		Folhas.liso(em, "telas", casa, FolhaDoMapa.ESCRITO)
+		Folhas.liso(em, "telas", casa.grow(-2.0), FolhaDoMapa.ESCRITO_MELHOR if k < feitos else Color("b59468"))
 
 
 func _escrever(texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:

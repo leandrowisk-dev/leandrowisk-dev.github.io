@@ -263,7 +263,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.DESTAQUE.ligh
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ondas", "entrada", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
+	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -291,7 +291,7 @@ func ensaiar(tela: String) -> void:
 			_faixa.ensaio = true
 			_medidor_das_ondas.passo(0.0)
 			_faixa.passo(0.0)
-		"entrada", "ofertas", "baus":
+		"entrada", "tormentos", "ofertas", "baus":
 			_ensaiar_as_ondas(tela)
 		"ferida":
 			_dor = 1.0
@@ -332,6 +332,9 @@ func _ensaiar_as_ondas(tela: String) -> void:
 	var o := _chefe.jornada.atividades.ondas
 	if tela == "entrada":
 		ondas.abrir_entrada(o, heroi, "")
+		return
+	if tela == "tormentos":
+		ondas.abrir_tormentos(o, heroi, Dificuldade.padrao())
 		return
 	var antes := o.na_mesa
 	if tela == "ofertas":

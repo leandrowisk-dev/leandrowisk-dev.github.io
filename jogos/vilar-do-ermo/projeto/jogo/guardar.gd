@@ -24,7 +24,8 @@ const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
-	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0, "armas_vistas": [], "ondas": {}, "tormento_aberto": 0}
+	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0, "armas_vistas": [], "ondas": {}, "tormento_aberto": 0,
+	"builds": [], "build_de_agora": 0, "marca_mais_alta": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "habito": "", "forcas": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
@@ -121,7 +122,7 @@ static func resumos() -> Dictionary:
 		var marco := String(regiao.get("marco", "")) if regiao.get("marco") is String else ""
 		var forcas: Variant = regiao["mundo"].get("forcas")
 		saida[id] = {"nome": h["nome"] if h.get("nome") is String else nome_de(id), "nivel": _inteiro(h.get("nivel"), 1), "onde": _nome_do_lugar(marco.get_slice("/", 0)), "tempo": float(_inteiro(m.get("tempo"), 0)),
-			"dificuldade": m["dificuldade"] if Dificuldade.todas().has(m.get("dificuldade")) else Dificuldade.padrao(), "vencidas": (forcas as Dictionary).size() if forcas is Dictionary else 0,
+			"dificuldade": Dificuldade.que_vale(m.get("dificuldade"), _inteiro((h.get("ondas") as Dictionary).get("degrau_aberto"), 1) if h.get("ondas") is Dictionary else 1), "vencidas": (forcas as Dictionary).size() if forcas is Dictionary else 0,
 			"heroi": _so(h.duplicate(true), TIPOS_DO_HEROI)}
 	return saida
 

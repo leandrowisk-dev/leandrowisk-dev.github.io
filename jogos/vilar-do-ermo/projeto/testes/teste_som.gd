@@ -12,9 +12,9 @@ func teste_aviso_de_perigo_nao_e_cortado_por_muitos_golpes() -> void:
 	var aviso := _que_tocam("alerta")
 	igual(aviso.size(), 1, "o aviso toca")
 	for i in 40:
-		Som.tocar("golpe_acerto")
+		Som.tocar("golpe")
 	igual(_que_tocam("alerta"), aviso, "e continua, na mesma voz")
-	igual(_que_tocam("golpe_acerto").size(), Som.VOZES - 1, "os golpes ficam com as outras")
+	igual(_que_tocam("golpe").size(), Som.IGUAIS, "40 golpes não enchem as vozes")
 	Som.calar()
 
 
@@ -23,14 +23,53 @@ func teste_com_avisos_em_todas_as_vozes_nenhum_se_perde() -> void:
 	for i in Som.VOZES + 2:
 		Som.tocar("alerta")
 	igual(_que_tocam("alerta").size(), Som.VOZES + 2, "todos os avisos")
-	Som.tocar("golpe_acerto")
-	igual(_que_tocam("golpe_acerto").size(), 0, "o golpe é que se cala")
+	Som.tocar("golpe")
+	igual(_que_tocam("golpe").size(), 0, "o golpe é que se cala")
 	Som.calar()
 
 
 func _que_tocam(nome: String) -> Array:
-	var som: AudioStream = Som.call("_buscar", nome)
-	return Som._vozes.filter(func(v: AudioStreamPlayer) -> bool: return v.playing and v.stream == som)
+	return Som._vozes.filter(func(v: AudioStreamPlayer) -> bool: return v.playing and Som._toca.get(v, "") == nome)
+
+
+func teste_o_mesmo_golpe_nao_soa_duas_vezes_seguidas() -> void:
+	_antes()
+	var antes := ""
+	var ja := {}
+	for i in 30:
+		var agora: String = Som.call("_uma_de", "golpe")
+		confere(agora != antes, "repetiu %s" % agora)
+		antes = agora
+		ja[agora] = true
+	igual(ja.size(), 3, "as três gravações")
+	igual(Som.call("_uma_de", "alerta"), "alerta", "quem só tem uma")
+
+
+## Um golpe em muita gente é uma pancada, e quem bate sem parar ouve cada uma mais baixo.
+func teste_muita_gente_num_golpe_e_uma_pancada_so() -> void:
+	_antes()
+	var s := SonsDoJogo.new()
+	add_child(s)
+	var ele := Lutador.new()
+	var gente := Lutador.new()
+	s.frade = ele
+	for i in 40:
+		Eventos.golpe_acertou.emit(ele, gente, 5)
+	await get_tree().process_frame
+	igual(_que_tocam("golpe").size(), 1, "40 num golpe")
+	var forte := (_que_tocam("golpe")[0] as AudioStreamPlayer).volume_db
+	for i in 12:
+		OS.delay_msec(60)
+		Eventos.golpe_acertou.emit(ele, gente, 5)
+		await get_tree().process_frame
+	confere(_que_tocam("golpe").all(func(v: AudioStreamPlayer) -> bool: return v.volume_db < forte - 3.0), "não abrandou")
+	Eventos.golpe_acertou.emit(gente, ele, 5)
+	igual(_que_tocam("dano").size(), 1, "o que ele leva é outro som")
+	s.frade = null
+	s.queue_free()
+	ele.free()
+	gente.free()
+	Som.calar()
 
 
 func teste_as_vozes_a_mais_soltam_se() -> void:
@@ -38,6 +77,6 @@ func teste_as_vozes_a_mais_soltam_se() -> void:
 	for i in Som.VOZES + 5:
 		Som.tocar("alerta")
 	Som.calar()
-	Som.tocar("golpe_acerto")
+	Som.tocar("golpe")
 	igual(Som._vozes.size(), Som.VOZES, "vozes depois do aperto")
 	Som.calar()

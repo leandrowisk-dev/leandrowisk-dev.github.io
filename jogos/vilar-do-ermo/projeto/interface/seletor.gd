@@ -6,6 +6,7 @@ signal escolheu(id: String)
 
 var escolhido := ""
 var _botoes: Dictionary = {}
+var _trancados: Array = []
 
 
 ## `quais` = [[id, texto]]. Cada botão se chama "<nome> <texto>".
@@ -31,6 +32,14 @@ static func novo(nome: String, quais: Array, atual: String, letra := 27, alto :=
 	return s
 
 
+## Estes não se podem escolher ainda: apagados e com um cadeado.
+func trancar(quais: Array) -> void:
+	_trancados = quais
+	for id: String in _botoes:
+		(_botoes[id] as BotaoToque).disabled = id in quais
+		(_botoes[id] as Control).queue_redraw()
+
+
 func mostrar(qual: String) -> void:
 	escolhido = qual
 	for id: String in _botoes:
@@ -39,5 +48,7 @@ func mostrar(qual: String) -> void:
 
 
 func _marcar(b: Control, id: String) -> void:
+	if id in _trancados:
+		Folhas.no_meio(b, "luta", "s_cadeado", Vector2(b.size.x - 22.0, b.size.y / 2.0), 26.0, Estilo.TEXTO_FRACO)
 	if id == escolhido:
 		b.draw_rect(Rect2(b.size.x / 2.0 - 32.0, b.size.y - 15.0, 64.0, 3.0), Estilo.DESTAQUE)

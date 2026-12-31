@@ -1,6 +1,7 @@
 [
   {"t": 0.3, "carregando": true, "conferir": "estado", "igual": "aquecendo"},
   {"t": 0.35, "foto": "1-carregando"},
+  {"t": 1.6, "carregando": true, "foto": "1b-carregando"},
   {"quando": "estado", "igual": "abertura", "ate": 40},
   {"espera": 0.4, "foto": "2-abertura"},
   {"espera": 0.2, "tocar": "Começar"},

@@ -767,9 +767,7 @@ func _avisos() -> void:
 
 
 func _sons() -> void:
-	var nomes: Array[String] = []
-	for a in ResourceLoader.list_directory("res://sons"):
-		nomes.append(a.get_basename())
+	var nomes := Som.nomes() + SonsDoJogo.nomes_da_classe(Classe.atual())
 	for vez in [1, 2]:
 		var fila := nomes.duplicate()
 		await _passo("Sons, um por quadro", vez, func() -> void: _por_quadro = func() -> void:

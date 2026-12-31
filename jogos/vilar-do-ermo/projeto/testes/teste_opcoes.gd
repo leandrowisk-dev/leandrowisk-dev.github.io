@@ -133,6 +133,12 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"opções": func() -> void:
 					hud.opcoes.abrir()
 					hud.opcoes.atualizar("dificil", "facil"),
+				"opções com Tormentos": func() -> void:
+					hud.opcoes.abrir()
+					hud.opcoes.atualizar("tormento_3", "tormento_2", true, 11),
+				"opções, o próximo trancado": func() -> void:
+					hud.opcoes.abrir()
+					hud.opcoes.atualizar("tormento_1", "", true, 5),
 				"prêmio": func() -> void: hud.escolha.abrir_pecas("Casal do Souto", h.bolsa.slice(0, 3), h, "Eram 26. 8 estavam nas casas", 250, false, true),
 				"encaixe": func() -> void: hud.escolha.abrir_encaixe(h, "raro"),
 				"santuário": func() -> void: hud.escolha.abrir_santuario(["lendaria", "mare"]),

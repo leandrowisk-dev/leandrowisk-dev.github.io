@@ -106,7 +106,7 @@ func teste_precos_sao_os_do_livro() -> void:
 				pass
 			igual([9999 - h.ouro, 99 - h.ferro], t[5], "%s: as cinco melhorias" % qual)
 		else:
-			confere(Oficina.parada(item) != "", "%s: já no teto" % qual)
+			confere(Oficina.parada(_heroi(0, 0), item) != "", "%s: já no teto" % qual)
 		item = _peca(t[0], t[1])
 		for i in (t[6] as Array).size():
 			item["trocas"] = [0, 1, 4][i]
@@ -131,7 +131,7 @@ func teste_melhorar_cinco_vezes_soma_dez_e_a_cara_nao_muda() -> void:
 	confere(Itens.serve(JSON.parse_string(JSON.stringify(item))), "o save aceita-a")
 	igual(Precos.desmancha(item), 5 + floori(int(item["ferro"]) / 2.0), "desmanchar devolve metade do Ferro")
 	var perto := _peca("magico", 29)
-	igual([Oficina.melhorada(perto)["poder"], Oficina.melhorar(h, perto), perto["poder"], Oficina.melhorar(h, perto)], [30, true, 30, false], "o último passo dá só o que falta")
+	igual([Oficina.melhorada(h, perto)["poder"], Oficina.melhorar(h, perto), perto["poder"], Oficina.melhorar(h, perto)], [30, true, 30, false], "o último passo dá só o que falta")
 
 
 func teste_sem_ouro_ou_sem_ferro_nao_melhora() -> void:
@@ -350,7 +350,7 @@ func teste_a_tinta_do_save_velho_vira_ouro() -> void:
 		igual([j.heroi.ouro, j.heroi.ferro, j.heroi.bau.size(), j.heroi.guardadas.size(), j.mosteiro.banca.pecas.size()], [tinta, 0, 0, 0, 6], "%s aberto" % arquivo)
 		for item: Dictionary in j.heroi.bolsa + j.heroi.equipado.values():
 			igual([Oficina.nascenca(item)["poder"], Oficina.nascenca(item)["fixa"]], [int(item["poder"]), item["fixa"]], "%s: nasceu como está" % arquivo)
-			if Oficina.parada(item) == "":
+			if Oficina.parada(j.heroi, item) == "":
 				j.heroi.ouro = 9999
 				j.heroi.ferro = 99
 				confere(Oficina.melhorar(j.heroi, item) and Itens.serve(item), "%s: melhora-se" % arquivo)

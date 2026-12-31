@@ -110,7 +110,7 @@ func teste_na_terra_dos_mortos_erguem_se_mais_depressa_e_o_osso_se_refaz() -> vo
 	j.levar_para(j.conquistas["casal_do_souto"].praca())
 	_exercito(1)
 	await _ate(func() -> bool: return j.lacaios[0].pronto and j.no_chao_frio, 4.0)
-	igual(snappedf(j.espera_vezes() / antes, 0.01), 0.5, "espera na Terra dos mortos")
+	igual(snappedf(j.espera_vezes() / antes, 0.01), 0.5, "espera na terra dele")
 	var l: Lacaio = j.lacaios[0]
 	l.vida = 5
 	await _passos(180)

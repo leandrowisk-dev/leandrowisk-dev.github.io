@@ -75,11 +75,15 @@ static func pintar(em: CanvasItem, imagem: String, onde: Rect2, tela: Vector2) -
 	var t := Folhas.imagem(imagem)
 	em.draw_texture_rect(t, onde, false)
 	var de := Rect2(0, t.get_height() * MADEIRA_DE, t.get_width(), t.get_height() * (1.0 - MADEIRA_DE))
+	var falta := tela.x - onde.end.x
+	if falta > 0.5:  # a mesa continua para a direita: o fim das tábuas, virado
+		var parte := falta / onde.size.x * t.get_width()
+		em.draw_texture_rect_region(t, Rect2(onde.end.x, onde.position.y, falta, onde.size.y), Rect2(t.get_width(), 0, -parte, t.get_height()))
 	var alto := onde.size.y * (1.0 - MADEIRA_DE)
 	var y := onde.end.y
 	var virada := true
 	while y < tela.y and alto > 1.0:
-		var r := Rect2(onde.position.x, y, onde.size.x, alto)
+		var r := Rect2(onde.position.x, y, maxf(onde.size.x, tela.x - onde.position.x), alto)
 		em.draw_texture_rect_region(t, r, Rect2(de.position.x, de.end.y, de.size.x, -de.size.y) if virada else de)
 		y += alto
 		virada = not virada

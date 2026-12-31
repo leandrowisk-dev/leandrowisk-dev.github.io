@@ -19,12 +19,23 @@ var _inicio: BotaoToque
 var _celas: Dictionary = {}
 const DEITADA := [["dificuldade", "diz", "pocao_automatica"], ["musica", "efeitos", "tremor"], ["lado", "tamanho", "letra"], ["nitidez", "nitidez", "quadros"]]
 const EM_PE := [["dificuldade"], ["diz"], ["pocao_automatica"], ["musica", "efeitos"], ["tremor"], ["lado"], ["tamanho"], ["nitidez"], ["letra", "quadros"]]
-const BOTAO := 74.0
+## Com as Ondas abertas, os Tormentos ficam ao lado da dificuldade, e o que ela muda toma a linha toda.
+const DEITADA_T := [["dificuldade", "tormento"], ["diz"], ["pocao_automatica", "musica", "efeitos"], ["tremor", "lado", "tamanho"], ["letra", "letra", "letra", "quadros", "quadros", "quadros", "nitidez", "nitidez", "nitidez", "nitidez"]]
+const EM_PE_T := [["dificuldade"], ["tormento"], ["diz"], ["pocao_automatica"], ["musica", "efeitos"], ["tremor"], ["lado"], ["tamanho"], ["nitidez"], ["letra", "quadros"]]
+## A altura da linha do que se lê, em vezes a das outras, quando a tela leva os Tormentos.
+const LINHA_DO_DIZ := 0.62
+const DO_DIZ_EM_PE := 0.86
+const BOTAO := 70.0
 var _seletores: Dictionary = {}
 var _barras: Dictionary = {}
 var _dificuldade: Seletor
+var _tormento: Seletor
+## Os Tormentos que se mostram: os abertos e o próximo.
+var _mostra_t: Array = []
 var _diz := Estilo.rotulo("", 24)
 var _quando := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
+## Num Tormento, em vez da frase: o perigo e o prêmio, cada um com o seu sinal.
+var _numeros := GridContainer.new()
 var _nomes: Dictionary = {}
 var _automatica_da_medida := false
 
@@ -44,12 +55,16 @@ func _ready() -> void:
 	_inicio.name = "Tela de início"
 	_inicio.tocado.connect(func() -> void: quer_inicio.emit())
 	add_child(_inicio)
-	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao(), 27, BOTAO)
+	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.de_sempre().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao(), 27, BOTAO)
 	_dificuldade.escolheu.connect(func(id: String) -> void: quer_dificuldade.emit(id))
 	_cela("dificuldade", "Dificuldade", _dificuldade)
+	_refazer_tormentos([])
 	var textos := VBoxContainer.new()
 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
 	textos.add_theme_constant_override("separation", 0)
+	_numeros.add_theme_constant_override("h_separation", 34)
+	_numeros.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	textos.add_child(_numeros)
 	for l: Label in [_diz, _quando]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		textos.add_child(l)
@@ -66,6 +81,16 @@ func _ready() -> void:
 			_cela(nome, r["nome"], _volume(nome, r["nome"]))
 	resized.connect(_arrumar)
 	hide()
+
+
+func _refazer_tormentos(quais: Array) -> void:
+	_mostra_t = quais
+	if _celas.has("tormento"):
+		remove_child(_celas["tormento"])
+		(_celas["tormento"] as Control).queue_free()
+	_tormento = Seletor.novo("Dificuldade", quais.map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), "", 27, BOTAO)
+	_tormento.escolheu.connect(func(id: String) -> void: quer_dificuldade.emit(id))
+	_cela("tormento", "Tormento", _tormento)
 
 
 func _cela(nome: String, titulo: String, dentro: Control) -> void:
@@ -122,20 +147,40 @@ func abrir() -> void:
 	_arrumar()
 
 
-## `medida` = a dificuldade de agora; `pedida` = a que espera o chefe cair ("" = nenhuma); `comecou` = já há jogo a correr.
-func atualizar(medida: String, pedida := "", comecou := true) -> void:
+## `degrau` = o mais alto que ele abriu nas Ondas; 0 = ainda não há Ondas. `medida` = a dificuldade de agora; `pedida` = a que espera o chefe cair ("" = nenhuma); `comecou` = já há jogo a correr.
+func atualizar(medida: String, pedida := "", comecou := true, degrau := 0) -> void:
 	_inicio.visible = comecou
-	_dificuldade.mostrar(pedida if pedida != "" else medida)
-	_diz.text = Dificuldade.de(_dificuldade.escolhido)["diz"]
+	var agora := pedida if pedida != "" else medida
+	var trancada := Dificuldade.proxima(degrau)
+	var quais := Dificuldade.tormentos().filter(func(id: String) -> bool: return Dificuldade.aberta(id, degrau) or id == trancada) if degrau > 0 else []
+	if quais != _mostra_t:
+		_refazer_tormentos(quais)
+		_arrumar()
+	(_celas["tormento"] as Control).visible = not quais.is_empty()
+	_dificuldade.mostrar(agora)
+	_tormento.mostrar(agora)
+	_tormento.trancar([trancada])
+	_diz.text = TextosDaDificuldade.diz(agora)
+	var e_t := Dificuldade.e_tormento(agora)
+	_diz.visible = not e_t
+	_numeros.visible = e_t
+	Cartao.esvaziar(_numeros)
+	if e_t:
+		_numeros.add_child(Cartao.linha("laminas", TextosDaDificuldade.perigo(agora), Cartao.BRASA))
+		_numeros.add_child(Cartao.linha("bau", TextosDaDificuldade.pecas(agora), Estilo.OURO))
+		for l: Control in _numeros.get_children():
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_quando.text = "Vale para quem ainda não está lutando."
 	if pedida != "":
 		_quando.text = "Muda quando a luta com o chefe acabar."
 	elif not comecou:
 		_quando.text = "Dá para trocar depois, aqui."
+	elif degrau > 0 and trancada != "":
+		_quando.text = TextosDaDificuldade.proximo(degrau) + "."
 	for nome: String in _seletores:
 		var v := opcoes.valor(nome)
 		if nome == "pocao_automatica" and v < 0.0:
-			v = 1.0 if Dificuldade.de(_dificuldade.escolhido)["pocao_automatica"] else 0.0
+			v = 1.0 if Dificuldade.de(agora)["pocao_automatica"] else 0.0
 		(_seletores[nome] as Seletor).mostrar(str(v))
 	for nome: String in _barras:
 		(_barras[nome] as Control).queue_redraw()
@@ -149,14 +194,20 @@ func _arrumar() -> void:
 	_fechar.position = Vector2(size.x - 20.0 - _fechar.size.x, 4)  # o mesmo canto do Livro
 	_inicio.size = Vector2(250, 80)
 	_inicio.position = Vector2(_fechar.position.x - 270.0, 6)
-	var linhas: Array = EM_PE if em_pe else DEITADA
+	var com_t := not _mostra_t.is_empty()
+	_numeros.columns = 1 if em_pe else 2
+	var do_diz := DO_DIZ_EM_PE if em_pe else LINHA_DO_DIZ
+	var linhas: Array = (EM_PE_T if com_t else EM_PE) if em_pe else (DEITADA_T if com_t else DEITADA)
 	var de := Vector2(M + 6.0, M + 88.0)
-	var alto := (size.y - M - de.y + (0.0 if not em_pe else -20.0)) / linhas.size()
+	var alto := (size.y - M - de.y + (0.0 if not em_pe else -20.0)) / (linhas.size() - (1.0 - do_diz if com_t else 0.0))
+	var y := 0.0
 	for i in linhas.size():
 		var linha: Array = linhas[i]
+		var dela := alto * (do_diz if com_t and "diz" in linha else 1.0)
 		var larg := (size.x - de.x * 2.0 - VAO * (linha.size() - 1)) / linha.size()
 		for nome: String in linha:
 			var c: Control = _celas[nome]
-			c.position = de + Vector2(linha.find(nome) * (larg + VAO), i * alto)
+			c.position = de + Vector2(linha.find(nome) * (larg + VAO), y)
 			var n := linha.count(nome)
-			c.size = Vector2(larg * n + VAO * (n - 1), alto)
+			c.size = Vector2(larg * n + VAO * (n - 1), dela)
+		y += dela

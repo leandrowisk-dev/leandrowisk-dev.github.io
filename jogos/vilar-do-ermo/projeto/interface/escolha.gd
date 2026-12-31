@@ -69,7 +69,7 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, _antigo := "", ouro 
 ## Os nomes que deu pagam uma peça: ele diz para onde. A do corpo aparece ao lado, para comparar.
 func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
 	var r: Dictionary = Dados.tabela("pecas")["raridades"][raridade]
-	_abrir("Os nomes deram uma peça", "%s. Escolha para onde" % r["nome"])
+	_abrir("As gotas deram uma peça", "%s. Escolha para onde" % r["nome"])
 	for i in Itens.ENCAIXES.size():
 		var e := Itens.ENCAIXES[i]
 		var tem: Dictionary = heroi.equipado.get(e, {})

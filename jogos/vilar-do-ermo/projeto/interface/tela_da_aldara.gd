@@ -93,8 +93,9 @@ func _por_a_peca() -> void:
 func _fazer_com_a_peca() -> void:
 	var item := escolhida
 	if aba == VENDER:
-		if item["raridade"] in BOAS:
-			perguntar("Vender %s, Poder %d, por %d?" % [Itens.nome(item), int(item["poder"]), Precos.venda(item)], "Vender", func() -> void: _feito(mosteiro.banca.vender(heroi, item) > 0))
+		var usa := TextoDaPeca.da_build(heroi, item)
+		if item["raridade"] in BOAS or usa != "":
+			perguntar(("Vender %s, Poder %d, por %d?\n%s" % [Itens.nome(item), int(item["poder"]), Precos.venda(item), usa]).strip_edges(), "Vender", func() -> void: _feito(mosteiro.banca.vender(heroi, item) > 0))
 		else:
 			_feito(mosteiro.banca.vender(heroi, item) > 0)
 	elif aba == COMPRAR:

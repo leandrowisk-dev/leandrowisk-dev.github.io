@@ -53,11 +53,20 @@ func _baixa() -> bool:
 	return size.x > size.y and size.y < 660.0
 
 
-## `menores` = botões mais pequenos, por baixo. `dificuldade` = a marcada, quando é aqui que se escolhe; "" = não se escolhe.
-func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[String], menores: Array[String] = [], dificuldade := "") -> void:
+## `sinal` = um símbolo da folha da luta, no anel, por cima do título. `menores` = botões mais pequenos, por baixo. `dificuldade` = a marcada, quando é aqui que se escolhe; "" = não se escolhe.
+func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[String], menores: Array[String] = [], dificuldade := "", sinal := "") -> void:
 	for filho in _coluna.get_children():
 		_coluna.remove_child(filho)
 		filho.queue_free()
+	if sinal != "":
+		var alto := 112.0 if _baixa() else 136.0
+		var s := Control.new()
+		s.custom_minimum_size.y = alto
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.draw.connect(func() -> void:
+			Folhas.no_meio(s, "luta", "halo", s.size / 2.0, alto * 1.9, Color(cor, 0.34))
+			TelaDasOndas.icone(s, sinal, s.size / 2.0, alto, cor))
+		_coluna.add_child(s)
 	var t := Estilo.nome(titulo, 46 if _baixa() else 58, cor)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coluna.add_child(t)
@@ -81,20 +90,23 @@ func _por_fila(botoes: Array[String], letra: int, alto: float, primeiro_forte: b
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("separation", VAO)
 	_coluna.add_child(fila)
-	for i in botoes.size():
-		fila.add_child(_botao(botoes[i], primeiro_forte and i == 0, letra, alto, (LARGURA - VAO * (botoes.size() - 1)) / botoes.size()))
+	var ha := LARGURA - VAO * (botoes.size() - 1)
+	var querem := botoes.map(func(t: String) -> float: return _quer(t, primeiro_forte and t == botoes[0], letra))
+	var soma: float = querem.reduce(func(a: float, b: float) -> float: return a + b, 0.0)
+	for i in botoes.size():  # cada um leva a sua parte da largura, e as volutas do lacre contam
+		fila.add_child(_botao(botoes[i], primeiro_forte and i == 0, letra, alto, ha * querem[i] / soma))
 
 
 ## Três lado a lado, e por baixo o que a marcada quer dizer.
 func _por_dificuldade(atual: String) -> void:
-	var s := Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), atual, 29, 84.0)
-	var diz := Estilo.rotulo(Dificuldade.de(atual)["diz"], 25)
+	var s := Seletor.novo("Dificuldade", Dificuldade.de_sempre().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), atual, 29, 84.0)
+	var diz := Estilo.rotulo(TextosDaDificuldade.diz(atual), 25)
 	diz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	diz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	diz.custom_minimum_size.x = LARGURA
 	s.escolheu.connect(func(id: String) -> void:
 		s.mostrar(id)
-		diz.text = Dificuldade.de(id)["diz"]
+		diz.text = TextosDaDificuldade.diz(id)
 		quer_dificuldade.emit(id))
 	_coluna.add_child(s)
 	_coluna.add_child(diz)
@@ -105,11 +117,14 @@ func fechar() -> void:
 	_primeiro = ""
 
 
+func _quer(texto: String, forte: bool, letra: int) -> float:
+	return Estilo.titulo().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + (150.0 if forte else 52.0)
+
+
 func _botao(texto: String, forte: bool, letra: int, alto: float, cabe: float) -> BotaoToque:
 	var b := BotaoToque.new(texto)
 	Estilo.por_letra(b, letra)
-	var quer := b.get_theme_default_font().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + (150.0 if forte else 52.0)
-	b.custom_minimum_size = Vector2(clampf(quer, minf(270.0, cabe), cabe), alto)
+	b.custom_minimum_size = Vector2(clampf(_quer(texto, forte, letra), minf(270.0, cabe), cabe), alto)
 	b.clip_text = true  # `caber` encolhe a letra antes de cortar
 	b.resized.connect(Estilo.caber.bind(b))
 	Estilo.vestir(b, false, forte)

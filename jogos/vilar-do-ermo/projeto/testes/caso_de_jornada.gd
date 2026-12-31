@@ -79,9 +79,9 @@ func _tomar(id: String) -> void:
 		j.despojos.ficar_com(0)
 
 
-## O vale todo dele e nenhum prêmio por escolher, com um herói deste nível: a árvore de um piloto, seis Raras de Poder 30,
-## três delas com um poder que lhe serve (os prêmios das cidades), e os lacaios que lhe cabem.
-func vale_todo(nivel := 10, arvore := {}) -> void:
+## O vale todo dele e nenhum prêmio por escolher, com um herói deste nível: a árvore de um piloto, seis Raras deste Poder,
+## três delas (ou `com_poder`) com um poder que lhe serve, e os lacaios que lhe cabem.
+func vale_todo(nivel := 10, arvore := {}, poder := 30, com_poder := 0) -> void:
 	for id in LUGARES:
 		_tomar(id)
 	j.despojos.pendente = {}
@@ -93,11 +93,11 @@ func vale_todo(nivel := 10, arvore := {}) -> void:
 	if not arvore.is_empty():
 		ArvoreDePiloto.seguir(h, arvore)
 	for e in Itens.ENCAIXES:
-		h.equipado[e] = Itens.de_raridade(j.sorte, e, 30, "raro")
+		h.equipado[e] = Itens.de_raridade(j.sorte, e, poder, "raro")
 	var servem: Array = Poderes.itens().keys().filter(h.serve_o_poder)
 	for e in Itens.ENCAIXES:
 		for id: String in servem:
-			if h.poderes_vestidos().size() < 3 and Poderes.cabe(id, e) and id not in h.poderes_vestidos():
+			if h.poderes_vestidos().size() < (com_poder if com_poder > 0 else 3) and Poderes.cabe(id, e) and id not in h.poderes_vestidos():
 				h.equipado[e] = Poderes.por(h.equipado[e], id, 0.5)
 				break
 	h.mudou.emit()

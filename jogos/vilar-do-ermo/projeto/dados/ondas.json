@@ -141,7 +141,7 @@
   "procissao": {
    "nome": "Procissão",
    "tipo": "almas",
-   "ganha": "Cada elite vale +2 Brasas",
+   "ganha": "Cada elite vale +2 Almas",
    "perigo": "Vem mais uma elite por onda",
    "icone": "ic_cortejo",
    "elite_almas": 2,
@@ -150,7 +150,7 @@
   "chao_em_brasa": {
    "nome": "Chão em brasa",
    "tipo": "almas",
-   "ganha": "+4 Brasas por onda vencida",
+   "ganha": "+4 Almas por onda vencida",
    "perigo": "Toda elite acende o chão",
    "icone": "ic_fogo",
    "onda_almas": 4,
@@ -159,7 +159,7 @@
   "matilha_solta": {
    "nome": "Matilha solta",
    "tipo": "almas",
-   "ganha": "+5 Brasas por onda vencida",
+   "ganha": "+5 Almas por onda vencida",
    "perigo": "Um em cada três é lobo, e lobo não deixa corpo",
    "icone": "ic_ossario",
    "onda_almas": 5,
@@ -168,16 +168,16 @@
   "visita_do_chefe": {
    "nome": "Visita do chefe",
    "tipo": "almas",
-   "ganha": "O chefe dá +18 Brasas",
+   "ganha": "O chefe dá +18 Almas",
    "perigo": "O chefe vem com uma elite",
-   "icone": "s_coroa",
+   "icone": "s_cranio",
    "chefe_almas": 18,
    "chefe_elite": true
   },
   "caminho_fechado": {
    "nome": "Caminho fechado",
    "tipo": "almas",
-   "ganha": "+4 Brasas por onda vencida",
+   "ganha": "+4 Almas por onda vencida",
    "perigo": "Toda elite levanta paliçadas",
    "icone": "s_torre",
    "onda_almas": 4,
@@ -202,7 +202,7 @@
    "entre_s": 1.2
   },
   "campas_abertas": {
-   "nome": "Terra revolvida",
+   "nome": "Campas abertas",
    "tipo": "ajuda",
    "ganha": "4 corpos no adro em cada onda",
    "perigo": "Vêm mais 2 pessoas de cada vez",
