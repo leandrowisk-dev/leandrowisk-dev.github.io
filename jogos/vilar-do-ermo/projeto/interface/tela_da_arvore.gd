@@ -1,6 +1,6 @@
 class_name TelaDaArvore
 extends Control
-## A página Habilidades, em duas vistas. "arvore": a porta ferrada da vila, uma habilidade em cada ponta da ferragem, três caminhos para o ponto e a barra.
+## A página Habilidades, em duas vistas. "arvore": a porta ferrada da vila, uma habilidade em cada ponta da ferragem, três caminhos para o ponto e as builds guardadas.
 ## "ramo": a ferragem de uma habilidade, com os graus, os dois ajustes e a transformação, e a leitura à direita. Tocar só mostra; quem gasta
 ## o ponto é o lacre. Os nós são lugares de toque; o desenho sai todo de `_desenhar`, por camadas, para serem poucos lotes.
 
@@ -31,6 +31,8 @@ var _sugestoes: Array[BotaoToque] = []
 var _tres: Array[Dictionary] = []
 var _escrever := FichaDoHeroi.botao("Usar 1 ponto", 40, Vector2(336, 104), true)
 var _provar := FichaDoHeroi.botao("Provar", 25, Vector2(336, 66))
+var _builds := MinhasBuilds.new()
+var _janela := JanelaDaBuild.new()
 var _raspar := FichaDoHeroi.botao("Apagar tudo", 23, Vector2(150, 54))
 var _certeza := false
 var _espacos: Array[BotaoToque] = []
@@ -119,9 +121,18 @@ func _ready() -> void:
 		b.clip_text = true
 		b.resized.connect(Estilo.caber.bind(b))
 		add_child(b)
+	_builds.quer_guardar.connect(func() -> void: _janela.guardar_nova(heroi))
+	_builds.quer_abrir.connect(func(i: int) -> void: _janela.abrir(heroi, i, pode_refazer))
+	_builds.quer_trocar.connect(func(i: int) -> void: _janela.trocar(heroi, i, pode_refazer))
+	add_child(_builds)
+	_janela.mudou.connect(func() -> void:
+		_escolhido = ""
+		atualizar(true))
+	add_child(_janela)
 	resized.connect(_arrumar)
 	visibility_changed.connect(func() -> void:
 		if not visible:
+			_janela.hide()
 			_galhos.largar())
 	hide()
 
@@ -306,7 +317,9 @@ func _dizer() -> void:
 	_titulo.add_theme_color_override("font_color", Estilo.TEXTO if na_arvore else NoDaArvore.PODE)
 	if _escolhido != "":
 		_por_os_botoes()
-	_da_barra.visible = na_arvore or _vai_a_barra() and heroi.aberta(_escolhido)
+	_builds.visible = na_arvore
+	_builds.mostrar(heroi, pode_refazer)
+	_da_barra.visible = not na_arvore and _vai_a_barra() and heroi.aberta(_escolhido)
 	_da_barra.text = "Toque onde levar" if _levavel() else "Na sua barra"
 	for i in _espacos.size():
 		_espacos[i].visible = _da_barra.visible and i < Arvore.espacos(heroi.nivel)
@@ -690,7 +703,12 @@ func _por_a_leitura(em_pe: bool) -> void:
 	var chao := _escrever.position.y - 8.0
 	if _provar.visible and not em_pe:
 		chao = _provar.position.y - 8.0
-	if _da_barra.visible and not na_arvore and not em_pe:  # num ramo, por baixo da habilidade: o cartão fica todo para ler
+	if na_arvore:  # as builds, por cima do lacre; "Apagar tudo" ao pé da legenda
+		var alto := _builds.alto_que_pede(em_pe)
+		_por(_builds, Rect2(x, chao - alto, w, alto))
+		_por(_raspar, Rect2(_area.end.x - 190.0, size.y - 62.0, 164, 54) if not em_pe else Rect2(x, fim - 78.0, _escrever.position.x - x - 14.0, 66))
+		chao -= alto + 8.0
+	elif _da_barra.visible and not em_pe:  # num ramo, por baixo da habilidade: o cartão fica todo para ler
 		for i in 4:
 			_por(_espacos[i], Rect2(24.0 + i * 68.0, size.y - 78.0, 64, 64))
 		_por(_da_barra, Rect2(26, size.y - 114.0, 260, 34))
@@ -699,7 +717,6 @@ func _por_a_leitura(em_pe: bool) -> void:
 		for i in 4:
 			_por(_espacos[i], Rect2(x + i * (lado + 8.0), chao - lado, lado, lado))
 		_por(_da_barra, Rect2(x, chao - lado - 40.0, w, 34))
-		_por(_raspar, Rect2(x + w - 164.0, chao - lado - 50.0, 158, 50) if not em_pe else Rect2(x + w - 166.0, chao - lado + 6.0, 160, 64))
 		chao -= lado + 52.0
 	_titulo.custom_minimum_size.x = w
 	if na_arvore:

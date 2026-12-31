@@ -16,7 +16,10 @@ TODAS = {
     # as do desenho que serve às seis classes (interface/identidade)
     'id-luta': '../identidade/1a-luta-necromante.jpg:habilidades/3-estalar', 'id-porta': '../identidade/3a-arvore-cavaleiro.jpg:arvore/4c-toda-com-estalar', 'id-pendoes': '../identidade/4-inicio.jpg:inicio/2-lugar-livre',
     'id-heroi': '../identidade/5-heroi.jpg:bolsa/1-comparar-lendario',
-    'opcoes': ':livro/5-opcoes', 'pausa-vitoria': ':vitoria/1-vale-tomado', 'carregamento': ':carregando/1-carregando', 'encaixe': ':transbordo/7-encaixe'}
+    'opcoes': ':livro/5-opcoes', 'pausa-vitoria': ':vitoria/1-vale-tomado', 'carregamento': ':carregando/1-carregando', 'encaixe': ':transbordo/7-encaixe',
+    'id-builds': '../identidade/3a-arvore-cavaleiro.jpg:minhas-builds/5-trocada', 'builds-falta': ':minhas-builds/6-falta-uma-peca',
+    'tormentos': ':tormento/5-tormento-1-ligado', 'tormento-aviso': ':tormento/3-aviso', 'tormento-opcoes': ':tormento/9-opcoes', 'tormento-missoes': ':tormento/8-missoes-tormento',
+    'ondas-entrada': ':tormento/1-entrada-trancado'}
 
 
 def folha(nome, valor):

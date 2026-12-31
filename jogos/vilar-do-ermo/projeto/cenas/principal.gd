@@ -1739,6 +1739,26 @@ func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null
 	Provas.new(self, partida).callv(qual, [a, b, c].filter(func(v: Variant) -> bool: return v != null))
 
 
+func builds_guardadas() -> int:
+	return partida.heroi.builds.size()
+
+
+## O robô não tem teclado: escreve na caixa que está aberta.
+func escrever_na_janela(texto: String) -> void:
+	var c := get_viewport().gui_get_focus_owner() as LineEdit
+	if c == null:
+		c = hud.arvore.find_child("Nome da build", true, false) as LineEdit
+	c.text = texto
+
+
+## Tira do jogo uma peça que a build `i` usa e ele não veste nas outras: é como se a tivesse vendido.
+func perder_a_peca_da_build(i: int) -> void:
+	var h := partida.heroi
+	var e: String = (h.builds[i]["pecas"] as Dictionary).keys()[0]
+	h.equipado[e] = Itens.feita(e, 5, h.equipado[e]["familia"])
+	h.mudou.emit()
+
+
 func abrir_tormentos() -> void:
 	_abrir_tormentos()
 

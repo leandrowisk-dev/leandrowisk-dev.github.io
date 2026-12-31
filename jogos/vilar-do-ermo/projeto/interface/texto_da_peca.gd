@@ -28,6 +28,12 @@ static func por_poder(l: Label, heroi: Heroi, item: Dictionary) -> void:
 	l.add_theme_color_override("font_color", t[1])
 
 
+## Antes de a perder: a build que a usa. "" = nenhuma.
+static func da_build(heroi: Heroi, item: Dictionary) -> String:
+	var quais: Array[String] = Builds.com_a_peca(heroi, item)
+	return "" if quais.is_empty() else "É da sua build %s." % " e ".join(quais)
+
+
 ## Uma peça num cartão estreito: o que o Livro ganha se a desmanchar. "" = não tem poder.
 static func do_livro(heroi: Heroi, item: Dictionary) -> String:
 	var id := Poderes.da_peca(item)
