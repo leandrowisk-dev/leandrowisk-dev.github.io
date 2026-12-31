@@ -685,3 +685,5 @@ Covas: o iniciante acerta em 8 de 20.
 9. **Riscos:** memória: no iPhone o pacote ocupa o dobro enquanto se junta (medir primeiro com um de 6 MB); o que chega e não passa pelo aquecimento monta programas no meio da luta; `user://` pode ser apagado pelo navegador (baixar outra vez, nunca dar erro); recurso partilhado por duas regiões tem de ficar na base (o exportador deve acusar); dois pacotes de versões diferentes na mesma página.
 10. **Prova barata antes de decidir:** um pacote só, com os corpos inteiros de Egas, Soeiro e Senhorinha (2,6 MB), pedidos ao entrar em Vilar, num iPhone e num Android a sério.
 Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não caem no jogo. Reserva: motor em xz pouparia 3,5 MB, mas pede um decodificador na página.
+
+- **Folhas da interface (31/12):** `luta.png` e `itens.png` iam sem perda e levaram a página a 50,3 MB. Em webp a 92 a página volta a 47,6 MB, sem diferença visível a dobro do tamanho. Folha nova da interface: `compress/mode=1`, `lossy_quality=0.92`, e o `.import` entra no git com `git add -f`.

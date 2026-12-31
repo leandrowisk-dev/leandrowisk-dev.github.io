@@ -29,8 +29,9 @@
     },
     "testador": {
       "inicio": "2026-12-31T04:36:49+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando telas novas, varinha e Besta juntas antes de entrarem na página."
+      "estado": "aprovado",
+      "nota": "Luta e inventário novos, varinha e Besta testados e no ar.",
+      "fim": "2026-12-31T06:10:03+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -50,5 +51,5 @@
       "nota": "Luta e inventário novos prontos. Agora: árvore, mapa e missões."
     }
   },
-  "atualizado": "2026-12-31T04:36:49+00:00"
+  "atualizado": "2026-12-31T06:10:03+00:00"
 }
