@@ -12,10 +12,9 @@
       "fim": "2026-12-31T06:45:05+00:00"
     },
     "programador": {
-      "inicio": "2026-12-31T02:07:30+00:00",
-      "estado": "concluido",
-      "nota": "Varinha e Besta do Ossário prontas.",
-      "fim": "2026-12-31T04:36:48+00:00"
+      "inicio": "2026-12-31T06:45:22+00:00",
+      "estado": "em_andamento",
+      "nota": "Construindo a primeira partida das Ondas sem fim."
     },
     "combate": {
       "inicio": "2026-12-31T04:36:48+00:00",
@@ -52,5 +51,5 @@
       "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T06:45:05+00:00"
+  "atualizado": "2026-12-31T06:45:22+00:00"
 }
