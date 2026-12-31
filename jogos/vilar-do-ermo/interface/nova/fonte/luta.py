@@ -13,50 +13,36 @@ ferro2 = m_ferro("ferro_aro", 1.7, 0.35, 1.0, 0.22, 1.3)
 latao = m_latao(); osso = m_osso()
 fundo = N("fundo").poe(cor=(0.012, 0.011, 0.011), rug=0.8)
 
-arco = [M.no(a) for a in np.linspace(207, 60, 60)]
-# haste: vem da esquerda, por baixo, e sobe para a volta
-haste = suave([(352, 549), (446, 549), (610, 550), (776, 549), (890, 551), (950, 556), M.no(207)], 14)
+arco = [M.no(a) for a in np.linspace(203, 58, 60)]
 def faixa(pts, larg):
     e, d = [], []
     for i, p in enumerate(pts):
         a, b = np.array(pts[max(i - 1, 0)]), np.array(pts[min(i + 1, len(pts) - 1)]); t = (b - a) / np.linalg.norm(b - a); n = np.array([-t[1], t[0]]); w = larg(i / (len(pts) - 1)) / 2
         e.append(np.array(p) + n * w); d.append(np.array(p) - n * w)
     return Polygon(e + d[::-1]).buffer(0)
-corpo = faixa(haste, lambda t: 30 + 20 * math.sin(min(t * 2.2, 1) * math.pi / 2))
-grosso = lambda t: 26 + 36 * min(1, t * 5) ** 0.7                     # a lâmina engrossa ao entrar na volta
-volta = Polygon([M.no(a, M.R + grosso((207 - a) / 147)) for a in np.linspace(207, 60, 80)] + [M.no(a, M.R - 40) for a in np.linspace(60, 207, 60)]).buffer(0)
+# haste do báculo: da ponta, por baixo dos globos, até o Atacar. A volta nasce dela e leva as habilidades.
+haste = suave([(400, 551), (490, 551), (640, 551), (790, 551), (900, 552), (1022, 553), (1100, 540)], 14)
+corpo = faixa(haste, lambda t: 26 - 6 * t)
+volta = faixa(arco, lambda t: 10)
+subida = faixa(suave([M.no(60.4), (1238, 318), M.SUPREMA], 14), lambda t: 10)
 furos = [(M.ESQUIVA, M.RE), (M.H1, M.RH), (M.H2, M.RH), (M.H3, M.RH), (M.H4, M.RH), (M.POCAO, M.RP)]
 globos = [(M.VIDA, M.RV), (M.MANA, M.RV)]
-# a ponta sobe para a Suprema como a crista do báculo
-crista = Polygon([(1262, 330), (1272, 262), (1258, 214), (1170, 214), (1164, 262), (1196, 296)]).buffer(8).buffer(-8)
-chao = unary_union([corpo, volta, crista, Point(M.SUPREMA).buffer(M.RS + 7), Point(M.A).buffer(M.RA + 8)] + [Point(p).buffer(r + 6) for p, r in furos + globos])
-# raios que prendem o Atacar à volta
-for a in (179.7, 147.2, 114.7, 82.2):
-    c, s = math.cos(math.radians(a)), -math.sin(math.radians(a)); n = np.array([-s, c]); o = np.array(M.A); d = np.array([c, s])
-    chao = chao.union(Polygon([o + d * 78 + n * 15, o + d * 104 + n * 5.5, o + d * 146 + n * 14, o + d * 146 - n * 14, o + d * 104 - n * 5.5, o + d * 78 - n * 15]))
-chao = chao.buffer(5).buffer(-9).buffer(4)
+chao = unary_union([corpo, volta, subida, Point(M.SUPREMA).buffer(M.RS + 6), Point(M.A).buffer(M.RA + 6)] + [Point(p).buffer(r + 4) for p, r in furos + globos]).buffer(4).buffer(-4)
 vaos = [Point(p).buffer(r - 1) for p, r in furos + globos] + [Point(M.SUPREMA).buffer(M.RS - 1), Point(M.A).buffer(M.RA - 1)]
-# nicho do exército, aberto na haste
-nicho = Polygon([(503, 533), (511, 526), (719, 526), (727, 533), (727, 561), (719, 568), (511, 568), (503, 561)])
-haste_larga = Polygon([(480, 524), (505, 517), (725, 517), (742, 524), (742, 571), (725, 577), (505, 577), (480, 571)])
+nicho = Polygon([(544, 536), (550, 531), (734, 531), (740, 536), (740, 561), (734, 566), (550, 566), (544, 561)])
+haste_larga = Polygon([(526, 528), (548, 523), (736, 523), (756, 528), (756, 569), (736, 574), (548, 574), (526, 569)])
 chao = chao.union(haste_larga).buffer(3).buffer(-3)
-p0 = chao.difference(unary_union(vaos + [nicho]))
-# remates vazados entre os aros, à maneira da pedra gótica
-for a in (179.7, 147.2, 114.7):
-    c = np.array(M.no(a, 216)); t = math.radians(a)
-    for g in (90, 210, 330):
-        q = c + 5.2 * np.array([math.cos(t + math.radians(g - 90)), -math.sin(t + math.radians(g - 90))]); p0 = p0.difference(Point(q).buffer(4.6))
-p0 = max(p0.geoms, key=lambda g: g.area) if hasattr(p0, "geoms") else p0
+p0 = chao.difference(unary_union(vaos + [nicho])); p0 = max(p0.geoms, key=lambda g: g.area) if hasattr(p0, "geoms") else p0
 p0 = p0.buffer(-0.6).buffer(0.6).simplify(0.25); print("furos", len(p0.interiors), p0.is_valid)
-chapa(p0, 0.0, 0.20, 0.045, ferro, 4)
+chapa(p0, 0.0, 0.18, 0.04, ferro, 4)
 chapa(unary_union([Point(p).buffer(r) for p, r in furos] + [nicho.buffer(2), Point(M.A).buffer(M.RA), Point(M.SUPREMA).buffer(M.RS)]), -0.12, 0.05, 0.005, fundo)
 
 # cordão batido: um fio gasto acompanha a beira de fora
-fio = p0.buffer(-6.5).simplify(0.4)
+fio = p0.buffer(-5).simplify(0.4)
 for g in (fio.geoms if hasattr(fio, "geoms") else [fio]):
     L = g.exterior.length; n = int(L / 3)
     pts = [g.exterior.interpolate(i / n, True).coords[0] for i in range(n)]
-    tubo([P(x, y, 0.205) for x, y in pts], [0.020 + 0.006 * math.sin(i * 1.05) for i in range(n)], ferro2, 8, True)
+    tubo([P(x, y, 0.205) for x, y in pts], [0.015 + 0.004 * math.sin(i * 1.05) for i in range(n)], ferro2, 8, True)
 
 def aro(p, r, mat, alto=0.17, sem=0, larg=0.10):
     a = r / 100
@@ -73,13 +59,9 @@ def espinho(base, dirr, curva, comp, r0, mat, z=0.1, ergue=0.16):
     d = Vector((dirr[0], -dirr[1], 0)).normalized(); l = Vector((d.y, -d.x, 0)) * curva; b = P(*base, z)
     pts = bezier(b - d * 0.06, b + d * comp * 0.45 + Vector((0, 0, ergue)), b + d * comp * 0.85 + l * comp * 0.25 + Vector((0, 0, ergue)), b + d * comp * 0.95 + l * comp * 0.85 + Vector((0, 0, ergue * 0.3)), 16)
     return tubo(pts, [r0 * (1 - i / 16) ** 0.75 * (0.75 + 0.25 * math.sin(math.pi * min(1, i / 6))) + 0.004 for i in range(17)], mat, 12, achata=0.8)
-for a, c in ((179.7, 0.42), (147.2, 0.46), (114.7, 0.42)):
-    for g, k, cc in ((-5.5, -1, 0.72), (0, 0, 1.0), (5.5, 1, 0.72)):
-        p = M.no(a + g * 0.8, 234); d = (math.cos(math.radians(a + g * 2.6)), -math.sin(math.radians(a + g * 2.6)))
-        espinho(p, d, k * 1.0 if k else -0.35, c * cc, 0.085 if k else 0.10, ferro2 if k else ferro)
-for x, d, c in ((1160, (-0.9, -0.45), 1), (1172, (-0.55, -0.9), 1), (1262, (0.45, -1), -1)):
-    espinho((x, 172 if x != 1160 else 214), d, c, 0.42, 0.085, ferro2)
-espinho((1214, 146), (0, -1), 0, 0.42, 0.10, latao)
+# garras só na suprema e na ponta da haste
+for g, c in ((90, 0.36), (138, 0.32), (42, 0.32), (186, 0.24), (-6, 0.24)):
+    d = (math.cos(math.radians(g)), -math.sin(math.radians(g))); r = M.RS + 5; espinho((M.SUPREMA[0] + d[0] * r, M.SUPREMA[1] + d[1] * r), d, 0 if g == 90 else (0.8 if g > 90 else -0.8), c, 0.085, latao if g == 90 else ferro2)
 
 # globos: o copo de vidro preso por garras
 vidro = N("vidro").poe(cor=(1, 1, 1), rug=0.02, trans=1.0, ior=1.18)
@@ -100,22 +82,16 @@ def globo(p, cor, nivel, sem):
     torno([(0.001, -r * 0.55), (r * 0.6, -r * 0.5), (r * 0.98, -0.05)], c, fundo)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=r, location=c); o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(vidro)
     aro(p, M.RV + 0, ferro2, 0.10, sem, 0.085)
-    for a in (38, 142, 218, 322):
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        q = lambda rr, z, g=0: c + Vector((math.cos(math.radians(a + g)) * rr, math.sin(math.radians(a + g)) * rr, z))
-        pts = bezier(q(r + 0.14, -0.05), q(r + 0.17, 0.30), q(r * 0.95, 0.44, 4), q(r * 0.70, r * 0.80, 7), 18)
-        tubo(pts, [0.075 * (1 - i / 18) ** 0.6 + 0.010 for i in range(19)], ferro2, 12, achata=0.8)
-        q0 = q(r + 0.12, 0.10); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.055, location=q0); bpy.context.object.data.materials.append(latao); bpy.ops.object.shade_smooth()
-globo(M.VIDA, (0.50, 0.006, 0.005), 0.74, 1)
-globo(M.MANA, (0.020, 0.10, 0.62), 0.58, 2)
+    for a in (0, 90, 180, 270):          # quatro rebites, sem garras: o vidro fica à vista
+        g = math.radians(a); torno([(0, 0.07), (0.03, 0.06), (0.045, 0.03), (0.05, 0)], c + Vector((math.cos(g) * (r + 0.035), math.sin(g) * (r + 0.035), 0.14)), latao, 24)
+globo(M.VIDA, (0.50, 0.006, 0.005), 0.72, 1)
+globo(M.MANA, (0.020, 0.10, 0.62), 0.36, 2)
 
 # conto da haste: a ponta, à esquerda
-torno([(0.0, 0.33), (0.10, 0.30), (0.15, 0.2), (0.13, 0.1), (0.13, 0.0)], P(372, 549, 0.05), ferro2)
-espinho((362, 549), (-1, 0), 0, 0.50, 0.12, ferro2, 0.16, 0.0)
-espinho((372, 540), (-0.35, -1), -1, 0.34, 0.07, ferro2); espinho((372, 558), (-0.35, 1), 1, 0.34, 0.07, ferro2)
-# rebites
-for x, y in ((494, 530), (494, 564), (735, 530), (735, 564), (838, 548)):
-    torno([(0.0, 0.07), (0.03, 0.062), (0.045, 0.03), (0.05, 0.0)], P(x, y, 0.2), latao, 24)
+torno([(0.0, 0.30), (0.09, 0.27), (0.13, 0.18), (0.115, 0.1), (0.115, 0.0)], P(414, 551, 0.05), ferro2)
+espinho((406, 551), (-1, 0), 0, 0.42, 0.10, ferro2, 0.16, 0.0)
+espinho((414, 543), (-0.35, -1), -1, 0.28, 0.06, ferro2); espinho((414, 559), (-0.35, 1), 1, 0.28, 0.06, ferro2)
+for x, y in ((535, 534), (535, 563), (749, 534), (749, 563), (846, 551)): torno([(0.0, 0.07), (0.025, 0.06), (0.036, 0.03), (0.04, 0.0)], P(x, y, 0.18), latao, 24)
 
 # o exército: as caveirinhas do nicho
 for o in importar("/home/user/leandrowisk-dev.github.io/personagens/lacaio-do-ermo/lacaio-do-ermo.glb"):
@@ -145,7 +121,7 @@ for i, (x, y) in enumerate(M.CORPOS):
     if i >= vivos: continue
     for m in ms:
         o = bpy.data.objects.new("cr", m); bpy.context.scene.collection.objects.link(o)
-        s = 0.345 / tam
+        s = 0.31 / tam
         o.matrix_world = Matrix.Translation(P(x, y, 0.10)) @ Matrix.Rotation(math.radians(-90 + 6), 4, "X") @ Matrix.Rotation(math.radians([5, -8, 3, 9, -5, 2, 0][i]), 4, "Z") @ Matrix.Scale(s, 4) @ Matrix.Translation(-cen)
         if m.name == "x": pass
 sys.stdout.flush()

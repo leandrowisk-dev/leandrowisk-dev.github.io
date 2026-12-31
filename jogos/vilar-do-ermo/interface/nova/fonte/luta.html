@@ -10,30 +10,31 @@
 <div style="left:118px;top:368px;width:150px;height:150px;border-radius:50%;border:2px solid #efe6d038;box-shadow:0 0 0 1px #0006,inset 0 0 24px #0005"></div>
 <div style="left:178px;top:404px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#e9dfc84d,#8a806a40 70%);box-shadow:0 3px 8px #0008"></div>
 <div id=ics></div>
-<svg id=mini width=132 height=132 viewBox="-66 -66 132 132" style="left:26px;top:26px;border-radius:50%"></svg>
-<img src="T/topo.png" style="width:1280px;height:200px;left:0;top:0;filter:brightness(.72) contrast(1.12) drop-shadow(0 4px 6px #000b)">
-<img src="T/luta_peca.png" style="width:1280px;height:592px;filter:brightness(.93) contrast(1.05) drop-shadow(0 5px 8px #000c)">
+<!-- o mundo, em cima à direita: minimapa, livro, objetivo -->
+<svg id=mini width=116 height=116 viewBox="-66 -66 132 132" style="left:1148px;top:18px;border-radius:50%"></svg>
+<img src="T/topo.png" style="width:1280px;height:200px;left:0;top:0;filter:brightness(.78) contrast(1.12) drop-shadow(0 4px 6px #000b)">
+<img src="T/luta_peca.png" style="width:1280px;height:592px;filter:brightness(.95) contrast(1.05) drop-shadow(0 4px 6px #000b)">
 <div id=ic2></div>
-<!-- mundo, em cima à esquerda -->
-<div class="m som" style="left:184px;top:34px;width:300px">Tome Vilar do Ermo</div>
-<div class="c som f" style="left:184px;top:68px;width:240px">Faltam 2 quarteirões</div>
-<!-- chefe -->
-<div class="m som cen" style="left:440px;top:22px;width:400px">O Cepo</div>
-<div class="c som" style="left:0;top:-99px"></div>
-<!-- aviso -->
-<div style="left:450px;top:98px;width:380px;height:60px;background:radial-gradient(50% 50%,#000d 20%,#0000)"></div>
-<div class="m som cen" style="left:440px;top:112px;width:400px;color:#FFD9A0">Saia da risca</div>
-<div style="left:1232px;top:20px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#a8261f,#5b0d0b 70%);box-shadow:0 2px 4px #000c,inset 0 -2px 3px #0006;font:800 20px/30px Corpo;text-align:center">8</div>
-<div class="q som" style="left:396px;top:518px;width:100px">158</div><div class="q som" style="left:726px;top:518px;width:100px">64</div>
-<div style="left:508px;top:570px;width:214px;height:4px;background:#000c"><div style="left:0;top:1px;width:142px;height:2px;background:#E9BE62;box-shadow:0 0 4px #E9BE6299"></div></div>
+<div style="left:1114px;top:18px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#a8261f,#5b0d0b 70%);box-shadow:0 2px 4px #000c,inset 0 -2px 3px #0006;font:800 20px/28px Corpo;text-align:center">8</div>
+<div class="m som dir" style="right:228px;top:22px;white-space:nowrap;font-size:27px">Tome Vilar do Ermo</div>
+<div class="c som f dir" style="right:228px;top:53px;white-space:nowrap">Faltam 2 quarteirões</div>
+<!-- chefe, e o aviso colado a ele: fora da briga -->
+<div class="m som cen" style="left:440px;top:3px;width:400px;font-size:27px">O Cepo</div>
+<div style="left:470px;top:62px;width:340px;height:38px;background:radial-gradient(50% 50%,#000c 30%,#0000)"></div>
+<div class="m som cen" style="left:440px;top:64px;width:400px;color:#FFD9A0;font-size:28px"><svg width=26 height=24 viewBox="0 0 26 24" style="position:static;vertical-align:-3px;margin-right:9px"><path d="M13 2L25 22H1Z" fill="#FF7A3C" stroke="#1a0502" stroke-width=2 stroke-linejoin=round /><path d="M13 9V15M13 18V19.5" stroke="#1a0502" stroke-width=3 stroke-linecap=round /></svg>Saia da risca</div>
+<div class="q som" style="left:440px;top:522px;width:100px">158</div><div class="q som" style="left:740px;top:522px;width:100px">28</div>
+<div style="left:548px;top:578px;width:184px;height:4px;background:#000c"><div style="left:0;top:1px;width:122px;height:2px;background:#E9BE62;box-shadow:0 0 4px #E9BE6299"></div></div>
 <script>
-const A=[1156,478],no=(a,r=176)=>[A[0]+r*Math.cos(a*Math.PI/180),A[1]-r*Math.sin(a*Math.PI/180)];
-const L=[['golpe',A,72],['esquiva',no(196),40],['estilhaco',no(163.5),38],['cova',no(131),38,{espera:.45,s:4}],['estalar',no(98.5),38,{n:5}],['sopro',no(66),38],['trevas',[1214,200],47,{pronta:1}],['pocao',[890,536],36,{n:4}]];
-let h='',g='';for(const [n,[x,y],r,o={}] of L){
- g+=`<div class=ic style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px"><img src="T/ic/${n}.png" style="${o.espera?'filter:saturate(.25) brightness(.95)':'filter:saturate(1.05) brightness(1.08)'}">${o.espera?`<div style="inset:0;background:conic-gradient(#000b 0 ${o.espera*360}deg,#0000 0)"></div>`:''}</div>`;
+const A=[1160,486],no=(a,r=148)=>[A[0]+r*Math.cos(a*Math.PI/180),A[1]-r*Math.sin(a*Math.PI/180)];
+// quatro estados, cada um com o seu desenho: pronta (acesa, cheia), espera (ponteiro e número), sem mana (gota com o que falta pagar), sem corpo (caveira riscada)
+const L=[['golpe',A,57],['esquiva',no(202),32],['estilhaco',no(166.6),32],['cova',no(131.2),32,{espera:.45,s:4}],['estalar',no(95.8),32,{corpo:1}],['sopro',no(60.4),32,{mana:30}],['trevas',[1220,254],39,{pronta:1}],['pocao',[890,541],30,{n:4}]];
+let g='';for(const [n,[x,y],r,o={}] of L){const falta=o.mana||o.corpo;
+ g+=`<div class=ic style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px"><img src="T/ic/${n}.png" style="filter:${o.espera?'saturate(.25) brightness(.95)':falta?'grayscale(1) brightness(.50) contrast(.9)':'saturate(1.05) brightness(1.12)'}">${o.espera?`<div style="inset:0;background:conic-gradient(#000c 0 ${o.espera*360}deg,#0000 0)"></div>`:''}</div>`;
  if(o.pronta)g+=`<div style="left:${x-r-9}px;top:${y-r-9}px;width:${2*r+18}px;height:${2*r+18}px;border-radius:50%;box-shadow:0 0 0 2px #9dffd8,0 0 14px 4px #37ffb0cc,inset 0 0 14px 2px #37ffb099;mix-blend-mode:screen"></div>`;
  if(o.s)g+=`<div class="som" style="left:${x-30}px;top:${y-22}px;width:60px;text-align:center;font:800 36px/44px Corpo">${o.s}</div>`;
- if(o.n)g+=`<div style="left:${x+r*.42}px;top:${y+r*.42}px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a443d,#15120f 75%);box-shadow:0 2px 5px #000d,inset 0 1px 1px #b9a88655;text-align:center;font:800 22px/32px Corpo">${o.n}</div>`}
+ if(o.mana)g+=`<svg width=44 height=52 viewBox="0 0 44 52" style="left:${x-22}px;top:${y-30}px;filter:drop-shadow(0 2px 3px #000)"><path d="M22 2C30 15 40 23 40 34A18 16 0 0 1 4 34C4 23 14 15 22 2Z" fill="#123a86" stroke="#9CC4FF" stroke-width=2.5 /></svg><div class=som style="left:${x-22}px;top:${y-9}px;width:44px;text-align:center;font:800 24px/26px Corpo">${o.mana}</div>`;
+ if(o.corpo)g+=`<svg width=46 height=46 viewBox="0 0 46 46" style="left:${x-23}px;top:${y-23}px;filter:drop-shadow(0 2px 3px #000)"><path d="M23 6C12 6 7 13 7 21C7 27 10 29 13 31V38H33V31C36 29 39 27 39 21C39 13 34 6 23 6Z" fill="#D9CDB4" stroke="#0b0907" stroke-width=2 /><circle cx=16.5 cy=22 r=4.6 fill="#0b0907"/><circle cx=29.5 cy=22 r=4.6 fill="#0b0907"/><path d="M19 32V38M23 32V38M27 32V38" stroke="#0b0907" stroke-width=1.8 /><path d="M5 41L41 5" stroke="#0b0907" stroke-width=8 stroke-linecap=round /><path d="M5 41L41 5" stroke="#FF9C86" stroke-width=4 stroke-linecap=round /></svg>`;
+ if(o.n)g+=`<div style="left:${x+r*.42}px;top:${y+r*.30}px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a443d,#15120f 75%);box-shadow:0 2px 5px #000d,inset 0 1px 1px #b9a88655;text-align:center;font:800 22px/30px Corpo">${o.n}</div>`}
 ic2.innerHTML=g;
 mini.innerHTML=`<rect x=-66 y=-66 width=132 height=132 fill="#17140f"/><g transform="rotate(-24)" fill="none" stroke="#6d6250" stroke-linecap="round"><path d="M-90 6H90M-34 -80V90M30 -80V6M-34 -38H30M30 40H90M4 6V90" stroke-width=11 /><path d="M-90 6H90M-34 -80V90M30 -80V6M-34 -38H30M30 40H90M4 6V90" stroke="#8d806a" stroke-width=7 /></g><g transform="rotate(-24)" fill="#3a3329" stroke="#0b0907" stroke-width=1.5>${[[-22,-30,18,14],[2,-30,20,12],[-22,-10,14,9],[4,-14,18,14],[-58,-28,16,22],[40,-34,18,26],[-58,18,18,14],[-26,18,22,16],[12,18,16,20],[40,16,20,14],[-24,42,18,14],[-60,40,16,14]].map(r=>`<rect x=${r[0]} y=${r[1]} width=${r[2]} height=${r[3]} rx=1 />`).join('')}</g><path d="M0 -13L9 10L0 5L-9 10Z" fill="#7CF0C0" stroke="#04120c" stroke-width=2.5 paint-order="stroke" transform="rotate(38)"/><g fill="#FF6A3C" stroke="#1a0502" stroke-width=2><circle cx=14 cy=-9 r=4 /><circle cx=20 cy=3 r=4 /><circle cx=-13 cy=-14 r=4 /><circle cx=9 cy=14 r=4 /></g><path d="M44 -34l9 9l-9 9l-9 -9z" fill="#E9BE62" stroke="#1a1204" stroke-width=2.5 />`;
 </script>

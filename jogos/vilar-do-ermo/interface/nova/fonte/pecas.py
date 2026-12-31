@@ -24,7 +24,7 @@ def topo():
         tubo([q(r + 0.02, 0.24), q(r + 0.11, 0.25), q(r + 0.22, 0.14)], [0.055, 0.045, 0.006], f2, 12, achata=0.7)
         torno([(0, 0.06), (0.028, 0.05), (0.038, 0.02), (0.04, 0)], q(r + 0.045, 0.25), l, 24)
     # barra do chefe: uma lança de ferro com a janela do sangue
-    x0, x1, y = 478, 802, 72; X0, X1 = x0 + 12, x1 - 12
+    x0, x1, y = 478, 802, 50; X0, X1 = x0 + 12, x1 - 12
     corpo = Polygon([(x0 - 40, y), (x0 - 6, y - 14), (x0 + 24, y - 16.5), (x1 - 24, y - 16.5), (x1 + 6, y - 14), (x1 + 40, y), (x1 + 6, y + 14), (x1 - 24, y + 16.5), (x0 + 24, y + 16.5), (x0 - 6, y + 14)])
     vao = Polygon([(X0, y), (X0 + 12, y - 9), (X1 - 12, y - 9), (X1, y), (X1 - 12, y + 9), (X0 + 12, y + 9)])
     T = lambda g: Polygon([Q(*p) for p in g.exterior.coords], [[Q(*p) for p in i.coords] for i in g.interiors])
@@ -40,8 +40,8 @@ def topo():
     m = bpy.data.meshes; antes = set(bpy.data.objects)
     for o in importar(PES + "venancio-cardo/props/livro.glb"):
         if o.type == "MESH": bpy.context.view_layer.update(); q = o
-    co = np.array([(o.matrix_world @ v.co)[:] for o in bpy.data.objects if o not in antes and o.type == "MESH" for v in o.data.vertices]); lo, hi = co.min(0), co.max(0); t = 1.12 / (hi[2] - lo[2])
-    g = Matrix.Translation(P(*Q(1160, 60), 0.3)) @ Matrix.Rotation(math.radians(-78), 4, "X") @ Matrix.Rotation(math.radians(24), 4, "Z") @ Matrix.Scale(t, 4) @ Matrix.Translation(-Vector((lo + hi) / 2))
+    co = np.array([(o.matrix_world @ v.co)[:] for o in bpy.data.objects if o not in antes and o.type == "MESH" for v in o.data.vertices]); lo, hi = co.min(0), co.max(0); t = 0.84 / (hi[2] - lo[2])
+    g = Matrix.Translation(P(*Q(*M.LIVRO), 0.3)) @ Matrix.Rotation(math.radians(-78), 4, "X") @ Matrix.Rotation(math.radians(24), 4, "Z") @ Matrix.Scale(t, 4) @ Matrix.Translation(-Vector((lo + hi) / 2))
     for o in bpy.data.objects:
         if o not in antes and o.parent is None: o.matrix_world = g @ o.matrix_world
     render(RAIZ + "/topo.png")
@@ -56,8 +56,8 @@ def costura(pts, mat, passo=9, r=0.012, z=0.0):
 
 
 def bolsa():
-    """Pele de couro com 5 x 5 bolsos cosidos. Tela de 392 x 392."""
-    L, A = 392, 404; s = limpar(28, L, A, 2); f, f2, l, fu = ferros(); global_ = 0
+    """Pele de couro com 5 x 4 bolsos cosidos; o resto corre com o dedo."""
+    L, A = 392, 335; s = limpar(28, L, A, 2); f, f2, l, fu = ferros(); global_ = 0
     ox, oy = 640 - L / 2, 296 - A / 2
     couro = m_foto("couro", "fabric_leather_02", 0.33, (0.30, 0.21, 0.14), 1.0, 1.0, 0.7, 0.03, sat=0.60, val=0.60, sujo=0.9, fr_dist=0.16)
     couro2 = m_foto("couro2", "brown_leather", 0.5, (0.42, 0.30, 0.22), 1.0, 1.0, 0.7, 0.02, sat=0.7, val=0.75, sujo=0.95, fr_dist=0.22)
@@ -67,10 +67,10 @@ def bolsa():
     for i in range(n * 2):
         p = base.exterior.interpolate(i / (n * 2), normalized=True); pts.append((p.x + r0.uniform(-2.6, 2.6), p.y + r0.uniform(-2.6, 2.6)))
     pele = Polygon(pts).buffer(3).buffer(-3); PX, PY = ox + 23, oy + 32; T = 69.2
-    cel = [[box(PX + c * T + 3.5, PY + r * T + 3.5, PX + (c + 1) * T - 3.5, PY + (r + 1) * T - 3.5).buffer(-9).buffer(9) for c in range(5)] for r in range(5)]
-    alto = pele.difference(unary_union([b for q in cel for b in q])).simplify(0.25); print("bolsos", len(alto.interiors)); chapa(alto, 0, 0.13, 0.045, couro, 4); chapa(pele.buffer(-5), -0.16, 0.10, 0.02, couro2)
+    cel = [[box(PX + c * T + 3.5, PY + r * T + 3.5, PX + (c + 1) * T - 3.5, PY + (r + 1) * T - 3.5).buffer(-9).buffer(9) for c in range(5)] for r in range(4)]
+    alto = pele.difference(unary_union([b for q in cel for b in q])).simplify(0.7); print("bolsos", len(alto.interiors)); chapa(alto, 0, 0.13, 0.045, couro, 4); chapa(pele.buffer(-5), -0.16, 0.10, 0.02, couro2)
     # cada bolso é uma almofada: funda na beira
-    for r in range(5):
+    for r in range(4):
         for c in range(5):
             g = cel[r][c]; cx, cy = g.centroid.x, g.centroid.y; m = 18; v, fa = [], []
             for i in range(m + 1):
@@ -82,7 +82,8 @@ def bolsa():
             malha("bolso", v, fa, couro2)
     linha = N("linha").poe(cor=(0.42, 0.33, 0.20), rug=0.8)
     for i in range(1, 5):
-        costura([(PX + i * T, PY + 2), (PX + i * T, PY + 5 * T - 2)], linha, 8.6, 0.010, 0.135); costura([(PX + 2, PY + i * T), (PX + 5 * T - 2, PY + i * T)], linha, 8.6, 0.010, 0.135)
+        costura([(PX + i * T, PY + 2), (PX + i * T, PY + 4 * T - 2)], linha, 8.6, 0.010, 0.135)
+        if i < 4: costura([(PX + 2, PY + i * T), (PX + 5 * T - 2, PY + i * T)], linha, 8.6, 0.010, 0.135)
     costura(list(base.buffer(-7).exterior.coords), linha, 11, 0.014, 0.135)
     for x, y in ((ox + 24, oy + 27), (ox + L - 24, oy + 27)):
         torno([(0.022, 0.0), (0.03, 0.05), (0.06, 0.065), (0.09, 0.045), (0.10, 0.0)], P(x, y, 0.13), l, 40)
@@ -112,6 +113,15 @@ def botao():
         for x, y, r in ((640 - 176, 296 + 34, 5.5), (640 + 172, 296 - 37, 4.2)): chapa(Point(x, y).buffer(r), 0, 0.08, 0.036, ce, 5)
         mundo(0.10, "sepulchral_chapel_basement.hdr", gira=2.0); luz("AREA", (-6, 6, 4), (0, 0, 0), 1100, (1.0, 0.80, 0.58), 1.4); luz("AREA", (5, 4, 3), (0, 0, 0), 120, (0.45, 0.65, 1.0), 1.5)
         render(f"{RAIZ}/{nome}.png")
+
+
+def placa():
+    """Chapa de ferro forjado: o botão que não decide. 200 x 64, em nove fatias."""
+    limpar(32, 200, 68, 2); f, f2, l, fu = ferros(); c = box(646 - 100, 296 - 27, 634 + 100, 296 + 27); g = c.difference(unary_union([Point(x, y).buffer(9) for x in (546, 734) for y in (269, 323)])).buffer(1.5).buffer(-1.5)
+    chapa(g, 0, .13, .04, f, 4); chapa(g.buffer(-4.5).difference(g.buffer(-7)), .10, .06, .012, f2, 3)
+    for x in (556, 724): torno([(0, .06), (.028, .05), (.038, .02), (.04, 0)], P(x, 296, .13), l, 24)
+    mundo(0.35, "sepulchral_chapel_basement.hdr", gira=2.0); luz("AREA", (-6, 6, 5), (0, 0, 0), 1500, (1.0, 0.82, 0.60), 1.3); luz("AREA", (5, 4, 3), (0, 0, 0), 160, (0.45, 0.65, 1.0), 1.5)
+    render(RAIZ + "/placa.png")
 
 
 def lanterna():

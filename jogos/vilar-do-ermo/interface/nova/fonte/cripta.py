@@ -107,11 +107,12 @@ if __name__ == "__main__":
     luz("AREA", (-7.5, 6.5, 8.5), (-0.1, -0.2, 1.5), 620, (1.0, 0.70, 0.42), 1.3)              # a luz da tela: tocha alta, à esquerda
     luz("AREA", (5.0, 5.0, 1.0), (0.2, -0.3, 2.4), 210, (0.42, 0.62, 1.0), 1.2)                  # recorte frio
     luz("AREA", (0, 1.4, -0.9), (0, -1.0, -1.5), 26, (0.10, 0.85, 0.55), 1.6)                      # o lume dele, no fundo do vão
+    for x, y in NICHOS: luz("AREA", P(x - 10, y - 26, 0.25), P(x + 4, y + 10, -0.75), 2.6, (1.0, 0.72, 0.44), 0.35)       # as peças têm luz própria
     if not VAZIA:
         raiz, ms = venancio(["arma_t5", "cabeca_manto_t1", "peito_manto_t1", "bracos_t5", "pernas_manto_t1", "pes_t1"], "idle-loop", 60, brilho=2.2)
         E = 2.12; raiz.matrix_world = Matrix.Translation(((CX - 640) / 100 + 0.10, yb, 3.1)) @ giro @ Matrix.Rotation(math.radians(float(os.environ.get("G", 12))), 4, "Z") @ Matrix.Scale(E, 4)
         bpy.context.view_layer.update()
         luz("POINT", (-1.05, 2.0, 3.5), forca=13, cor=(0.12, 0.9, 0.6), tam=0.15)
-        f = luz("SPOT", (-4.6, 3.8, 9.0), (0.05, 0.0, 3.1), 1500, (1.0, 0.76, 0.50), 0.5); f.data.spot_size = math.radians(30); f.data.spot_blend = 0.8
+        f = luz("SPOT", (-4.6, 3.8, 9.0), (0.05, 0.0, 3.1), 2100, (1.0, 0.80, 0.56), 0.5); f.data.spot_size = math.radians(30); f.data.spot_blend = 0.8
         luz("AREA", (3.4, 2.6, 1.0), (0.2, 0.2, 3.1), 330, (0.42, 0.62, 1.0), 0.9)
     render(RAIZ + ("/cripta_r.png" if R_ else "/cripta_vazia.png" if VAZIA else "/cripta.png"))
