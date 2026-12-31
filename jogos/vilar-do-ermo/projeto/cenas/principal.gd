@@ -719,7 +719,7 @@ func _acabar_as_ondas(outra: bool) -> void:
 func _apresentar_ondas() -> void:
 	partida.heroi.ondas["apresentado"] = true
 	_parar(Fase.PAUSA)
-	hud.painel.abrir("As campas da Ermida se abriram", Estilo.DESTAQUE, ["Cinco ondas, um chefe e quatro baús.", "Jogue quantas vezes quiser."] as Array[String], [IR_AS_ONDAS, "Continuar"] as Array[String])
+	hud.painel.abrir("As Ondas da Ermida se abriram", Estilo.DESTAQUE, ["Cinco ondas, um chefe e quatro baús.", "Jogue quantas vezes quiser."] as Array[String], [IR_AS_ONDAS, "Continuar"] as Array[String])
 	_guardar()
 
 
@@ -734,7 +734,7 @@ func _vencer() -> void:
 		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]]
 	var botoes: Array[String] = ["Continuar"]
 	if campas:
-		linhas.append("As campas da Ermida se abriram.")
+		linhas.append("As Ondas da Ermida se abriram.")
 		botoes.push_front(IR_AS_ONDAS)
 	hud.painel.abrir("O Vale do Ermo é seu", Estilo.DESTAQUE, linhas, botoes, ["Tela de início"] as Array[String])
 	_guardar()

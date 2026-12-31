@@ -29,6 +29,8 @@ var _opcoes := Livro._de_sinal("Opções", "engrenagem")
 var _dialogo := PanelContainer.new()
 var _veu := ColorRect.new()
 var _sala := SalaDosPendoes.new()
+## O herói que se via antes de abrir a sala: fechar volta a ele.
+var _de_antes := ""
 
 
 func _init() -> void:
@@ -79,7 +81,7 @@ func _ready() -> void:
 	_sala.comecar.connect(_ao_jogar)
 	_sala.quer_opcoes.connect(func() -> void: quer_opcoes.emit())
 	_sala.quer_codigo.connect(_colar)
-	_sala.quer_voltar.connect(func() -> void: _tocar(_resumos.keys()[0]))
+	_sala.quer_voltar.connect(func() -> void: _tocar(_de_antes if _resumos.has(_de_antes) else String(_resumos.keys()[0])))
 	_sala.quer_dificuldade.connect(func(id: String) -> void:
 		dificuldade = id
 		quer_dificuldade.emit(id))
@@ -133,6 +135,8 @@ func _tocar(id: String) -> void:
 	if _dialogo.visible:
 		return
 	Som.tocar("toque", -10.0)
+	if _resumos.has(_qual):
+		_de_antes = _qual
 	atualizar(id)
 
 

@@ -195,10 +195,13 @@ func _desenhar() -> void:
 	if em_pe:  # a parede segue para baixo, na sombra: o pano de pedra à direita dos pendões
 		var u := Vector2(img.get_size()) / PINTURA
 		_quadro.draw_texture_rect_region(img, Rect2(0, fundo - 60.0, s.x, s.y - fundo + 60.0), Rect2(Vector2(884, 130) * u, Vector2(390, 390.0 * (s.y - fundo + 60.0) / s.x) * u), Color(0.6, 0.58, 0.56))
-	_some(Rect2(0, _topo - 1.0, s.x, 104.0 * _k), 0.94 if not em_pe else 1.0, 0.0, false)
-	_some(Rect2(0, fundo - 170.0 * _k, s.x, 170.0 * _k + 1.0), 0.0, 0.52 if em_pe else 1.0 if fundo < s.y - 2.0 else 0.9, false)
-	if em_pe:
-		_some(Rect2(0, fundo, s.x, s.y - fundo), 0.52, 0.82, false)
+	elif fundo < s.y - 2.0:  # tela mais alta do que a pintura: as pedras do pé repetem-se
+		var u := Vector2(img.get_size()) / PINTURA
+		_quadro.draw_texture_rect_region(img, Rect2(0, fundo - 1.0, s.x, s.y - fundo + 1.0), Rect2(Vector2(0, 494) * u, Vector2(1280, 96) * u))
+	_some(Rect2(0, _topo - 1.0, s.x, 104.0 * _k), 0.94 if _topo < 1.0 else 1.0, 0.0, false)
+	_some(Rect2(0, fundo - 170.0 * _k, s.x, 170.0 * _k + 1.0), 0.0, 0.52 if em_pe else 0.66 if fundo < s.y - 2.0 else 0.9, false)
+	if fundo < s.y - 2.0:
+		_some(Rect2(0, fundo, s.x, s.y - fundo), 0.52 if em_pe else 0.66, 0.82 if em_pe else 0.92, false)
 	if not em_pe:
 		var x := s.x - LADO - 24.0
 		_some(Rect2(x - 100.0, 0, 110, s.y), 0.0, 0.84, true)
@@ -248,7 +251,7 @@ func _arrumar() -> void:
 	var em_pe := size.y > size.x
 	var largo := float(_d["largo"])
 	_k = size.x / largo if em_pe else clampf((size.x - LADO - 40.0) / largo, 0.9, 1.25)
-	_topo = 92.0 if em_pe else 0.0
+	_topo = 92.0 if em_pe else maxf((size.y - PINTURA.y * _k) * 0.34, 0.0)
 	_titulo.position = Vector2(24, 12)
 	_fechar.position = Vector2(size.x - 78.0, 5)
 	_opcoes.position = Vector2(size.x - (78.0 if not _fechar.visible else 146.0), 5)
