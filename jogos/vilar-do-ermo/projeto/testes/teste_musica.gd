@@ -29,7 +29,7 @@ func teste_entra_depressa_e_sai_devagar() -> void:
 	_por(1.0, E.LUTA)
 	igual(m.estado, E.LUTA, "estado 1 s depois de acordarem")
 	confere(is_equal_approx(_soa("luta"), db_to_linear(-6.0)), "a luta entra inteira em menos de 1 s: %.2f" % _soa("luta"))
-	confere(_soa("calma") > 0.3, "a calma continua por baixo")
+	igual(_soa("calma"), 0.0, "a calma cala-se debaixo dela")
 	_por(20.0, E.LUTA)
 	_por(4.0, E.CALMA)
 	igual(m.estado, E.LUTA, "4 s sem ninguém ainda não é sossego")
@@ -75,6 +75,25 @@ func teste_chefe_toma_o_lugar_e_devolve() -> void:
 	m.free()
 
 
+## A camada das Ondas é do tamanho de uma parte da luta: as duas têm de bater no mesmo instante, entre quando entrar.
+func teste_as_ondas_batem_com_a_luta() -> void:
+	for quanto: float in [0.0, 5.3]:
+		_novo()
+		_por(3.0, E.CALMA)
+		_por(quanto, E.LUTA)
+		_por(3.0, E.ONDAS)
+		igual(m.estado, E.ONDAS, "estado")
+		confere(is_equal_approx(_soa("ondas"), db_to_linear(-6.0)) and is_equal_approx(_soa("luta"), db_to_linear(-6.0)), "soam as duas")
+		await esperar(0.3)
+		var fora := fposmod(Som.onde_vai("musica_luta") - Som.onde_vai("musica_ondas") + 1.0, MusicaDoJogo.PARTE_S) - 1.0
+		print("  ondas e luta desacertadas %.1f ms" % (fora * 1000.0))
+		confere(absf(fora) < 0.012, "desacertadas %.4f s" % fora)
+		_por(2.0, E.CHEFE)
+		confere(_soa("chefe") > 0.5 and _soa("luta") == 0.0 and _soa("ondas") == 0.0, "com chefe, só a dele")
+		m.free()
+	Som.calar()
+
+
 ## A volta do laço, amostra por amostra, como a Godot a toca: a entrada do arquivo é o fim do laço.
 func teste_laco_volta_ao_sitio_certo() -> void:
 	for nome: String in Som.LACOS:
@@ -85,7 +104,7 @@ func teste_laco_volta_ao_sitio_certo() -> void:
 		confere(som.loop_offset > 1.0 and som.loop_offset < 1.6, "%s: entrada de %.3f s" % [nome, som.loop_offset])
 		# 1 s antes do fim, e o mesmo ponto uma volta atrás
 		var perto: Array[PackedVector2Array] = []
-		for de: float in [som.get_length() - 0.5, som.loop_offset - 0.5]:
+		for de: float in [som.get_length() - 0.5 + Som.MEIA_AMOSTRA, som.loop_offset - 0.5]:
 			var toca := som.instantiate_playback()
 			toca.start(de)
 			var quadros := toca.mix_audio(1.0, int(taxa))

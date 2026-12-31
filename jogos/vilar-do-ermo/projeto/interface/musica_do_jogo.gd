@@ -1,20 +1,23 @@
 class_name MusicaDoJogo
 extends Node
-## Qual música toca: calma no vale, luta quando há gente desperta por perto, chefe quando quem manda está na luta.
+## Qual música toca: calma no vale, luta quando há gente desperta por perto, ondas (a luta com
+## mais tambores) quando se aguenta uma no adro, chefe quando quem manda está na luta.
 ## Entra depressa e sai devagar: sobe de estado quase na hora, e só desce depois de um tempo e de um sossego.
 
-enum Estado { MUDA, CALMA, LUTA, CHEFE }
+enum Estado { MUDA, CALMA, LUTA, ONDAS, CHEFE }
 
-const TEMPO_S := 60.0 / 90.0  # as três andam a 90 por minuto
+const TEMPO_S := 60.0 / 90.0  # todas andam a 90 por minuto
 const PARTE_S := 64.0 / 3.0   # a luta e o chefe têm três partes de 8 compassos
-## Volume de cada música em cada estado, em dB.
+## Volume de cada música em cada estado, em dB. A luta já traz a sua harmonia: a calma cala-se debaixo dela.
+## A ordem conta: a camada das ondas procura a luta, que já tem de tocar.
 const VOLUMES := {
-	Estado.CALMA: {"musica_calma": -6.0, "musica_luta": -80.0, "musica_chefe": -80.0},
-	Estado.LUTA: {"musica_calma": -8.0, "musica_luta": -6.0, "musica_chefe": -80.0},
-	Estado.CHEFE: {"musica_calma": -80.0, "musica_luta": -80.0, "musica_chefe": -5.0},
+	Estado.CALMA: {"musica_calma": -6.0, "musica_luta": -80.0, "musica_ondas": -80.0, "musica_chefe": -80.0},
+	Estado.LUTA: {"musica_calma": -80.0, "musica_luta": -6.0, "musica_ondas": -80.0, "musica_chefe": -80.0},
+	Estado.ONDAS: {"musica_calma": -80.0, "musica_luta": -6.0, "musica_ondas": -6.0, "musica_chefe": -80.0},
+	Estado.CHEFE: {"musica_calma": -80.0, "musica_luta": -80.0, "musica_ondas": -80.0, "musica_chefe": -5.0},
 }
 ## Subir: quanto dura a mistura para chegar a cada estado. Descer é sempre em `SAI_S`.
-const ENTRA_S := {Estado.CALMA: 4.0, Estado.LUTA: 0.25, Estado.CHEFE: 0.8}
+const ENTRA_S := {Estado.CALMA: 4.0, Estado.LUTA: 0.25, Estado.ONDAS: 0.6, Estado.CHEFE: 0.8}
 const SAI_S := 7.0
 ## Um susto mais curto do que isto não muda nada.
 const CONFIRMA_S := 0.25
@@ -58,6 +61,8 @@ static func pede(frade: Frade) -> Estado:
 		if longe < CHEFE_ATE_M and c.ficha.get("chefe", false):
 			return Estado.CHEFE
 		luta = luta or longe < LUTA_ATE_M
+	if frade.partida is Jornada and (frade.partida as Jornada).atividades.ondas.andando():  # entre duas ondas não volta ao sossego
+		return Estado.ONDAS if luta else Estado.LUTA
 	return Estado.LUTA if luta else Estado.CALMA
 
 
@@ -83,7 +88,9 @@ func mudar(para: Estado) -> void:
 		return
 	var em_s: float = ENTRA_S[para] if para > estado else SAI_S
 	for nome: String in VOLUMES[para]:
-		Som.musica(nome, VOLUMES[para][nome], em_s, _de_onde(nome))
+		Som.musica(nome, VOLUMES[para][nome], em_s, _de_onde(nome), "musica_luta" if nome == "musica_ondas" else "")
+	if para == Estado.CHEFE:
+		Som.tocar("chefe", 0.0, 0.0)
 	if para > Estado.CALMA:
 		_vezes += 1
 	estado = para

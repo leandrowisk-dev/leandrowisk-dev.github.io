@@ -12,7 +12,9 @@ const EFEITOS := &"Efeitos"
 ## Quatro golpes fortes juntos passavam do máximo e distorciam. Igual nos dois, para a música e os efeitos ficarem como estavam entre si.
 const FOLGA_DB := -5.0
 ## Quantos segundos tem o laço de cada música. O que o arquivo traz a mais é a entrada (ver `sons.py`).
-const LACOS := {"musica_calma": 192.0, "musica_luta": 64.0, "musica_chefe": 64.0}
+const LACOS := {"musica_calma": 160.0, "musica_luta": 64.0, "musica_chefe": 64.0, "musica_ondas": 64.0 / 3.0}
+## Meia amostra a mais: a Godot corta a fração, e sem isto a volta caía às vezes uma amostra ao lado.
+const MEIA_AMOSTRA := 0.5 / 32064.0
 ## Com o jogo parado a música fica ao fundo.
 const NA_PAUSA := 0.5
 const PAUSA_EM_S := 0.6
@@ -172,7 +174,8 @@ func _voz_para(nome: String) -> AudioStreamPlayer:
 # --- música ---
 
 ## Leva a música até este volume (dB) em `em_s`; -80 cala. `de_s`: em que segundo do laço começa, se estava calada; -1 = onde parou.
-func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0) -> void:
+## `com`: uma que já toca, de que esta é camada: começa no mesmo ponto dela, para baterem juntas.
+func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0, com := "") -> void:
 	var som := _buscar(nome)
 	if som == null:
 		return
@@ -191,7 +194,11 @@ func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0) -> void:
 	m["por_s"] = absf(float(m["alvo"]) - float(m["agora"])) / maxf(em_s, 0.01)
 	if m["alvo"] > 0.0 and not voz.playing:
 		voz.volume_linear = 0.0
+		AudioServer.lock()  # entre ver onde a outra vai e começar esta, o som não anda
+		if com != "":
+			de_s = maxf(onde_vai(com), 0.0)
 		voz.play(_entrada(nome) + fposmod(float(m["parou"]) if de_s < 0.0 else de_s, float(LACOS[nome])))
+		AudioServer.unlock()
 
 
 ## Em que segundo do laço está, ou -1 se calada.
@@ -246,7 +253,7 @@ func _buscar(nome: String) -> AudioStream:
 				_cache[nome] = load(caminho)
 				if LACOS.has(nome):  # aqui, e não no .import, que não vai para o git
 					(_cache[nome] as AudioStreamOggVorbis).loop = true
-					(_cache[nome] as AudioStreamOggVorbis).loop_offset = _entrada(nome)
+					(_cache[nome] as AudioStreamOggVorbis).loop_offset = _entrada(nome) + MEIA_AMOSTRA
 				break
 		if _cache[nome] == null:
 			push_warning("Som não encontrado: %s" % nome)
