@@ -170,7 +170,7 @@ func passo_da_luta(delta: float) -> void:
 		if c.na_luta():
 			na_luta_agora += 1
 	var da_vez := Dados.tabela("horda")["vez"] as Dictionary
-	de_longe = Vez.por_vivos(da_vez["de_longe"], na_luta_agora)
+	de_longe = Vez.por_vivos(da_vez["de_longe"], na_luta_agora) + miram_a_mais()
 	vez.grandes = Vez.por_vivos(da_vez["grandes"], na_luta_agora)
 	for c in comandos:
 		c.passo(delta)
@@ -422,6 +422,11 @@ func desenterrar(onde: Vector3, de: Lutador) -> bool:
 		return false
 	_corpo_antigo(terreno.limitar(c.quem.position, onde, 0.3) if terreno else onde, c)
 	return true
+
+
+## Uma campa abre-se sem ninguém a chamar, e o corpo é de quem o usar.
+func abrir_campa(onde: Vector3, para: Lutador) -> void:
+	_corpo_antigo(terreno.limitar(onde, onde, 0.3) if terreno else onde, comando_de(para))
 
 
 func _corpo_antigo(onde: Vector3, c: Comando) -> Corpo:

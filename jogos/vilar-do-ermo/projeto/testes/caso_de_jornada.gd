@@ -77,3 +77,31 @@ func _tomar(id: String) -> void:
 	c.dobre_completo.emit(c)
 	while j.despojos.pendente.has("itens"):  # na primeira cidade há uma segunda escolha
 		j.despojos.ficar_com(0)
+
+
+## O vale todo dele e nenhum prêmio por escolher, com um herói deste nível: a árvore de um piloto, seis Raras de Poder 30,
+## três delas com um poder que lhe serve (os prêmios das cidades), e os lacaios que lhe cabem.
+func vale_todo(nivel := 10, arvore := {}) -> void:
+	for id in LUGARES:
+		_tomar(id)
+	j.despojos.pendente = {}
+	var h := j.heroi
+	h.nivel = nivel
+	h.xp = 0
+	h.livro_ensinado = true
+	h.pontos = maxi(Arvore.pontos_no(nivel) - h.gastos(), 0)
+	if not arvore.is_empty():
+		ArvoreDePiloto.seguir(h, arvore)
+	for e in Itens.ENCAIXES:
+		h.equipado[e] = Itens.de_raridade(j.sorte, e, 30, "raro")
+	var servem: Array = Poderes.itens().keys().filter(h.serve_o_poder)
+	for e in Itens.ENCAIXES:
+		for id: String in servem:
+			if h.poderes_vestidos().size() < 3 and Poderes.cabe(id, e) and id not in h.poderes_vestidos():
+				h.equipado[e] = Poderes.por(h.equipado[e], id, 0.5)
+				break
+	h.mudou.emit()
+	j.frade.vida = j.frade.vida_maxima
+	_exercito(maxi(j.contas_maximas - j.contas(), 0))
+	j.sem_luta = 50.0
+	await _passos(2)

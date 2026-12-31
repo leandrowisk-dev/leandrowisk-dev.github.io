@@ -1,17 +1,27 @@
 class_name FolhaDoMapa
 extends Control
-## O mapa pintado (`vale.jpg`, feito da planta do jogo por `interface/fonte/mapa.py`), com a luz das vilas, a névoa e os marcos por cima.
-## Só desenha e diz o que foi tocado. O cartão e os textos são do `Mapa`.
+## O mapa do vale: um pergaminho em cima da mesa da cripta (`mapa.jpg`, de `interface/nova/motor/mapa.py`, tinta tirada da planta do jogo).
+## Aqui põe-se o que muda: lacres nas vilas, pregos nos lugares, a Maré, a névoa, o fio do caminho e ele. Só desenha e diz o que foi
+## tocado; o cartão e os textos são do `Mapa`.
 
 signal tocou(id: String)
 
 const TINTA := Color(0.16, 0.12, 0.1)
-## Metros que a pintura tem para lá do vale: à esquerda, em cima, à direita, embaixo. Os mesmos de `mapa.py`.
-const SOBRA := [64.0, 58.0, 64.0, 54.0]
-## Metros que têm de se ver em volta do vale, para os marcos da beira caberem.
-const FOLGA := [6.0, 12.0, 6.0, 20.0]
+## A pintura tem 1280 x 960; a tela de desenho começa 184 abaixo do alto dela. Numa tela alta vê-se mais mesa.
+const PINTURA := Rect2(0, -184, 1280, 960)
+## A folha de pergaminho, e os metros que ela tem para lá do vale. Os mesmos de `mapa.py`.
+const FOLHA := Rect2(34, 66, 826, 544)
+const SOBRA := 15.0
 const METROS_DA_NEVOA := 5.0
 const MENOR_TOQUE := 84.0
+const ESCRITO := Color("1d0f05")
+const ESCRITO_VERDE := Color("04392a")
+const CLARO := Color(0.80, 0.67, 0.48, 0.55)
+const FIO := Color("7c1717")
+## Onde se escreve cada nome, à volta da marca, e por que lado se prende: -1 acaba ali, 0 ao meio, 1 começa ali. Os outros vão por baixo.
+const NOMES := {"vilar_do_ermo": [Vector2(56, 8), 1], "mosteiro": [Vector2(56, 12), 1], "pedralva": [Vector2(4, 70), 0], "casal_do_souto": [Vector2(0, 72), 0],
+	"covas_dos_rocadores": [Vector2(-34, -18), -1], "moinho_do_passadico": [Vector2(-20, 44), 0], "carvoaria_do_cepo": [Vector2(24, 4), 1], "pedreira_da_ponte": [Vector2(-34, 36), 0],
+	"anta_da_moura": [Vector2(-22, 38), 0], "ermida_da_charneca": [Vector2(-20, 36), -1], "arraial_da_vigia": [Vector2(-8, 40), 0]}
 
 var estado: EstadoDoMundo
 var jogador := Vector3.ZERO
@@ -22,6 +32,14 @@ var destino := ""
 var evento: Dictionary = {}
 ## Lugares do campo que já deram o prêmio.
 var feitos: Array = []
+## {id, degrau}: o lugar das Ondas leva o anel com o lume em vez do prego. Vazio = ainda não se abriram.
+var das_ondas: Dictionary = {}
+## O caminho até ao que está escolhido, no chão do vale.
+var fio := PackedVector2Array()
+## O que se vê do pergaminho, sem ficar por baixo das barras.
+var livre := Rect2()
+var _e := 1.0
+var _canto := Vector2.ZERO
 var _nevoa: ImageTexture
 var _toques: Dictionary = {}
 
@@ -34,22 +52,23 @@ func _ready() -> void:
 ## Chame ao abrir: refaz a névoa e os marcos.
 func atualizar() -> void:
 	var r := estado.regiao
-	var w := ceili((r.tamanho.x + SOBRA[0] + SOBRA[2]) / METROS_DA_NEVOA)
-	var h := ceili((r.tamanho.y + SOBRA[1] + SOBRA[3]) / METROS_DA_NEVOA)
+	var w := ceili((r.tamanho.x + SOBRA * 2.0) / METROS_DA_NEVOA)
+	var h := ceili((r.tamanho.y + SOBRA * 2.0) / METROS_DA_NEVOA)
 	var foto := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for y in h:
 		for x in w:
-			var fora := Vector2((x + 0.5) * METROS_DA_NEVOA - SOBRA[0], (y + 0.5) * METROS_DA_NEVOA - r.tamanho.y - SOBRA[1])
+			var fora := Vector2((x + 0.5) * METROS_DA_NEVOA - SOBRA, (y + 0.5) * METROS_DA_NEVOA - r.tamanho.y - SOBRA)
 			var c := fora.clamp(Vector2(1.0, 1.0 - r.tamanho.y), Vector2(r.tamanho.x - 1.0, -1.0))
-			var cor := Color(0.03, 0.035, 0.045, 0.0)
+			var cor := Color(0.05, 0.03, 0.02, 0.0)
 			var verde := maxf(estado.corrupcao.quanto(c), estado.corrupcao.do_rasto(c))
 			var e := minf(estado.corrupcao.do_evento(c) * 6.0, 1.0) if not evento.is_empty() else 0.0
 			if e > 0.0:
-				cor = Color(evento["tinta"], e * 0.42)
+				cor = Color(evento["tinta"], e * 0.3)
 			elif verde > 0.0:
-				cor = Color(0.05, 0.42, 0.31, verde * 0.18)
+				cor = Color(0.02, 0.34, 0.24, verde * 0.24)
 			elif estado.na_nevoa(c):
 				cor.a = 0.2
+			cor.a *= clampf(minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 3.0, 0.0, 1.0)  # a beira queimada da folha fica como está
 			foto.set_pixel(x, y, cor)
 	if _nevoa == null:
 		_nevoa = ImageTexture.create_from_image(foto)
@@ -58,16 +77,9 @@ func atualizar() -> void:
 	_por_toques()
 
 
-## Píxeis por metro, e onde fica na folha o canto (x 0, z 0) do vale.
-func _escala() -> float:
-	var t := estado.regiao.tamanho
-	return minf(size.x / (t.x + FOLGA[0] + FOLGA[2]), size.y / (t.y + FOLGA[1] + FOLGA[3]))
-
-
 func na_folha(c: Vector2) -> Vector2:
 	var t := estado.regiao.tamanho
-	var meio := Vector2(t.x / 2.0, -t.y / 2.0 + (FOLGA[3] - FOLGA[1]) / 2.0)
-	return size / 2.0 + (c - meio) * _escala()
+	return _canto + (FOLHA.position + (c + Vector2(SOBRA, SOBRA + t.y)) / (t + Vector2.ONE * SOBRA * 2.0) * FOLHA.size) * _e
 
 
 ## Onde fica cada coisa que se pode escolher.
@@ -89,13 +101,15 @@ func onde_fica(id: String) -> Vector2:
 func marcos() -> Array[Array]:
 	var saida: Array[Array] = []
 	for l in estado.regiao.locais.lista:
-		if estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
-			saida.append([l["id"], l["nome"], 48.0])
+		if l["id"] == das_ondas.get("id", ""):
+			saida.append([l["id"], "Ondas", 84.0])
+		elif estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
+			saida.append([l["id"], l["nome"], 60.0])
 	if not evento.is_empty():
-		saida.append([EventoDoMapa.ID, evento["nome"], 62.0])
-	saida.append(["mosteiro", "Mosteiro", 84.0])
+		saida.append([EventoDoMapa.ID, evento["nome"], 110.0])
+	saida.append(["mosteiro", "Mosteiro", 90.0])
 	for l in estado.regiao.lugares:
-		saida.append([l.id, l.nome, 78.0 if estado.tomado(l.id) else 90.0])
+		saida.append([l.id, l.nome, 90.0])
 	return saida
 
 
@@ -118,9 +132,17 @@ func _por_toques() -> void:
 	_arrumar()
 
 
+## Onde o pergaminho cai nesta tela: deitado, a pintura enche a largura; em pé, enche-a só a folha.
 func _arrumar() -> void:
 	if estado == null or size.x < 10.0:
 		return
+	if size.y > size.x:
+		_e = size.x / (FOLHA.size.x + 24.0)
+		_canto = Vector2(12.0 - FOLHA.position.x, 0) * _e + Vector2(0, Livro.alto(size) - 6.0 - FOLHA.position.y * _e)
+	else:
+		_e = maxf(size.x / PINTURA.size.x, size.y / PINTURA.size.y)
+		_canto = Vector2(0, clampf((size.y - 592.0 * _e) / 2.0, size.y - PINTURA.end.y * _e, -PINTURA.position.y * _e))
+	livre = Rect2(_canto + FOLHA.position * _e, FOLHA.size * _e)
 	for id: String in _toques:
 		var c := na_folha(onde_fica(id))
 		var perto := MENOR_TOQUE
@@ -130,122 +152,142 @@ func _arrumar() -> void:
 				perto = minf(perto, maxf(d.x, d.y))
 		var b: BotaoToque = _toques[id]
 		b.size = Vector2.ONE * perto
-		b.position = c - b.size / 2.0
+		b.position = (c - b.size / 2.0).clamp(Vector2.ZERO, size - b.size)
 	queue_redraw()
+
+
+## Quanto as marcas crescem: numa folha pequena encolhem menos do que ela.
+func _da_marca() -> float:
+	return clampf(_e, 0.8, 1.3)
 
 
 func _draw() -> void:
 	if estado == null or _nevoa == null:
 		return
-	var r := estado.regiao
-	var e := _escala()
-	var canto := na_folha(Vector2(-SOBRA[0], -r.tamanho.y - SOBRA[1]))
-	var tudo := Rect2(canto, (r.tamanho + Vector2(SOBRA[0] + SOBRA[2], SOBRA[1] + SOBRA[3])) * e)
-	draw_texture_rect(Folhas.imagem("vale.jpg"), tudo, false)
-	draw_texture_rect(_nevoa, tudo, false)
-	_acender_as_vilas(e)
-	for m in marcos():
-		_marco(m[0], m[2])
-	if destino != "" and onde_fica(destino) != Vector2.INF:
-		var d := na_folha(onde_fica(destino)) - Vector2(0, 44)
-		Folhas.no_meio(self, "luta", "s_marcador", d + Vector2(0, 2), 38.0, Color.BLACK)
-		Folhas.no_meio(self, "luta", "s_marcador", d, 30.0, Estilo.OURO)
-	var j := na_folha(Vector2(jogador.x, jogador.z))
-	for m in marcos():  # em cima de um marco, a seta passa para a beira dele: um não tapa o outro
-		var do_marco := na_folha(onde_fica(m[0]))
-		var longe := float(m[2]) * 0.5 + 16.0
-		if j.distance_to(do_marco) < longe:
-			j = do_marco + (Vector2(1, -0.6) if m[0] == "mosteiro" or j == do_marco else j - do_marco).normalized() * longe
-	Folhas.no_meio(self, "luta", "halo", j, 62.0, Color(0.3, 1.0, 0.76, 0.85))
-	draw_set_transform(j, Vector2(frente.x, frente.z).angle() + PI / 2.0)
-	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 40.0, Color.BLACK)
-	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 32.0)
-	draw_set_transform(Vector2.ZERO)
+	Mesa.pintar(self, "mapa.jpg", Rect2(_canto + PINTURA.position * _e, PINTURA.size * _e), size)
+	draw_texture_rect(_nevoa, livre, false)
+	if not evento.is_empty():
+		_mare()
+	if fio.size() > 1:
+		_o_fio()
+	var todos := marcos()
+	for m in todos:  # primeiro o que é da mesma folha de peças, depois as letras: poucos lotes
+		_marco(m[0])
+	for m in todos:
+		if m[0] == escolhido:
+			var lado: float = m[2] * _da_marca() + 14.0
+			Estilo.moldura("cantos").por(get_canvas_item(), Rect2(na_folha(onde_fica(m[0])) - Vector2.ONE * lado / 2.0, Vector2.ONE * lado))
+	var j := _ele(todos)
+	for por_fora: bool in [true, false]:
+		for m in todos:
+			_nome(m[0], m[1], por_fora)
+		if size.x > size.y:
+			_escrever("você", j + Vector2(26, 4), 1, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
 
 
-## Janelas acesas de quem resiste, verdes nos quarteirões vencidos. Um desenho só.
-func _acender_as_vilas(e: float) -> void:
-	var t := Folhas.imagem("luta")
-	var h := Folhas.regiao("luta", "halo")
-	var uv := Rect2(h.position / t.get_size(), h.size / t.get_size())
-	var p := PackedVector2Array()
-	var cores := PackedColorArray()
-	var uvs := PackedVector2Array()
-	var ordem := PackedInt32Array()
-	var por := func(c: Vector2, raio: float, cor: Color) -> void:
-		var n := p.size()
-		for q: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
-			p.append(c + (q * 2.0 - Vector2.ONE) * raio)
-			uvs.append(uv.position + q * uv.size)
-			cores.append(cor)
-		ordem.append_array(PackedInt32Array([n, n + 1, n + 2, n, n + 2, n + 3]))
-	for l in estado.regiao.lugares:
-		var vencida := estado.tomado(l.id)
-		por.call(na_folha(l.praca["c"]), maxf(l.retangulo().size.x, 46.0) * 0.62 * e, Color(0.2, 1.0, 0.72, 0.34) if vencida else Color(1.0, 0.5, 0.18, 0.26))
-		var i := 0
-		for casa in l.casas:
-			var dele: bool = (estado.quarteiroes[l.id] as Array[bool])[int(casa["q"])]
-			i += 1
-			if dele or i * 7 % 10 < 6:
-				por.call(na_folha(casa["c"]), 5.2 * e, Color(0.3, 1.0, 0.75, 0.75) if dele else Color(1.0, 0.56, 0.2, 0.8))
-	por.call(na_folha(estado.regiao.inicio), 30.0 * e, Color(0.2, 1.0, 0.72, 0.3))
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), ordem, p, cores, uvs, PackedInt32Array(), PackedFloat32Array(), t.get_rid())
+func _peca(nome: String, c: Vector2, lado: float) -> void:
+	Folhas.no_meio(self, "telas", nome, c, lado)
 
 
-func _marco(id: String, lado: float) -> void:
+func _marco(id: String) -> void:
 	var c := na_folha(onde_fica(id))
-	var l := estado.regiao.lugar(id)
-	if id == escolhido:
-		Folhas.no_meio(self, "luta", "halo", c, lado * 2.5, Color(1.0, 0.88, 0.6, 0.9))
+	var m := _da_marca()
 	if id == EventoDoMapa.ID:
-		Folhas.no_meio(self, "telas", "evento", c, lado * 1.5, Color("9fd0ff"))
-		Folhas.no_meio(self, "luta", "s_mare", c, 32.0, Color("9fd0ff"))
-		_nome(evento["nome"], c + Vector2(0, lado * 0.62), 25)
-		_escrito(evento["relogio"], c + Vector2(0, lado * 0.62 + 26), 22, Color("9fd0ff"), Estilo.numero())
+		return
+	var l := estado.regiao.lugar(id)
+	if id == das_ondas.get("id", ""):
+		Folhas.no_meio(self, "luta", "halo", c + Vector2(3, 7) * m, 104.0 * m, Color(0.05, 0.02, 0.01, 0.75))
+		TelaDasOndas.icone(self, "s_fogo", c, 74.0 * m, Estilo.LUZ)
 		return
 	if l == null and id != "mosteiro":
-		_do_campo(id, c, lado)
+		_peca("prego_feito" if id in feitos else "prego", c + Vector2(4, 0) * m, 76.0 * m)
 		return
-	var vencida := l == null or estado.tomado(id)
-	Caras.anel(self, "redondo" if vencida else "suprema", c, lado)
-	Folhas.no_meio(self, "luta", "s_abadia" if l == null else "s_torre", c, lado * 0.42, Estilo.VERDE if vencida else Cartao.BRASA)
-	if l and vencida:
-		_certo(c + Vector2(lado * 0.36, lado * 0.32), 14.0)
-	if vencida:
-		Folhas.no_meio(self, "luta", "s_vela", c + Vector2(-lado * 0.5, lado * 0.2), 30.0, Color.BLACK)
-		Folhas.no_meio(self, "luta", "s_vela", c + Vector2(-lado * 0.5, lado * 0.2), 26.0, Cartao.VELA)
-	_nome("São Romão" if l == null else l.nome, c + Vector2(0, lado * 0.5 + 2.0), 25)
+	# o recorte vai mais para a direita e para baixo, por causa da sombra
+	var peca := "lacre_mosteiro" if l == null else ("lacre_vencida" if estado.tomado(id) else "lacre_por_vencer")
+	_peca(peca, c + Vector2(18, 0) * m, 176.0 * m)
+	if id == destino:
+		var d := c - Vector2(0, 58) * m
+		Folhas.no_meio(self, "luta", "s_marcador", d + Vector2(0, 2), 36.0, Color(0.1, 0.03, 0.02, 0.9))
+		Folhas.no_meio(self, "luta", "s_marcador", d, 28.0, Estilo.OURO)
 
 
-func _do_campo(id: String, c: Vector2, lado: float) -> void:
-	var feito := id in feitos
-	for q in estado.regiao.locais.lista:
-		if q["id"] == id:
-			Estilo.moldura("fechada" if feito else "normal").por(get_canvas_item(), Rect2(c - Vector2.ONE * lado / 2.0, Vector2.ONE * lado))
-			sinal(self, q["tipo"], c, Estilo.VERDE if feito else Estilo.TEXTO)
-			if feito:
-				_certo(c + Vector2(lado, lado) * 0.4, 11.0)
-			if id == escolhido:
-				_nome(q["nome"], c + Vector2(0, lado * 0.5 + 2.0), 25)
+## O pergaminho arde em verde à volta de onde a Maré corre.
+func _mare() -> void:
+	var c := na_folha(evento["c"])
+	_peca("mare", c, 150.0 * _da_marca())
 
 
-func _certo(c: Vector2, r: float) -> void:
-	Folhas.no_meio(self, "luta", "conta", c, r * 2.2, Estilo.VERDE)
-	Folhas.no_meio(self, "luta", "s_certo", c, r * 1.2)
+## O fio de lã vermelha, por cima do caminho que o jogo mostraria no chão.
+func _o_fio() -> void:
+	var p := PackedVector2Array()
+	for q in fio:
+		p.append(na_folha(q))
+	var g := 5.5 * _da_marca()
+	draw_set_transform(Vector2(4, 6) * _da_marca())
+	draw_polyline(p, Color(0.05, 0.02, 0.01, 0.42), g + 1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	draw_polyline(p, Color("2c0707"), g + 1.5, true)
+	draw_polyline(p, FIO, g - 1.0, true)
+	var luz := PackedVector2Array()
+	for q in p:
+		luz.append(q - Vector2(0.8, 1.2))
+	draw_polyline(luz, Color(0.78, 0.25, 0.2, 0.55), 1.4, true)
 
 
-func _nome(texto: String, topo: Vector2, tam: int) -> void:
-	_escrito(texto, topo, tam, Estilo.TEXTO, Estilo.titulo())
+## O alfinete dele, com a seta para onde olha. Em cima de um marco, passa para a beira: um não tapa o outro.
+func _ele(todos: Array[Array]) -> Vector2:
+	var j := na_folha(Vector2(jogador.x, jogador.z))
+	for m in todos:
+		var do_marco := na_folha(onde_fica(m[0]))
+		var longe := (float(m[2]) * 0.5 + 18.0) * _da_marca()
+		if j.distance_to(do_marco) < longe:
+			j = do_marco + (Vector2(-1, -0.35) if m[0] == "mosteiro" or j == do_marco else j - do_marco).normalized() * longe
+	var c := j - Vector2(0, 6)
+	Folhas.no_meio(self, "luta", "halo", c + Vector2(3, 6), 62.0, Color(0, 0, 0, 0.7))
+	Folhas.no_meio(self, "luta", "conta", c, 44.0, Color(0.3, 1.0, 0.75))
+	Folhas.no_meio(self, "luta", "conta", c, 37.0, Color(0.2, 0.42, 0.34))
+	draw_set_transform(c, Vector2(frente.x, frente.z).angle() + PI / 2.0)
+	Folhas.no_meio(self, "luta", "s_voce", Vector2.ZERO, 27.0, Color("9dffd8"))
+	draw_set_transform(Vector2.ZERO)
+	return c
 
 
-## Escrito por baixo de `topo`, sobre uma sombra macia.
-func _escrito(texto: String, topo: Vector2, tam: int, cor: Color, fonte: Font) -> void:
+## Na folha pequena só as vilas e o que está escolhido têm nome: os outros dizem-no ao tocar.
+func _nome(id: String, texto: String, por_fora: bool) -> void:
+	var c := na_folha(onde_fica(id))
+	var m := _da_marca()
+	var pequena := size.y > size.x
+	if id == EventoDoMapa.ID:
+		_escrever(evento["nome"], c + Vector2(0, 84) * m, 0, 26, ESCRITO_VERDE, Estilo.titulo(), por_fora)
+		_escrever("acaba em " + String(evento["relogio"]), c + Vector2(0, 84) * m + Vector2(0, 22), 0, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
+		return
+	var da_vila := id == "mosteiro" or estado.regiao.lugar(id) != null
+	if id == das_ondas.get("id", ""):
+		var por_baixo := c + Vector2(0, 58.0 * m if not pequena else 40.0 + 24.0 * m)
+		_escrever("Ondas", por_baixo, 0, 24 if not pequena else 22, ESCRITO_VERDE, Estilo.titulo(), por_fora)
+		_escrever("degrau %d" % int(das_ondas["degrau"]), por_baixo + Vector2(0, 21), 0, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
+		return
+	if pequena and not da_vila and id != escolhido:
+		return
+	var onde: Array = NOMES.get(id, [Vector2(0, 48), 0])
+	var lado: int = onde[1]
+	var p: Vector2 = c + (onde[0] as Vector2) * m
+	if pequena and lado != 0 and da_vila:
+		lado = 0
+		p = c + Vector2(0, 66) * m
+	_escrever("São Romão" if id == "mosteiro" else texto, p, lado, (27 if not pequena else 22) if da_vila else 20, ESCRITO, Estilo.titulo() if da_vila else Estilo.numero(), por_fora)
+
+
+## Tinta na folha, com o claro do pergaminho à volta para se ler por cima do desenho.
+func _escrever(texto: String, onde: Vector2, lado: int, tam: int, cor: Color, fonte: Font, por_fora: bool) -> void:
 	tam = mini(Estilo.corpo(tam), 30)
 	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
-	var o := Vector2(clampf(topo.x - larg / 2.0, 8.0, size.x - larg - 8.0), minf(topo.y + tam * 0.86, size.y - 12.0))
-	Folhas.por(self, "luta", "halo", Rect2(o + Vector2(-larg * 0.25 - 16.0, -tam * 1.35), Vector2(larg * 1.5 + 32.0, tam * 2.1)), Color(0, 0, 0, 0.95))
-	draw_string(fonte, o + Vector2(0, 2), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(0, 0, 0, 0.9))
-	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+	var x := onde.x - larg * (0.5 if lado == 0 else (1.0 if lado < 0 else 0.0))
+	var o := Vector2(clampf(x, livre.position.x + 14.0, livre.end.x - larg - 14.0), minf(onde.y, size.y - 14.0))
+	if por_fora:
+		draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 7, CLARO)
+	else:
+		draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 
 
 ## Um risco para cada tipo de local, que se lê num dedo de tamanho.

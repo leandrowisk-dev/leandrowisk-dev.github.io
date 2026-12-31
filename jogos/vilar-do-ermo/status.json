@@ -6,20 +6,20 @@
       "nota": "Estúdio reaberto: primeiro a leveza e a árvore, depois o visual novo no vale"
     },
     "designer": {
-      "inicio": "2026-12-30T20:12:04+00:00",
-      "estado": "pendente",
-      "nota": "Livro da Bruxa do Fogo em pausa"
+      "inicio": "2026-12-31T06:36:19+00:00",
+      "estado": "concluido",
+      "nota": "Regras do jogo sem fim prontas: ondas, Tormento 1 a 3 e nível 30.",
+      "fim": "2026-12-31T06:45:05+00:00"
     },
     "programador": {
-      "inicio": "2026-12-31T02:07:30+00:00",
+      "inicio": "2026-12-31T08:46:21+00:00",
       "estado": "em_andamento",
-      "nota": "Varinha do Venâncio e a Besta do Ossário"
+      "nota": "Ondas: degraus cada vez mais difíceis, dez ofertas e quatro chefes."
     },
     "combate": {
-      "inicio": "2026-12-27T12:38:45+00:00",
-      "estado": "concluido",
-      "nota": "Campo, cidades, elites e Pá equilibrados",
-      "fim": "2026-12-27T17:03:32+00:00"
+      "inicio": "2026-12-31T04:36:48+00:00",
+      "estado": "em_andamento",
+      "nota": "Medindo se a varinha e a Besta estão fortes ou fracas demais."
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -28,9 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T04:26:38+00:00",
+      "inicio": "2026-12-31T08:46:22+00:00",
       "estado": "em_andamento",
-      "nota": "Testando as telas novas antes de entrarem na página."
+      "nota": "Testando a primeira partida das Ondas antes de entrar na página."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -46,9 +46,10 @@
     },
     "interface": {
       "inicio": "2026-12-31T04:26:38+00:00",
-      "estado": "em_andamento",
-      "nota": "Luta e inventário novos prontos. Agora: árvore, mapa e missões."
+      "estado": "concluido",
+      "nota": "Todas as telas refeitas: luta, inventário, habilidades, mapa e missões.",
+      "fim": "2026-12-31T06:35:53+00:00"
     }
   },
-  "atualizado": "2026-12-31T04:26:38+00:00"
+  "atualizado": "2026-12-31T08:46:22+00:00"
 }

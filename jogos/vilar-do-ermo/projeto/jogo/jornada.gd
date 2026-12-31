@@ -174,6 +174,7 @@ func _ready() -> void:
 		nascer_do_marco(cortejo.lugar(i), i < _elites_salvos, i >= maxi(com_lacaios, _exercito_salvo) - _emprestados_salvos)
 	if not em_paz:
 		_povoar()
+	atividades.ondas.retomar()
 	_mostrar_sinais()
 	_observar()
 
@@ -288,7 +289,8 @@ func _physics_process(delta: float) -> void:
 	for id: String in conquistas:
 		(conquistas[id] as Conquista).passo(delta, sem_luta)
 	for e in encontros:
-		_passo_do_encontro(e, delta)
+		if not _calado_pelas_ondas(e["bando"]):
+			_passo_do_encontro(e, delta)
 	_passo_dos_eventos(delta)
 	if not em_paz:
 		atividades.passo(delta, sem_luta)
@@ -331,13 +333,24 @@ func _process(_delta: float) -> void:
 	_ultimo_quadro = agora
 
 
+## Nas Ondas, o teto do aparelho e o da onda: o que for menor.
 func teto_de_vivos() -> int:
+	if atividades.ondas.andando():
+		return mini(horda.teto(false), atividades.ondas.em_cena())
 	return horda.teto(em_atividade())
 
 
-## Num evento ou numa atividade a andar cabe o pico.
+func pocao_volta_vezes() -> float:
+	return atividades.ondas.pocao_volta_vezes() if atividades.ondas.andando() else 1.0
+
+
+func miram_a_mais() -> int:
+	return int(atividades.ondas.soma("miram")) if atividades.ondas.andando() else 0
+
+
+## Num evento ou numa atividade a andar cabe o pico. Nas Ondas, não.
 func em_atividade() -> bool:
-	if em_paz:
+	if em_paz or atividades.ondas.andando():
 		return false
 	var a := atividades.aqui()
 	return regente.agora != null and regente.agora.dentro(frade.position) or a != null and a.estado == Atividade.Estado.ANDANDO
@@ -402,12 +415,20 @@ func mana_de(corpo: Corpo, para: Lutador = null) -> int:
 
 func queda_na_vila(c: Lutador) -> void:
 	super(c)
+	var ondas := atividades.ondas
+	if ondas.andando():  # dão Almas e parte da experiência; nada cai no chão
+		ondas.queda(c as Campones)
+		if ondas.paga_xp():
+			despojos.pagar_so_xp(c as Campones)
+		return
 	despojos.queda(c as Campones)
 	if not (c as Campones).sem_premio and not em_paz and comecou:
 		regente.queda(c.position, mundo.quarteirao_e_dele(Vector2(c.position.x, c.position.z)), (c as Campones).premio_vezes)
 
 
 func chamar_reforco(quem: Lutador) -> void:
+	if atividades.ondas.reforcar(quem):
+		return
 	for id: String in conquistas:
 		if (conquistas[id] as Conquista).reforcar(quem):
 			return
@@ -777,6 +798,8 @@ func proximo_destino() -> Vector3:
 		return _primeiro.posto
 	if not comecou:
 		return Vector3.INF
+	if atividades.ondas.andando():  # a seta só serve para quem se afastou do adro
+		return atividades.ondas.centro if atividades.ondas.distancia() > atividades.ondas.raio else Vector3.INF
 	var aqui := conquista_aqui()
 	if aqui and aqui.defesa is DefesaDoCasal and is_instance_valid((aqui.defesa as DefesaDoCasal).mensageira):
 		return (aqui.defesa as DefesaDoCasal).mensageira.position  # quem corre é o que importa agora
@@ -924,6 +947,8 @@ func _lugar_feito(a: Atividade) -> void:
 
 ## Por que não dá para viajar agora ("" = dá).
 func sem_viagem() -> String:
+	if atividades.ondas.andando():
+		return "Durante as Ondas, não."
 	for id: String in conquistas:
 		if (conquistas[id] as Conquista).etapa == Conquista.Etapa.DOBRANDO:
 			return "Durante o dobre, não."
@@ -941,6 +966,9 @@ func viajar(id: String) -> bool:
 
 
 func _chegar(id: String) -> void:
+	if id == Ondas.ID:
+		_comecar_ondas()
+		return
 	levar_para(mundo.destino_de_viagem(id))
 	ultimo_marco = MOSTEIRO if id == MOSTEIRO else "%s/0" % id
 	Eventos.viajou.emit(id)
@@ -981,6 +1009,103 @@ func _todos_os_bandos() -> Array[Bando]:
 	return saida
 
 
+# --- as Ondas ---
+
+## Os postos do campo ao pé do adro não se metem enquanto dura a partida.
+func _calado_pelas_ondas(b: Bando) -> bool:
+	return atividades.ondas.andando() and b.posto.distance_to(atividades.ondas.centro) < float(atividades.ondas.regra()["sossego_m"])
+
+
+## Por que não dá para jogar agora ("" = dá).
+func sem_ondas() -> String:
+	if not atividades.ondas.aberta():
+		return "Vença as três fortalezas."
+	if atividades.ondas.deve():
+		return "Abra primeiro os baús."
+	if regente.agora != null and regente.agora.dentro(atividades.ondas.centro):
+		return "Espere o evento acabar."
+	return sem_viagem()
+
+
+## De onde estiver: já no adro começa logo; de longe, vai como quem viaja.
+func jogar_ondas(degrau := 0) -> bool:
+	if sem_ondas() != "" or em_paz or frade.preso() or acabou():
+		return false
+	atividades.ondas.pedir_degrau(degrau)
+	if frade.position.distance_to(atividades.ondas.centro) <= atividades.ondas.raio:
+		_comecar_ondas()
+		return true
+	_gesto = "viagem"
+	destino_da_viagem = Ondas.ID
+	(frade as Frade).gesto("summon", float(_m["viagem"]["ritmo"]), float(_m["viagem"]["sai_anim_s"]))
+	Eventos.escureceu.emit(float(_m["viagem"]["escurece_s"]), float(_m["viagem"]["sai_anim_s"]) / float(_m["viagem"]["ritmo"]))
+	return true
+
+
+func _comecar_ondas() -> void:
+	var o := atividades.ondas
+	o.lacaios_ao_entrar = lacaios.size()
+	o.elites_ao_entrar = lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size()
+	_ao_adro()
+	o.comecar()
+
+
+## No meio do adro, inteiro, e com o campo em volta a dormir.
+func _ao_adro() -> void:
+	var o := atividades.ondas
+	atividades.largar()
+	for c in corpos.duplicate():
+		c.afundar(0.05)
+	for e in encontros:
+		var b: Bando = e["bando"]
+		if b.posto.distance_to(o.centro) < float(o.regra()["sossego_m"]) and b.fase in [Bando.Fase.DORMINDO, Bando.Fase.ACORDADO]:
+			b.dormir_de_novo()
+	levar_para(o.centro)
+	o.aparelho = horda.teto(false)
+	var f := frade as Frade
+	f.ficar_inteiro()
+	Eventos.viajou.emit(Ondas.ID)
+
+
+## Caiu nas Ondas: não perde experiência, a gente do vale não volta, e fica no adro com os baús.
+func _voltar_das_ondas() -> void:
+	atividades.ondas.acabar_partida("caiu")
+	_limpar_a_luta()
+	(frade as Frade).reviver()
+	levar_para(atividades.ondas.centro)
+	repor_o_exercito()
+	Eventos.voltou.emit()
+
+
+## Os lacaios com que entrou, nem mais nem menos dos que ele já tem de pé.
+func repor_o_exercito() -> void:
+	var o := atividades.ondas
+	for i in range(lacaios.size(), mini(o.lacaios_ao_entrar, contas_maximas)):
+		var de_elite := lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size()
+		nascer_do_marco(terreno.limitar(frade.position, cortejo.lugar(i), 0.3), de_elite < o.elites_ao_entrar)
+
+
+## Abre um baú e entrega o que ele dá. O que pede escolha fica pendente, para a tela.
+func abrir_bau_das_ondas(qual: String) -> bool:
+	if not despojos.pendente.is_empty() or not atividades.ondas.pagar_o_bau(qual):
+		return false
+	despojos.bau_das_ondas(qual, atividades.ondas.regra()["baus"][qual], int(atividades.ondas.regra()["forca"]))
+	return true
+
+
+## Acabou com os baús: o que sobrou vira ouro, e só então a partida deixa de dever. Quem venceu, outra vez é no degrau a seguir.
+func fechar_ondas(outra_vez := false) -> void:
+	if not atividades.ondas.deve() or not despojos.pendente.is_empty():
+		return
+	atividades.ondas.pedir_degrau(atividades.ondas.degrau_a_seguir())
+	heroi.ganhar_ouro(atividades.ondas.fechar_a_conta())
+	heroi.mudou.emit()
+	if outra_vez:
+		_ao_adro()
+		repor_o_exercito()
+		atividades.ondas.comecar()
+
+
 # --- morte ---
 
 ## Tomada a primeira cidade, vara, garça e fornada vêm mais duros. Sempre: cair ou não cair não muda ninguém.
@@ -1007,8 +1132,7 @@ func _passo_da_morte(delta: float) -> void:
 		_voltar()
 
 
-func _voltar() -> void:
-	heroi.perder_xp_da_morte()
+func _limpar_a_luta() -> void:
 	for c in corpos.duplicate():
 		c.afundar(0.05)
 	for l in lacaios.duplicate():
@@ -1017,6 +1141,20 @@ func _voltar() -> void:
 	for filho in get_children():
 		if filho is Lacaio:
 			filho.queue_free()
+	perigo = {}
+	for c in camponeses.duplicate():  # quem fugia
+		c.queue_free()
+	camponeses.clear()
+	vez = Vez.new()
+	ordem["resta"] = 0.0
+	estado = Estado.JOGANDO
+
+
+func _voltar() -> void:
+	if atividades.ondas.andando():
+		_voltar_das_ondas()
+		return
+	heroi.perder_xp_da_morte()
 	var oferta := _contar_queda()
 	for id: String in conquistas:
 		(conquistas[id] as Conquista).repovoar()
@@ -1027,13 +1165,7 @@ func _voltar() -> void:
 		_primeiro.repovoar()
 	regente.ele_morreu()
 	atividades.largar()
-	perigo = {}
-	for c in camponeses.duplicate():  # quem fugia
-		c.queue_free()
-	camponeses.clear()
-	vez = Vez.new()
-	ordem["resta"] = 0.0
-	estado = Estado.JOGANDO
+	_limpar_a_luta()
 	(frade as Frade).reviver()
 	levar_para(lugar_do_marco(ultimo_marco))
 	_apos_morte = comecou

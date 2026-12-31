@@ -28,8 +28,7 @@
   {"tocar": "Apagar"},
   {"espera": 1.1, "foto": "8-guardar-o-lume"},
   {"tocar": "Bolsa"},
-  {"espera": 0.5, "tocar": "Aba Elementos"},
-  {"espera": 0.3, "foto": "9-aba-brasa"},
+  {"espera": 0.9, "foto": "9-aba-brasa"},
   {"tocar": "Nó Apagar"},
   {"espera": 0.3, "foto": "10-no-do-apagar"},
   {"espera": 0.1, "fim": true}

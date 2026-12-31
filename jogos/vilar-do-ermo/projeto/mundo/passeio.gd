@@ -125,7 +125,7 @@ func _marcar(id: String) -> void:
 		fechar_mapa()
 
 
-func _viajar_ja(id: String) -> void:
+func _viajar_ja(id: String, _depois := "") -> void:
 	var onde := estado_mundo.destino_de_viagem(id)
 	if onde == Vector3.INF:
 		return

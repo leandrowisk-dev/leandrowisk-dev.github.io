@@ -115,6 +115,16 @@ func medida() -> Dictionary:
 	return Dificuldade.de(dificuldade)
 
 
+## Quanto demora uma poção a voltar, em vezes a da dificuldade.
+func pocao_volta_vezes() -> float:
+	return 1.0
+
+
+## Quantos miram de longe ao mesmo tempo, além da regra.
+func miram_a_mais() -> int:
+	return 0
+
+
 ## Quanto a mais aguentam e batem os que lutam do próprio jeito. Na Jornada cresce com as cidades tomadas.
 func dureza_dos_especiais() -> float:
 	return 1.0

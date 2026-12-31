@@ -33,6 +33,9 @@ Quem depende de quem em `jogo/`:
 | `mundo/cores_do_evento.gd` | Leva o evento à terra: pinta dois canais da mancha, anima a paleta e cobre o céu |
 | `arte/sinais_do_evento.gd` | As covas do Transbordo e as luzes no chão |
 | `interface/medidor_do_evento.gd`, `ponta_do_evento.gd` | Nome, relógio, nomes e Espanto no alto; a seta para quem está fora da zona |
+| `interface/mesa.gd` | A mesa comum do Mapa, das Missões e das Ondas: onde cai a pintura e cada folha; em pé estica as folhas e continua a madeira até ao fim |
+| `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas e baús, na mesa de `missoes.jpg` e `baus.jpg` |
+| `interface/medidor_das_ondas.gd`, `faixa_da_onda.gd` | Onda, tempo e Almas no alto da tela; a frase grande que cala as outras |
 | `textos_do_dobre.gd` | O que a barra da praça diz dos lacaios |
 | `mosteiro.gd` | Aldara, Rui e o baú: onde ficam no pátio e em cada fortaleza vencida, a banca, a fala da visita |
 | `habito.gd` | Do dano da última conquista tira o hábito, troca gente nos quarteirões livres e dá a frase |
@@ -42,6 +45,7 @@ Quem depende de quem em `jogo/`:
 | `lugares/atividade.gd` | Base das atividades do campo: chegar, usar, sair, esperar, chamar gente, dar por feito. Estados: livre, andando, fechada, feita |
 | `lugares/atividade_*.gd` | Uma por tipo: covas, carvoaria, anta, ermida, arraial, pedreira, moinho |
 | `lugares/atividades.gd` | Todas as da região: passo, botão, cerca, comporta, guardar |
+| `lugares/ondas.gd` | As Ondas (`ondas.json`): fases, quem entra, Almas, ofertas e o que se deve. Não está em `todas`: a andar, as outras param. Os baús e a volta de quem cai são da `Jornada` |
 | `heroi.gd`, `itens.gd` | Nível, pontos, peças e bolsa; todo número que cresce sai de `Heroi` |
 | `ficha.gd` | Os números que a tela mostra (`numeros`) e o que muda ao vestir (`mudancas`): a mesma ficha feita duas vezes, com as contas da luta |
 | `comando.gd` | O que é de um jogador: herói, corpo, contas, ordem de Avançar, alvo preferido. `Lutador.dono` liga o lacaio ao corpo |
@@ -322,7 +326,8 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.modelo("venancio-cardo/peito/3")`; `slug` = corpo, `slug/encaixe/qual` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede corpos e soltos (`Aquecimento.modelos`). Peça de kit não se pede: `Dados.peca(id)` lê-a ao vestir e nada a guarda.
 
-### Save (`user://mundo.json`, versão 12)
+### Save (`user://mundo.json`, versão 13)
+**Da 12 para a 13 só entram campos:** `ondas` = `{degrau_aberto, partida, ultimo_chefe, apresentado}`, `recordes.ondas_degrau`, `recordes.ondas_almas` e `tormento_aberto`. `armas_vistas` passou a estar em `TIPOS_DO_HEROI`. `ondas.partida` = `{degrau, onda, almas}`, escrita no fim de cada onda; quando a partida acaba ganha `{baus, venceu, abertos}` e só se apaga com a conta fechada. Aberto o jogo com ela sem `baus`, paga como quem caiu, uma vez (`Ondas.retomar`).
 **Da 9 para a 10 acaba a guerra** (`_de_9_para_10`): a cidade que já foi dele (`ja_tomou`), mesmo perdida ou em trégua, fica vencida para sempre e sem lenha a fechar rua. O tributo por recolher vai para o ouro e para o baú, os lacaios de guarda voltam ao exército até ao limite, e quem só devia escolher entre tributo e nomes acaba o prêmio. Os pontos e a vida de nomes já arrancados ficam. `teste_salvo.gd` abre dez saves de verdade, das versões 2 a 9, com cidade perdida (`salvo_v9_perdida`), trégua (`salvo_v9_tregua`) e vale todo com uma perdida (`salvo_v9_vale_perdido`), feitos pelo jogo de antes, e grava-os e abre-os outra vez.
 Um save da 2a (`salvo_v9_2a.json`, jogado pelo piloto naquele jogo) abre com os mesmos números: `teste_salvo.gd`.
 Da 8 para a 9 entram `livro`, `a_escolher` (as cidades já tomadas ganham a escolha), `recarga_da_ultimate` e o nível 12; as Lendárias de antes ficam como estavam, sem poder. Saves de verdade: `salvo_v8_casal.json`, `salvo_v8_vale_lendaria.json`; roteiro `salvo-da-b3`.
@@ -377,6 +382,17 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - O prêmio passa todo por `Despojos.ficar_com`: a peça, depois o cajado na primeira, e só então `Eventos.vale_tomado`, se era a última.
 - `Mosteiro.casa(onde)` é o lugar seguro mais perto (pátio ou fortaleza); `onde(quem, casa)` acha chão livre à volta de onde a viagem o deixa (`ouro.json`, `mosteiro.na_fortaleza`). A mesma Aldara, o mesmo Rui e o mesmo baú mudam-se para lá quando ele chega: a banca e o baú são um só. Nenhum modelo novo.
 - `Jornada._abrir_tudo` abre a lenha que ficou por derrubar.
+
+### As Ondas (`ondas.json`, copiado do livro; `jogo/lugares/ondas.gd`; o desenho é `sem-fim.md`)
+- **Fases:** `FORA` → `ONDA` (relógio) → `RESPIRO` → `ESCOLHA` → … → `CHEFE` (sem relógio) → `VITORIA` → `BAUS` → `FORA`. `RESPIRO` e `VITORIA` são o tempo de se ver o fim antes de a mesa cobrir tudo.
+- **Quem entra** são bandos de `horda.json` com `Bando.de_cada_vez`, `entre_s`, `nao_vem` (o arco da capela), `xp_vezes` e `do_lugar`. O teto é o menor entre o da onda e o do aparelho (`Jornada.teto_de_vivos`). Adro vazio = o grupo seguinte entra já.
+- **Dados:** `ondas[]` = receitas, `em_cena`, `elites`, `elite_forca` (2 = um poder, 3 = dois); `ofertas` = nome, textos, ícone e os campos que `Ondas.soma(campo)` junta (`onda_almas`, `elite_almas`, `chefe_almas`, `elites`, `corpos`, `a_mais`, `elite_ferro`, `elite_vida_pct`, `elite_pocoes`, `miram`) ou `_tem` procura (`lobo_um_em`, `chefe_elite`, `entre_s`, `rezadeira_um_em`, `pocao_volta_vezes`); `elite_tem` vale o de todas as ofertas. Oferta nova com estes campos não pede código.
+- **O degrau** (`degraus` em `ondas.json`): `Ondas.do_degrau(d)` dá `{vida, dano, teto_pct}`, que o bando entrega a `Campones.ser_do_lugar`. Com isso a pessoa mede-se pelo Normal (ou pelo Fácil, até `facil_ate`) e não pela dificuldade do mundo; o dano conta depois do teto do golpe e tem o teto do degrau por cima. `pedir_degrau(n)` antes de `comecar()`; `degrau_a_seguir()` é o que "Outra vez" joga.
+- **O chefe** é um membro com `vida_vezes`, um dos quatro de `chefe.quem`. A dupla (`junto`, em `rpg.json`) entra inteira e `_chefes` diz quem falta cair. Pede ajuda por `Jornada.chamar_reforco`, que pergunta primeiro às Ondas; `conquista.gd` não entra nisto.
+- **Prêmio:** `Despojos.pagar_so_xp` na queda e `bau_das_ondas` no baú. O que pede escolha fica em `despojos.pendente` (`{"evento": "ondas"}` ou `{"ondas": true}`), e a tela dos baús volta depois dela.
+- **Ver e medir:** `prova("vale_todo")`, `prova("no_adro")`, `prova("onda", n)`, `prova("onda_resta", s)`, `prova("com_ofertas", "a,b")`, `prova("dar_almas", n)`, `prova("quarenta")`, `prova("ondas_chefe_cai")`, `prova("chefe_das_ondas", "estevao")`, `prova("degraus", n)`, `prova("ondas_caem")`; `ondas_fase()`, `onda_agora()`, `degrau_agora()`, `degrau_aberto()`, `almas()`, `ofertas_em_vigor()`; roteiros `ondas`, `ondas-baus` e `ondas-peso`. Partidas do piloto: `testes/medir_ondas.tscn -- --sementes=0-2 --arvores=manda --teto=40 --ofertas=almas|ajuda|acaso --degrau=20 --chefe=caseira`. Primeira vez de cada coisa: `medir_primeiro_uso.py --so ondas`.
+- **As pinturas dos baús** são duas, fechados e abertos, da mesma câmera (`interface/nova/motor/baus.py`, `levar_baus.py`): a tela põe a primeira e recorta da segunda só o baú que ele abriu. Aqui só se usa a folha "luta": chamar a "telas" por um halo custava a folha inteira em vídeo.
+- **Paliçadas:** `TerrenoMundo.rumo` contorna-as pela ponta mais perto. Antes, quem vinha de frente empurrava até elas caírem.
 
 ### Eventos do mundo (`eventos.json`, `jogo/regente.gd`; o desenho está em `eventos.md`)
 - Evento novo: uma linha em `eventos`, uma em `paletas`, uma classe em `jogo/eventos` e o caso dela em `Regente._novo`. `ligado: false` tira só aquele; `ligados: false` tira todos.
@@ -688,3 +704,5 @@ Covas: o iniciante acerta em 8 de 20.
 9. **Riscos:** memória: no iPhone o pacote ocupa o dobro enquanto se junta (medir primeiro com um de 6 MB); o que chega e não passa pelo aquecimento monta programas no meio da luta; `user://` pode ser apagado pelo navegador (baixar outra vez, nunca dar erro); recurso partilhado por duas regiões tem de ficar na base (o exportador deve acusar); dois pacotes de versões diferentes na mesma página.
 10. **Prova barata antes de decidir:** um pacote só, com os corpos inteiros de Egas, Soeiro e Senhorinha (2,6 MB), pedidos ao entrar em Vilar, num iPhone e num Android a sério.
 Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não caem no jogo. Reserva: motor em xz pouparia 3,5 MB, mas pede um decodificador na página.
+
+- **Folhas da interface (31/12):** `luta.png` e `itens.png` iam sem perda e levaram a página a 50,3 MB. Em webp a 92 a página volta a 47,6 MB, sem diferença visível a dobro do tamanho. Folha nova da interface: `compress/mode=1`, `lossy_quality=0.92`, e o `.import` entra no git com `git add -f`.

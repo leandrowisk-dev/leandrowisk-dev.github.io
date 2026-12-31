@@ -24,8 +24,8 @@ const TEXTOS := {
 	"muro": ["A paliçada fecha a passagem por pouco tempo. Dê a volta"],
 	"elo": ["O fio reparte o dano: bata em todos juntos"],
 	"estouro": ["Ela caiu, mas vai rebentar: afaste-se do círculo"],
-	"garca": ["A arqueira atira de longe. Saia da risca e toque em Avançar", "A arqueira atira de longe. Saia da risca e mande avançar"],
-	"investida": ["Ele vai correr até você. Saia da risca ou toque em Esquiva", "Ele vai correr até você. Saia da risca ou esquive com Shift"],
+	"garca": ["Saia da risca"],
+	"investida": ["Ele vem correndo: saia da risca"],
 	"da_pa": ["Bater de perto dá Guarda: 15% menos dano por 3 s"],
 	"vara": ["O forcado alcança longe, mas não perto. Cole nele"],
 	"fornada": ["A padeira joga longe. Saia, e bata enquanto ela volta"],
@@ -266,7 +266,7 @@ static func _habilidades() -> Dictionary:
 
 
 func dizer(o_que: String) -> void:
-	if o_que in vistos or jornada == null:
+	if o_que in vistos or jornada == null or _nas_ondas():
 		return
 	vistos.append(o_que)
 	_fila.append(o_que)
@@ -314,6 +314,10 @@ func _e_a_hora_grande(delta: float) -> bool:
 	return f != null and (f.faz_o_oficio() or _depois_do_estrondo > 0.0)
 
 
+func _nas_ondas() -> bool:
+	return jornada.atividades != null and jornada.atividades.ondas != null and jornada.atividades.ondas.andando()
+
+
 ## Tira o que estava na tela. Se mal se leu, volta à fila.
 func _calar() -> void:
 	if hud and not _dito.is_empty():
@@ -333,6 +337,10 @@ func _physics_process(delta: float) -> void:
 	_calado = _e_a_hora_grande(delta)
 	if _calado:
 		if not antes:
+			_calar()
+		return
+	if _nas_ondas():  # só lá chega quem já venceu o vale: não se ensina a quem já sabe
+		if not _dito.is_empty():
 			_calar()
 		return
 	_livre -= delta

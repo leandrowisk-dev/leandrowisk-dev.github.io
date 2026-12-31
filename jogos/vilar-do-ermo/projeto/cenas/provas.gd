@@ -422,3 +422,90 @@ func ponto_do_golpe() -> String:
 func estado() -> Dictionary:
 	var corre := _casal().mensageira
 	return {"corre": is_instance_valid(corre) and corre.estado == Campones.Estado.CORRE, "bate": is_instance_valid(corre) and corre.estado == Campones.Estado.BATE, "tocou": _casal().tocou}
+
+
+# --- as Ondas ---
+
+## O vale todo dele, o herói vestido e com exército, e a apresentação já vista. `apresenta` = deixa-a por ver.
+func vale_todo(apresenta := false) -> void:
+	jogo.set("_venceu", true)
+	for id: String in j.conquistas:
+		if not j.mundo.tomado(id):
+			tomada(id)
+	j.despojos.pendente = {}
+	j.heroi.a_escolher.clear()
+	j.heroi.nivel = maxi(j.heroi.nivel, 10)
+	for e in Itens.ENCAIXES:
+		j.heroi.equipado[e] = Itens.de_raridade(j.sorte, e, 30, "raro")
+	j.heroi.ondas["apresentado"] = not apresenta
+	jogo.call("dar_exercito", 7)
+	j.heroi.mudou.emit()
+
+
+## Todos os degraus até `n` abertos, com um recorde a condizer.
+func degraus(n: int) -> void:
+	j.heroi.ondas["degrau_aberto"] = n
+	j.heroi.recordes["ondas_degrau"] = n - 1
+	j.heroi.recordes["ondas_almas"] = 84
+
+
+## O chefe que vem a seguir nas Ondas.
+func chefe_das_ondas(quem: String) -> void:
+	Dados.tabela("ondas")["chefe"]["quem"] = [quem]
+
+
+func no_adro() -> void:
+	j.levar_para(j.atividades.ondas.centro)
+	Eventos.viajou.emit(Ondas.ID)
+
+
+## Salta para a onda `n` (6 = o chefe) da partida que corre.
+func onda(n: int) -> void:
+	var o := j.atividades.ondas
+	o._dispersar()
+	for c in j.camponeses.duplicate():
+		c.queue_free()
+	j.camponeses.clear()
+	o.onda = n - 1
+	o._nova_onda()
+
+
+## 40 de pé, seja qual for o aparelho que o robô finge ter.
+func quarenta() -> void:
+	j.horda.ritmo.por_teto(40)
+	j.atividades.ondas.aparelho = 40
+
+
+func onda_resta(s: float) -> void:
+	j.atividades.ondas.resta = s
+
+
+func dar_almas(n: int) -> void:
+	j.atividades.ondas._ganhar(n, j.frade.global_position)
+
+
+func com_ofertas(quais: String) -> void:
+	j.atividades.ondas.ofertas.assign(quais.split(","))
+
+
+func ondas_caem() -> void:
+	(j.frade as Frade).protegido = false
+	j.frade.apanhar(99999, null)
+
+
+## O chefe das Ondas cai pelas mãos dele.
+func ondas_chefe_cai() -> void:
+	for c: Campones in j.camponeses.duplicate():
+		if c.tipo in j.atividades.ondas._chefes and c.vivo():
+			c.apanhar(99999, j.frade)
+
+
+## O herói não cai: para as fotos.
+func intocavel(sim: bool) -> void:
+	(j.frade as Frade).protegido = sim
+
+
+## Escreve no registro quanta memória de vídeo está em uso e quantos estão de pé.
+func memoria(onde: String) -> void:
+	print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, %d vivos, folhas %s" % [onde, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, j.camponeses.size(), Folhas.lidas()])

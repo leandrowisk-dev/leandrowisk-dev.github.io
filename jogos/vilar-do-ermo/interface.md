@@ -8,8 +8,8 @@ Tela nova usa `Estilo.moldura`, `Estilo.vestir`, `Estilo.nome` e `Estilo.rotulo`
 
 ```
 Início ── Continuar ─ LUTA ── livro ──┬─ Herói ── Atributos
-   │                  │              ├─ Habilidades
-   │                  │              ├─ Mapa ── Viajar, Ir até lá
+   │                  │              ├─ Habilidades ── ramo ── Usar ponto, Provar, Tirar
+   │                  │              ├─ Mapa ── Viajar, Ir até lá, Só marcar
    │                  │              ├─ Missões ── Ir até lá
    │                  │              └─ engrenagem ── Opções ── Tela de início
    │                  ├─ minimapa ─────── Mapa
@@ -29,9 +29,13 @@ Abrir o Livro para o jogo; fechar volta à luta. Qualquer página fica a 2 toque
 | **Aros** | Verde no herói, visto por cima de quem o tapa; laranja só em elite e chefe | Na horda, a pergunta é "onde estou" e "quem é perigoso" |
 | **Seta do golpe escondido** | Seta vermelha na beira do botão, na direção de quem prepara o golpe | O dedo tapa o canto direito: sem ela o golpe vem de surpresa |
 | **Herói** | À esquerda a peça tocada, grande, com a que sai ao lado e agora/com ela em linhas; no meio ele, já com ela no corpo, e as seis peças nos nichos; à direita a bolsa e o lacre. Embaixo, os números: tocar neles mostra todos | Lê-se herói, peça, botão. Tocar de novo na escolhida veste; deixar o dedo tranca; Sucata marca para o Ferreiro |
-| **Habilidades** | Grupos à esquerda; a habilidade no centro, passivas nas costelas, variações embaixo; a leitura à direita; a barra e os pontos | Gastar o ponto que o livro anunciou. Com ponto por gastar e nenhuma peça nova, o livro abre aqui |
-| **Mapa** | O vale pintado da planta do jogo, medalhões em que se toca, e um cartão: foto, perigo em crânios, o que se ganha | Escolher para onde ir. Um botão só: "Ir até lá", ou "Viajar" onde há vela |
-| **Missões** | Até 3: a terra a vencer, o evento que corre, os lugares mais perto por fazer; foto e prêmio com o seu sinal | Responde "o que faço agora". Só entra o que o jogo já tem |
+| **Habilidades** | A árvore inteira: 13 habilidades nos galhos, a seiva verde no que ele tem, a raiz com as Especializações. À direita, três sugestões para o ponto, a barra dele e o lacre. Tocar numa habilidade abre o ramo dela: os graus no galho do meio, as escolhas à volta, a leitura ao lado | Com pressa, dois toques gastam o ponto. Com calma, vê-se num ramo só tudo o que muda aquela habilidade. Com ponto por gastar e nenhuma peça nova, o livro abre aqui |
+| **Mapa** | O pergaminho do vale na mesa da cripta: lacre vermelho na fortaleza por vencer, preto com vela na que é dele, prego no lugar por fazer, prego em cera preta no feito, anel a arder na Maré. À direita: perigo em crânios, prêmio, por onde se chega e quantos metros. O fio de lã mostra o caminho. Abertas as Ondas, a Ermida leva o anel com o lume e o degrau, e o lacre passa a Jogar | Escolher para onde ir. Para uma fortaleza por vencer, "Viajar" leva ao ponto dele mais perto e deixa o caminho marcado; se a pé for igual, "Ir até lá" |
+| **Missões** | Na mesma mesa, até 3 folhas: a terra a vencer, o evento que corre, os lugares mais perto por fazer. A mesma marca do mapa em cada uma; a tocada lê-se à direita | Responde "o que faço agora". A das Ondas diz o degrau e o recorde. Só entra o que o jogo já tem |
+| **Ondas: entrada** | Na mesa das Missões, a primeira folha escolhe o degrau, com um anel para descer e outro para subir, e diz quanto cresce a vida e o dano deles; as outras duas, o que se vai jogar. Ao lado o recorde, o que vencer abre e o que custa cair | Abre no degrau mais alto que ele tem: quem não quer escolher toca em Jogar |
+| **Ondas: oferta** | Uma folha por oferta: o sinal no anel de ferro, o ganho em tinta verde, o perigo em tinta vermelha; ao lado, as que já valem | Compara-se sem abrir nada. O dedo que ainda lutava não escolhe: meio segundo de guarda, e tocar só marca |
+| **Ondas: baús** | Quatro baús pintados, com o preço em Almas; o que não se paga fica na sombra, o aberto mostra o que tinha | O que falta e o que dá lê-se antes de pagar; o Lendário de quem caiu tem cadeado e diz porquê. Ao lado de Acabar está Outra vez, que para quem venceu é o degrau seguinte |
+| **Ondas: luta** | A lança do chefe cheia de tempo, as Almas e as ofertas por baixo. O lume sai de quem caiu e o número sobe quando ele chega | Uma barra só no alto. Com o chefe em cena a lança passa a ser dele |
 | **Ferreiro, mercadora, baú** | Uma loja-molde: quem atende, os montes, a peça com antes e depois, o preço e o lacre | Comprar e melhorar sem fazer contas. O que falta para pagar lê-se no próprio lacre |
 | **Prêmio** | Três cartões com a peça, o poder, as linhas e se serve à barra dele | Tocar marca, o lacre confirma: ninguém escolhe sem querer |
 | **Peça no chão** | Foto e luz: comum nada, mágica feixe baixo, rara feixe alto, lendária coluna de miolo branco e aro. Nome só de rara e lendária, a até 6 m | Ver de longe se vale a pena. A altura do feixe diz a raridade sem cor |
@@ -55,11 +59,13 @@ IM Fell Double Pica SC e Alegreya Sans (700 e 800), Google Fonts, SIL OFL 1.1. A
 reserva o nome, o ficheiro chama-se "Relicario Titulo". Os textos estão em `projeto/interface/letras/OFL-*.txt` e vão na página.
 As folhas refazem-se com `python3 jogos/vilar-do-ermo/interface/fonte/folhas.py`.
 
-## Trocar a árvore
+## A árvore
 
-A tela só conhece `PaginasDaArvore` (`projeto/interface/paginas_da_arvore.gd`): grupos, páginas, e o que rodeia cada habilidade.
-A árvore livre entra em `dados/arvore.json` com os tipos `ajuste` e `transformacao` (ao lado de `variacao` e `passiva`);
-em `SINAIS` põe-se o desenho de cada nó novo. As builds prontas saíram da tela; ficam nos dados para os roteiros de teste.
+- `lugares_da_arvore.gd`: onde fica cada habilidade na pintura e cada escolha no ramo. Habilidade nova: um galho em
+  `interface/nova/motor/nos_do_jogo.json`, voltar a fotografar (`motor/arvore.py`, `levar_arvore.py`) e pôr o lugar aqui.
+- `galhos_da_arvore.gd`: a casca e a seiva num só desenho; uma imagem pequena diz de que galho é cada ponto. Verde é dele, laranja é o que o toque ia abrir.
+- `sugestoes.gd`: as três sugestões. Contam o que está na barra e o que combina (`produz`, `aproveita`); não contam o que ele usa mais, porque o jogo não o mede.
+- `apagar tudo` está ao lado da barra. Quando houver várias builds guardadas, passa para lá.
 
 ## Heróis e código
 
@@ -68,6 +74,6 @@ comprimidos, com seis letras no fim que conferem se veio inteiro. Nunca escreve 
 
 ## Imagens feitas do jogo
 
-- `interface/fonte/mapa.py` pinta `vale.jpg` da planta que `testes/geografia.tscn` exporta. Mudou o vale, refaz-se.
-- `interface/fonte/fotos.py` recorta as fotos dos lugares das fotos do robô.
+- O pergaminho desenha-se das medidas de `mundo.json` e `locais.json` (`interface/nova/fonte/desenho_mapa.py`) e fotografa-se na mesa
+  (`motor/mapa.py`, `levar_mapa.py`). Mudou o vale, refaz-se: `folha_do_mapa.gd` põe as marcas pelas mesmas contas.
 - `interface/fonte/lado.py` põe desenho e jogo lado a lado em `interface/construido/`.

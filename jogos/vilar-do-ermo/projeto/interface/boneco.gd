@@ -79,7 +79,8 @@ func _montar() -> void:
 	_ator.carregar(Classe.atual()["slug"])
 
 
-## A tocha alta à esquerda, o luar que recorta à direita, o lume dos mortos por trás, e as velas do chão, que mostram a barra da túnica.
+## A tocha alta à esquerda, o luar que recorta à direita, e as velas do chão, que mostram a barra da túnica. O lume dos mortos é do
+## fundo pintado: uma luz verde por trás atravessa o pano e pinta de verde o fundo do capuz.
 func _acender_a_cripta(ar: Environment) -> void:
 	ar.ambient_light_color = Color(0.50, 0.55, 0.66)
 	ar.ambient_light_energy = 0.26
@@ -88,7 +89,6 @@ func _acender_a_cripta(ar: Environment) -> void:
 	ar.adjustment_brightness = 1.0
 	_por_luz(Vector3(-34, -38, 0), Color(1.0, 0.90, 0.78), 1.35)
 	_por_luz(Vector3(-18, 128, 0), Color(0.60, 0.75, 1.0), 1.5)
-	_por_luz(Vector3(-8, 176, 0), Color(0.18, 1.0, 0.68), 0.9)
 	_por_luz(Vector3(22, -26, 0), Color(1.0, 0.76, 0.52), 0.42)
 
 

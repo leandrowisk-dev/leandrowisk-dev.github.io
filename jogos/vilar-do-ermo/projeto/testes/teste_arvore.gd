@@ -217,30 +217,30 @@ func teste_tela_tocar_nao_gasta_e_tudo_cabe() -> void:
 		t.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		t.size = tamanho
 		var h := _heroi(5, 4)
-		var paginas: Array[Array] = []
-		for g in PaginasDaArvore.grupos():
-			for p in PaginasDaArvore.do_grupo(g):
-				paginas.append([g, p["id"]])
 		var vistos := {}
-		for q in paginas:
-			t.abrir(h, true, q[0])
-			t._abrir_pagina(q[1])
+		for ramo: String in ["", Arvore.ESPECIAL] + LugaresDaArvore.habilidades():
+			t.abrir(h, true)
+			t._abrir_ramo(ramo)
 			t.size = tamanho
 			t._arrumar()
 			var a_mostra: Array[Rect2] = []
-			for n: Control in t._nos.values() + t._listas.values():
+			for n: Control in t._nos.values() + [t._raiz]:
 				if not n.visible:
 					continue
 				vistos[n] = true
 				var r := Rect2(n.position, n.size)
 				confere(r.size.x >= 84.0 and r.size.y >= 84.0, "%s pequeno: %s" % [n.name, r.size])
-				confere(t._area.grow(1.0).encloses(r), "%s fora da área em %s: %s de %s" % [n.name, tamanho, r, t._area.size])
-				for outro in a_mostra:
-					confere(not outro.intersects(r), "%s por cima de outro em %s" % [n.name, tamanho])
+				confere(t._area.grow(1.0).encloses(r), "%s fora da área em %s: %s de %s" % [n.name, tamanho, r, t._area])
+				for outro in a_mostra:  # os lugares de toque são quadrados à volta de aros redondos: os cantos podem encostar
+					confere(outro.get_center().distance_to(r.get_center()) >= 84.0, "%s por cima de outro em %s" % [n.name, tamanho])
 				a_mostra.append(r)
 		for n: Control in t._nos.values():
-			confere(vistos.has(n), "%s não está em página nenhuma" % n.name)
-		t.abrir(h, true, "corpos")
+			confere(vistos.has(n), "%s não está em ramo nenhum" % n.name)
+			confere(not (n as NoDaArvore).forma == "habilidade" or LugaresDaArvore.ARVORE.has((n as NoDaArvore).id), "%s sem galho na pintura" % n.name)
+		t.abrir(h, true)
+		igual(t._tres.size(), 3, "três caminhos")
+		for passo: Dictionary in t._tres:
+			igual(h.falta_para(passo["id"], true), "", "sugere o que não se pode: %s" % passo)
 		t.tocar_no("cova_antiga")
 		t.tocar_no("estalar")
 		igual([h.pontos, h.gastos()], [4, 0], "tocar gastou")
@@ -269,6 +269,9 @@ func teste_a_pagina_abre_no_grupo_pedido_e_o_aviso_vem_uma_vez() -> void:
 	var t := TelaDaArvore.new()
 	add_child(t)
 	for g: String in Arvore.abas():
-		confere(t.find_child("Aba " + String(Arvore.abas()[g]["nome"]).get_slice(" ", 0), true, false) != null, "o botão de %s" % g)
+		t.abrir(_heroi(5, 4), true, g)
+		confere(t._ramo == g if g == Arvore.ESPECIAL else Arvore.item(t._ramo)["galho"] == g, "o ramo de %s: %s" % [g, t._ramo])
+	t.abrir(_heroi(5, 4), true, "")
+	igual(t._ramo, "", "sem pedido, a árvore toda")
 	t.queue_free()
 	await get_tree().process_frame

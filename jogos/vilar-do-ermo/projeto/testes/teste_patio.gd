@@ -188,3 +188,19 @@ func teste_a_gente_do_patio_cumprimenta_quem_chega_e_o_malho_soa_na_batida() -> 
 	Eventos.no_patio_soou.disconnect(ouve)
 	g.queue_free()
 	await _fechar()
+
+
+func teste_melhorar_distingue_a_linha_da_peca_da_sorteada() -> void:
+	await _abrir()
+	var t := TelaDoRui.new()
+	add_child(t)
+	var bota := Itens.feita("pes", 20, "couro_do_coveiro", "raro")
+	bota["extras"] = {"armadura": 7.0}
+	j.heroi.guardar(bota)
+	t.abrir(j.heroi, j.mosteiro, "")
+	t.mostrar_aba(TelaDoRui.MELHORAR)
+	t.escolher(bota)
+	var nomes := t._compara._linhas.map(func(l: Array) -> String: return l[0])
+	confere("Armadura da peça" in nomes and "Armadura do sorteio" in nomes, "duas armaduras com o mesmo nome: %s" % [nomes])
+	t.queue_free()
+	await _fechar()

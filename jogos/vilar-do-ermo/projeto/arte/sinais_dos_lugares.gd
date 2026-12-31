@@ -168,7 +168,13 @@ func _process(delta: float) -> void:
 	_esconder(a)
 	if a == null:
 		return
-	_por_marcas(a.marcas())
+	var o := atividades.ondas
+	var marcas: Array[Dictionary] = []
+	if not o.andando():
+		marcas = a.marcas()
+		if a.id == o.local["id"]:
+			marcas.append_array(o.marcas())
+	_por_marcas(marcas)
 	tinta().albedo_color = Color(1, 1, 1, 0.82 + 0.18 * sin(_t * 3.4))
 	if a is AtividadeAnta:
 		var p: Dictionary = a.local["passagens"][0]

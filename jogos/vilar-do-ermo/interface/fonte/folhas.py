@@ -74,9 +74,9 @@ def telas():
     p |= {'casa_' + f.stem: ler('casa/' + f.stem) for f in sorted((DE / 'casa').glob('*.png')) if f.stem not in ('cantos', 'vazia', 'grau', 'grau_peca', 'grau_vazio')}
     p['halo'], p['divisor'], p['losango'] = ler('queda/halo'), ler('moldura/fio_divisor'), ler('simbolo/losango')
     p['cadeado'], p['sobe'], p['branco'] = ler('simbolo/cadeado'), ler('simbolo/sobe'), Image.new('RGBA', (16, 16), 'white')
-    p['cranio'], p['evento'] = ler('moldura/cranio'), ler('mapa/evento')
-    for n in ('espinha', 'costela', 'costela_apagada'):
-        p[n] = ler('moldura/' + n)
+    p['cranio'] = ler('moldura/cranio')
+    p |= {f.stem: Image.open(f).convert('RGBA') for f in sorted((DE / 'mapa').glob('*.png'))}
+    p |= {f.stem: Image.open(f).convert('RGBA') for f in sorted((DE / 'arvore').glob('*.png')) if not f.stem.endswith('_quem')}
     p['desce'], p['cantos'] = ler('simbolo/desce'), ler('casa/cantos')
     return p
 
@@ -109,11 +109,9 @@ if __name__ == '__main__':
         im, mapa[nome] = juntar(pecas, lado)
         im.save(PARA / f'{nome}.png', optimize=True)
         print(nome, im.size, len(pecas))
-    velho = PARA / 'folhas.json'
-    if velho.exists() and 'fotos' in (v := json.loads(velho.read_text())):
-        mapa['fotos'] = v['fotos']  # de `fotos.py`
-    velho.write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
-    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'fundo/cripta.jpg', 'fundo/bolsa_6x4.png', 'fundo/bolsa_8x3.png', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png'):
+    (PARA / 'folhas.json').write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
+    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'fundo/cripta.jpg', 'fundo/bolsa_6x4.png', 'fundo/bolsa_8x3.png', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png',
+              'mapa/mapa.jpg', 'mapa/missoes.jpg', 'mapa/baus.jpg', 'mapa/baus_abertos.jpg', *(f'arvore/{v}{x}' for v in ('arvore', 'ramo') for x in ('.jpg', '_seiva.jpg', '_quem.png'))):
         shutil.copy(DE / f, PARA / Path(f).name)
     # a luz da peça no chão, numa folha só: feixe, aro, halo e branco (as frações estão em `jogo/peca_no_chao.gd`)
     luz = Image.new('RGBA', (512, 512), (255, 255, 255, 0))

@@ -26,6 +26,7 @@
   {"tocar": "Fechar"},
   {"espera": 0.4, "conferir": "pagina_do_livro", "igual": "missoes"},
   {"tocar": "Missão 1"},
+  {"espera": 0.2, "tocar": "Ir até lá"},
   {"espera": 0.4, "conferir": "estado", "igual": "jogando"},
   {"conferir": "destino_marcado", "igual": "casal_do_souto"},
   {"tocar": "Mapa"},

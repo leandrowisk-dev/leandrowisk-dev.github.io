@@ -13,6 +13,8 @@ extends Node
 ## Os comandos saem por `mover` (Vector3 no chão) e `apertar` (ação).
 
 const REACAO := 0.25
+## Mais longe do que isto do meio do adro, volta: aos 22 m a partida conta como abandonada.
+const ADRO := 17.0
 const PENSA := 0.1
 const VAGAR_HABILIDADE: Array[float] = [0.6, 2.5]
 ## Quem está aprendendo também demora a achar o botão de bater.
@@ -89,6 +91,8 @@ func _physics_process(delta: float) -> void:
 		_batendo = false
 		_querer_beber()
 		_direcao = _pensar()
+		if partida is Jornada and (partida as Jornada).atividades.ondas.andando() and (partida as Jornada).atividades.ondas.distancia() > ADRO:
+			_direcao = _ate((partida as Jornada).atividades.ondas.centro)  # lê o aviso e volta, como gente
 		segurar.call(_batendo)
 	_pensa_habilidade -= delta
 	_pensa_estilhaco -= delta

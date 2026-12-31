@@ -1,23 +1,9 @@
 class_name Cartao
 extends RefCounted
-## As linhas de que se fazem os cartões do mapa, das missões e das lojas: foto, crânios de perigo, prêmio com o seu sinal.
+## As linhas de que se fazem os cartões do mapa, das missões e das lojas: crânios de perigo, prêmio com o seu sinal.
 
 const BRASA := Color("ff8a4a")
 const VELA := Color("ffd98a")
-
-
-## A foto do lugar, num fio de osso. `qual` = nome em `fotos.jpg`.
-static func foto(qual: String, alto: float) -> Control:
-	var c := _livre(alto)
-	c.draw.connect(func() -> void:
-		if qual == "" or not Folhas.tem("fotos", qual):
-			return
-		var r := Folhas.regiao("fotos", qual)
-		var e := maxf(c.size.x / r.size.x, c.size.y / r.size.y)
-		var lado := c.size / e
-		c.draw_texture_rect_region(Folhas.imagem("fotos.jpg"), Rect2(Vector2.ZERO, c.size), Rect2(r.position + (r.size - lado) / 2.0, lado))
-		Estilo.moldura("fio_vazio").por(c.get_canvas_item(), Rect2(Vector2.ZERO, c.size)))
-	return c
 
 
 ## Sinal e texto numa linha. `peca` = símbolo da folha da luta.
@@ -71,6 +57,16 @@ static func esvaziar(c: Node) -> void:
 	for f in c.get_children():
 		c.remove_child(f)
 		f.queue_free()
+
+
+## Tinta na folha. `lado`: -1 começa ali, 0 ao meio, 1 acaba ali. Encolhe até caber, nunca abaixo da letra menor. Devolve a largura.
+static func tinta(em: CanvasItem, texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:
+	tam = mini(Estilo.corpo(tam), 36)
+	while tam > Estilo.MENOR and fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > cabe:
+		tam -= 1
+	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	em.draw_string(fonte, onde - Vector2(larg * (0.0 if lado < 0 else (0.5 if lado == 0 else 1.0)), 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+	return larg
 
 
 static func _livre(alto: float) -> Control:

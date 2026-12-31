@@ -66,16 +66,18 @@ func teste_na_arvore_a_barra_nao_cobre_os_numeros_nem_os_nos() -> void:
 		var h := Heroi.new()
 		h.nivel = 8
 		h.pontos = 12
-		for aba: String in PaginasDaArvore.grupos():
-			hud.arvore.abrir(h, true, aba)
+		for ramo: String in ["", Arvore.ESPECIAL] + LugaresDaArvore.habilidades():
+			hud.arvore.abrir(h, true)
+			hud.arvore._abrir_ramo(ramo)
 			await get_tree().process_frame
 			await get_tree().process_frame
 			var a := hud.arvore
-			var texto := Rect2(a._linha.global_position, a._linha.get_minimum_size())
-			for b: Control in a._espacos:
-				confere(not b.is_visible_in_tree() or not b.get_global_rect().intersects(texto), "%s: %s cobre os números: %s em %s" % [tela, b.name, b.get_global_rect(), texto])
-			for n: Control in a._nos.values():
-				confere(not n.is_visible_in_tree() or n.get_global_rect().end.y <= a._baixo.global_position.y, "%s %s: %s entra na barra de baixo" % [tela, aba, n.name])
+			var texto := a._linha.get_global_rect()
+			var fixos: Array = [a._escrever, a._provar, a._raspar, a._voltar] + a._espacos + a._sugestoes
+			for b: Control in fixos:
+				confere(not b.is_visible_in_tree() or not b.get_global_rect().intersects(texto), "%s: %s cobre os pontos: %s em %s" % [tela, b.name, b.get_global_rect(), texto])
+				for n: Control in a._nos.values() + ([a._raiz] if a._raiz.visible else []):
+					confere(not n.is_visible_in_tree() or not b.is_visible_in_tree() or not b.get_global_rect().grow(-2.0).intersects(n.get_global_rect()), "%s, ramo '%s': %s por cima de %s" % [tela, ramo, b.name, n.name])
 		hud.queue_free()
 		await get_tree().process_frame
 	janela.size = antes

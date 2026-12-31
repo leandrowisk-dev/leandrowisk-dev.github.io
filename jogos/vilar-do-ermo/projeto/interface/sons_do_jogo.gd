@@ -145,6 +145,18 @@ func _ready() -> void:
 	Eventos.nomes_soltos.connect(func(_o: Vector3, _n: int) -> void: _espacado("espanto", -11.0, 0.3))
 	Eventos.fome_encheu.connect(func() -> void: Som.tocar("erguer", -2.0, 0.0))
 	Eventos.evento_pedido.connect(func(_i: String) -> void: Som.tocar("campainha", 0.0, 0.0))
+	Eventos.ondas_onda.connect(func(n: int, de: int) -> void:
+		Som.tocar("corno" if n <= de else "sino_rebate", 0.0, 0.0, 0.9 if n <= de else 0.7))
+	Eventos.ondas_onda_acabou.connect(func(_n: int, _a: int, _o: Vector3) -> void:  # o sino da capela, grave, por cima de tudo o que para
+		Som.tocar("sino_rebate", 2.0, 0.0, 0.55)
+		Som.tocar("cortejo", -2.0, 0.0))
+	Eventos.ondas_venceu.connect(func(_o: Vector3, _d: int, _a: int) -> void:
+		Som.tocar("estrondo", 0.0, 0.0, 0.8)
+		Som.tocar("vitoria", -2.0, 0.0))
+	Eventos.almas_mudaram.connect(func(_t: int, mais: int, _o: Vector3) -> void:
+		if mais > 0:
+			_espacado("pronta", -8.0, 0.12))
+	Eventos.ondas_oferta.connect(func(_i: String) -> void: Som.tocar("vela_crava", 0.0))
 	Eventos.lugar_usado.connect(func(_n: String, _p: String) -> void: Som.tocar("achado", -2.0, 0.0))
 	Eventos.noticia.connect(func(_t: String) -> void: Som.tocar("colher", -12.0))
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))

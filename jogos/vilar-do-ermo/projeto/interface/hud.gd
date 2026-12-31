@@ -28,6 +28,7 @@ var ficha := FichaDoHeroi.new()
 var arvore := TelaDaArvore.new()
 var missoes := TelaDasMissoes.new()
 var escolha := Escolha.new()
+var ondas := TelaDasOndas.new()
 ## As telas do pátio, pelo nome de quem está lá.
 var patio: Dictionary = {"aldara": TelaDaAldara.new(), "rui": TelaDoRui.new(), "bau": TelaDoBau.new()}
 var opcoes := TelaDeOpcoes.new()
@@ -71,6 +72,9 @@ var de_fora := AlvoDeFora.new()
 var da_flecha := PontaDaFlecha.new()
 var do_evento := PontaDoEvento.new()
 var _medidor_do_evento := MedidorDoEvento.new()
+var _medidor_das_ondas := MedidorDasOndas.new()
+## A frase grande das Ondas: cala as outras enquanto se lê.
+var _faixa := FaixaDaOnda.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
 var nomes_do_chao := NomesDoChao.new()
@@ -92,8 +96,11 @@ func _ready() -> void:
 	add_child(_jogo)
 	_jogo.add_child(_numeros)  # por baixo dos botões
 	_numeros.tapado = _onde_se_le
+	_numeros.no_alto = _barra_do_alto
 	_jogo.add_child(_chefe)
 	_jogo.add_child(_medidor_do_evento)
+	_jogo.add_child(_medidor_das_ondas)
+	_jogo.add_child(_faixa)
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
@@ -145,6 +152,7 @@ func _ready() -> void:
 	add_child(ficha)
 	add_child(arvore)
 	add_child(missoes)
+	add_child(ondas)
 	add_child(escolha)
 	for quem: String in patio:
 		add_child(patio[quem])
@@ -199,6 +207,7 @@ func _atualizar_heroi() -> void:
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
 		(_botoes[h] as BotaoAcao).custo = ceili(float((_dele.regra_de(h) if is_instance_valid(_dele) else heroi.habilidades()[h])["mana"]))
+	(_botoes["atacar"] as BotaoAcao).cara = Caras.do_golpe("atacar", heroi)
 	_por_a_barra()
 	_do_livro.por_ver = heroi.novas + heroi.pontos
 	if livro.visible:
@@ -240,7 +249,7 @@ func _ligar_o_ferro(barra: Array) -> void:
 func jogando(sim: bool) -> void:
 	_jogo.visible = sim
 	if sim:
-		Folhas.soltar()
+		Folhas.para_jogar()
 
 
 ## `espera` = depois disso já não vale a pena dizer.
@@ -254,7 +263,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.VERDE.lighten
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
+	return ["letras", "evento", "ondas", "entrada", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -276,6 +285,14 @@ func ensaiar(tela: String) -> void:
 			jogando(true)
 			do_evento.ensaio = true
 			_medidor_do_evento.ensaio = true
+		"ondas":
+			jogando(true)
+			_medidor_das_ondas.ensaio = true
+			_faixa.ensaio = true
+			_medidor_das_ondas.passo(0.0)
+			_faixa.passo(0.0)
+		"entrada", "ofertas", "baus":
+			_ensaiar_as_ondas(tela)
 		"ferida":
 			_dor = 1.0
 		"bolsa":
@@ -310,6 +327,22 @@ func ensaiar(tela: String) -> void:
 			opcoes.abrir()
 
 
+## As três telas das Ondas com o que houver para mostrar, sem partida nenhuma.
+func _ensaiar_as_ondas(tela: String) -> void:
+	var o := _chefe.jornada.atividades.ondas
+	if tela == "entrada":
+		ondas.abrir_entrada(o, heroi, "")
+		return
+	var antes := o.na_mesa
+	if tela == "ofertas":
+		o.na_mesa = o.sortear_ofertas(RandomNumberGenerator.new())
+		ondas.abrir_ofertas(o, heroi)
+		await get_tree().process_frame
+		o.na_mesa = antes
+		return
+	ondas.abrir_baus(o, heroi)
+
+
 ## Fim do ensaio de uma tela.
 func descansar() -> void:
 	jogando(false)
@@ -319,6 +352,9 @@ func descansar() -> void:
 	_dor = 0.0
 	do_evento.ensaio = false
 	_medidor_do_evento.ensaio = false
+	_medidor_das_ondas.ensaio = false
+	_faixa.ensaio = false
+	ondas.hide()
 	convite.ensaio = false
 	_uso.hide()
 	for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
@@ -340,7 +376,7 @@ func descansar() -> void:
 
 ## Um texto novo só entra depois de o anterior sair: dois rótulos nunca se veem juntos.
 func _falar(delta: float) -> void:
-	var vez := voz.passo(delta, _sossego())
+	var vez := voz.passo(delta, _sossego()) if not _faixa.visible else {}
 	var rotulo: Label = null
 	if not vez.is_empty():
 		rotulo = _anuncio if vez["ordem"] == Voz.Ordem.LUGAR else _conselho
@@ -374,10 +410,17 @@ func calado() -> bool:
 
 ## O lugar da frase que está na tela, ou um retângulo vazio.
 func _onde_se_le() -> Rect2:
+	if _faixa.visible:
+		return Rect2(_faixa.global_position, Vector2(_faixa.size.x, 116))
 	for l: Label in [_conselho, _anuncio]:
 		if l.modulate.a > 0.05 and l.is_visible_in_tree() and l.text != "":
 			return l.get_global_rect()
 	return Rect2()
+
+
+## O que o alto da tela ocupa durante as Ondas: ali não se escreve número nem nome de gente.
+func _barra_do_alto() -> Rect2:
+	return _medidor_das_ondas.get_global_rect() if _medidor_das_ondas.visible else Rect2()
 
 
 ## O aviso que está na tela agora.
@@ -393,7 +436,7 @@ func dizer_onde(texto: String) -> void:
 
 ## O lugar e a tarefa ficam entre a barra do alto e o livro: com chefe ou evento a coluna estreita e a tarefa parte em linhas.
 func _por_o_objetivo() -> void:
-	var cheio := _chefe.visible or _medidor_do_evento.visible
+	var cheio := _no_alto()
 	var livre: float = _do_livro.position.x - 16.0 - (_chefe.position.x + _chefe.size.x + 8.0 if cheio and not _em_pe() else 24.0)
 	var larg := clampf(livre, 150.0, 420.0)
 	_onde.add_theme_font_size_override("font_size", Estilo.que_caiba(_onde.text, 30, larg, Estilo.titulo()))
@@ -416,6 +459,7 @@ func seguir(jornada: Jornada) -> void:
 	convite.jornada = jornada
 	do_evento.jornada = jornada
 	_medidor_do_evento.jornada = jornada
+	_medidor_das_ondas.jornada = jornada
 	_chefe.jornada = jornada
 	_minimapa.seguir(jornada)
 	_escondidos.frade = jornada.frade
@@ -534,6 +578,9 @@ func _arrumar() -> void:
 	_chefe.position = Vector2(meio - _chefe.size.x / 2.0, util.position.y + (0.0 if not em_pe else 200.0))
 	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
 	_medidor_do_evento.position = _chefe.position + Vector2(0, 4)
+	_medidor_das_ondas.position = _chefe.position
+	_faixa.size = Vector2(tela.x, 130)
+	_faixa.position = Vector2(0, tela.y * 0.24 if not em_pe else 440.0)
 	_quadros.position = util.position + Vector2(24, 12)
 	_onde.position.y = util.position.y + 14.0
 	for l: Label in [_onde, _objetivo]:
@@ -547,6 +594,7 @@ func _arrumar() -> void:
 	var larg := minf(util.size.x - 60.0, 700.0)
 	_conselho.size = Vector2(larg, 40)
 	_conselho.position = Vector2(meio - larg / 2.0, util.position.y + (84.0 if not em_pe else 300.0))
+	_conselho.set_meta("alto", _conselho.position.y)
 	_escondidos.tapam.assign(_botoes.values() + [_medidor, _minimapa, _do_livro])
 
 
@@ -563,6 +611,11 @@ func _montar_ferida() -> void:
 	add_child(_ferida)
 
 
+## Está ocupado o lugar do chefe, no alto da tela?
+func _no_alto() -> bool:
+	return _chefe.visible or _medidor_do_evento.visible or _medidor_das_ondas.visible
+
+
 ## Na beira da tela, no máximo duas marcas: quem corre, a flecha, o evento, o lugar por fazer. As outras esperam.
 func _so_as_urgentes() -> void:
 	var cabem := int(Dados.tabela("eventos")["regente"]["marcas_na_beira"])
@@ -573,10 +626,14 @@ func _so_as_urgentes() -> void:
 
 
 func _process(delta: float) -> void:
-	var havia := _chefe.visible or _medidor_do_evento.visible
+	var havia := _no_alto()
 	_chefe.passo(delta)
 	_medidor_do_evento.passo(delta, _chefe.visible)
-	if havia != (_chefe.visible or _medidor_do_evento.visible):
+	_medidor_das_ondas.passo(delta)
+	if not get_tree().paused:
+		_faixa.passo(delta)
+	_conselho.position.y = _conselho.get_meta("alto", 84.0) + (52.0 if _medidor_das_ondas.visible else 0.0)  # por baixo das Almas
+	if havia != _no_alto():
 		_por_o_objetivo()
 	_so_as_urgentes()
 	_dizer_os_quadros()

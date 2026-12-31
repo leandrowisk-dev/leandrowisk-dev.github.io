@@ -29,6 +29,7 @@ signal contas_maximas(total: int)
 ## Uma queda devolveu vida, por atributo de peça.
 signal roubou_vida(de: Vector3, quanto: int)
 ## Ouro que entrou. `calado` = as moedas miúdas, que não se anunciam.
+signal ferro_ganho(quanto: int, onde: Vector3)
 signal ouro_ganho(quanto: int, onde: Vector3, calado: bool)
 ## Ao pé da Aldara, do Rui ou do baú ("aldara", "rui", "bau"), tocou no botão.
 signal patio_abriu(quem: String)
@@ -190,6 +191,24 @@ signal nomes_soltos(onde: Vector3, quantos: int)
 signal fome_encheu
 ## Ele soltou um: vem assim que o vale lhe der a vez.
 signal evento_pedido(id: String)
+
+# as Ondas (sem-fim.md)
+## Tocou no meio do adro: a tela da entrada abre.
+signal ondas_abriram
+## Começa a onda `n` de `de`; n maior que `de` = o chefe.
+signal ondas_onda(n: int, de: int)
+## Aguentou a onda: quem sobrou foge. `almas` = quanto ela rendeu.
+signal ondas_onda_acabou(n: int, almas: int, onde: Vector3)
+## Há ofertas na mesa: o jogo espera por ele.
+signal ondas_escolha
+signal ondas_oferta(id: String)
+signal almas_mudaram(total: int, mais: int, onde: Vector3)
+## Fora do adro: segundos que lhe restam para voltar (0 = voltou).
+signal ondas_fora(segundos: float)
+## `como`: "venceu", "caiu" ou "saiu". O chefe cai antes disto: `ondas_venceu`.
+## `abriu` = o degrau que passa a poder jogar (0 = já o tinha).
+signal ondas_venceu(onde: Vector3, degrau: int, abriu: int)
+signal ondas_acabaram(como: String)
 
 # mundo
 signal sino_tocou(onde: Vector3)

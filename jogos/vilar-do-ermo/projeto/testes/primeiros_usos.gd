@@ -59,7 +59,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas, _vale, _retratos]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _ondas, _avisos, _sons, _elites, _memoria, _placa, _covas, _vale, _retratos]:
 		if _so == "" and parte not in [_memoria, _placa, _covas, _vale, _retratos] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -599,6 +599,27 @@ func _lugares() -> void:
 		await _passo("%s: prêmio" % nome, 1, func() -> void: a.acabar(), 3.0)
 		_jogo.call("prova", "sem_guarda")  # pelo grupo: apagar a figura (`_limpar`) deixa o grupo com quem não existe, e a página cai
 		await _esperar(1.0)
+
+
+## Uma partida de Ondas inteira: cada tela, cada frase, a onda cheia e o chefe.
+func _ondas() -> void:
+	_f.protegido = true
+	_jogo.call("prova", "vale_todo")
+	_jogo.call("prova", "no_adro")
+	var o := _p.atividades.ondas
+	var tela: TelaDasOndas = (_jogo.get("hud") as Hud).ondas
+	await _passo("Ondas: a entrada", 1, func() -> void: Eventos.ondas_abriram.emit(), 1.0)
+	await _passo("Ondas: onda 1", 1, func() -> void: tela.jogar.emit(1), 12.0)
+	await _passo("Ondas: onda vencida", 1, func() -> void: o.resta = 0.1, 4.0)
+	await _passo("Ondas: a oferta", 1, func() -> void: tela.aceitou.emit(0), 6.0)
+	_jogo.call("prova", "com_ofertas", "procissao,matilha_solta,campas_abertas")
+	await _passo("Ondas: onda 5", 1, func() -> void: _jogo.call("prova", "onda", 5), 40.0)
+	await _passo("Ondas: o chefe", 1, func() -> void: _jogo.call("prova", "onda", 6), 14.0)
+	_jogo.call("prova", "dar_almas", 200)
+	await _passo("Ondas: vencida", 1, func() -> void: _jogo.call("prova", "ondas_chefe_cai"), 6.0)
+	await _passo("Ondas: um baú", 1, func() -> void: tela.abriu.emit("ferro"), 1.0)
+	await _passo("Ondas: acabar", 1, func() -> void: tela.acabar.emit(), 1.0)
+	await _limpar()
 
 
 ## O que chega à placa nos quadros cheios: o contador da Godot não soma a passada de profundidade. Cada um 3 s, para as fotos.

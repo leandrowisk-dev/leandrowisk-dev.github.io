@@ -1,0 +1,286 @@
+# Jogo sem fim: Ondas, Tormento 1 a 3 e nível 30
+
+**Em uma frase:** o jogador aguenta ondas cada vez mais duras no adro da Ermida para abrir Tormentos e ganhar peças melhores, enquanto os perigos que ele mesmo escolheu se somam contra ele.
+
+Todos os números são de **primeira versão**. *(conta)* = calculado com os JSON de hoje; *(estimativa)* = palpite a medir; nada aqui foi medido no jogo. Onde este arquivo choca com `builds.md` 4.2, `revisao/eventos-diablo4.md` ou `revisao/d4/3-mundo-e-atividades.md`, vale este.
+
+**Uma escada só.** O degrau das Ondas é a única coisa que sobe sem fim. Vencer degraus abre os Tormentos; o Tormento muda o resto do mundo. As cidades vencidas nunca voltam.
+
+## 1. Ondas no adro
+
+| Regra | Número | Porquê |
+|---|---|---|
+| Onde | Adro da **Ermida da Charneca** (192, 208) | Já existe, tem campas e velas, e o campo em volta dá por onde entrar. O mosteiro fica como casa sem luta |
+| Quando abre | Ao tomar o vale (`vale_inteiro()`) | É a resposta ao "não há mais nada por fazer" |
+| Como se entra | Tocar no meio do adro, ou **Jogar** em Missões e no Mapa, que leva até lá | Um toque a partir de qualquer lugar sem luta |
+| Custo | Nenhum | Chave paga só acrescenta uma ida ao baú; o risco são os perigos |
+| Partida | **5 ondas de 45 s + chefe** | 225 s + 4 escolhas de 8 s + chefe de 30 a 45 s = cerca de 5 min *(estimativa)* |
+| Em cena | O teto do aparelho: 40, 24 ou 14. **Nunca** o `em_atividade` de 60 | Teto decidido. O prêmio é o mesmo nos três |
+| Entrada deles | 6 a cada 1,6 s, a 12,5 m, cada grupo por outro lado | É a regra de `horda.json`; não se inventa outra |
+| Limite do lugar | A mais de 22 m do centro aparece "Volte ao adro"; 5 s depois, conta como sair | Impede fugir correndo até o relógio acabar |
+| Em volta | Postos a menos de 40 m dormem, o mato não chama e o regente não começa eventos | Uma coisa de cada vez, e o teto de vivos não estoura |
+
+**A onda.** Aos 45 s param de entrar, e quem está de pé foge sem pagar. Corpos e lacaios ficam para a seguinte. Vence a onda quem está vivo no fim. Se todos caírem antes, entra logo o grupo seguinte: não há espera.
+
+**Medido no passo 1 (piloto, nível 10, quatro árvores).** O 45 era palpite: caem **60 a 120 por onda**, porque a luta nunca para. Por isso mudou:
+
+| O quê | Papel | Jogo | Porquê |
+|---|---|---|---|
+| Dano deles no degrau 1 | × 1 | **× 0,6** | Conta depois do teto do golpe. Com × 1 quase todos já batem no teto de 45% da vida, e o + 6% por degrau não se sentia até ao 11 |
+| Fim de onda | nada | **vida cheia e +2 poções** | Cada onda começa do princípio, e o erro de uma não decide a seguinte |
+| Poderes da elite | 2 | **1 até à onda 3**, 2 depois | A Brasa com outro poder na onda 2 era a queda mais comum |
+| Arqueiras de pé | sem limite | **2** | Ficam atrás e sobram de cada grupo: juntavam-se e davam metade do dano |
+
+| Onda | Receitas de `horda.json` | Em cena, até | Elites |
+|---|---|---|---|
+| 1 | `ceifa`, `matilha` | 18 | 0 |
+| 2 | `feira`, `ceifa` | 22 | 1 |
+| 3 | `milicia`, `matilha` | 26 | 1 |
+| 4 | `romaria`, `milicia` | 32 | 2 |
+| 5 | `milicia`, `feira`, `romaria` | 40 | 2 |
+| Chefe | Um dos quatro, com 6 ajudantes | 8 | 0 |
+
+- **Porquê:** cresce em gente e em tipos; as duas primeiras erguem o exército, as duas últimas cobram-no.
+- Elites entram aos 10 e aos 25 s, nunca mais de 3 vivas. Cada uma devolve uma poção, como hoje.
+- **Chefe:** Caseira, Estevão e Constança, Almotacé e Cravo ou Domingos, ao acaso e nunca o mesmo duas vezes seguidas. Vida × 2 (Caseira × 2,2; Almotacé e Cravo × 1,4 cada), porque sem isso cai em menos de 20 s. Na dupla têm de cair os dois. Não tem relógio.
+
+**A escolha, no fim das ondas 1 a 4.** O jogo para e mostra 3 ofertas, que valem até o fim da partida, chefe incluído, e se somam. Uma é sempre de Almas, uma é sempre de ajuda e a terceira é qualquer uma. Oferta já escolhida não volta. Nenhuma dá dano: **o teto de dano fica intacto**.
+
+| id | Nome | Ganha | Perigo |
+|---|---|---|---|
+| `procissao` | Procissão | Elite vale +2 Almas | +1 elite por onda |
+| `chao_em_brasa` | Chão em brasa | +4 Almas por onda | Toda elite tem Brasas |
+| `caminho_fechado` | Caminho fechado | +4 Almas por onda | Toda elite tem Paliçada |
+| `matilha_solta` | Matilha solta | +5 Almas por onda | Um terço dos que entram são lobos, que não deixam corpo |
+| `visita_do_chefe` | Visita do chefe | O chefe dá +18 Almas | O chefe vem com uma elite |
+| `ferro_quente` | Ferro quente | Cada elite larga 2 Ferro | Elites com +30% de vida |
+| `folego` | Fôlego | Enche as poções agora | Entram a cada 1,2 s em vez de 1,6 |
+| `campas_abertas` | Campas abertas | 4 corpos no adro no começo de cada onda | +2 pessoas em cada entrada |
+| `reza_alta` | Reza alta | Elite devolve 2 poções em vez de 1 | Uma Rezadeira em cada duas entradas |
+| `mira_de_longe` | Mira de longe | A poção volta duas vezes mais depressa | Mais um atirador mira ao mesmo tempo |
+
+Ajuda = `folego`, `campas_abertas`, `reza_alta`, `mira_de_longe`. O valor muda com a build: Matilha solta custa caro a quem vive de lacaios e quase nada a quem conjura.
+
+**Moeda: Almas.** Só existem dentro da partida.
+
+| De onde | Almas |
+|---|---|
+| Cada 15 quedas, 5 com teto 24 e 3 com teto 14 (até 5 por onda) | 1 |
+| Onda vencida | 3 |
+| Elite | 3 |
+| Chefe | 15 |
+| Degrau | +2 por degrau acima do 1, até +20, ao cair o chefe |
+
+**Correção do passo 2:** as vitórias da tabela abaixo estão erradas para baixo. O piloto saía dos 22 m sem ler o aviso, e a partida contava como perdida. As Almas, as quedas e a experiência valem. A medida boa está em "Como sobe sem fim".
+
+**Medido** *(piloto, nível 10, seis Raras de Poder 30, dano × 0,6, 4 árvores, 32 partidas)*. As de teto 40 correram com 2 Almas por onda e 50% da experiência; o jogo ficou com 3 e 60%, e a última coluna é essa conta.
+
+| Ofertas | Venceu | Quedas por onda | Partida vencida | Almas de quem venceu | Experiência | Com os números finais |
+|---|---|---|---|---|---|---|
+| Só de ajuda | 3 de 8 | 58 a 156 | 256 a 260 s | 53 a 64 | 1.277 a 1.304 | 58 a 69 Almas, uns 1.530 a 1.570 |
+| Só de Almas | 4 de 8 | 43 a 128 | 266 a 288 s | 81 a 93 | 1.312 a 1.382 | 86 a 98 Almas, uns 1.570 a 1.660 |
+
+| Só de ajuda, teto 24 | 2 de 8 | 58 a 122 | 258 a 272 s | já com os finais | já com os finais | 63 a 69 Almas, 1.607 a 1.712 |
+| Só de ajuda, teto 14 | 3 de 8 | 33 a 114 | 257 a 270 s | já com os finais | já com os finais | 65 a 72 Almas, 1.743 a 1.775 |
+
+O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho não muda o que se ganha.
+
+**Baús no fim.** Pode abrir vários. O que sobra vira 5 de ouro por Alma.
+
+| Baú | Almas | Dá | Porquê |
+|---|---|---|---|
+| Ouro | 20 | 3 vezes o ouro de um evento (192 no Normal) | Trocar linha e comprar |
+| Ferro | 20 | 12 Ferro | Uma peça de Poder 30 melhorada até o fim pede 21 |
+| Peças | 35 | 2 peças: uma Rara no encaixe que ele escolher e outra Mágica ou melhor | Tapar um buraco certo |
+| Lendário, um por partida, só vencendo | 90 | 1 Lendária à escolha entre 3 | Pede risco, ou degrau alto. Dá uma a cada 10 a 15 min *(estimativa)* |
+
+**Prêmio da luta:** nas Ondas, cada queda dá 60% da experiência (o papel dizia 40%) e nada de ouro ou peça no chão. *Porquê:* assim a partida vencida rende uns 1.600 de experiência no Normal, perto do que o vale rende no mesmo tempo *(conta sobre a medida)*. No máximo 60 quedas por onda pagam experiência.
+
+**Cair, sair ou fechar o jogo:** a partida acaba, guarda **metade das Almas** e abre os baús, menos o Lendário. Não perde experiência, peças nem degrau, e não conta para a oferta de baixar a dificuldade. **Outra vez** recomeça em menos de 2 s, com poções cheias e os lacaios que tinha ao entrar.
+
+**Como sobe sem fim.** Vencer o degrau *d* abre o *d* + 1. Pode jogar qualquer degrau aberto.
+
+| Por degrau | Conta | Porquê |
+|---|---|---|
+| Vida deles | × 1,12 ^ (d − 1) | Acompanha o que o herói cresce até o degrau 11 |
+| Dano no herói e nos lacaios | × 1,06 ^ (d − 1) | Metade da vida: a parede é matar a tempo, não morrer de um golpe |
+| Teto de um golpe | O da faixa; do 11 em diante, +1 ponto por degrau, até 80% | Sem isto, o dano deixaria de subir |
+
+| Degraus | Paga como | Nível previsto | Vencer abre |
+|---|---|---|---|
+| 1 a 3 | Normal | 10 | o 3 abre Tormento 1 |
+| 4 a 6 | Tormento 1 | 14 | o 6 abre Tormento 2 |
+| 7 a 10 | Tormento 2 | 20 | o 10 abre Tormento 3 |
+| 11 em diante | Tormento 3 | 26 | recorde |
+
+**Medido no passo 2** *(piloto, quatro árvores, ofertas ao acaso; nível 10 até ao degrau 10, nível 12 depois)*:
+
+| Degrau | Nível | Venceu | Chefe |
+|---|---|---|---|
+| 1 | 10 | 22 de 22 | 16 a 66 s |
+| 6 | 10 | 8 de 8 | 32 a 158 s |
+| 10 | 10 | 7 de 8 | 64 a 110 s |
+| 14 | 12 | 2 de 8 | 46 a 115 s |
+| 20 | 12 | 0 de 8 | |
+| 29 | 12 | 0 de 8 | |
+
+Nas do degrau 6 os chefes ainda tinham todos vida × 2; nas outras a Caseira tinha × 2,6 ou × 2.
+
+A parede de quem acaba o vale fica entre os degraus 10 e 14. O alvo pedido era vencer o degrau 1 em 60% das partidas: o piloto vence quase todas. Para chegar aos 60% o dano teria de passar de × 1,3 (10 vitórias em 11), e aí todo golpe forte bate no teto. Fica × 0,6 e a dificuldade vem de subir.
+
+- O degrau manda sozinho: a dificuldade do mundo não o multiplica. **Exceção:** o Fácil alivia vida e dano nos degraus 1 a 3, e a poção segue sempre a dificuldade escolhida.
+- *(conta, dano do meio em 24)* Um inimigo comum pede 0,28 s de dano no degrau 1, 0,32 no 11, 0,71 no 20 e 1,25 no 25. A parede de uma build do meio no nível 30 deve ficar entre os degraus 20 e 25.
+
+## 2. Tormento 1 a 3
+
+Escolhe-se onde hoje se escolhe a dificuldade, fora de luta de chefe. São três linhas novas em `dificuldade.json`, com `pede: {"degrau": 3 | 6 | 10}`. Muda-se quando quiser, para cima ou para baixo.
+
+| Campo | Difícil, hoje | T1 | T2 | T3 | Porquê |
+|---|---|---|---|---|---|
+| `vida_deles` | 1,4 | 1,6 | 2,2 | 3,0 | Um comum pede sempre cerca de 0,3 s de dano no nível previsto |
+| `dano_deles` | 1,3 | 1,35 | 1,55 | 1,75 | O 1,1 do papel bateria menos que o Difícil |
+| `dano_em_lacaio` | 1,3 | 1,2 | 1,45 | 1,75 | Cresce com a vida do lacaio, que ganha 7% por nível |
+| `teto_do_golpe_pct` | 55 | 50 | 50 | 50 | Dois golpes derrubam, nunca um |
+| `nivel_previsto` (novo) | não tem | 14 | 20 | 26 | Hoje o teto é feito para o nível 6 e anularia o dano |
+| `experiencia` | 1,25 | 1,4 | 1,7 | 2,0 | Paga o tempo a mais |
+| `ouro` | 1,25 | 1,4 | 1,6 | 1,8 | Melhorar peça de Poder maior custa mais |
+| Poder máximo | 30 | 40 | 45 | 50 | Sobra o 60 para depois. Vale em queda, prêmio, loja e melhoria |
+| Raro / Lendário por sorte | 10% / 2% | 14% / 2,5% | 16% / 3% | 18% / 3,5% | O Lendário certo vem do baú, não da sorte |
+
+`espera_da_investida` 0,5, `atacantes_a_mais` 0, poção como no Difícil. No bando do campo, os poderes de elite continuam em 2.
+
+*(conta, sem peças, vale já tomado)* Golpes que derrubam no nível previsto, e golpes de um cepo que um lacaio aguenta:
+
+| | Normal | Difícil | T1 | T2 | T3 |
+|---|---|---|---|---|---|
+| Vida de um cepo | 101 | 141 | 161 | 222 | 302 |
+| Golpe de um cepo no herói | 58 | 71 | 89 | 107 | 125 |
+| Golpes para derrubar o herói | 2,2 | 1,8 | 2,0 | 2,0 | 2,0 |
+| Golpes de cepo que o lacaio aguenta | 1,9 | 1,5 | 2,2 | 2,3 | 2,2 |
+
+- **Teto de dano:** o Tormento só mexe neles e no Poder, e nenhuma linha nova multiplica dano. O simulador já mede o nível 20 com Poder 50 e o 30 com Poder 60, e ali a pior combinação ficou dentro de 150% do meio. O jogo fica abaixo disso.
+- **Teto do Poder:** vale o maior Tormento **aberto** para melhorar no Ferreiro, e o que está **ligado** para o que cai. Nas Ondas vale a faixa do degrau. Voltar ao Normal não estraga peça nenhuma.
+- **Poder que cai:** nos 10 abaixo do teto, como hoje, mas em Tormento nunca abaixo de 30.
+- **Borda:** duas quedas no mesmo lugar oferecem o Tormento de baixo; do T1, o Difícil.
+
+## 3. Nível 12 até 30
+
+**A curva fica como está:** 45 × nível ^ 1,5. Só sai o corte no 12.
+
+| Trecho | Experiência *(conta)* | Onde | Luta *(estimativa)* |
+|---|---|---|---|
+| 8 a 12 | 5,3 mil | Fim do vale, degraus 1 a 3 | 25 min |
+| 12 a 18 | 15,0 mil | T1, degraus 4 a 6 | 45 min |
+| 18 a 24 | 25,1 mil | T2, degraus 7 a 10 | 65 min |
+| 24 a 30 | 36,9 mil | T3, degraus 11 e mais | 80 min |
+
+Cerca de **3 h 35 de luta, perto de 5 h com telas e caminho**, a 230 de experiência por minuto antes do multiplicador.
+
+**Cada nível dá** o que já dá: 1 ponto, +6 de vida, +6% de dano, +7% de vida e +6% de dano de lacaio, poções cheias e +1 no atributo principal a cada 2 níveis. Não há lacaio novo: o limite fica em 7.
+
+**Os pontos chegam para tudo? Não, e é o que se quer** *(conta)*:
+
+| | Pontos |
+|---|---|
+| Nível 12 | 14 |
+| Nível 30 (29 + 3 extras) | **32** |
+| Uma build completa | 53 |
+| Tudo o que a árvore deixa gastar (13 habilidades, 91 escolhas, uma por ramo) | 101 |
+
+- No 30 ele tem 60% de uma build completa: cada ponto continua a ser escolha, e trocar é grátis fora da luta.
+- **Ponto fraco:** a árvore abre tudo até o nível 11. Do 12 ao 30 o nível engorda, não estreia nada. As novidades desse trecho são os Tormentos, a 5ª e a 6ª peça Lendária e os degraus. Mais pontos quebrariam o teto simulado: não dar.
+- **Depois do 30:** 10 de experiência viram 1 de ouro. Níveis de mestre ficam fora desta etapa.
+
+## 4. O laço
+
+| Tempo | O que faz | O que ganha |
+|---|---|---|
+| **10 minutos** | Uma partida de Ondas, os baús, trocar peça ou ponto, começar outra | 60 a 110 Almas, um degrau, 1 a 3 peças boas; um nível por partida no começo |
+| **1 hora** | 5 a 7 partidas com a Maré e o campo do vale pelo meio | 3 a 5 degraus, um Tormento, 4 a 6 níveis no começo, 3 a 5 Lendárias |
+| **1 semana** (meia hora por dia, umas 3 h 30) | Subir ao T2 ou T3, montar uma segunda build, buscar a parede | Nível 24 ou mais, os 23 poderes Lendários quase todos, recorde próprio |
+
+**Para nunca ficar sem o que fazer:** Missões mostra sempre três metas, tiradas do que já existe: o próximo degrau, o próximo Tormento (ou o recorde) e um poder Lendário que falta no Livro. Sem relógio, sem prazo e sem castigo por faltar.
+
+## 5. Save: versão 13
+
+| Campo novo | Onde | Vale ao migrar |
+|---|---|---|
+| `ondas.degrau_aberto` | herói | 1 |
+| `ondas.partida` = `{degrau, onda, almas}` ou `{}`; depois de acabar leva também `{baus, venceu, abertos}` | herói | `{}` |
+| `ondas.apresentado` | herói | `false` |
+| `ondas.ultimo_chefe` | herói | `""` |
+| `recordes.ondas_degrau`, `recordes.ondas_almas` | herói (`recordes` já existe) | 0 |
+| `tormento_aberto` | herói | 0 |
+
+- **`_de_12_para_13`** só acrescenta. Nível, pontos, peças, ouro e cidades ficam iguais. Quem está no 12 começa o 13 com experiência 0, porque o jogo já a zerava no topo.
+- Vale já tomado: as Ondas aparecem abertas, com a apresentação uma vez.
+- `ondas.partida` é gravada no fim de cada onda. Ao abrir o jogo com ela preenchida, paga como quem caiu e mostra os baús. Só se apaga **depois** de o prêmio entrar.
+- Dificuldade gravada que não esteja aberta cai no Difícil.
+- Acrescentar os campos a `TIPOS_DO_HEROI` e, já agora, `armas_vistas`, que é gravado e falta lá.
+
+## 6. Telas
+
+| Tela | Reaproveita | Mostra |
+|---|---|---|
+| **Entrada das Ondas** | Folha de `tela_das_missoes.gd` | Degrau com − e +, o que ele paga, o que vencer abre, recorde, **Jogar** |
+| **Medidor** | `medidor_do_evento.gd` | "Onda 3 de 5", segundos, Almas e os ícones das ofertas em vigor |
+| **Escolha** | `escolha.gd` | 3 cartões: nome, o que ganha em verde, o perigo em brasa. Espera de 0,5 s contra toque sem querer |
+| **Baús** | `escolha.gd`, 4 cartões | Almas que restam, preço, o que dá, **Acabar** e **Outra vez** |
+| **Missões** | A mesma | Folha fixa das Ondas e as três metas. Sai a frase "Não há mais nada por fazer. O vale é seu." |
+| **Mapa** | O mesmo | Marca das Ondas na Ermida, com o degrau; tocar abre a entrada |
+| **Dificuldade** | Os três seletores de hoje | Só as abertas, mais a próxima trancada: "Vença o degrau 3 das Ondas" |
+| **Vale tomado** | `_vencer`, em `principal.gd` | Um recado: "As campas da Ermida se abriram", com **Ir** |
+
+Nenhum botão novo durante a luta.
+
+## 7. Ordem de construção
+
+Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `tormento.json` corrigido) e são copiados. A regra das Ondas é uma classe nova que herda de `Atividade`.
+
+**Passo 1. Uma partida inteira de Ondas.** Degrau 1, as 5 ondas, 6 ofertas (`procissao`, `chao_em_brasa`, `matilha_solta`, `visita_do_chefe`, `folego`, `campas_abertas`), Domingos no fim, os 4 baús, cair e recomeçar, save 13. O nível ainda para no 12.
+*É a fatia mais divertida: a horda mais a escolha.*
+- As 5 ondas duram 45 s cada e nunca há mais de 40 de pé, nem mais que o teto do aparelho.
+- Nenhum programa é montado durante a luta e a cena não passa de 150 desenhos.
+- Duas ofertas somam-se e valem no chefe; nenhuma se repete na partida.
+- Cair dá metade das Almas, não tira peça nem experiência, e **Outra vez** entrega o controle em menos de 2 s.
+- Fechar o jogo na onda 3 e reabrir paga uma vez só.
+- Saves das versões 2 a 12 que estão em `testes/` abrem sem perder nada.
+
+**Passo 2. Degraus sem fim.** Escolha de degrau, contas de vida e dano, recorde, as 10 ofertas, os 4 chefes, marca no Mapa e folha em Missões. Todos ainda pagam como Normal. **Feito.** No Mapa, tocar na marca abre o cartão das Ondas e o lacre **Jogar** abre a entrada: a Ermida ainda tem as velas dela para fazer.
+- Vencer o degrau 1 abre o 2; cair não abre.
+- Os degraus 1, 10, 25 e 60 dão a vida da conta, sem erro nem número negativo.
+- Cada chefe luta fora da cidade dele, chama gente e acaba a partida ao cair.
+- O piloto perde antes do degrau 30 com qualquer das quatro árvores.
+
+**Passo 3. Nível 30.** Troca `maximo_fatia_2` por `maximo` em `heroi.gd`, no livro e em `copiar_do_livro.py`; experiência a mais vira ouro.
+- Um herói no 12 com 0 chega ao 13 com 1.871 de experiência e ganha 1 ponto.
+- No nível 30 tem 32 pontos, 7 lacaios, e a experiência vira ouro.
+- `livre.py 20 30` passa, com a pior combinação até 150%.
+
+**Passo 4. Tormento 1 a 3.** Linhas de dificuldade, abertura por degrau, seletores com filtro, `nivel_previsto`, Poder e raridade por linha, Ferreiro e loja com o teto certo, degraus a pagar pela faixa.
+- Dificuldade fechada não se liga pela tela nem por um save alterado.
+- T3 não larga peça acima de 50 nem abaixo de 30; o Normal continua em 30.
+- Um herói com a vida prevista e sem armadura não cai de um golpe só.
+- Mudar de Tormento não devolve nenhuma cidade.
+- Em 20 min de T1, T2 e T3 no nível previsto, o piloto cai entre 1 e 4 vezes e os lacaios fazem ao menos metade da parte do dano que faziam no Normal.
+
+**Passo 5. O que puxa de volta.** As três metas em Missões, o recado do vale tomado e o acerto dos números com o que os passos 1 a 4 mediram.
+- Missões nunca está vazia, com qualquer save.
+- Uma hora de piloto depois do vale dá uma peça que melhora a dele a cada 15 min ou menos.
+- **O teste que manda:** o usuário joga três partidas seguidas por vontade. Se não jogar, volta-se à luta e às ofertas, não ao prêmio.
+
+**Fora desta etapa:** chave de entrada, masmorra, níveis de mestre, anéis e amuletos, joias, linha maior, 5ª melhoria com material próprio, Tormento 4 a 6, chefes e criaturas novos. Nada aqui espera por encomenda.
+
+## 8. Riscos e o que está por provar
+
+| Risco | Como se vê | O que se faz |
+|---|---|---|
+| 45 quedas por onda era palpite | **Medido:** 43 a 156 | Feito: 60% e "1 a cada 15" |
+| Aparelho com teto 24 ou 14 mata menos e ganha menos | **Medido:** 58 a 69, 63 a 69 e 65 a 72 Almas | Feito: 1 a cada 15, 5 e 3 |
+| A Ermida com 40 em cena pode passar de 150 desenhos ou de 250 mil triângulos | **Medido:** 80 a 87 desenhos e 146 a 167 mil triângulos com 40; pico do roteiro 120 e 172 mil; vídeo 130 a 138 MB | Nada a tirar |
+| A capela fecha o lado norte; gente presa atrás dela | **Medido:** a capela não prende ninguém. Quem parava empurrava uma paliçada de frente, ou tinha gente à frente | Feito: contornam a paliçada, e quem não sai do lugar em 2 s dá a vez. O pior caso desceu de 6,0 para 4,6 s |
+| Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | **Provado:** os quatro chegam-se, acertam, pedem ajuda e acabam a partida | Ficam os quatro |
+| Do nível 12 ao 30 nada estreia | O usuário diz que subir não muda nada | A próxima etapa são os níveis de mestre, não mais pontos |
+| Dois golpes derrubam em todo Tormento: pode cansar | Mortes por elite no piloto (hoje é quem mais mata) | Baixar o teto do golpe para 45 |
+| Uma Lendária a cada 10 a 15 min pode encher as 6 peças em 2 h | Contar no passo 5 | Baú Lendário a 110 |
+| Varinha e Besta estão a ser equilibradas noutro ramo | Refazer as contas depois da junção | Só contas; nada aqui depende delas |

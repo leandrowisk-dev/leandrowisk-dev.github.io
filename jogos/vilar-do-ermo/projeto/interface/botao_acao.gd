@@ -4,6 +4,12 @@ extends Button
 ## (cinza e a gota com o que custa), sem corpo no chão (cinza e a caveira riscada). Apagado ainda se toca: treme e recusa.
 
 var acao := ""
+## O desenho, quando não é o da ação: o do golpe muda com a arma.
+var cara := "":
+	set(v):
+		if v != cara:
+			cara = v
+			queue_redraw()
 var cor := Estilo.TEXTO
 var aceso := true
 var _tremor := 0.0
@@ -230,7 +236,7 @@ func _draw() -> void:
 		acende = _cargas > 0
 	if acao == "corpo":
 		acende = _usos[0] or _usos[1]
-	Caras.por(self, "%s-%s" % [acao, "1" if acende else "0"], Rect2(Vector2.ZERO, size), Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
+	Caras.por(self, "%s-%s" % [cara if cara != "" else acao, "1" if acende else "0"], Rect2(Vector2.ZERO, size), Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
 	if _da_ultimate and _pronta():
 		Folhas.no_meio(self, "luta", "fio_aceso", meio, lado * 1.03, Color(Estilo.LUZ.lightened(0.25), 0.9))
 	if espera:
