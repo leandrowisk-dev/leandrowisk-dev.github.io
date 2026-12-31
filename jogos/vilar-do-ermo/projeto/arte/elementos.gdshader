@@ -33,6 +33,16 @@ void vertex() {
 		}
 		MODELVIEW_MATRIX[3].z += qual.x > 21.5 ? -0.3 : ((qual.x > 1.5 && qual.x < 2.5) ? 0.05 : 0.45);
 	}
+	if ((qual.x > 12.5 && qual.x < 13.5) || (qual.x > 15.5 && qual.x < 17.5) || (qual.x > 19.5 && qual.x < 20.5)) {
+		// Fumo, rebentamento, névoa e clarão entram pelo chão adentro: a metade de baixo conta como mais perto, senão o chão corta-os a direito.
+		vec4 vista = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+		vec4 onde = PROJECTION_MATRIX * vista;
+		vista.z += 0.85 * length(MODEL_MATRIX[1].xyz) * max(0.0, 0.75 - VERTEX.y);
+		vec4 perto = PROJECTION_MATRIX * vista;
+		POSITION = vec4(onde.xy, perto.z / perto.w * onde.w, onde.w);
+	} else {
+		POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	}
 }
 
 // Dois quadros vizinhos da folha, fundidos. `n` = colunas e linhas.
@@ -84,7 +94,7 @@ void fragment() {
 		float q = TIME * 22.0 + qual.y * 7.3;
 		vec2 uv = vec2(fract(qual.y * 0.37) > 0.5 ? UV.x : 1.0 - UV.x, UV.y);
 		float t = f > 14.5 && f < 15.5 ? quadro(marcas, uv, q, vec2(8.0, 4.0), 0, dx, dy) : quadro(fogo, uv, q, vec2(8.0, 4.0), 0, dx, dy);
-		t *= 0.62 + 0.72 * nevoa(vec2(p.x * 0.16 + qual.y * 0.37, p.y * 0.2 + TIME * 0.34));  // manchas que sobem dentro do lume
+		t *= 0.78 + 0.6 * nevoa(vec2(p.x * 0.16 + qual.y * 0.37, p.y * 0.2 + TIME * 0.34));  // manchas que sobem dentro do lume
 		t -= (1.0 - qual.z) * (0.5 + 0.55 * p.y);  // apaga-se de cima para baixo e por buracos
 		t -= smoothstep(0.2, 0.0, p.y) * (0.12 + 1.3 * abs(p.x));  // o pé é redondo, e não um corte
 		t *= f > 14.5 && f < 15.5 ? 1.3 : 1.12;
@@ -171,10 +181,10 @@ void fragment() {
 		float ang = atan(u.x, u.y);
 		float n = nevoa(vec2(ang * 0.55, r * 0.6 - TIME * 1.1));
 		float n2 = nevoa(u * 0.35 + 0.4);
-		float a = u.y / max(r, 0.001) + (n2 - 0.5) * 0.22 * step(-1.0, qual.w);
-		float cabe = smoothstep(qual.w, qual.w + 0.1, a) * smoothstep(1.0, 0.86, r + (n2 - 0.5) * 0.16) * smoothstep(0.03, 0.2, r);
+		float a = u.y / max(r, 0.001) + (n2 - 0.5) * 0.12 * step(-1.0, qual.w);
+		float cabe = smoothstep(qual.w - 0.02, qual.w + 0.05, a) * smoothstep(1.0, 0.93, r + (n2 - 0.5) * 0.08) * smoothstep(0.03, 0.2, r);
 		float chegou = smoothstep(qual.y + 0.02, qual.y - 0.07, r + (n - 0.5) * 0.12);
-		float ramo = marca(UV, 0.0, dx, dy) * (0.22 + 0.62 * n2);
+		float ramo = marca((UV - 0.5) * 0.86 + 0.5, 0.0, dx, dy) * (0.22 + 0.62 * n2);
 		float frente = smoothstep(qual.y - 0.28, qual.y - 0.04, r) * step(qual.y, 0.995);
 		float corre = smoothstep(0.45, 0.85, n) * (1.0 - smoothstep(0.93, 1.0, qual.y));
 		if (qual.z < 0.0) {
@@ -214,7 +224,7 @@ void fragment() {
 		t *= 1.12 - 0.3 * (1.0 - qual.z);
 		t *= 0.7 + 0.6 * nevoa(v * 0.17 + vec2(qual.y * 0.3, TIME * 0.2));
 		cor = paleta(qual.w, t);
-		soma = smoothstep(0.03, 0.42, t);
+		soma = smoothstep(0.03, 0.42, t) * (qual.w > 2.5 ? 0.76 : 1.0);  // o pó deixa ver quem lá está
 		tapa = soma * (qual.w > 2.5 ? 0.95 : 0.6);
 		if (qual.w > 2.5) {  // de osso não há lume: é pó, claro onde o apanha a luz
 			cor = mix(vec3(0.12, 0.104, 0.085), vec3(0.66, 0.58, 0.44), t * (0.6 + 0.8 * nevoa(v * 0.3 + qual.y)));

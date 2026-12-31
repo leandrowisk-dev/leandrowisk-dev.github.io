@@ -17,6 +17,7 @@ var sons := SonsDoJogo.new()
 var seta := SetaDoMundo.new()
 var gente: GenteDoMosteiro
 var conselhos := Conselhos.new()
+var _peca_dita := ""
 var mapa: Mapa
 var aquecimento := Aquecimento.new()
 var opcoes := Opcoes.new()
@@ -138,7 +139,9 @@ func _escutar() -> void:
 		_guardar())
 	Eventos.xp_ganha.connect(func(_q: int, _o: Vector3) -> void: _salvo_ha = maxf(_salvo_ha, float(_regra_salvar["a_cada_s"]) - 2.0))
 	Eventos.heroi_mudou.connect(func() -> void: _salvo_ha = maxf(_salvo_ha, float(_regra_salvar["a_cada_s"]) - 2.0))  # peça ou ponto: salva logo que der
-	Eventos.item_pego.connect(func(i: Dictionary, cabe: bool) -> void: Eventos.aviso.emit(Itens.nome(i) if cabe else "Bolsa cheia", 2.0))
+	Eventos.item_pego.connect(func(i: Dictionary, cabe: bool) -> void:
+		_peca_dita = Itens.nome(i)
+		Eventos.aviso.emit(_peca_dita if cabe else "Bolsa cheia", 2.0))
 	Eventos.lugar_usado.connect(func(nome: String, premio: String) -> void:
 		hud.anunciar(premio.left(1).to_upper() + premio.substr(1), Estilo.VERDE, 3.2)
 		Eventos.aviso.emit("%s: feito" % nome, 4.0)
@@ -1656,8 +1659,9 @@ func por_a_recarga(segundos: float) -> void:
 	(partida.frade as Frade).repor_a_ultimate(segundos)
 
 
+## O nome da peça que ele acabou de apanhar usa a mesma linha, mas não é conselho: é a sorte que manda nele.
 func conselho_na_tela() -> String:
-	return hud.conselho()
+	return "" if hud.conselho() == _peca_dita else hud.conselho()
 
 
 func trevas_a_vista() -> bool:

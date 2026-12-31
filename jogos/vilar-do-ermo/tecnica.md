@@ -251,7 +251,11 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `poe_por_si`: habilidades que decidem elas o estado, e por isso não somam o do elemento.
 - Queimadura, Lentidão, Atordoamento, Vulnerável. Trava tem descanso; o chefe não trava, enche uma barra.
 - `Balde` faz o sorteio do crítico: sai na conta certa, sem série longa de azar.
-- `arte/elementos_a_vista.gd` desenha todas as chamas e cristais num desenho só, 240 peças no máximo. A forma vai em `INSTANCE_CUSTOM.x`: 0 fogo, 1 frio, 2 vela, 3 luz no chão, 4 queimado, 5 onda, 6 coluna, 7 fagulha, 8 bloco de gelo, 9 lascas, 10 risco, 11 leque (y = até onde correu, w = cosseno da meia abertura, a frente é +Z), 12 caco (w = 1 osso), 13 fumo. Forma nova: um ramo no sombreador e uma linha em `ensaiar`, que a aquece.
+- **Efeitos: dois desenhos para tudo.** `arte/elementos_a_vista.gd` (quadros transparentes, 420 no máximo, `elementos.gdshader`) e `arte/cristais_a_vista.gd` (cristais e ossos opacos, 360, `cristal.gdshader`). A forma vai em `INSTANCE_CUSTOM.x`; a lista está nas constantes de `ElementosAVista` e `HabilidadesAVista`. Forma nova: um ramo no sombreador e uma linha em `ensaiar`, que a aquece.
+- `arte/pancadas_a_vista.gd`: o que nasce e se apaga sozinho. `soltar(que, onde, com)`; os sinais entram por `efeitos.gd` (`QUE_SALTA`).
+- `arte/lumes_no_mundo.gd`: luz falsa, as quatro mais fortes, somadas nos sombreadores do mundo e da gente (`lume`, `lume_cor`). Não são luzes da Godot.
+- Estado na pele da gente: `AtorDeLote.estado` (1 arde, 2 gelado, 3 com frio) vai na transparência da cor da instância, `2 x estado + clarão`.
+- O que voa (`efeitos_que_voam`) é um `Node3D` vazio com `que` e `cor`: quem o desenha é a malha única.
 - Tipos de arma em `armas.json` (cajado, pá). A pá usa o gesto `shovel_smash`.
 
 ### Conta
@@ -413,6 +417,9 @@ Quadro comum nessas rodadas: 90 a 210 ms, porque quem desenha é o processador.
 Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 4 a 17 ms; o sombreador custava de 250 a 2.000.
 
 ## Armadilhas
+- `PREMUL_ALPHA_FACTOR` não compila no Compatibility da 4.7.2. Com `blend_premul_alpha` escreva `ALBEDO = cor * pow(soma, 2.3)` e `ALPHA = tapa`.
+- Quadro transparente que passa abaixo do chão sai cortado a direito: `elementos.gdshader` aproxima a metade de baixo na profundidade.
+- `--import` reescreve o `project.godot` e apaga os comentários: reponha-o com o `git` antes de gravar.
 - **Quem foge saiu do grupo dos que lutam.** Quem lhe mudar o estado (recuar, tropeçar, gelar) devolve à luta alguém que ninguém consegue ferir, e a luta nunca acaba. `ver_queda`, `apanhar` e `tropecar` recusam em `FOGE`; estado novo que mude o que ele faz tem de recusar também.
 - Medida longa com o projeto a mudar por baixo não vale: copie o projeto e meça a cópia.
 - Caminho e parede: a célula encostada a uma casa é larga demais para uma direção só. `terreno_mundo.gd` lembra por quarto de célula ali; sem isso, quem dobra a quina de Pedralva ia e voltava sem fim.

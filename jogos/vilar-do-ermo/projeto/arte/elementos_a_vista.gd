@@ -202,7 +202,7 @@ func _da_gente(chao: Array[Array], altas: Array[Array], agora: float) -> void:
 			pele = 1
 			ardem += 1
 			var arde := clampf(c.estados.resta("queimadura") * 2.5, 0.35, 1.0)
-			altas.append([onde + Vector3(0, 0.02, 0), Vector2(1.7, 2.6) * vezes * menos, POR_TRAS, fase, arde * lerpf(0.75, 1.0, menos)])
+			altas.append([onde + Vector3(0, 0.02, 0), Vector2(1.9, 2.85) * vezes * menos, POR_TRAS, fase, arde * lerpf(0.75, 1.0, menos)])
 			if ardem <= COM_FUMO:
 				altas.append([onde + Vector3(0, -0.02, 0), Vector2(1.0, 2.2) * vezes, CORPO, fase, arde * 0.82])
 			lumes.por(onde + Vector3(0, 0.8, 0), 3.0, PancadasAVista.LUZ[0.0], 0.8 * menos * treme(agora, fase))
