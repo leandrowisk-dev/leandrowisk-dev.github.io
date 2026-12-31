@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj8x2y46odnvo"
-path="res://.godot/imported/arvore_seiva.jpg-e4b085e66348245563e91785715e68d2.ctex"
+uid="uid://x1w3u0r5u8hd"
+path="res://.godot/imported/classe_necromante.png-d734f351627b1e3329df54213a43fbf5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://interface/pecas/arvore_seiva.jpg"
-dest_files=["res://.godot/imported/arvore_seiva.jpg-e4b085e66348245563e91785715e68d2.ctex"]
+source_file="res://interface/pecas/classe_necromante.png"
+dest_files=["res://.godot/imported/classe_necromante.png-d734f351627b1e3329df54213a43fbf5.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.84
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

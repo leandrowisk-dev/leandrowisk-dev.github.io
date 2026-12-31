@@ -15,7 +15,9 @@ const SOBRA := 15.0
 const METROS_DA_NEVOA := 5.0
 const MENOR_TOQUE := 84.0
 const ESCRITO := Color("1d0f05")
-const ESCRITO_VERDE := Color("04392a")
+## O que acontece agora ou está escolhido, escrito em tinta de ouro queimado; e o que é ganho.
+const ESCRITO_ACESO := Color("5c3206")
+const ESCRITO_MELHOR := Color("31430a")
 const CLARO := Color(0.80, 0.67, 0.48, 0.55)
 const FIO := Color("7c1717")
 ## Onde se escreve cada nome, à volta da marca, e por que lado se prende: -1 acaba ali, 0 ao meio, 1 começa ali. Os outros vão por baixo.
@@ -65,7 +67,7 @@ func atualizar() -> void:
 			if e > 0.0:
 				cor = Color(evento["tinta"], e * 0.3)
 			elif verde > 0.0:
-				cor = Color(0.02, 0.34, 0.24, verde * 0.24)
+				cor = Color(Estilo.luz().darkened(0.6), verde * 0.24)
 			elif estado.na_nevoa(c):
 				cor.a = 0.2
 			cor.a *= clampf(minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 3.0, 0.0, 1.0)  # a beira queimada da folha fica como está
@@ -182,11 +184,11 @@ func _draw() -> void:
 		for m in todos:
 			_nome(m[0], m[1], por_fora)
 		if size.x > size.y:
-			_escrever("você", j + Vector2(26, 4), 1, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
+			_escrever("você", j + Vector2(26, 4), 1, 20, Estilo.luz().darkened(0.72), Estilo.numero(), por_fora)
 
 
-func _peca(nome: String, c: Vector2, lado: float) -> void:
-	Folhas.no_meio(self, "telas", nome, c, lado)
+func _peca(nome: String, c: Vector2, lado: float, cor := Color.WHITE) -> void:
+	Folhas.no_meio(self, "telas", nome, c, lado, cor)
 
 
 func _marco(id: String) -> void:
@@ -203,18 +205,21 @@ func _marco(id: String) -> void:
 		_peca("prego_feito" if id in feitos else "prego", c + Vector2(4, 0) * m, 76.0 * m)
 		return
 	# o recorte vai mais para a direita e para baixo, por causa da sombra
-	var peca := "lacre_mosteiro" if l == null else ("lacre_vencida" if estado.tomado(id) else "lacre_por_vencer")
-	_peca(peca, c + Vector2(18, 0) * m, 176.0 * m)
+	if l == null:  # a casa dele: o emblema da classe
+		Folhas.no_meio(self, "luta", "halo", c + Vector2(4, 8) * m, 112.0 * m, Color(0.05, 0.02, 0.01, 0.8))
+		Folhas.no_meio(self, Folhas.da_classe(), "emblema", c, 82.0 * m)
+	else:
+		_peca("lacre_vencida" if estado.tomado(id) else "lacre_por_vencer", c + Vector2(18, 0) * m, 176.0 * m)
 	if id == destino:
 		var d := c - Vector2(0, 58) * m
 		Folhas.no_meio(self, "luta", "s_marcador", d + Vector2(0, 2), 36.0, Color(0.1, 0.03, 0.02, 0.9))
 		Folhas.no_meio(self, "luta", "s_marcador", d, 28.0, Estilo.OURO)
 
 
-## O pergaminho arde em verde à volta de onde a Maré corre.
+## O pergaminho arde à volta de onde a Maré corre.
 func _mare() -> void:
 	var c := na_folha(evento["c"])
-	_peca("mare", c, 150.0 * _da_marca())
+	_peca("mare", c, 150.0 * _da_marca(), Estilo.DESTAQUE)
 
 
 ## O fio de lã vermelha, por cima do caminho que o jogo mostraria no chão.
@@ -258,14 +263,14 @@ func _nome(id: String, texto: String, por_fora: bool) -> void:
 	var m := _da_marca()
 	var pequena := size.y > size.x
 	if id == EventoDoMapa.ID:
-		_escrever(evento["nome"], c + Vector2(0, 84) * m, 0, 26, ESCRITO_VERDE, Estilo.titulo(), por_fora)
-		_escrever("acaba em " + String(evento["relogio"]), c + Vector2(0, 84) * m + Vector2(0, 22), 0, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
+		_escrever(evento["nome"], c + Vector2(0, 84) * m, 0, 26, ESCRITO_ACESO, Estilo.titulo(), por_fora)
+		_escrever("acaba em " + String(evento["relogio"]), c + Vector2(0, 84) * m + Vector2(0, 22), 0, 20, ESCRITO_ACESO, Estilo.numero(), por_fora)
 		return
 	var da_vila := id == "mosteiro" or estado.regiao.lugar(id) != null
 	if id == das_ondas.get("id", ""):
 		var por_baixo := c + Vector2(0, 58.0 * m if not pequena else 40.0 + 24.0 * m)
-		_escrever("Ondas", por_baixo, 0, 24 if not pequena else 22, ESCRITO_VERDE, Estilo.titulo(), por_fora)
-		_escrever("degrau %d" % int(das_ondas["degrau"]), por_baixo + Vector2(0, 21), 0, 20, ESCRITO_VERDE, Estilo.numero(), por_fora)
+		_escrever("Ondas", por_baixo, 0, 24 if not pequena else 22, ESCRITO_ACESO, Estilo.titulo(), por_fora)
+		_escrever("degrau %d" % int(das_ondas["degrau"]), por_baixo + Vector2(0, 21), 0, 20, ESCRITO_ACESO, Estilo.numero(), por_fora)
 		return
 	if pequena and not da_vila and id != escolhido:
 		return

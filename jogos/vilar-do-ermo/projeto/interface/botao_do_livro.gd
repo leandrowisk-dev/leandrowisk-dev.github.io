@@ -1,6 +1,6 @@
 class_name BotaoDoLivro
 extends BotaoToque
-## Abre o Livro, onde está tudo o que não é lutar. O lacre conta o que há por ver: peças novas e pontos por gastar.
+## A bolsa de couro: abre o Livro, onde está tudo o que não é lutar. O lacre conta o que há por ver: peças novas e pontos por gastar.
 
 var por_ver := 0:
 	set(v):
@@ -18,7 +18,7 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	Folhas.no_meio(self, "luta", "ic_livro", size / 2.0 + Vector2(0, 2), 104.0)
+	Folhas.no_meio(self, "luta", "ic_bolsa", size / 2.0 + Vector2(0, 2), 104.0)
 	aviso(self, Vector2(size.x - 6.0, 14.0), por_ver, 32.0)
 
 

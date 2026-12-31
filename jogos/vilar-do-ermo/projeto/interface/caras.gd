@@ -12,7 +12,7 @@ const FIGURAS := {"atacar": "atacar", "corpo": "ergue", "esquivar": "esquiva", "
 const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45),
 	"sangramento": Color(0.97, 0.95, 0.88), "congelamento": Color(0.86, 0.95, 1.0)}
 const SINAIS := {"queimadura": "s_fogo", "lentidao": "s_gelo", "atordoamento": "s_grupo", "vulneravel": "s_desmancha", "sangramento": "s_mana", "congelamento": "s_gelo"}
-## Quanto a imagem de cada aro passa do que se toca (a suprema leva as garras), e quanto disso o desenho enche.
+## Quanto a imagem de cada aro passa do que se toca (a suprema leva os cravos), e quanto disso o desenho enche.
 const SOBRA := {"atacar": 1.078, "redondo": 1.071, "suprema": 1.52}
 const ICONE := 0.735
 

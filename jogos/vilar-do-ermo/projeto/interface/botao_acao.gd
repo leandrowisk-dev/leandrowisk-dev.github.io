@@ -237,6 +237,8 @@ func _draw() -> void:
 	if acao == "corpo":
 		acende = _usos[0] or _usos[1]
 	Caras.por(self, "%s-%s" % [cara if cara != "" else acao, "1" if acende else "0"], Rect2(Vector2.ZERO, size), Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
+	if _da_ultimate:  # a coroa da classe, por fora do aro
+		Folhas.no_meio(self, Folhas.da_classe(), "coroa", meio + Vector2(0, -26) * lado / 100.0, 180.0 * lado / 100.0, Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
 	if _da_ultimate and _pronta():
 		Folhas.no_meio(self, "luta", "fio_aceso", meio, lado * 1.03, Color(Estilo.luz_clara(), 0.9))
 	if espera:
@@ -249,10 +251,11 @@ func _draw() -> void:
 	elif espera:
 		_no_centro(meio, str(ceili(_recarga)), Estilo.degrau(lado * 0.42))
 	elif falta_mana:
-		Folhas.no_meio(self, "luta", "sem_mana", meio - Vector2(0, lado * 0.02), lado * 0.66)
+		Folhas.no_meio(self, "luta", "sem_recurso", meio - Vector2(0, lado * 0.02), lado * 0.66, Color(String(Classe.atual()["cara"]["cor_do_recurso"])).lightened(0.3))
 		_no_centro(meio + Vector2(0, lado * 0.06), str(custo), Estilo.degrau(lado * 0.27))
-	elif sem_corpo:
-		Folhas.no_meio(self, "luta", "sem_corpo", meio, lado * 0.62)
+	elif sem_corpo:  # só há em quem usa corpos; classe sem este sinal leva o de todos
+		var dela := Folhas.tem(Folhas.da_classe(), "falta")
+		Folhas.no_meio(self, Folhas.da_classe() if dela else "luta", "falta" if dela else "s_fecha", meio, lado * (0.62 if dela else 0.4))
 	if _cargas >= 0:
 		_conta(meio + Vector2(lado * 0.38, lado * 0.30), 36.0, str(_cargas), Color.WHITE if _cargas > 0 else Estilo.PIOR)
 	elif _quantos > 0 and _abre_em == 0:
