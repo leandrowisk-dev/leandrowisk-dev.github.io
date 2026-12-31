@@ -1,5 +1,5 @@
 {
-  "_leia": "Uma classe a fingir: prova que as telas servem a qualquer uma. Só tem a cara; as habilidades, o corpo e as contas da luta são os do Necromante. Não entra no jogo (testes/ fica fora da página).",
+  "_leia": "Uma classe a fingir: prova que as telas servem a qualquer uma. Só tem a cara e os sons; as habilidades, o corpo e as contas da luta são os do Necromante. Não entra no jogo (testes/ fica fora da página).",
   "nome": "Cavaleiro da Morte",
   "quem": "Cavaleiro",
   "recurso": {"id": "furia", "nome": "Fúria"},
@@ -10,5 +10,12 @@
     "folha": "cavaleiro", "arco": "arco_cavaleiro.png", "peca_do_meio": "res://testes/classe_de_prova/batidas.tscn",
     "frase": "Bata no compasso do tambor e nada o derruba.", "armas": "Montante, machado e escudo", "casa": "Seu acampamento", "tropa": "Batidas",
     "nomes": ["Cavaleiro", "Cavaleiro", "Cavaleiro"], "noticias": {}, "conselhos": {}
+  },
+  "sons": {
+    "golpe_no_ar": [{"som": "pa", "db": -4}],
+    "suprema_pronta": [{"som": "res://testes/classe_de_prova/batida", "db": -3, "varia": 0}, {"som": "corno", "db": -12, "varia": 0}],
+    "exercito_avancou": [{"som": "res://testes/classe_de_prova/batida", "db": 0}],
+    "lacaio_erguido": [{"som": "machado_preso", "db": -4, "a_cada_s": 0.2}],
+    "habilidade:carga": [{"som": "res://testes/classe_de_prova/batida", "db": 2, "tom": 0.8}]
   }
 }

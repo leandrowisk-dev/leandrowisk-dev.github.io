@@ -3,14 +3,18 @@ extends Node
 ## A música são laços que sobem e descem por cima uns dos outros; quem escolhe é `interface/musica_do_jogo.gd`.
 
 const VOZES := 12
+## Quantas cópias do mesmo som podem soar juntas. A que passa disto toma o lugar da mais antiga: 40 inimigos não enchem as vozes de golpes.
+const IGUAIS := 4
 ## Os que avisam de um perigo (bote, flecha, ordem, nome, linha, pedra): outro som nunca os corta a meio.
-const AVISOS: Array[String] = ["alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato"]
+const AVISOS: Array[String] = ["dano", "alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato"]
 const MUSICA := &"Musica"
 const EFEITOS := &"Efeitos"
 ## Quatro golpes fortes juntos passavam do máximo e distorciam. Igual nos dois, para a música e os efeitos ficarem como estavam entre si.
 const FOLGA_DB := -5.0
 ## Quantos segundos tem o laço de cada música. O que o arquivo traz a mais é a entrada (ver `sons.py`).
-const LACOS := {"musica_calma": 192.0, "musica_luta": 64.0, "musica_chefe": 64.0}
+const LACOS := {"musica_calma": 160.0, "musica_luta": 64.0, "musica_chefe": 64.0, "musica_ondas": 64.0 / 3.0}
+## Meia amostra a mais: a Godot corta a fração, e sem isto a volta caía às vezes uma amostra ao lado.
+const MEIA_AMOSTRA := 0.5 / 32064.0
 ## Com o jogo parado a música fica ao fundo.
 const NA_PAUSA := 0.5
 const PAUSA_EM_S := 0.6
@@ -20,6 +24,9 @@ var _cache: Dictionary = {}
 ## A que tocou há mais tempo vem primeiro; e o nome do que cada uma toca.
 var _fila: Array[AudioStreamPlayer] = []
 var _toca: Dictionary = {}
+## Os que têm várias gravações: "golpe" = golpe_1, golpe_2, golpe_3. E qual tocou da última vez.
+var _gravacoes: Dictionary = {}
+var _ultima: Dictionary = {}
 ## Por música: {voz, agora, alvo, por_s, parou}. Força de 0 a 1; `parou` = onde estava quando se calou.
 var _musicas: Dictionary = {}
 var _fundo := 1.0
@@ -81,13 +88,27 @@ func _barramentos() -> void:
 		_volume(nome, 1.0)
 
 
-## Todos os sons da pasta.
+## Os sons de todos: os da pasta. Os de cada classe estão na pasta dela, e quem os pede é a ficha (`SonsDoJogo.nomes_da_classe`).
 func nomes() -> Array[String]:
 	var saida: Array[String] = []
 	for arquivo in ResourceLoader.list_directory("res://sons"):
 		if arquivo.get_extension() in ["ogg", "wav"]:
 			saida.append(arquivo.get_basename())
 	return saida
+
+
+## Uma das gravações, nunca a mesma duas vezes seguidas; ou o próprio nome, se só há uma.
+func _uma_de(nome: String) -> String:
+	if _gravacoes.is_empty():
+		for n in nomes():
+			if n[-1].is_valid_int() and n[-2] == "_":
+				_gravacoes.get_or_add(n.left(-2), []).append(n)
+	if not _gravacoes.has(nome):
+		return nome
+	var quais: Array = _gravacoes[nome]
+	var i := (int(_ultima.get(nome, 0)) + randi_range(1, maxi(quais.size() - 1, 1))) % quais.size()
+	_ultima[nome] = i
+	return quais[i]
 
 
 ## Lê e entrega ao navegador antes da hora: na web o primeiro toque de cada som copia o som inteiro.
@@ -116,7 +137,7 @@ func _passo_do_silencio(delta: float) -> void:
 
 ## `tom`: 1 = como foi gravado; menos, mais grave.
 func tocar(nome: String, volume_db := 0.0, variacao := 0.08, tom := 1.0) -> void:
-	var som := _buscar(nome)
+	var som := _buscar(_uma_de(nome))
 	if som == null:
 		return
 	var voz := _voz_para(nome)
@@ -140,6 +161,10 @@ func _voz_para(nome: String) -> AudioStreamPlayer:
 			_vozes.erase(voz)
 			_toca.erase(voz)
 			voz.queue_free()
+	if nome not in AVISOS:
+		var iguais := _fila.filter(func(v: AudioStreamPlayer) -> bool: return v.playing and _toca.get(v, "") == nome)
+		if iguais.size() >= IGUAIS:
+			return iguais[0]
 	for voz in _fila:
 		if not voz.playing or not _toca.get(voz, "") in AVISOS:
 			return voz
@@ -149,7 +174,8 @@ func _voz_para(nome: String) -> AudioStreamPlayer:
 # --- música ---
 
 ## Leva a música até este volume (dB) em `em_s`; -80 cala. `de_s`: em que segundo do laço começa, se estava calada; -1 = onde parou.
-func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0) -> void:
+## `com`: uma que já toca, de que esta é camada: começa no mesmo ponto dela, para baterem juntas.
+func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0, com := "") -> void:
 	var som := _buscar(nome)
 	if som == null:
 		return
@@ -168,7 +194,11 @@ func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0) -> void:
 	m["por_s"] = absf(float(m["alvo"]) - float(m["agora"])) / maxf(em_s, 0.01)
 	if m["alvo"] > 0.0 and not voz.playing:
 		voz.volume_linear = 0.0
+		AudioServer.lock()  # entre ver onde a outra vai e começar esta, o som não anda
+		if com != "":
+			de_s = maxf(onde_vai(com), 0.0)
 		voz.play(_entrada(nome) + fposmod(float(m["parou"]) if de_s < 0.0 else de_s, float(LACOS[nome])))
+		AudioServer.unlock()
 
 
 ## Em que segundo do laço está, ou -1 se calada.
@@ -218,12 +248,12 @@ func _buscar(nome: String) -> AudioStream:
 		if _aqueceu:
 			atrasados.append(nome)
 		for ext: String in ["ogg", "wav"]:
-			var caminho := "res://sons/%s.%s" % [nome, ext]
+			var caminho := ("%s.%s" if nome.begins_with("res://") else "res://sons/%s.%s") % [nome, ext]
 			if ResourceLoader.exists(caminho):
 				_cache[nome] = load(caminho)
 				if LACOS.has(nome):  # aqui, e não no .import, que não vai para o git
 					(_cache[nome] as AudioStreamOggVorbis).loop = true
-					(_cache[nome] as AudioStreamOggVorbis).loop_offset = _entrada(nome)
+					(_cache[nome] as AudioStreamOggVorbis).loop_offset = _entrada(nome) + MEIA_AMOSTRA
 				break
 		if _cache[nome] == null:
 			push_warning("Som não encontrado: %s" % nome)

@@ -30,14 +30,15 @@
     },
     "testador": {
       "inicio": "2026-12-31T19:18:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Testando o jogo inteiro com o visual novo."
+      "estado": "aprovado",
+      "nota": "Visual das seis classes: 725 regras e 279 provas do robô, sem falhas.",
+      "fim": "2026-12-31T20:53:41+00:00"
     },
     "som": {
-      "inicio": "2026-12-26T06:07:36+00:00",
+      "inicio": "2026-12-31T20:54:22+00:00",
       "estado": "concluido",
-      "nota": "Música de calma, luta e chefe; falta ouvir em celular",
-      "fim": "2026-12-26T06:33:42+00:00"
+      "nota": "Som comum às seis classes e música nova prontos, para juntar e testar.",
+      "fim": "2026-12-31T21:17:10+00:00"
     },
     "arte": {
       "inicio": "2026-12-30T21:51:45+00:00",
@@ -47,9 +48,10 @@
     },
     "interface": {
       "inicio": "2026-12-31T19:59:05+00:00",
-      "estado": "em_andamento",
-      "nota": "Acertando o mapa e fazendo a tela de guardar várias builds."
+      "estado": "concluido",
+      "nota": "Mapa legível, tela dos Tormentos e Minhas builds prontos, à espera da junção.",
+      "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2026-12-31T19:59:05+00:00"
+  "atualizado": "2026-12-31T21:17:10+00:00"
 }

@@ -439,6 +439,8 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 
 - `ator.gd`: `agir(..., como)`, `ponto(osso)`, `so_malha(nome)`, `falta_para_o_impacto()`. `dados.gd`: `modelo`, `precisar`, `dispensar`.
 - `som.gd`, `AVISOS`: os sons de perigo. Um deles a tocar nunca perde a voz para outro som; com as 12 cheias de avisos, o som comum cala-se. Aviso novo entra nessa lista.
+- `som.gd`, várias gravações: `nome_1`, `nome_2`... na pasta e `Som.tocar("nome")` escolhe, sem repetir a última. `IGUAIS`: cópias do mesmo som ao mesmo tempo.
+- **Sons de uma classe:** pasta `sons/<classe>/` e bloco `sons` da ficha; o aquecimento lê os da classe em jogo. Ver `som.md`.
 - `som.gd`: `silencio(segundos)` cala tudo e volta sozinho; `tocar(..., tom)` muda a altura. Servem para todo jogo.
 - `lutador.gd`: `marca_pct()`, o que a marca de um poder soma ao dano recebido. `eventos.gd`: `trevas_*`, `vela_apagou`, `foram_para_o_bau`, `girou`. Só deste jogo.
 - `eventos.gd`, etapa 2b: `sangrou`, `gelo_partiu`, `sopro_saiu`, `vela_cravada`, `vela_atirou`, `vela_tombou`, `chamas_apagadas`, `chao_ardeu`, `fagulhou`, `velas_da_arma`, `tenebrario_soprou`, `recusou_porque`. Só deste jogo.

@@ -703,7 +703,7 @@ func _abrir_tormentos(ao_voltar := Callable()) -> void:
 
 func _ligar_tormento(id: String) -> void:
 	partida.trocar_dificuldade(id)
-	Som.tocar("achado", -4.0, 0.0)
+	Som.tocar("tormento", -2.0, 0.0)
 	_guardar()
 	hud.ondas.abrir_tormentos(partida.atividades.ondas, partida.heroi, partida.dificuldade, partida.dificuldade_pedida)
 
@@ -713,8 +713,9 @@ func _avisar_do_tormento() -> void:
 	partida.heroi.tormento_aberto = _tormentos_abertos()
 	var id := Dificuldade.maior_tormento(partida.heroi.degrau_aberto())
 	_parar(Fase.PAUSA)
+	Som.tocar("tormento", 0.0, 0.0)
 	hud.painel.abrir("%s aberto" % Dificuldade.nome(id), Estilo.CALOR.lightened(0.2), [TextosDaDificuldade.pecas(id) + ".", TextosDaDificuldade.perigo(id) + ".\nAs cidades vencidas continuam suas."] as Array[String],
-		[VER_TORMENTOS, "Continuar"] as Array[String])
+		[VER_TORMENTOS, "Continuar"] as Array[String], [], "", TextosDaDificuldade.sinal(id))
 	_guardar()
 
 
@@ -754,7 +755,7 @@ func _voltar_aos_baus() -> void:
 func _abrir_um_bau(qual: String) -> void:
 	if not partida.abrir_bau_das_ondas(qual):
 		return
-	Som.tocar("lenha", 0.0)
+	Som.tocar("bau", 0.0, 0.03)
 	Som.tocar("moedas" if qual == "ouro" else "achado", -2.0, 0.0)
 	_guardar()
 	if partida.despojos.pendente.is_empty():
@@ -1740,6 +1741,26 @@ func de_costas_na_tela() -> bool:
 ## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).
 func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null) -> void:
 	Provas.new(self, partida).callv(qual, [a, b, c].filter(func(v: Variant) -> bool: return v != null))
+
+
+func builds_guardadas() -> int:
+	return partida.heroi.builds.size()
+
+
+## O robô não tem teclado: escreve na caixa que está aberta.
+func escrever_na_janela(texto: String) -> void:
+	var c := get_viewport().gui_get_focus_owner() as LineEdit
+	if c == null:
+		c = hud.arvore.find_child("Nome da build", true, false) as LineEdit
+	c.text = texto
+
+
+## Tira do jogo uma peça que a build `i` usa e ele não veste nas outras: é como se a tivesse vendido.
+func perder_a_peca_da_build(i: int) -> void:
+	var h := partida.heroi
+	var e: String = (h.builds[i]["pecas"] as Dictionary).keys()[0]
+	h.equipado[e] = Itens.feita(e, 5, h.equipado[e]["familia"])
+	h.mudou.emit()
 
 
 func abrir_tormentos() -> void:

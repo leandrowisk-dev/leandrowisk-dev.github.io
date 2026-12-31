@@ -7,6 +7,11 @@ static func diz(id: String) -> String:
 	return "%s. %s." % [perigo(id), pecas(id)] if Dificuldade.e_tormento(id) else String(Dificuldade.de(id)["diz"])
 
 
+## O sinal de um Tormento na folha da luta: a coroa de espinhos, com um golpe por cada um. Diz qual é sem ser preciso ler.
+static func sinal(id: String) -> String:
+	return "s_tormento_%d" % clampi(Dificuldade.tormentos().find(id) + 1, 1, 3)
+
+
 ## "Vida deles +60%, dano +35%, bandos +25%"
 static func perigo(id: String) -> String:
 	return "%s, bandos %s" % [forca(id), TelaDasOndas.vezes(Dificuldade.de(id)["gente_no_campo"])]

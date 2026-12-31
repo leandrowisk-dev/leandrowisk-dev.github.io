@@ -114,7 +114,7 @@
   },
   {
    "nome": "Visual das seis classes",
-   "estado": "em_andamento",
+   "estado": "concluido",
    "texto": "As telas deixam de parecer do necromante. O mundo é igual para todos, e cada classe entra com a sua cor e o seu emblema."
   },
   {
@@ -162,31 +162,35 @@
  ],
  "telas": {
   "titulo": "Visual das seis classes",
-  "texto": "O desenho para onde o jogo vai agora. Ainda não está no jogo. O mundo é igual para todos, e cada classe entra com a sua luz e o seu emblema. Toque para ver em tamanho cheio.",
+  "texto": "Fotos do jogo com o visual novo, já na página. O mundo é igual para todos e cada classe entra com a sua luz e o seu emblema. A última é o desenho das seis classes.",
   "imagens": [
    {
-    "arquivo": "../identidade/1-luta-tres-classes.jpg",
-    "nome": "A mesma tela de luta em três classes"
+    "arquivo": "../construido/no-jogo/1-luta.jpg",
+    "nome": "Luta"
    },
    {
-    "arquivo": "../identidade/2-emblemas.jpg",
-    "nome": "As seis classes"
-   },
-   {
-    "arquivo": "../identidade/4-inicio.jpg",
+    "arquivo": "../construido/no-jogo/2-inicio.jpg",
     "nome": "Escolha da classe"
    },
    {
-    "arquivo": "../identidade/3-arvore.jpg",
+    "arquivo": "../construido/no-jogo/3-habilidades.jpg",
     "nome": "Habilidades"
    },
    {
-    "arquivo": "../identidade/5-heroi.jpg",
+    "arquivo": "../construido/no-jogo/4-heroi.jpg",
     "nome": "Tela do herói"
    },
    {
-    "arquivo": "../identidade/6-capa.jpg",
-    "nome": "Capa"
+    "arquivo": "../construido/no-jogo/5-mapa.jpg",
+    "nome": "Mapa"
+   },
+   {
+    "arquivo": "../construido/no-jogo/6-ondas.jpg",
+    "nome": "Baús das Ondas"
+   },
+   {
+    "arquivo": "../identidade/2-emblemas.jpg",
+    "nome": "As seis classes (desenho)"
    }
   ]
  }

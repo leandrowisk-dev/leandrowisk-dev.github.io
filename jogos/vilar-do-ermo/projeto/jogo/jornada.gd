@@ -406,7 +406,7 @@ func conquista_aqui() -> Conquista:
 
 # --- chão e corpos ---
 
-## Na Terra dos mortos eles se erguem mais depressa, e quanto mais o vale é dele, mais ainda.
+## Na terra dele eles se erguem mais depressa, e quanto mais o vale é dele, mais ainda.
 func espera_vezes() -> float:
 	return (float(_m["corrupcao"]["chao_frio"]["erguer_espera_vezes"]) if no_chao_frio else 1.0) * (1.0 - float(_m["corrupcao"]["mundo"]["erguer_espera_perde_no_maximo"]) * mundo.corrupcao_do_mundo())
 

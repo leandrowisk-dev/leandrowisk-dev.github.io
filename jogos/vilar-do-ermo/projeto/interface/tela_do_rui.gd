@@ -299,8 +299,9 @@ func _fazer_com_a_peca() -> void:
 	var item := escolhida
 	match aba:
 		DESMANCHAR:
-			if item["raridade"] in TelaDaAldara.BOAS:
-				perguntar("Desmanchar %s, Poder %d, por %d de Ferro?\n%s" % [Itens.nome(item), int(item["poder"]), Precos.desmancha(item), "Não volta." if TextoDaPeca.do_livro(heroi, item) == "" else TextoDaPeca.do_livro(heroi, item) + "."], "Desmanchar", func() -> void: _feito(Oficina.desmanchar(heroi, item) > 0, true))
+			var usa := TextoDaPeca.da_build(heroi, item)
+			if item["raridade"] in TelaDaAldara.BOAS or usa != "":
+				perguntar("Desmanchar %s, Poder %d, por %d de Ferro?\n%s" % [Itens.nome(item), int(item["poder"]), Precos.desmancha(item), "Não volta." if TextoDaPeca.do_livro(heroi, item) == "" else TextoDaPeca.do_livro(heroi, item) + "."] + ("" if usa == "" else "\n" + usa), "Desmanchar", func() -> void: _feito(Oficina.desmanchar(heroi, item) > 0, true))
 			else:
 				_feito(Oficina.desmanchar(heroi, item) > 0, true)
 		MELHORAR:

@@ -94,9 +94,9 @@ static func _dos_tormentos(j: Jornada) -> Dictionary:
 	var ligado := "%s ligado." % Dificuldade.nome(j.dificuldade) if Dificuldade.e_tormento(j.dificuldade) else ""
 	if id == "":
 		var ultimo: String = Dificuldade.maior_tormento(degrau)
-		return {"id": TORMENTO, "tipo": "tormento", "nome": "Tormentos", "conta": "Agora", "relogio": Dificuldade.nome(j.dificuldade), "diz": "Todos abertos. Ligue o que aguentar.", "ganha": [["bau", TextosDaDificuldade.pecas(ultimo)]]}
+		return {"id": TORMENTO, "tipo": "tormento", "sinal": TextosDaDificuldade.sinal(ultimo), "nome": "Tormentos", "conta": "Agora", "relogio": Dificuldade.nome(j.dificuldade), "diz": "Todos abertos. Ligue o que aguentar.", "ganha": [["bau", TextosDaDificuldade.pecas(ultimo)]]}
 	var pede := Dificuldade.pede(id)
-	return {"id": TORMENTO, "tipo": "tormento", "nome": "Abrir o %s" % Dificuldade.nome(id), "conta": "Degraus das Ondas", "feitos": mini(degrau - 1, pede), "de": pede, "diz": "%s. %s" % [TextosDaDificuldade.falta(id), ligado] if ligado != "" else TextosDaDificuldade.falta(id) + ".",
+	return {"id": TORMENTO, "tipo": "tormento", "sinal": TextosDaDificuldade.sinal(id), "nome": "Abrir o %s" % Dificuldade.nome(id), "conta": "Degraus das Ondas", "feitos": mini(degrau - 1, pede), "de": pede, "diz": "%s. %s" % [TextosDaDificuldade.falta(id), ligado] if ligado != "" else TextosDaDificuldade.falta(id) + ".",
 		"ganha": [["bau", TextosDaDificuldade.pecas(id)]]}
 
 
@@ -137,7 +137,8 @@ func _escolher(i: int) -> void:
 	for g: Array in m["ganha"]:
 		rolo.dentro.add_child(Cartao.linha(g[0], g[1], Estilo.OURO))
 	_coluna.add_child(rolo)
-	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
+	Estilo.crescer(_coluna, 1.3 if size.y > size.x else minf(Estilo.letra, 1.1))
+	rolo.dentro.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())
 	Estilo.caber(_ir)
 	_arrumar()
 
@@ -162,11 +163,11 @@ func _desenhar() -> void:
 		if _missoes[i]["id"] == Ondas.ID:
 			TelaDasOndas.icone(_mesa, "s_fogo", no_canto, 112.0 * m, TelaDasOndas.ALMA)
 		elif _missoes[i]["id"] == TORMENTO:
-			TelaDasOndas.icone(_mesa, "s_espada", no_canto, 112.0 * m)
+			TelaDasOndas.icone(_mesa, _missoes[i]["sinal"], no_canto, 112.0 * m, Cartao.BRASA)
 		else:
 			Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m, Estilo.DESTAQUE if t[0] == "mare" else Color.WHITE)
 		if _missoes[i].has("de"):
-			_barra(Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i])
+			barra(_mesa, Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i]["feitos"], _missoes[i]["de"])
 		if _missoes[i]["id"] == _seguida:
 			Folhas.no_meio(_mesa, "luta", "s_marcador", Vector2(r.end.x - 42.0 * m, r.position.y + 38.0 * m), 28.0, FolhaDoMapa.ESCRITO_ACESO)
 	if not _missoes.is_empty():
@@ -192,13 +193,12 @@ func _desenhar() -> void:
 
 
 ## Quarteirões vencidos: uma casa por quarteirão, cheia ou vazia.
-func _barra(r: Rect2, m: Dictionary) -> void:
-	var n: int = m["de"]
+static func barra(em: CanvasItem, r: Rect2, feitos: int, n: int) -> void:
 	var larg := (r.size.x - 6.0 * (n - 1)) / n
 	for k in n:
 		var casa := Rect2(r.position.x + k * (larg + 6.0), r.position.y, larg, r.size.y)
-		Folhas.liso(_mesa, "telas", casa, FolhaDoMapa.ESCRITO)
-		Folhas.liso(_mesa, "telas", casa.grow(-2.0), FolhaDoMapa.ESCRITO_MELHOR if k < int(m["feitos"]) else Color("b59468"))
+		Folhas.liso(em, "telas", casa, FolhaDoMapa.ESCRITO)
+		Folhas.liso(em, "telas", casa.grow(-2.0), FolhaDoMapa.ESCRITO_MELHOR if k < feitos else Color("b59468"))
 
 
 func _escrever(texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:

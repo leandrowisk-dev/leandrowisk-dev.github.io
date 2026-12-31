@@ -12,7 +12,7 @@ static func vestir() -> void:
 	for campo: String in ["nome", "quem"]:
 		c[campo] = prova[campo]
 	(c["recurso"] as Dictionary).merge(prova["recurso"], true)
-	for campo: String in ["cara", "reforco", "fio"]:
+	for campo: String in ["cara", "reforco", "fio", "sons"]:
 		c[campo] = prova[campo]
 	Dados._tabelas["classes/cavaleiro"] = c
 	Dados.tabela("rpg")["classe_inicial"] = "cavaleiro"
