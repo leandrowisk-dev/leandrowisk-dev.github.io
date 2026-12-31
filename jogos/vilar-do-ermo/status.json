@@ -28,10 +28,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2026-12-31T02:07:30+00:00",
-      "estado": "aprovado",
-      "nota": "Efeitos novos dos elementos testados: 665 regras e o robô nas três telas. Já estão no jogo.",
-      "fim": "2026-12-31T03:53:56+00:00"
+      "inicio": "2026-12-31T04:26:38+00:00",
+      "estado": "em_andamento",
+      "nota": "Testando as telas novas antes de entrarem na página."
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -46,10 +45,10 @@
       "fim": "2026-12-31T02:07:30+00:00"
     },
     "interface": {
-      "inicio": "2026-12-31T01:20:54+00:00",
+      "inicio": "2026-12-31T04:26:38+00:00",
       "estado": "em_andamento",
-      "nota": "Construindo no jogo a luta e o inventário novos"
+      "nota": "Luta e inventário novos prontos. Agora: árvore, mapa e missões."
     }
   },
-  "atualizado": "2026-12-31T03:53:56+00:00"
+  "atualizado": "2026-12-31T04:26:38+00:00"
 }
