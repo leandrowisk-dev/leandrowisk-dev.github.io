@@ -220,3 +220,32 @@ func teste_a_tinta_fica_viva_depois_de_ela_cair() -> void:
 	confere(Besta._tinta != null and Besta._tinta != a_dela, "a tinta de todas não é a de uma")
 	igual(Besta._tinta.distance_fade_mode, a_dela.distance_fade_mode, "o mesmo sombreador")
 	await fechar()
+
+
+## Com dano de sobra, um uso inteiro (sete pisões e a queda) não passa de 20% de um chefe nem de 60% de uma elite. O comum não tem teto.
+func teste_um_uso_tem_teto_no_chefe_e_no_forte() -> void:
+	await _abre(["besta_que_desaba"])
+	var regra := f.regra_de(ELA)
+	igual(regra["teto_por_uso_pct"], {"chefe": 20.0, "forte": 60.0}, "o que os dados dizem")
+	var chefe := p.criar_campones("almotace", f.position + Vector3(0, 0, -4.4), true)
+	var forte := p.criar_campones("miliciano", f.position + Vector3(1.4, 0, -4.4), true)
+	forte.virar_elite(["muro"])
+	var comum := _saco(Vector3(-1.4, 0, -4.4))
+	var lugar := {chefe: chefe.position, forte: forte.position, comum: comum.position}
+	for c: Campones in lugar:
+		c.vida_maxima = 1000
+		c.vida = 1000
+	var b := await _erguer()
+	b.regra["dano"] = 400.0
+	b.regra["queda_dano"] = 400.0
+	b.regra["raio_m"] = 5.0
+	confere(await ate(func() -> bool:
+		for c: Variant in lugar:
+			if is_instance_valid(c) and (c as Campones).vivo():
+				(c as Campones).position = lugar[c]
+		return p.meu.besta == null, 14.0), "não acabou")
+	await jogar(2.0)
+	confere(b.pisadas >= 5, "pisou %d vezes" % b.pisadas)
+	igual([1000 - chefe.vida, 1000 - forte.vida], [200, 600], "20% e 60%")
+	confere(not is_instance_valid(comum) or not comum.vivo(), "o comum cai")
+	await fechar()

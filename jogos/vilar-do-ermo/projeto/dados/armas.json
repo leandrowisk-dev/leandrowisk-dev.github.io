@@ -33,14 +33,14 @@
   },
   "varinha": {
     "nome": "Varinha", "mana": 3, "familia": "Varinha", "maos": 1, "elemento": "", "combo": [0.3, 0.3, 0.3, 1.0], "critico_chance_pct": 10,
-    "diz": "Tiros rápidos de osso, numa pessoa só, sem parar de andar. O 4º é mais forte, atravessa até três em fila e deixa-os Vulneráveis",
+    "diz": "Tiros rápidos de osso, numa pessoa só, sem parar de andar. O 4º é mais forte, empurra, atravessa até três em fila e deixa-os Vulneráveis",
     "mao_fria": {"atravessa": 99},
     "ponta": {"osso": "mixamorig_RightHand", "em": [-0.006, 0.208, 0.281]},
     "golpe": {"ritmo": 2.2, "alcance": 7.0, "cone": 0.99, "alvos": 1, "alcance_mira": 7.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 8.0, "livre_anim_s": 0.77, "anda_anim_s": 0.77, "anda_a_atirar_vezes": 0.55, "gira_m": 2.0,
       "empurra_m": 0.15, "empurra_na_queda_m": 0.5,
       "gestos": {"anims": ["wand_1", "wand_2", "wand_1", "wand_2"], "por_cima": true, "emenda_ate_s": 0.9, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.07, "mistura_s": 0.07, "depois": 1.0},
       "tiro": {"alcance": 7.0, "velocidade": 20.0, "largura": 0.3, "sai_a_m": 1.0, "atravessa": 1, "empurra_m": 0.15, "cor": "#7dffd2"},
-      "forte": {"atravessa": 3, "largura": 0.5, "estado": "vulneravel", "empurra_m": 0.5},
+      "forte": {"atravessa": 3, "largura": 0.5, "estado": "vulneravel", "empurra_m": 1.2},
       "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.006, 0.208, 0.281]}, "ate_alcance": false, "largura_m": 0.22, "antes_s": 0.09, "depois_s": 0.05, "some_s": 0.12, "cor": "#7dffd2"}}
   }
 }

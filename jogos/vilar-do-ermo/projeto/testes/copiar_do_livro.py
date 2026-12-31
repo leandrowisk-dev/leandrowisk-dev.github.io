@@ -171,6 +171,9 @@ igual("Pá", [armas["pa"]["golpe"]["alcance"], armas["pa"]["golpe"]["alvos"], ar
 vari, dela = armas["varinha"], ler("necromante/armas.json")["itens"]["varinha"]["golpe"]
 igual("Varinha", [vari["golpe"]["alcance"], vari["golpe"]["forte"]["atravessa"], vari["combo"], vari["mana"], round(vari["golpe"]["livre_anim_s"] / vari["golpe"]["ritmo"], 2), round(0.33 / vari["golpe"]["ritmo"], 2)],
       [dela["alcance_m"], dela["alvos"], dela["combo"], dela["mana"], dela["ciclo_s"], dela["acerto_s"]])
+dela = ler("necromante/armas.json")["itens"]["varinha"]
+igual("Varinha, passo, empurrão e quanto cai", [vari["golpe"]["anda_a_atirar_vezes"], vari["golpe"]["tiro"]["empurra_m"], vari["golpe"]["forte"]["empurra_m"], vari["critico_chance_pct"], elem["arma"]["parte_de_varinha"]],
+      [dela["anda_a_atirar_vezes"], dela["empurra_m"], dela["forte_empurra_m"], dela["conta"]["chance_golpe"], dela["cai_parte_das_armas"]])
 el, est, c = ler("comum/jogo/elementos.json"), ler("comum/estados.json"), ler("comum/jogo/combate.json")
 igual("elementos", [elem[k] for k in ("preco", "acertos_do_golpe", "acertos_em_s", "materia")], [el[k] for k in ("preco", "acertos_do_golpe", "acertos_em_s", "materia")])
 for e in elem["estados"]:
@@ -208,6 +211,9 @@ ten, dele, ex = armas["tenebrario"], ler("necromante/armas.json")["itens"]["tene
 igual("Tenebrário", [ten["golpe"]["alcance"], ten["golpe"]["alvos"], ten["combo"], ten["mana"]], [dele["alcance_m"], dele["alvos"], dele["combo"], dele["mana"]])
 igual("velas do Tenebrário", [ten["velas"]["sem_acertar_s"], ten["velas"]["apaga_uma_a_cada_s"]], [ex["sem_acertar_s"], ex["depois_apaga_uma_a_cada_s"]])
 igual("silêncio", ofi["silencio_s"], LEND["oficio"]["silencio_antes_da_ultima_s"])
+bes, dela = h_["ossario_aberto"], habs["ossario_aberto"]
+igual("Besta", [bes[k] for k in ("dura_s", "a_cada_s", "dano", "raio_m", "lugares", "vida_dela", "mana", "recarga_s")], [dela[k] for k in ("dura_s", "a_cada_s", "dano", "raio_m", "lugares", "vida_vezes")] + [ult["mana"], ult["recarga_s"]])
+igual("teto da Besta", bes["teto_por_uso_pct"], ofi["teto_por_uso_pct"])
 igual("teto da Ultimate", [ofi["teto_por_uso_pct"][k] for k in ("chefe", "forte")], [ult["teto_por_uso_em_chefe_pct"], ult["teto_por_uso_em_forte_pct"]])
 q, chao, rpg = ler("rpg.json", DADOS)["quedas"], LEND["fica_no_chao"], ler("rpg.json", DADOS)
 igual("do chão para o baú", [q["para_o_bau"], q["longe_m"]], [chao["vai_para_o_bau"], chao["longe_m"]])
