@@ -429,6 +429,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 ## Armadilhas
 - `PREMUL_ALPHA_FACTOR` não compila no Compatibility da 4.7.2. Com `blend_premul_alpha` escreva `ALBEDO = cor * pow(soma, 2.3)` e `ALPHA = tapa`.
 - Quadro transparente que passa abaixo do chão sai cortado a direito: `elementos.gdshader` aproxima a metade de baixo na profundidade.
+- `medir_primeiro_uso.py`: os desenhos medidos depois de "Prêmio: três Lendárias" vêm com uns 75 a mais, porque o guião escolhe a peça sem o botão Ficar. No jogo não acontece. Meça os lugares sozinhos (`--so covas` ou `--so vale`).
 - `--import` reescreve o `project.godot` e apaga os comentários: reponha-o com o `git` antes de gravar.
 - **Quem foge saiu do grupo dos que lutam.** Quem lhe mudar o estado (recuar, tropeçar, gelar) devolve à luta alguém que ninguém consegue ferir, e a luta nunca acaba. `ver_queda`, `apanhar` e `tropecar` recusam em `FOGE`; estado novo que mude o que ele faz tem de recusar também.
 - Medida longa com o projeto a mudar por baixo não vale: copie o projeto e meça a cópia.
