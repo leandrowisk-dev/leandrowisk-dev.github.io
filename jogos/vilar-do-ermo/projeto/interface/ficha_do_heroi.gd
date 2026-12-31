@@ -349,7 +349,7 @@ func _desenhar_a_cabeca() -> void:
 	var d := int(item["poder"]) - int(sai.get("poder", 0))
 	if d != 0:
 		_cabeca.draw_string(num, Vector2(num.get_string_size(poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x + 8.0, 24), "%s%d" % ["+" if d > 0 else "−", absi(d)], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.VERDE if d > 0 else Estilo.PIOR)
-	var o := Vector2(33, h - 37.0)
+	var o := Vector2(33, h - 37.0) if h > 120.0 else Vector2(190, 38)  # em pé, ao lado do Poder: sobra lugar para as linhas
 	Folhas.no_meio(_cabeca, "luta", "conta", o, 74.0, Color(0.7, 0.7, 0.7))
 	if sai.is_empty():
 		_cabeca.draw_string(Estilo.texto(), o + Vector2(44, 7), "Nada", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO_FRACO)
@@ -481,7 +481,7 @@ func _em_pe(alto: float) -> void:
 	_quantas.position = Vector2(_vestir.position.x - 132.0, fim - 102.0)
 	_numeros.size = Vector2(minf(560.0, w - 40.0), 60)
 	_numeros.position = Vector2((w - _numeros.size.x) / 2.0, _canto.y + PES.y + 14.0)
-	_cabeca.custom_minimum_size = Vector2(0, 150)
+	_cabeca.custom_minimum_size = Vector2(0, 88)
 	_quadro.position = Vector2(24, _numeros.position.y + 70.0)
 	_quadro.size = Vector2(w - 48.0, _couro.position.y - 8.0 - _quadro.position.y)
 	_dos_atributos.position = Vector2(14, alto + 8.0)
