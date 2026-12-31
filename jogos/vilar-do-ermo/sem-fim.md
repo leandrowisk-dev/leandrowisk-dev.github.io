@@ -164,7 +164,8 @@ Escolhe-se onde hoje se escolhe a dificuldade, fora de luta de chefe. São três
 | `experiencia` | 1,25 | 1,4 | 1,7 | 2,0 | Paga o tempo a mais |
 | `ouro` | 1,25 | 1,4 | 1,6 | 1,8 | Melhorar peça de Poder maior custa mais |
 | Poder máximo | 30 | 40 | 45 | 50 | Sobra o 60 para depois. Vale em queda, prêmio, loja e melhoria |
-| Raro / Lendário por sorte | 10% / 2% | 14% / 2,5% | 16% / 3% | 18% / 3,5% | O Lendário certo vem do baú, não da sorte |
+| Raro / Lendário por sorte | 10% / 2% | 14% / 3% | 16% / 4% | 18% / 5% | O Lendário certo vem do baú, não da sorte. A 2,5/3/3,5% o campo do T2 dava 0,75 por hora |
+| `gente_no_campo` | 1 | 1,25 | 1,4 | 1,55 | Mais gente, não mais força: os bandos, quem vem atrás e a horda do mato. Até 40 vivos; quem não cabe entra quando o bando cai a metade |
 
 `espera_da_investida` 0,5, `atacantes_a_mais` 0, poção como no Difícil. No bando do campo, os poderes de elite continuam em 2.
 
@@ -292,21 +293,22 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 - Mudar de Tormento não devolve nenhuma cidade.
 - Em 20 min de T1, T2 e T3 no nível previsto, o piloto cai entre 1 e 4 vezes e os lacaios fazem ao menos metade da parte do dano que faziam no Normal.
 
-**Medido no passo 4.** Dois modos: só o campo, 20 min, quatro árvores, já no nível previsto e com o Poder 5 abaixo do teto; e uma carreira do 13 ao 30 com três árvores (uma partida das Ondas, 5 min de campo no maior Tormento aberto, e outra vez; 1 min de telas por partida).
+**Medido no passo 4, já com os bandos maiores.** Dois modos: só o campo, 20 min, quatro árvores, no nível previsto, com o Poder 5 abaixo do teto e até 40 vivos; e uma carreira do 13 ao 30 (uma partida das Ondas, 5 min de campo no maior Tormento aberto, e outra vez; 1 min de telas por partida). As medidas anteriores do campo foram feitas com 24 vivos, o número com que o jogo começa, e não com 40.
 
-| | Normal | T1 | T2 | T3 | Ondas |
-|---|---|---|---|---|---|
-| Quedas em 20 min, só campo | 0 | **0,25** | **0,5** | **0,75** | |
-| Quedas em 20 min, na carreira | | 1,2 | 1,6 | 0,8 | 2,4 |
-| Experiência por minuto, só campo | 144 | 184 | 220 | 232 | |
-| Experiência por minuto, na carreira | | 185 | 203 | 249 | 565 |
-| Lendárias por hora | 0,8 | 2,0 | 2,5 | 1,5 | 3,4 |
+| Só campo | Normal | T1 | T2 | T3 |
+|---|---|---|---|---|
+| Quedas em 20 min (T2 e T3: oito corridas) | 0 | **0** | **0,25** | **0,75** |
+| O mesmo, antes (24 vivos, bandos de sempre) | | 0,25 | 0,5 | 0,75 |
+| Experiência por minuto | 144 | 185 | 229 | 263 |
+| O mesmo, antes | | 184 | 220 | 232 |
+| Lendárias por hora, a 3/4/5% (quatro corridas) | 0,8 | 3,0 | 2,3 | 3,8 |
 
-- **As quedas não cumprem a prova no nível previsto.** Três das quatro árvores não caem no campo; só a que queima. Na carreira, com o nível e as peças com que se chega mesmo, dá 0,9 em 20 min. Tentado e desfeito, em corridas parciais (nem sempre as quatro árvores): dano até 2,4, teto do golpe 55, mais um atacante, uma elite em cada dois bandos. No T1 deu de 0 a 3 quedas na que queima e uma só na que manda (dano 2,4); a melhor (dano 2, teto 55 e mais um atacante) deu 1 de média em três árvores, com as 3 quedas todas na mesma, a que queima. Quem derruba é a multidão das Ondas: o que falta ao campo é gente, não força.
+- **As quedas não cumprem a meta de 1 a 4.** Mais gente não chegou: das oito corridas em T3 só caiu a árvore que queima (2 e 4 vezes); em T2, a mesma, 2 vezes numa e nenhuma na outra. O dano não foi mexido, por ordem. Antes, tentado e desfeito: dano até 2,4, teto do golpe 55, mais um atacante, uma elite em cada dois bandos.
+- **Vivos:** no campo nunca mais de 40. Num evento chegou a 46: ali o limite já era 60 (`horda.json`, `em_atividade`).
 - **Parte dos lacaios no dano:** cumpre. Fica quase igual à do Normal em cada árvore.
-- **Do 13 ao 30:** 3 h 12, 3 h 18 e 3 h 46. Com o 8 ao 13 *(conta)* são cerca de 4 h; o desenho dizia perto de 5. As Ondas dão mais do dobro do campo.
-- **Lendárias:** 2,5 por hora na carreira, abaixo das 3 a 5 da secção 4. Metade vem do baú. São poucas peças (26 em 10 h), e a linha da tabela junta as corridas com o dano mexido, que não muda a chance.
-- **Memória de vídeo, teto 155 MB:** no computador os baús passam, com 158 (sem a pele nova já davam 156); celular 153, em pé 149. Tormento 3 com 40 de pé: 151 no pior. Medir com a máquina folgada: carregada, a nitidez automática baixa a resolução e o número sai até 20 MB menor. Por fazer: soltar as memórias do 3D enquanto a mesa tapa tudo.
+- **Carreira do 13 ao 30:** 3 h 35 (estoura) e 3 h 32 (queima); com o 8 ao 13 *(conta)*, cerca de 4 h. A terceira árvore não foi corrida outra vez. Quedas em 20 min de campo: 0 em T1, 1,0 em T2, 0,9 em T3. Experiência por minuto nas Ondas 577, mais do dobro do campo.
+- **Lendárias na carreira:** 29 em 7 h 07, **4,1 por hora** (3,3 e 4,8), dentro das 3 a 5 da secção 4. Antes, a 2,5/3/3,5%, eram 2,5.
+- **Memória de vídeo, teto 155 MB: cumpre nas três telas do robô**, com a nitidez travada. O pior é a folha do herói no computador, 154,0; a pior luta é Pedralva com 40 em T3, 152,0. Com o dobro dos pontos (1688x780, como num celular de ecrã denso) **não cumpre**: 142 a 175, o pior na mesma luta. Falta medir num celular de verdade.
 
 **Passo 5. O que puxa de volta.** As três metas em Missões, o recado do vale tomado e o acerto dos números com o que os passos 1 a 4 mediram.
 - Missões nunca está vazia, com qualquer save.
