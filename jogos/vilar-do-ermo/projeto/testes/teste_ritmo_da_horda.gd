@@ -108,3 +108,15 @@ func teste_escolhida_nas_opcoes_a_nitidez_nao_mexe() -> void:
 	_correr(20, 6)
 	igual(_r.escala(), 0.7, "a dele")
 	confere(_r.quer_mudar(), "e os inimigos é que descem")
+
+
+func teste_num_ecra_denso_o_mundo_nao_passa_dos_pontos() -> void:
+	_novo(24, 0.0)
+	_r.por_ecra(Vector2i(1280, 592))
+	confere(is_equal_approx(_r.escala(), 1.0), "ecrã normal: nitidez inteira")
+	_r.por_ecra(Vector2i(2400, 1080))
+	var e := _r.escala()
+	confere(e > 0.5 and 2400.0 * e * 1080.0 * e <= 1000001.0, "ecrã denso: %.2f da largura" % e)
+	_r.escala_escolhida = 1.0
+	_r.por_ecra(Vector2i(2400, 1080))
+	confere(is_equal_approx(_r.escala(), 1.0), "Máxima nas Opções é mesmo máxima")

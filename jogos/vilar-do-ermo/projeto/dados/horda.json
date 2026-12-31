@@ -5,8 +5,8 @@
     "degraus": [40, 24, 14], "comeca_com": 24, "em_atividade": {"40": 60, "24": 32, "14": 18}
   },
   "ritmo_automatico": {
-    "_leia": "escalas = nitidez da imagem 3D (parte da largura e da altura), o primeiro degrau a descer e o último a subir; muda logo, sem esperar pelo fim da luta. Desce um degrau após cai_janelas seguidas abaixo de cai_abaixo quadros por segundo. Sobe após sobe_janelas acima de sobe_acima com a cena cheia. Celular preso (poupança de bateria) nunca passa dos presa_a: firme aí por presa_janelas, também tenta subir; se falhar, desce e espera o dobro.",
-    "escalas": [1.0, 0.85, 0.7],
+    "_leia": "pontos_maximos = quantos pontos o mundo em 3D pode ter com a nitidez automática (as letras e as telas ficam sempre à nitidez do ecrã). escalas = nitidez da imagem 3D (parte da largura e da altura), o primeiro degrau a descer e o último a subir; muda logo, sem esperar pelo fim da luta. Desce um degrau após cai_janelas seguidas abaixo de cai_abaixo quadros por segundo. Sobe após sobe_janelas acima de sobe_acima com a cena cheia. Celular preso (poupança de bateria) nunca passa dos presa_a: firme aí por presa_janelas, também tenta subir; se falhar, desce e espera o dobro.",
+    "escalas": [1.0, 0.85, 0.7], "pontos_maximos": 1000000,
     "janela_s": 1.0, "cai_abaixo": 29.0, "cai_janelas": 3, "sobe_acima": 45.0, "sobe_janelas": 6, "descansa_janelas": 2,
     "presa_a": 30.0, "presa_folga": 0.8, "presa_janelas": 12,
     "espera_s": 20.0, "espera_maxima_s": 160.0, "firme_s": 60.0, "cheio": 0.6, "pausa_s": 2.0

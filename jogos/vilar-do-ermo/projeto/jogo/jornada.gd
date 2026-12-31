@@ -335,6 +335,7 @@ func _process(_delta: float) -> void:
 	var agora := Time.get_ticks_usec()
 	if _ultimo_quadro > 0:
 		horda.quadro(agora - _ultimo_quadro)
+	horda.ritmo.por_ecra(get_window().size)
 	if not get_viewport().disable_3d and get_viewport().scaling_3d_scale != horda.ritmo.escala():
 		get_viewport().scaling_3d_scale = horda.ritmo.escala()
 	_ultimo_quadro = agora
