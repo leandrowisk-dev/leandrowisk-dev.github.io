@@ -140,8 +140,8 @@ Nas do degrau 6 os chefes ainda tinham todos vida × 2; nas outras a Caseira tin
 
 | O quê | Resultado |
 |---|---|
-| Degrau 1 | venceu 8 de 8; chefe em 28 a 62 s |
-| Degrau 10 | venceu 4 de 8; chefe em 74 a 107 s, 89 em média. Antes de baixar a vida de Estêvão (2 → 1,65) e do Almotacé (1,4 → 1,1): 105 em média |
+| Degrau 1 | venceu 8 de 8; chefe em 28 a 62 s. Depois dos cortes do passo 3: 7 de 8, 20 a 58 s |
+| Degrau 10 | venceu 4 de 8; chefe em 74 a 107 s, 89 em média. Antes de baixar a vida de Estêvão (2 → 1,65) e do Almotacé (1,4 → 1,1): 105 em média. Depois dos cortes do passo 3: 4 de 8, 54 a 89 s, 75 em média |
 | Só o chefe do degrau 10, 24 lutas | Caseira 30 a 53 s, Domingos 52 a 81, Almotacé e Cravo 51 a 93, Estêvão 74 a 98; 68 em média |
 | Subir sempre ao mais alto, a partir do 1 | três árvores em quatro abriram o 8 em 4 partidas, contando uma queda; a "aguenta" caiu duas vezes e abriu o 7 em 5 |
 
@@ -271,10 +271,19 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 - Cada chefe luta fora da cidade dele, chama gente e acaba a partida ao cair.
 - O piloto perde antes do degrau 30 com qualquer das quatro árvores.
 
-**Passo 3. Nível 30.** Troca `maximo_fatia_2` por `maximo` em `heroi.gd`, no livro e em `copiar_do_livro.py`; experiência a mais vira ouro.
+**Passo 3. Nível 30.** Troca `maximo_fatia_2` por `maximo` em `heroi.gd`, no livro e em `copiar_do_livro.py`; experiência a mais vira ouro. **Feito.** O teto e os 10 por 1 estão em `rpg.json`, `nivel`.
 - Um herói no 12 com 0 chega ao 13 com 1.871 de experiência e ganha 1 ponto.
 - No nível 30 tem 32 pontos, 7 lacaios, e a experiência vira ouro.
-- `livre.py 20 30` passa, com a pior combinação até 150%.
+- `livre.py 20 30` passa, com a pior combinação até 150%. **Não passava:** quatro iam além (Num só 155% no 20 e 156% no 30, Em 40 151%, Aguentar 150%). Agora a pior é 146% nos dois níveis e 147% nos quatro que se medem; com o dobro das buscas, 149%. Cada corte de um lado fazia a busca achar outra combinação, por isso são muitos e pequenos:
+
+| O que passava | O que a fazia | Corte |
+|---|---|---|
+| Num só | **Procissão** com tudo o que faz um alvo levar mais, e lacaios depressa | Procissão: lacaios +12 → **+8%**. Abre a guarda: 3 → **2 s**. Marca o alvo: 30 → **20%**. Fica cravada: 30 → **20%**. Primeiro golpe pesado: 2,5 → **2,2 vezes**. Mortos apressados: 38 → **33%**. Mortos em brasa: 55 → **50%**. Cilício do Avesso\*: a cada 2 → **4 s**. Elo solto\*: 30 a 45 → **18 a 27%** |
+| Em 40 | **Pira**, Estalar e Estilhaço com Estouro em cadeia | Estouro em cadeia: 40 a 60 → **30 a 45%**. Mais forte no centro: 30 → **25%**. Mais larga: 1,35 → **1,2 vezes**. Três em leque: 52 → **50%**. Vai e volta: 12 → **10%** |
+| Os dois | Olho de copista em cinco das seis piores | Olho de copista: 5 a 8 → **3 a 5%** |
+| Aguentar | **Procissão e Mão Fria** com Corda cortada | Corda cortada\*: 1 a 1,5 → **0,7 a 1 s** |
+
+\* ainda não está no jogo.
 
 **Passo 4. Tormento 1 a 3.** Linhas de dificuldade, abertura por degrau, seletores com filtro, `nivel_previsto`, Poder e raridade por linha, Ferreiro e loja com o teto certo, degraus a pagar pela faixa.
 - Dificuldade fechada não se liga pela tela nem por um save alterado.

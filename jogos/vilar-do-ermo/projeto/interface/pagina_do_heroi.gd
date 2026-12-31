@@ -56,7 +56,7 @@ func por(heroi: Heroi) -> void:
 	_heroi = heroi
 	var f: Dictionary = Dados.tabela("pecas")["ficha"]
 	var n := Ficha.numeros(heroi)
-	_resumo.text = "Nível %d, %s" % [heroi.nivel, "o máximo do vale" if heroi.no_topo() else "exp. %d de %d" % [heroi.xp, heroi.xp_para_subir()]]
+	_resumo.text = "Nível %d, %s" % [heroi.nivel, "o mais alto. A exp. vira ouro" if heroi.no_topo() else "exp. %d de %d" % [heroi.xp, heroi.xp_para_subir()]]
 	for id: String in _botoes:
 		(_botoes[id] as BotaoToque).text = "%s\n%s" % [Ficha.nome(id), Ficha.escrito(id, n[id])]
 		FichaDoHeroi.pintar(_botoes[id], id == _tocado)

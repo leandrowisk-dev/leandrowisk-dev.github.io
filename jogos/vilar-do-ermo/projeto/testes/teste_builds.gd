@@ -135,7 +135,7 @@ func teste_corpo_nasce_mesmo_sem_o_lacaio_que_derrubou() -> void:
 
 # --- variações ---
 
-func teste_carga_o_primeiro_golpe_de_cada_lacaio_vale_dois_e_meio() -> void:
+func teste_carga_o_primeiro_golpe_de_cada_lacaio_vale_mais_do_dobro() -> void:
 	await abrir()
 	await _escrever(["avancar", "carga"])
 	_sem_critico()
@@ -151,7 +151,7 @@ func teste_carga_o_primeiro_golpe_de_cada_lacaio_vale_dois_e_meio() -> void:
 		confere(await ate(func() -> bool: return c.vida < antes, 5.0), "o lacaio não bateu")
 		golpes.append(antes - c.vida)
 		antes = c.vida
-	confere(absf(golpes[0] / float(golpes[1]) - 2.5) < 0.4 and absi(golpes[1] - golpes[2]) <= 1, "golpes: %s" % [golpes])
+	confere(absf(golpes[0] / float(golpes[1]) - 2.2) < 0.3 and absi(golpes[1] - golpes[2]) <= 1, "golpes: %s" % [golpes])
 	confere(l.vivo(), "lacaio")
 	await fechar()
 

@@ -326,6 +326,9 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.modelo("venancio-cardo/peito/3")`; `slug` = corpo, `slug/encaixe/qual` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede corpos e soltos (`Aquecimento.modelos`). Peça de kit não se pede: `Dados.peca(id)` lê-a ao vestir e nada a guarda.
 
+### Nível
+`rpg.json` → `nivel`: `maximo` (30) e `no_topo_exp_por_ouro` (10). No topo `Heroi.ganhar_xp` devolve 0 e o que chega vira ouro, com o resto guardado em `_troco`; o que sobra ao chegar lá também. Save de quem parou no 12 abre sem mudar nada.
+
 ### Save (`user://mundo.json`, versão 13)
 **Da 12 para a 13 só entram campos:** `ondas` = `{degrau_aberto, partida, ultimo_chefe, apresentado}`, `recordes.ondas_degrau`, `recordes.ondas_almas` e `tormento_aberto`. `armas_vistas` passou a estar em `TIPOS_DO_HEROI`. `ondas.partida` = `{degrau, onda, almas}`, escrita no fim de cada onda; quando a partida acaba ganha `{baus, venceu, abertos, abriu, chefe_s}` e só se apaga com a conta fechada. Aberto o jogo com ela sem `baus`, paga como quem caiu, uma vez (`Ondas.retomar`).
 **Da 9 para a 10 acaba a guerra** (`_de_9_para_10`): a cidade que já foi dele (`ja_tomou`), mesmo perdida ou em trégua, fica vencida para sempre e sem lenha a fechar rua. O tributo por recolher vai para o ouro e para o baú, os lacaios de guarda voltam ao exército até ao limite, e quem só devia escolher entre tributo e nomes acaba o prêmio. Os pontos e a vida de nomes já arrancados ficam. `teste_salvo.gd` abre dez saves de verdade, das versões 2 a 9, com cidade perdida (`salvo_v9_perdida`), trégua (`salvo_v9_tregua`) e vale todo com uma perdida (`salvo_v9_vale_perdido`), feitos pelo jogo de antes, e grava-os e abre-os outra vez.

@@ -271,16 +271,17 @@ func xp_para_subir() -> int:
 
 
 func no_topo() -> bool:
-	return nivel >= int(_r["nivel"]["maximo_fatia_2"])
+	return nivel >= int(_r["nivel"]["maximo"])
 
 
 ## O que sobrou do arredondar: quarenta quedas pequenas não podem perder quarenta metades.
 var _resto_de_xp := 0.0
 
 
-## Devolve o que entrou, já com os bônus.
+## Devolve o que entrou, já com os bônus. No topo não há onde a pôr: vira ouro.
 func ganhar_xp(quanto: float) -> int:
 	if no_topo():
+		_virar_ouro(quanto * vezes("xp_e_ouro_pct"))
 		return 0
 	var certo := quanto * vezes("xp_e_ouro_pct") + _resto_de_xp
 	var ganho := floori(certo + 0.001)
@@ -293,10 +294,15 @@ func ganhar_xp(quanto: float) -> int:
 		pontos += Arvore.pontos_no(nivel) - Arvore.pontos_no(nivel - 1)
 		subiu.emit(nivel)
 	if no_topo():
+		_virar_ouro(xp)
 		xp = 0
 	if nivel != antes:  # só a experiência não muda número nenhum: vestir tudo outra vez a cada queda pesava
 		mudou.emit()
 	return ganho
+
+
+func _virar_ouro(experiencia: float) -> void:
+	ganhar_ouro(experiencia / float(_r["nivel"]["no_topo_exp_por_ouro"]))
 
 
 ## Morrer custa parte do que já andou neste nível; nunca desce de nível.
@@ -884,7 +890,7 @@ func from_dict(d: Dictionary) -> void:
 	for a: String in d.get("atributos", {}):
 		if atributos.has(a) and (d["atributos"][a] is float or d["atributos"][a] is int):
 			atributos[a] = clampi(int(d["atributos"][a]), int(_atributos["comeca_em"]), int(_atributos["teto"]))
-	nivel = clampi(int(d.get("nivel", 1)), 1, int(_r["nivel"]["maximo_fatia_2"]))
+	nivel = clampi(int(d.get("nivel", 1)), 1, int(_r["nivel"]["maximo"]))
 	xp = maxi(int(d.get("xp", 0)), 0)
 	pontos = maxi(int(d.get("pontos", 0)), 0)
 	vida_fixa = int(d.get("vida_fixa", 0))

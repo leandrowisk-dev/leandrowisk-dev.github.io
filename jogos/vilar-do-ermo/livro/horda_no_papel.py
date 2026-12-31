@@ -49,7 +49,7 @@ def tabela(n):
     for _ in range(N):
         p = gente(n, r); q, pux = puxa(p, 3.5); q5, _ = puxa(p, 5.0); corpo = r.choice(p)
         cor = max((r.choice(p) for _ in range(4)), key=lambda o: len(roda(p, o, 3.0)))      # o jogo escolhe, entre os corpos, o que pega mais gente
-        m("estilhaco", melhor(lambda a: len(reta(p, a, 7, .6, 4)))); m("estilhaco_largo", melhor(lambda a: len(reta(p, a, 7, .81, 5))))
+        m("estilhaco", melhor(lambda a: len(reta(p, a, 7, .6, 4)))); m("estilhaco_largo", melhor(lambda a: len(reta(p, a, 7, .72, 5))))
         m("estilhaco_fundo", melhor(lambda a: len(reta(p, a, 7, .6, 6)))); m("leque", melhor(lambda a: sum(len(reta(p, a + d, 7, .6, 3)) for d in (-.35, 0, .35))))
         for k, t, sa in (("corrente", 4, 4), ("corrente_mais", 5, 4), ("corrente_osso", 5, 6)): m(k, max(1, .95 * max(salta(p, a, 6, sa, t) for a in ANG[::3])))
         m("estalar", cheio(roda(p, cor, 3.0))); m("estalar_largo", cheio(roda(p, cor, 3.3), 1)); m("estalar_centro", len(roda(p, cor, 1.5)))

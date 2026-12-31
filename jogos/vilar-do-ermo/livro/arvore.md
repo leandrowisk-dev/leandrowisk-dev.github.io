@@ -48,7 +48,7 @@ O que cada uma faz, com os números de cada grau: [árvore livre](../revisao/arv
 <!-- PEDRAS -->
 | Especialização | Regra nova | Preço |
 |---|---|---|
-| **Procissão** | O exército se ergue a cada 1 s, e não 3. Lacaios batem 12% mais, e cada queda deles dá 5 de mana | O seu golpe fere 15% menos e enche 15% menos mana |
+| **Procissão** | O exército se ergue a cada 1 s, e não 3. Lacaios batem 8% mais, e cada queda deles dá 5 de mana | O seu golpe fere 15% menos e enche 15% menos mana |
 | **Pira** | O Estalar gasta dois corpos, se houver: o segundo estoura a até 4 m, com 30% da força | O exército para de se erguer com 4 de pé, e o seu golpe enche 10% menos mana |
 | **Mão Fria** | O golpe sai de longe, é de frio e atravessa 3 pessoas | Fere 15% menos e enche 15% menos mana |
 <!-- FIM PEDRAS -->

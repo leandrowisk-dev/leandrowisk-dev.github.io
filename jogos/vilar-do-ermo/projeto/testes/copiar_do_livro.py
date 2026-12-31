@@ -18,7 +18,7 @@ AINDA_NAO = ["rubrica_frio", "rubrica_fogo"]
 NO_JOGO = {
     "cera_nova": [{"velas": {"fica": [2, 3]}}],
     "cinza_quente": [{"animo": {"pct": [15, 25], "por_s": 5.0}}],
-    "olho_de_copista": [{"afia": {"soma": [5, 8], "por_s": 5.0, "pilha": 3}}],
+    "olho_de_copista": lambda e: [{"afia": {k: e["faz"][0]["muda"][k] for k in ("soma", "por_s")} | {"pilha": e["limite"]["pilha"]}}],
     "cova_funda": [{"elite": {"por_s": [10.0, 15.0]}}],
     "a_frente_deles": [{"muda": {"campo": "dano_pct", "pct": [15, 25]}}, {"muda": {"campo": "velocidade_ao_andar_pct", "pct": 15}}],
 }
@@ -92,7 +92,7 @@ for id_ in LEND["entrada"]["primeira"] + LEND["entrada"]["segunda"]:
         continue
     poderes[id_] = {k: x[k] for k in ("nome", "vai_em", "muda", "texto", "curto", "efeito")}
     if id_ in NO_JOGO:
-        poderes[id_]["efeito"] = x["efeito"] | {"faz": NO_JOGO[id_]}
+        poderes[id_]["efeito"] = x["efeito"] | {"faz": NO_JOGO[id_](x["efeito"]) if callable(NO_JOGO[id_]) else NO_JOGO[id_]}
         if id_ == "cova_funda":  # é o corpo que se sabe de onde veio, e não quem o ergueu
             poderes[id_]["efeito"]["se"] = {"alvo": ["cova_antiga"]}
         if id_ == "olho_de_copista":  # a pilha é do verbo, não do limite
@@ -218,6 +218,6 @@ igual("silêncio", ofi["silencio_s"], LEND["oficio"]["silencio_antes_da_ultima_s
 igual("teto da Ultimate", [ofi["teto_por_uso_pct"][k] for k in ("chefe", "forte")], [ult["teto_por_uso_em_chefe_pct"], ult["teto_por_uso_em_forte_pct"]])
 q, chao, rpg = ler("rpg.json", DADOS)["quedas"], LEND["fica_no_chao"], ler("rpg.json", DADOS)
 igual("do chão para o baú", [q["para_o_bau"], q["longe_m"]], [chao["vai_para_o_bau"], chao["longe_m"]])
-igual("teto de nível", rpg["nivel"]["maximo_fatia_2"], LEND["teto_de_nivel"]["valor"])
+igual("teto de nível", [rpg["nivel"][k] for k in ("maximo", "no_topo_exp_por_ouro")], [LEND["teto_de_nivel"][k] for k in ("valor", "no_topo_exp_por_ouro")])
 print("\n".join(erros) or "igual ao livro")
 sys.exit(bool(erros))

@@ -370,7 +370,7 @@ Só com o que existe nela: leva 1, sem lendário nem única, uma linha certa por
 <!-- FIM QUEBRA -->
 
 **O que a primeira procura partiu, e a peça que se corrigiu.** Nenhum inimigo subiu.
-- **Estilhaço de graça ou forte demais:** Lasca dobrada (1 em cada 14 a 11), Vai e volta (15%), Leque (46%), Crava (30%), Colheita larga (40 a 60% de cada corpo), Voz alta (12 a 16%), Terceira badalada (130 a 160%), Terra solta (30 a 45%), Vento de volta (1,5 a 2 m), Sopro que recolhe (4 de mana).
+- **Estilhaço de graça ou forte demais:** Lasca dobrada (1 em cada 14 a 11), Vai e volta (10%), Leque (50%), Crava (20%), Colheita larga (40 a 60% de cada corpo), Voz alta (12 a 16%), Terceira badalada (130 a 160%), Terra solta (30 a 45%), Vento de volta (1,5 a 2 m), Sopro que recolhe (4 de mana).
 - **Não cair:** Mortalha (2,5 a 3,5 s, a cada 26 s), Véspera (8 a 14%), Abade (lacaios com 1,3 vez a vida), Silêncio (2% por nome), Joelheiras de Quem Enterrou (15%), Ninguém cai sozinho (a cada 4 s), Relicário (120 s), Cristal dos Mortos (30 s).
 
 **O que a procura não joga, e como ficou fechado**
