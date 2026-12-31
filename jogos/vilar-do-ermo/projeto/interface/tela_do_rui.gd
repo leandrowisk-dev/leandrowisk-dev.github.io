@@ -203,7 +203,11 @@ func _por_a_melhoria() -> void:
 			var era := float(escolhida[monte][campo])
 			var fica := float(nova[monte][campo])
 			var par: Array = Itens.par(campo, era)
-			linhas.append(Comparacao.linha(par[1], era, fica, par[0], Itens.par(campo, fica)[0]))
+			# A mesma linha pode ser da peça e também ter saído no sorteio: diz-se qual é qual.
+			var nome: String = par[1]
+			if escolhida["fixa"].has(campo) and escolhida["extras"].has(campo):
+				nome += " da peça" if monte == "fixa" else " do sorteio"
+			linhas.append(Comparacao.linha(nome, era, fica, par[0], Itens.par(campo, fica)[0]))
 	_compara.por("Agora", "Depois", linhas, _baixa())
 	if pronta != "":
 		_botao("Melhorar", pronta)

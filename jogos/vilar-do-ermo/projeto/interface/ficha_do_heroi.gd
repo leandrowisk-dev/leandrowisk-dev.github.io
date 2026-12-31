@@ -314,7 +314,7 @@ func _dizer_a_peca() -> void:
 	var qual := Poderes.nome(Poderes.da_peca(item)) if p[0] != "" else ""
 	_nome_do_poder.text = qual
 	_nome_do_poder.visible = qual != ""
-	_nome_do_poder.add_theme_color_override("font_color", Estilo.LENDARIO_ESCRITO if p[1] == TextoDaPeca.DO_PODER else Estilo.APAGADO)
+	_nome_do_poder.add_theme_color_override("font_color", Estilo.LENDARIO_ESCRITO)  # dormir já vai escrito no texto
 	_poder.text = String(p[0]).trim_prefix(qual + ": ")
 	_poder.visible = _poder.text != ""
 	_poder.add_theme_color_override("font_color", Estilo.TEXTO if p[1] == TextoDaPeca.DO_PODER else Estilo.TEXTO_FRACO)
