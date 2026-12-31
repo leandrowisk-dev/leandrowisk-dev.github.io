@@ -1,0 +1,4 @@
+@import url(../../nova/fonte/comum.css);
+/* comum às seis: o verde sai, entra o ouro velho; a luz da classe vem de --luz */
+:root{--lume:#E2B866;--melhor:#C2DE5C;--luz:#E2B866;--clara:#F0D9A6}
+.lacre{background-image:url(T/botao.png)}.ferro:before{border-image-source:url(T/placa.png)}
