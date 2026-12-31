@@ -11,6 +11,8 @@ signal fechou
 
 ## Em pé, a altura que se guarda para ler o cartão.
 const LEITURA_EM_PE := 430.0
+## As duas linhas da legenda, entre a folha e o cartão.
+const LEGENDA_EM_PE := 112.0
 
 ## Quer jogar as Ondas: a entrada abre.
 signal quer_ondas
@@ -121,6 +123,11 @@ static func _quatro(em: Control, r: Rect2, a: Color, b: Color, c: Color, d: Colo
 	em.draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([a, b, c, d]))
 
 
+## Deitado, o cartão usa o que a folha deixa livre, até à medida em que ainda se lê bem.
+static func largura_de_ler(tela: Vector2, folha_dele: Rect2) -> float:
+	return clampf(tela.x - folha_dele.end.x - 60.0, LADO, 440.0)
+
+
 ## O alto do cartão numa tela deitada: por baixo das velas da pintura.
 static func onde_se_le(folha_dele: Rect2) -> float:
 	return folha_dele.position.y + 70.0 * folha_dele.size.x / FolhaDoMapa.FOLHA.size.x
@@ -130,27 +137,21 @@ static func _degrade(em: Control, r: Rect2, de: Color, ate: Color, deitado: bool
 	_quatro(em, r, de, ate if deitado else de, ate, de if deitado else ate)
 
 
-## O que quer dizer cada marca: deitado, por baixo do mapa; em pé, entre o cartão e o lacre.
+## O que quer dizer cada marca, na mesa, logo por baixo da folha: nunca em cima do mapa.
 func _legenda() -> void:
-	var pares: Array[Array] = [["lacre_por_vencer", "por vencer", 66.0], ["lacre_vencida", "sua", 66.0], ["mare", "acontece agora", 36.0], ["prego", "por fazer", 76.0], ["prego_feito", "feito", 76.0]]
+	var pares: Array[Array] = [["lacre_por_vencer", "por vencer", 66.0], ["lacre_vencida", "sua", 66.0], ["mare", "acontece agora", 36.0], ["prego", "por fazer", 76.0], ["prego_feito", "feito", 76.0], ["", "você", 0.0]]
 	var onde: Array[Vector2] = []
 	if size.y > size.x:
 		for i in pares.size():
-			onde.append(Vector2(44.0 + (i % 3) * 180.0, _ir.position.y - 96.0 + (i / 3) * 46.0))
+			onde.append(Vector2(44.0 + (i % 3) * 180.0, folha.livre.end.y + 34.0 + (i / 3) * 44.0))
 	else:
-		var alto := 42.0
-		var y := size.y - alto
-		var fim := folha.livre.end.x
-		var x := folha.livre.position.x + 76.0
-		_degrade(_veu, Rect2(x - 40.0, y, 60, alto), Color(BREU, 0.0), Color(BREU, 0.86), true)
-		_veu.draw_rect(Rect2(x + 20.0, y, fim - x - 80.0, alto), Color(BREU, 0.86))
-		_degrade(_veu, Rect2(fim - 60.0, y, 60, alto), Color(BREU, 0.86), Color(BREU, 0.0), true)
-		x += 34.0
+		var x := folha.livre.position.x + 100.0  # a pedra que segura a folha fica à vista
 		for p in pares:
-			onde.append(Vector2(x, y + alto / 2.0))
+			onde.append(Vector2(x, folha.livre.end.y + 28.0))
 			x += 62.0 + Estilo.texto().get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	for i in pares.size():
+	for i in pares.size() - 1:
 		Folhas.no_meio(_veu, "telas", pares[i][0], onde[i], pares[i][2], Estilo.DESTAQUE if pares[i][0] == "mare" else Color.WHITE)
+	FolhaDoMapa.alfinete(_veu, onde[-1], 0.0, 0.8)
 	for i in pares.size():
 		_veu.draw_string(Estilo.texto(), onde[i] + Vector2(23, 6), pares[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO)
 
@@ -275,7 +276,7 @@ func escolher(id: String) -> void:
 		_ir.text = "Jogar"
 	_marca.visible = not chega.is_empty() and (_viaja != "" or folha.destino == id)
 	_marca.text = "Tirar destino" if folha.destino == id else "Só marcar"
-	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
+	Estilo.crescer(_coluna, 1.3 if size.y > size.x else minf(Estilo.letra, 1.1))
 	Estilo.caber(_ir)
 	_arrumar()
 
@@ -370,20 +371,21 @@ func _arrumar() -> void:
 	_veu.queue_redraw()
 	const M := 14.0
 	var fim := size.y - M
+	var largo := largura_de_ler(size, folha.livre)
 	if size.y > size.x:  # em pé: a folha em cima, a leitura e o lacre embaixo
 		_ir.size = Vector2(minf(372.0, size.x * 0.56), 104)
-		fim = minf(fim, folha.livre.end.y + 26.0 + LEITURA_EM_PE + 234.0)  # o lacre não foge para o fundo de uma tela muito alta
+		fim = minf(fim, folha.livre.end.y + LEGENDA_EM_PE + LEITURA_EM_PE + 118.0)  # o lacre não foge para o fundo de uma tela muito alta
 		_ir.position = Vector2(size.x - M - _ir.size.x, fim - 104.0)
 		_marca.size = Vector2(_ir.position.x - 30.0, 76)
 		_marca.position = Vector2(18, fim - 90.0)
-		_cartao.position = Vector2(22, folha.livre.end.y + 26.0)
-		_cartao.size = Vector2(size.x - 44.0, _ir.position.y - _cartao.position.y - 130.0)
+		_cartao.position = Vector2(22, folha.livre.end.y + LEGENDA_EM_PE)
+		_cartao.size = Vector2(size.x - 44.0, _ir.position.y - _cartao.position.y - 14.0)
 		_fechar.position = Vector2(size.x - 174.0, 8)
 		return
 	_ir.size = Vector2(372, 104)
 	_ir.position = Vector2(size.x - 22.0 - 372.0, fim - 104.0)
-	_marca.size = Vector2(LADO - 8.0, 56)
-	_marca.position = Vector2(size.x - LADO - 20.0, _ir.position.y - 60.0)
-	_cartao.position = Vector2(size.x - LADO - 20.0, onde_se_le(folha.livre))
-	_cartao.size = Vector2(LADO, (_marca.position.y if _marca.visible else _ir.position.y) - _cartao.position.y - 10.0)
+	_marca.size = Vector2(largo - 8.0, 56)
+	_marca.position = Vector2(size.x - largo - 20.0, _ir.position.y - 60.0)
+	_cartao.position = Vector2(size.x - largo - 20.0, onde_se_le(folha.livre))
+	_cartao.size = Vector2(largo, (_marca.position.y if _marca.visible else _ir.position.y) - _cartao.position.y - 10.0)
 	_fechar.position = Vector2(size.x - 174.0, 6)
