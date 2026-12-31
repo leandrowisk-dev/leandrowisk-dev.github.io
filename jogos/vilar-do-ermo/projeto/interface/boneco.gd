@@ -3,6 +3,9 @@ extends Control
 ## O herói de corpo inteiro, vestido com o que tem agora, numa janela só dele: o vale por trás está desligado.
 ## Nasce ao abrir a tela e solta-se ao fechar. O dedo roda-o.
 
+## Desenha-se um pouco maior do que se vê, para a borda ficar limpa; cada passo a mais pesa ao quadrado na memória de vídeo.
+const FOLGA := 1.15
+const NO_MAXIMO := 1.6
 ## Não roda com o dedo.
 var preso := false
 ## De pé na cripta da página do herói: vista direita, sem perspetiva, com a luz da pintura.
@@ -51,7 +54,7 @@ func _montar() -> void:
 	_janela.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_janela.transparent_bg = true
 	_janela.msaa_3d = Viewport.MSAA_2X
-	_janela.size = Vector2i(size * 1.6)
+	_janela.size = Vector2i(size * minf(get_viewport().get_final_transform().get_scale().x * FOLGA, NO_MAXIMO))
 	add_child(_janela)
 	var ar := WorldEnvironment.new()
 	ar.environment = Environment.new()

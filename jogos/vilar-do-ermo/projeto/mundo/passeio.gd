@@ -105,14 +105,14 @@ func _nome_de(id: String) -> String:
 func abrir_mapa() -> void:
 	get_tree().paused = true
 	mapa.process_mode = Node.PROCESS_MODE_ALWAYS
-	get_viewport().disable_3d = true  # o mapa cobre tudo: não paga o mundo por baixo
+	MundoCoberto.cobrir(get_viewport())  # o mapa cobre tudo: não paga o mundo por baixo
 	tela.jogando(false)
 	mapa.abrir(frade.position, frade.global_basis.z, destino)
 
 
 func fechar_mapa() -> void:
 	mapa.hide()
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport())
 	tela.jogando(true)
 	get_tree().paused = false
 

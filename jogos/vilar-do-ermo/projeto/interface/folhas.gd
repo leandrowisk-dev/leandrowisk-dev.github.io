@@ -80,6 +80,13 @@ static func soltar() -> void:
 			_lidas.erase(nome)
 
 
+## De uma página do Livro para outra: a pintura da que se fecha sai, a folha das telas e a das peças ficam.
+static func virar() -> void:
+	for nome: String in _lidas.keys():
+		if nome not in ["luta", "telas", "itens", da_classe()]:
+			_lidas.erase(nome)
+
+
 ## Volta-se ao jogo: a da luta, e a das peças, que podem cair a qualquer momento.
 static func para_jogar() -> void:
 	var pecas := imagem("itens")

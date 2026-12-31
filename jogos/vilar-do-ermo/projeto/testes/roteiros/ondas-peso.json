@@ -3,5 +3,6 @@
   {"t": 0.6, "chamar": "montar_pior_quadro", "com": ["ermida_da_charneca", 40]},
   {"t": 3.6, "conferir": "inimigos", "igual": 40},
   {"t": 3.7, "foto": "ermida-40"},
+  {"chamar": "prova", "com": ["memoria", "Ondas cheias"]},
   {"t": 3.9, "fim": true}
 ]

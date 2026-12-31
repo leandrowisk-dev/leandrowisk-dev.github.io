@@ -2,6 +2,9 @@ class_name Provas
 extends RefCounted
 ## Põe cada defesa de cidade no ponto de ser vista, para os roteiros do robô. Só ajeita quem está onde: o resto é a regra andando.
 
+## Acima disto há celulares que fecham a página.
+const VIDEO_MB := 155.0
+
 var jogo: Node
 var j: Jornada
 
@@ -506,7 +509,39 @@ func intocavel(sim: bool) -> void:
 	(j.frade as Frade).protegido = sim
 
 
-## Escreve no registro quanta memória de vídeo está em uso e quantos estão de pé.
+## Escreve no registro quanta memória de vídeo está em uso e quantos estão de pé. O robô só desenha nas fotos: desenha-se aqui, porque
+## há memórias que só nascem no primeiro quadro.
 func memoria(onde: String) -> void:
-	print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, %d vivos, folhas %s" % [onde, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+	for i in 2:
+		RenderingServer.force_draw(false)
+	var em_uso := Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0
+	if em_uso > VIDEO_MB:
+		push_error("%s: %.1f MB de vídeo, o teto é %.0f" % [onde, em_uso, VIDEO_MB])
+	print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, %d vivos, folhas %s" % [onde, em_uso,
 		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, j.camponeses.size(), Folhas.lidas()])
+
+
+## Quanto demora o primeiro quadro do mundo depois de uma tela que tapa tudo, ao lado dos seguintes (ms), e se veio inteiro: a média
+## da diferença entre a imagem de antes e a de depois, de 0 a 1.
+func volta_do_mundo() -> void:
+	var v := jogo.get_viewport()
+	var desenha := func() -> float:
+		var de := Time.get_ticks_usec()
+		RenderingServer.force_draw(false)
+		v.get_texture().get_image()  # espera que a placa acabe
+		return (Time.get_ticks_usec() - de) / 1000.0
+	for i in 3:
+		desenha.call()
+	var antes := v.get_texture().get_image()
+	var primeiros: Array = []
+	var firmes: Array = []
+	var pior := 0.0
+	for i in 5:
+		MundoCoberto.cobrir(v)
+		desenha.call()
+		MundoCoberto.descobrir(v, j.horda.ritmo.escala())
+		primeiros.append(roundi(desenha.call()))
+		var depois := v.get_texture().get_image()
+		pior = maxf(pior, float(antes.compute_image_metrics(depois, false)["mean"]) / 255.0)
+		firmes.append(roundi(desenha.call()))
+	print("GRUPO VOLTA primeiro quadro %s ms, seguinte %s ms, diferença %.4f" % [primeiros, firmes, pior])

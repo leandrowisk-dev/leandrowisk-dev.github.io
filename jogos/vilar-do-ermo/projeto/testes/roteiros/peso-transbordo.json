@@ -9,5 +9,6 @@
   {"espera": 0.6, "conferir": "inimigos", "igual": 40},
   {"espera": 0.1, "conferir": "lacaios", "igual": 7},
   {"espera": 3.4, "foto": "pior-quadro"},
+  {"chamar": "prova", "com": ["memoria", "Transbordo em Pedralva"]},
   {"espera": 0.2, "fim": true}
 ]

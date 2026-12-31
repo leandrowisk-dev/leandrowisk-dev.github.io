@@ -77,6 +77,7 @@ func _ready() -> void:
 	hud.ondas.acabar.connect(_acabar_as_ondas.bind(false))
 	hud.ondas.outra_vez.connect(_acabar_as_ondas.bind(true))
 	hud.ondas.quer_tormentos.connect(_abrir_tormentos.bind(_abrir_entrada_das_ondas))
+	RitmoDaHorda.travado = Robo.is_processing()
 	hud.ondas.ligou.connect(_ligar_tormento)
 	hud.opcoes.opcoes = opcoes
 	hud.opcoes.fechou.connect(_fechar_opcoes)
@@ -262,7 +263,7 @@ func _comecar() -> void:
 
 ## A abertura apaga o mundo por baixo dela: quem vem a seguir na janela (outra cena) tem de o encontrar aceso.
 func _exit_tree() -> void:
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport())
 
 
 ## A tela de início, já com o último herói escolhido. O jogo dele está por baixo, pronto: continuar é na hora.
@@ -270,7 +271,7 @@ func _abertura(tem_salvo: bool) -> void:
 	_tem_salvo = tem_salvo
 	_parar(Fase.ABERTURA)
 	hud.painel.fechar()
-	get_viewport().disable_3d = true
+	MundoCoberto.cobrir(get_viewport())
 	var recado := ""
 	match Guardar.situacao:
 		Guardar.Situacao.RECUPERADO:
@@ -288,7 +289,7 @@ func _jogar(id: String, novo: bool, dificuldade: String) -> void:
 		return
 	Som.tocar("toque", -8.0)
 	hud.inicio.hide()
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	var salvo := Guardar.trocar_para(id)
 	if id != _de_quem or novo != _por_estrear:
 		_nova_jornada(salvo, dificuldade)
@@ -366,7 +367,8 @@ func _abrir_opcoes() -> void:
 	hud.painel.hide()
 	hud.inicio.hide()
 	hud.livro.hide()
-	get_viewport().disable_3d = true
+	Folhas.virar()
+	MundoCoberto.cobrir(get_viewport())
 	hud.opcoes.abrir()
 	_mostrar_opcoes()
 
@@ -384,7 +386,7 @@ func _fechar_opcoes() -> void:
 		fase = _antes_das_opcoes
 		hud.livro.show()
 		return
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	if _antes_das_opcoes == Fase.ABERTURA:
 		_abertura(_tem_salvo)
 		return
@@ -396,7 +398,7 @@ func _fechar_opcoes() -> void:
 func _ao_inicio() -> void:
 	_guardar()
 	hud.opcoes.hide()
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	_abertura(true)
 
 
@@ -450,7 +452,7 @@ func _abrir_mapa() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	_parar(Fase.MAPA, false)
-	get_viewport().disable_3d = true  # o livro cobre tudo: não paga o mundo por baixo
+	MundoCoberto.cobrir(get_viewport())  # o livro cobre tudo: não paga o mundo por baixo
 	hud.livro.abrir("mapa", partida.heroi)
 	_mostrar_o_mapa()
 
@@ -463,6 +465,7 @@ func _virar_para(aba: String) -> void:
 	hud.arvore.hide()
 	hud.missoes.hide()
 	mapa.hide()
+	Folhas.virar()
 	fase = Fase.MAPA if aba == "mapa" else Fase.FICHA
 	hud.livro.abrir(aba, partida.heroi)
 	match aba:
@@ -550,7 +553,7 @@ func _abrir_ficha() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	_parar(Fase.FICHA, false)
-	get_viewport().disable_3d = true
+	MundoCoberto.cobrir(get_viewport())
 	_virar_para("arvore" if partida.heroi.pontos > 0 and partida.heroi.novas == 0 else "heroi")
 
 
@@ -558,7 +561,7 @@ func _abrir_ficha() -> void:
 func abrir_arvore(aba := "") -> void:
 	if fase == Fase.JOGANDO:
 		_parar(Fase.FICHA, false)
-		get_viewport().disable_3d = true
+		MundoCoberto.cobrir(get_viewport())
 	_virar_para("arvore")
 	_mostrar_a_arvore(aba)
 
@@ -573,7 +576,7 @@ func _fechar_ficha() -> void:
 	hud.missoes.hide()
 	hud.livro.hide()
 	mapa.hide()
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	_comecar()
 
 
@@ -612,7 +615,7 @@ func abrir_patio(quem: String) -> void:
 		return
 	_com = quem
 	_parar(Fase.PATIO, false)
-	get_viewport().disable_3d = true
+	MundoCoberto.cobrir(get_viewport())
 	var fala := partida.mosteiro.receber(quem) if quem in Mosteiro.GENTE else ""
 	var guia := conselhos.de_gravar() if quem == "rui" else []
 	if not guia.is_empty():
@@ -629,7 +632,7 @@ func _fechar_patio() -> void:
 
 
 func _fechou_o_patio() -> void:
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	_comecar()
 	_guardar()
 	if _com in Mosteiro.GENTE:
@@ -664,7 +667,7 @@ func _escolheu_cartao(i: int) -> void:
 ## A mesa cobre tudo: não paga o mundo por baixo.
 func _por_a_mesa() -> void:
 	_parar(Fase.ONDAS, false)
-	get_viewport().disable_3d = true
+	MundoCoberto.cobrir(get_viewport())
 
 
 func _abrir_entrada_das_ondas() -> void:
@@ -676,7 +679,7 @@ func _abrir_entrada_das_ondas() -> void:
 
 func _fechar_as_ondas() -> void:
 	hud.ondas.hide()
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	_comecar()
 
 
@@ -758,7 +761,7 @@ func _abrir_um_bau(qual: String) -> void:
 		_abrir_baus()
 		return
 	hud.ondas.hide()
-	get_viewport().disable_3d = false
+	MundoCoberto.descobrir(get_viewport(), partida.horda.ritmo.escala())
 	_abrir_escolha()
 
 

@@ -30,6 +30,8 @@ var _subiu := false
 var _desde := 0.0
 ## A nitidez que o jogador escolheu nas Opções; 0 = automática. Escolhida, só os inimigos mudam.
 var escala_escolhida := 0.0
+## Nas medidas do robô nada desce nem sobe sozinho: o número não pode depender da carga da máquina.
+static var travado := false
 ## Quadros por segundo da última janela fechada (0 = ainda nenhuma).
 var por_segundo := 0.0
 
@@ -66,6 +68,8 @@ func quer_mudar() -> bool:
 
 ## `us` = microssegundos de relógio desde o quadro anterior; `vivos` = inimigos de pé em cena.
 func quadro(us: int, vivos: int) -> void:
+	if travado:
+		return
 	if us > float(_r["pausa_s"]) * 1e6:  # trocou de aba, atendeu o telefone: não é lentidão
 		_limpar_janela()
 		return
