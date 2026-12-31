@@ -342,12 +342,12 @@
       ],
       "muda": {
        "acerto": 4,
-       "por_s": 3,
+       "por_s": 2,
        "estado": "vulneravel"
       },
       "conta": {
-       "vuln@1": 0.3,
-       "vuln@g": 0.1
+       "vuln@1": 0.2,
+       "vuln@g": 0.07
       },
       "novo": true,
       "produz": [
@@ -435,10 +435,10 @@
        "grupo"
       ],
       "muda": {
-       "volta_dano_vezes": 0.12
+       "volta_dano_vezes": 0.1
       },
       "conta": {
-       "h:estilhaco": 0.11
+       "h:estilhaco": 0.09
       },
       "novo": false
      },
@@ -451,7 +451,7 @@
        "grupo"
       ],
       "muda": {
-       "largura_vezes": 1.35,
+       "largura_vezes": 1.2,
        "atravessa_mais": 1
       },
       "conta": {},
@@ -506,7 +506,7 @@
       "muda": {
        "lascas": 3,
        "leque_graus": 40,
-       "dano_vezes": 0.52,
+       "dano_vezes": 0.5,
        "atravessa": 3
       },
       "conta": {
@@ -524,11 +524,11 @@
       ],
       "muda": {
        "cravada_s": 6,
-       "detona_parte": 0.3
+       "detona_parte": 0.2
       },
       "conta": {
-       "h:estilhaco@1": 0.2,
-       "h:estilhaco@g": 0.08
+       "h:estilhaco@1": 0.13,
+       "h:estilhaco@g": 0.05
       },
       "novo": false
      },
@@ -883,12 +883,12 @@
       "muda": {
        "elemento": "fogo",
        "sem_preco": true,
-       "queimadura_vezes": 0.55
+       "queimadura_vezes": 0.5
       },
       "conta": {
        "el": "fogo",
        "sempreco": 1,
-       "brasa": 0.55
+       "brasa": 0.5
       },
       "novo": true,
       "produz": [
@@ -905,11 +905,11 @@
        "um alvo"
       ],
       "muda": {
-       "lacaio_ritmo_pct": 38,
+       "lacaio_ritmo_pct": 33,
        "lacaio_vida_menos_pct": 25
       },
       "conta": {
-       "lac": 0.295,
+       "lac": 0.255,
        "mortos@1": -0.07,
        "mortos@g": -0.12,
        "evita": -1.2
@@ -1009,11 +1009,11 @@
        "um alvo"
       ],
       "muda": {
-       "marca_pct": 30
+       "marca_pct": 20
       },
       "conta": {
-       "um_marca@1": 0.13,
-       "um_marca@g": 0.05
+       "um_marca@1": 0.087,
+       "um_marca@g": 0.033
       },
       "novo": true
      },
@@ -1068,12 +1068,12 @@
        "um alvo"
       ],
       "muda": {
-       "primeiro_golpe_vezes": 2.5,
+       "primeiro_golpe_vezes": 2.2,
        "tropeca": true,
        "dura_vezes": 0.6
       },
       "conta": {
-       "lac": 0.24
+       "lac": 0.19
       },
       "novo": false
      },
@@ -1334,10 +1334,10 @@
       ],
       "muda": {
        "centro_m": 1.5,
-       "centro_dano_vezes": 1.3
+       "centro_dano_vezes": 1.25
       },
       "conta": {
-       "h:estalar@1": 0.3
+       "h:estalar@1": 0.25
       },
       "novo": false
      }
@@ -2495,14 +2495,14 @@
    "custa": "O seu golpe fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
    "muda": {
     "ergue_a_cada_s": 1.0,
-    "lacaio_dano_pct": 12,
+    "lacaio_dano_pct": 8,
     "mana_por_queda_deles": 5,
     "golpe_menos_pct": 15,
     "mana_menos_pct": 15
    },
    "conta": {
     "golpe": -0.15,
-    "lac": 0.275,
+    "lac": 0.235,
     "mana_golpe": -0.15,
     "evita": 1.5,
     "mana_s@1": 0.1,

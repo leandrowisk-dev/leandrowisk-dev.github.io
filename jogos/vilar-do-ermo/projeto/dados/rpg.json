@@ -9,8 +9,8 @@
   "classe_inicial": "necromante",
   "nivel": {
     "inicial": 1,
-    "maximo_fatia_2": 12,
     "maximo": 30,
+    "no_topo_exp_por_ouro": 10,
     "xp_para_subir": {"_conta": "base * nivel_atual ^ expoente", "base": 45, "expoente": 1.5},
     "por_nivel": {"vida_maxima": 6, "dano_pct": 6, "lacaio_vida_pct": 7, "lacaio_dano_pct": 6, "pontos": 1},
     "ao_subir_enche_pocoes": true

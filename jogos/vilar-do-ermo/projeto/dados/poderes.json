@@ -50,7 +50,7 @@
    "nome": "Estouro em cadeia",
    "vai_em": "gume",
    "muda": "estalar",
-   "texto": "Quem cai pelo Estalar também estoura: 40 a 60% do dano, a 2 m, um salto só",
+   "texto": "Quem cai pelo Estalar também estoura: 30 a 45% do dano, a 2 m, um salto só",
    "curto": "Quem cai na explosão também explode",
    "efeito": {
     "quando": "inimigo_caiu",
@@ -61,8 +61,8 @@
      {
       "estouro": {
        "dano_parte": [
-        0.4,
-        0.6
+        0.3,
+        0.45
        ],
        "raio": 2.0
       }
@@ -585,7 +585,7 @@
    "nome": "Olho de copista",
    "vai_em": "gume",
    "muda": "critico",
-   "texto": "Cada crítico dá mais 5 a 8% de dano crítico por 5 s, até 3 vezes",
+   "texto": "Cada crítico dá mais 3 a 5% de dano crítico por 5 s, até 3 vezes",
    "curto": "Um crítico puxa o outro",
    "efeito": {
     "quando": "critico",
@@ -593,8 +593,8 @@
      {
       "afia": {
        "soma": [
-        5,
-        8
+        3,
+        5
        ],
        "por_s": 5.0,
        "pilha": 3

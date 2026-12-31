@@ -405,7 +405,7 @@ def partes(nv=20):
     return "\n".join(o)
 def confere(ver):
     "o que conferir.py pergunta à árvore dela"
-    folha = (AQUI.parent / "projeto/interface/pecas/folhas.json").read_text(); pal = set(re.findall(r'"(\w+)":', re.search(r"const PALAVRAS := \{(.*?)\}", (AQUI.parent / "projeto/interface/paginas_da_arvore.gd").read_text(), re.S)[1])); o = "arvore_livre da Bruxa do Fogo:"; vistos = set(); H = ler.bruto("defumadora", "habilidades")["itens"]
+    folha = (AQUI.parent / "projeto/interface/pecas/folhas.json").read_text(); pal = set(re.findall(r'"s_(\w+)"', folha)); o = "arvore_livre da Bruxa do Fogo:"; vistos = set(); H = ler.bruto("defumadora", "habilidades")["itens"]
     ver(len(ITENS) == 12 and sum(len(v) for x in ITENS.values() for v in x["ramos"].values()) == 84 and pontos_no(R_["nivel_maximo"]) == 32, o, "são 12 itens, 84 escolhas e 32 pontos"); ver({h for h, x in ITENS.items() if x["tipo"] != "molde"} == set(H), o, "não tem as mesmas habilidades de habilidades.json"); nec = ler.le(ler.D / "necromante/arvore_livre.json"); dele = {e["id"] for x in nec["itens"].values() for es in x["ramos"].values() for e in es} | set(nec["itens"]) | set(nec["especializacoes"])
     for h, x in ITENS.items():
         ver([len(x["ramos"][r]) for r in RAMOS] == [2, 2, 3], h, "não tem 2 + 2 + 3"); ver(f'"{x["simbolo"]}"' in folha or x["simbolo"] in A["desenhos_por_fazer"], h, "ícone que não existe:", x["simbolo"]); ver(x["grupo"] in GRUPOS and set(x["funcoes"]) <= set(A["funcoes"]), h, "grupo ou função que não existe"); escreve(x["diz"], campos(h, 1, []))

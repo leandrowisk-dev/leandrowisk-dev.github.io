@@ -331,14 +331,14 @@
       {
        "id": "golpe_que_abre",
        "nome": "Abre a guarda",
-       "texto": "O 4º acerto seguido na mesma pessoa a deixa Vulnerável por 3 s",
+       "texto": "O 4º acerto seguido na mesma pessoa a deixa Vulnerável por 2 s",
        "simbolo": "alvo",
        "etiquetas": [
         "um alvo"
        ],
        "muda": {
         "acerto": 4,
-        "por_s": 3,
+        "por_s": 2,
         "estado": "vulneravel"
        },
        "novo": true,
@@ -415,27 +415,27 @@
       {
        "id": "estilhaco_que_volta",
        "nome": "Vai e volta",
-       "texto": "Volta para a sua mão e fere outra vez, com 12% da força",
+       "texto": "Volta para a sua mão e fere outra vez, com 10% da força",
        "simbolo": "troca",
        "etiquetas": [
         "um alvo",
         "grupo"
        ],
        "muda": {
-        "volta_dano_vezes": 0.12
+        "volta_dano_vezes": 0.1
        },
        "novo": false
       },
       {
        "id": "estilhaco_fura",
        "nome": "Mais larga",
-       "texto": "A lasca fica 1,35 vezes mais larga e atravessa mais 1",
+       "texto": "A lasca fica 1,2 vezes mais larga e atravessa mais 1",
        "simbolo": "grupo",
        "etiquetas": [
         "grupo"
        ],
        "muda": {
-        "largura_vezes": 1.35,
+        "largura_vezes": 1.2,
         "atravessa_mais": 1
        },
        "novo": true
@@ -480,7 +480,7 @@
       {
        "id": "estilhaco_em_leque",
        "nome": "Três em leque",
-       "texto": "3 lascas em leque, cada uma com 52% do dano, e atravessa 3",
+       "texto": "3 lascas em leque, cada uma com 50% do dano, e atravessa 3",
        "simbolo": "grupo",
        "etiquetas": [
         "grupo"
@@ -488,7 +488,7 @@
        "muda": {
         "lascas": 3,
         "leque_graus": 40,
-        "dano_vezes": 0.52,
+        "dano_vezes": 0.5,
         "atravessa": 3
        },
        "novo": true
@@ -496,14 +496,14 @@
       {
        "id": "estilhaco_que_crava",
        "nome": "Fica cravada",
-       "texto": "Fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 30%",
+       "texto": "Fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 20%",
        "simbolo": "alvo",
        "etiquetas": [
         "um alvo"
        ],
        "muda": {
         "cravada_s": 6,
-        "detona_parte": 0.3
+        "detona_parte": 0.2
        },
        "novo": false
       },
@@ -821,7 +821,7 @@
       {
        "id": "mortos_de_brasa",
        "nome": "Mortos em brasa",
-       "texto": "O golpe dos lacaios vira fogo e deixa Queimadura, com 55% da força. O Apagar cobra-a",
+       "texto": "O golpe dos lacaios vira fogo e deixa Queimadura, com 50% da força. O Apagar cobra-a",
        "simbolo": "fogo",
        "etiquetas": [
         "exército",
@@ -831,7 +831,7 @@
        "muda": {
         "elemento": "fogo",
         "sem_preco": true,
-        "queimadura_vezes": 0.55
+        "queimadura_vezes": 0.5
        },
        "novo": true,
        "produz": [
@@ -841,14 +841,14 @@
       {
        "id": "mortos_depressa",
        "nome": "Mortos apressados",
-       "texto": "Batem 38% mais depressa, com 25% menos vida",
+       "texto": "Batem 33% mais depressa, com 25% menos vida",
        "simbolo": "relogio",
        "etiquetas": [
         "exército",
         "um alvo"
        ],
        "muda": {
-        "lacaio_ritmo_pct": 38,
+        "lacaio_ritmo_pct": 33,
         "lacaio_vida_menos_pct": 25
        },
        "novo": true
@@ -939,14 +939,14 @@
       {
        "id": "avancar_marca",
        "nome": "Marca o alvo",
-       "texto": "Quem está no ponto mirado leva 30% mais dos lacaios durante a ordem",
+       "texto": "Quem está no ponto mirado leva 20% mais dos lacaios durante a ordem",
        "simbolo": "alvo",
        "etiquetas": [
         "exército",
         "um alvo"
        ],
        "muda": {
-        "marca_pct": 30
+        "marca_pct": 20
        },
        "novo": true
       },
@@ -990,14 +990,14 @@
       {
        "id": "carga",
        "nome": "Primeiro golpe pesado",
-       "texto": "O 1º golpe de cada lacaio vale 2,5 vezes e faz tropeçar; a ordem dura 40% menos",
+       "texto": "O 1º golpe de cada lacaio vale 2,2 vezes e faz tropeçar; a ordem dura 40% menos",
        "simbolo": "espada",
        "etiquetas": [
         "exército",
         "um alvo"
        ],
        "muda": {
-        "primeiro_golpe_vezes": 2.5,
+        "primeiro_golpe_vezes": 2.2,
         "tropeca": true,
         "dura_vezes": 0.6
        },
@@ -1235,14 +1235,14 @@
       {
        "id": "estouro_seco",
        "nome": "Mais forte no centro",
-       "texto": "Quem está a até 1,5 m do corpo leva +30%",
+       "texto": "Quem está a até 1,5 m do corpo leva +25%",
        "simbolo": "alvo",
        "etiquetas": [
         "um alvo"
        ],
        "muda": {
         "centro_m": 1.5,
-        "centro_dano_vezes": 1.3
+        "centro_dano_vezes": 1.25
        },
        "novo": false
       }
@@ -2306,11 +2306,11 @@
    "etiquetas": [
     "exército"
    ],
-   "texto": "O exército se ergue a cada 1 s, e não 3. Lacaios batem 12% mais, e cada queda deles dá 5 de mana",
+   "texto": "O exército se ergue a cada 1 s, e não 3. Lacaios batem 8% mais, e cada queda deles dá 5 de mana",
    "custa": "O seu golpe fere 15% menos e enche 15% menos mana",
    "muda": {
     "ergue_a_cada_s": 1.0,
-    "lacaio_dano_pct": 12,
+    "lacaio_dano_pct": 8,
     "mana_por_queda_deles": 5,
     "golpe_menos_pct": 15,
     "mana_menos_pct": 15

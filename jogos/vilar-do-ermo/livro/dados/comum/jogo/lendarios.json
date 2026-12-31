@@ -7,7 +7,7 @@
 "livro_de_poderes": {"entra": ["desmanchar uma Lendária", "gravar por cima", "no primeiro prêmio de cidade que ele escolher, os poderes das duas recusadas, com a sorte mostrada"], "guarda": "a melhor sorte de cada poder", "gasta_ao_gravar": false},
 "gravar": {"_leia": "ouro e Ferro x Poder da peça / 10; Ferro para cima. A Rara fica Lendária na cor e no nome, com as duas linhas que tem, e guarda nasceu = raro: vender, desmanchar, melhorar e trocar linha seguem o que ela nasceu", "ouro_por_10": 250, "ferro_por_10": 2, "em": ["raro", "lendario"], "fica": "lendario", "nasceu": "raro"},
 "fica_no_chao": {"_leia": "a peça que sai do chão sem ele a apanhar", "vai_para_o_bau": ["raro", "lendario"], "quando": ["cidade tomada", "ele a mais de 45 m", "viagem", "queda dele", "acaba o tempo no chão", "o chão já tem 6 peças", "o jogo fecha"], "longe_m": 45, "bau_cheio": {"raro": "vira o Ferro de a desmanchar", "lendario": "entra na mesma, e o baú passa dos 40"}, "comum_e_magico": "perdem-se, como hoje"},
-"teto_de_nivel": {"valor": 12, "era": 9, "lacaio_extra_do_nivel_12": "espera a etapa 3"},
+"teto_de_nivel": {"valor": 30, "era": 12, "no_topo_exp_por_ouro": 10, "lacaio_extra": "nenhum: o limite fica em 7"},
 "tenebrario": {"familia": "castical_de_trevas", "cai_desde": "1ª cidade tomada", "garante_na_cidade": 3, "sem_acertar_s": 10, "depois_apaga_uma_a_cada_s": 1.0},
 "oficio": {"_leia": "o resto está em habilidades.json e combate.json, ultimate", "silencio_antes_da_ultima_s": 0.5, "se_ele_cai": "acaba sem a última", "recarga_conta_de": "a última vela"},
 "linhas_que_entram": {"_leia": "as de pecas.json com etapa 2. Nesta etapa um_de só sorteia fogo e frio", "um_de": ["fogo", "frio"], "na_ficha": {"ataque": ["dano_de_elemento_pct", "em_vulneravel_pct"]}},

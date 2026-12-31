@@ -110,7 +110,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |  | Bate mais forte | O golpe fere 10% mais | `golpe_forte` |
 | **Ajuste 2**, nível 4 | Bater protege | Acertar dá 6% menos dano recebido por 3 s | `golpe_protege` |
 |  | Mais críticos | +4% de chance de crítico, em tudo o que é seu | `golpe_critico` |
-| **Transformação**, nível 7 | Abre a guarda | O 4º acerto seguido na mesma pessoa a deixa Vulnerável por 3 s | `golpe_que_abre` |
+| **Transformação**, nível 7 | Abre a guarda | O 4º acerto seguido na mesma pessoa a deixa Vulnerável por 2 s | `golpe_que_abre` |
 |  | Embala | Cada queda: golpes 5% mais depressa por 5 s, até 3 vezes | `golpe_que_ceifa` |
 |  | Aponta o alvo | Os lacaios atacam quem você acertou, com 20% mais dano, e ele se vira para eles por 2 s | `golpe_que_manda` |
 
@@ -123,12 +123,12 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 
 | Quando | Escolha uma | O que faz | id |
 |---|---|---|---|
-| **Ajuste 1**, nível 2 | Vai e volta | Volta para a sua mão e fere outra vez, com 12% da força | `estilhaco_que_volta`, já existe |
-|  | Mais larga | A lasca fica 1,35 vezes mais larga e atravessa mais 1 | `estilhaco_fura` |
+| **Ajuste 1**, nível 2 | Vai e volta | Volta para a sua mão e fere outra vez, com 10% da força | `estilhaco_que_volta`, já existe |
+|  | Mais larga | A lasca fica 1,2 vezes mais larga e atravessa mais 1 | `estilhaco_fura` |
 | **Ajuste 2**, nível 3 | Custa menos | Custa 2 de mana a menos | `estilhaco_barato` |
 |  | Marca mais fundo | Sangramento 100% mais forte. De gelo: Lentidão mais 1,5 s | `estilhaco_fundo` |
-| **Transformação**, nível 5 | Três em leque | 3 lascas em leque, cada uma com 52% do dano, e atravessa 3 | `estilhaco_em_leque` |
-|  | Fica cravada | Fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 30% | `estilhaco_que_crava`, já existe |
+| **Transformação**, nível 5 | Três em leque | 3 lascas em leque, cada uma com 50% do dano, e atravessa 3 | `estilhaco_em_leque` |
+|  | Fica cravada | Fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 20% | `estilhaco_que_crava`, já existe |
 |  | Vira gelo | Vira frio: atrasa no 1º acerto, congela no 2º. Já não sangra | `estilhaco_de_gelo` |
 
 #### Corrente do livro
@@ -163,8 +163,8 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 | **Ajuste 2**, nível 5 | Mortos dão vida | Cada queda feita por lacaio cura 1% da sua vida, até 2% por segundo | `erguer_cura` |
 |  | Levantam outra vez | A cada 10 s, o lacaio que cai volta com 40% da vida | `erguer_teimosos`, já existe |
 | **Transformação**, nível 7 | Mortos de gelo | O golpe dos lacaios vira frio: atrasa quem eles batem | `mortos_de_gelo` |
-|  | Mortos em brasa | O golpe dos lacaios vira fogo e deixa Queimadura, com 55% da força. O Apagar cobra-a | `mortos_de_brasa` |
-|  | Mortos apressados | Batem 38% mais depressa, com 25% menos vida | `mortos_depressa` |
+|  | Mortos em brasa | O golpe dos lacaios vira fogo e deixa Queimadura, com 50% da força. O Apagar cobra-a | `mortos_de_brasa` |
+|  | Mortos apressados | Batem 33% mais depressa, com 25% menos vida | `mortos_depressa` |
 
 #### Toque de avançar
 **Exército, abre no nível 2.** O exército corre ao ponto e bate 110 a 138% mais forte por 4 a 5,6 s.
@@ -179,10 +179,10 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 |---|---|---|---|
 | **Ajuste 1**, nível 3 | Dura mais | A ordem dura 1 s a mais | `avancar_dura` |
 |  | Chegam inteiros | Sob a ordem, os lacaios levam 30% menos dano | `avancar_protege` |
-| **Ajuste 2**, nível 5 | Marca o alvo | Quem está no ponto mirado leva 30% mais dos lacaios durante a ordem | `avancar_marca` |
+| **Ajuste 2**, nível 5 | Marca o alvo | Quem está no ponto mirado leva 20% mais dos lacaios durante a ordem | `avancar_marca` |
 |  | Quedas prolongam | Cada queda durante a ordem a faz durar mais 0,5 s, até 3 s | `avancar_quedas` |
 | **Transformação**, nível 7 | Seguram o ponto | Quem está a 4 m do ponto só ataca lacaio por 3 s, e o golpe deles pega mais 2 ao lado, com 40% | `cerco` |
-|  | Primeiro golpe pesado | O 1º golpe de cada lacaio vale 2,5 vezes e faz tropeçar; a ordem dura 40% menos | `carga`, já existe |
+|  | Primeiro golpe pesado | O 1º golpe de cada lacaio vale 2,2 vezes e faz tropeçar; a ordem dura 40% menos | `carga`, já existe |
 |  | Fazem uma roda | Voltam e cercam você por 3 s: 50% menos dano recebido, e quem entra fica lento. O bônus da ordem cai 30% | `roda`, já existe |
 
 #### Cortejo
@@ -214,7 +214,7 @@ Tudo aqui sai de `arvore_livre.json`. "Já existe": o jogo já sabe fazer, talve
 | Quando | Escolha uma | O que faz | id |
 |---|---|---|---|
 | **Ajuste 1**, nível 4 | Alcança mais longe | O estouro fica 10% mais largo, e mais 1 pessoa leva o dano todo | `estouro_largo`, já existe |
-|  | Mais forte no centro | Quem está a até 1,5 m do corpo leva +30% | `estouro_seco`, já existe |
+|  | Mais forte no centro | Quem está a até 1,5 m do corpo leva +25% | `estouro_seco`, já existe |
 | **Ajuste 2**, nível 6 | Estoura e se ergue | A cada 10 s, o corpo que estoura também se ergue como lacaio, se houver lugar | `estalar_corpo` |
 |  | Grupo dá mana | Pegar 3 ou mais dá 9 de mana | `estalar_mana` |
 | **Transformação**, nível 8 | Atordoa | Atordoamento por 1,5 s, com 25% menos dano | `estouro_que_prende`, já existe |
@@ -338,7 +338,7 @@ São o lugar da ideia do Path of Exile 2: **mudam uma regra e cobram por isso.**
 
 | Família | Especialização | Regra nova | Preço |
 |---|---|---|---|
-| **Exército** | **Procissão** | O exército se ergue a cada 1 s, e não 3. Lacaios batem 12% mais, e cada queda feita por eles dá 5 de mana | O golpe fere 15% menos e enche 15% menos mana |
+| **Exército** | **Procissão** | O exército se ergue a cada 1 s, e não 3. Lacaios batem 8% mais, e cada queda feita por eles dá 5 de mana | O golpe fere 15% menos e enche 15% menos mana |
 | **Corpo** | **Pira** | O Estalar gasta dois corpos, se houver: o segundo estoura a até 4 m, com 30% da força | O exército para de se erguer com 4 de pé, e o golpe enche 10% menos mana |
 | **Mão** | **Mão Fria** | O golpe sai de longe, é de frio e atravessa três | O golpe fere 15% menos e enche 15% menos mana |
 
@@ -350,11 +350,11 @@ São o lugar da ideia do Path of Exile 2: **mudam uma regra e cobram por isso.**
 | Especialização | Num só | Em 14 | Em 24 | Em 40 | Aguenta |
 |---|---|---|---|---|---|
 | Nenhuma | 100% | 100% | 100% | 100% | 100% |
-| Procissão | 102% | 100% | 99% | 98% | 102% |
+| Procissão | 101% | 99% | 98% | 98% | 102% |
 | Pira | 95% | 100% | 100% | 101% | 100% |
-| Mão Fria | 97% | 99% | 100% | 100% | 103% |
-| Procissão e Pira | 95% | 99% | 99% | 98% | 102% |
-| Procissão e Mão Fria | 99% | 99% | 98% | 98% | 105% |
+| Mão Fria | 97% | 100% | 100% | 100% | 103% |
+| Procissão e Pira | 94% | 99% | 98% | 98% | 102% |
+| Procissão e Mão Fria | 97% | 98% | 98% | 97% | 105% |
 | Pira e Mão Fria | 91% | 100% | 100% | 100% | 103% |
 <!-- FIM ESPECS -->
 
@@ -505,21 +505,21 @@ Tocar mostra; o botão compra. **Comprada:** cheia. **Pode:** contorno claro. **
 <!-- PIOR -->
 | Pior combinação, contra o meio | Nível 5 | Nível 10 | Nível 20 | Nível 30 |
 |---|---|---|---|---|
-| Num só | 135% | 140% | 142% | 149% |
-| Em 14 | 130% | 142% | 146% | 142% |
-| Em 24 | 135% | 143% | 140% | 140% |
-| Em 40 | 140% | 135% | 141% | 148% |
-| Aguentar | 131% | 132% | 138% | 145% |
-| Dano e defesa | 129% | 131% | 131% | 120% |
+| Num só | 140% | 139% | 138% | 146% |
+| Em 14 | 127% | 139% | 143% | 140% |
+| Em 24 | 142% | 147% | 144% | 134% |
+| Em 40 | 138% | 139% | 141% | 137% |
+| Aguentar | 129% | 132% | 128% | 145% |
+| Dano e defesa | 130% | 129% | 127% | 122% |
 <!-- FIM PIOR -->
 
 <!-- MEIO -->
 | O resto | Nível 5 | Nível 10 | Nível 20 | Nível 30 |
 |---|---|---|---|---|
-| Oito em cada dez, com atenção | 91 a 118% | 91 a 109% | 92 a 112% | 91 a 110% |
-| Tudo ao acaso: a do meio | 94% | 85% | 83% | 82% |
-| Tudo ao acaso: uma em dez fica abaixo de | 87% | 79% | 75% | 75% |
-| Dano do meio por segundo, num só / 14 / 24 / 40 | 43 / 103 / 124 / 142 | 94 / 186 / 223 / 249 | 205 / 388 / 455 / 503 | 323 / 652 / 752 / 809 |
+| Oito em cada dez, com atenção | 91 a 108% | 88 a 117% | 92 a 114% | 90 a 107% |
+| Tudo ao acaso: a do meio | 94% | 86% | 85% | 82% |
+| Tudo ao acaso: uma em dez fica abaixo de | 87% | 81% | 79% | 76% |
+| Dano do meio por segundo, num só / 14 / 24 / 40 | 44 / 99 / 122 / 139 | 90 / 179 / 224 / 251 | 188 / 391 / 455 / 503 | 305 / 651 / 782 / 826 |
 <!-- FIM MEIO -->
 
 **Contra a árvore de hoje,** com as mesmas peças e no meio de cinco:
@@ -537,90 +537,97 @@ Nível 20. É o que o dano (num só, e em hordas de 14, 24 e 40) ou a resistênc
 <!-- TROCA -->
 | Habilidade | Escolha | Num só | Em 14 | Em 24 | Em 40 | Aguenta | Ganha em |
 |---|---|---|---|---|---|---|---|
-| Golpe da arma | Enche mais mana | +2.8 | +2.9 | +2.6 | +2.6 | -0.0 | 14 |
-|  | Bate mais forte | +3.3 | +2.6 | +2.9 | +3.0 | +0.0 | um só, 24, 40 |
-|  | Bater protege | +0.0 | +0.0 | +0.0 | +0.0 | +5.2 | defesa |
-|  | Mais críticos | +2.4 | +2.2 | +2.2 | +2.2 | +0.0 | um só, 14, 24, 40 |
-|  | Abre a guarda | +4.6 | +1.7 | +1.7 | +1.7 | +0.0 | um só |
-|  | Embala | +0.6 | +3.5 | +3.8 | +3.9 | -0.0 | 14, 24, 40 |
-|  | Aponta o alvo | +2.7 | +1.0 | +0.9 | +0.9 | +4.3 | defesa |
-| Estilhaço de osso | Vai e volta | +1.5 | +2.4 | +2.5 | +2.7 | +0.0 | um só, 14, 24 |
-|  | Mais larga | +0.0 | +2.0 | +2.5 | +3.6 | +0.0 | 40 |
-|  | Custa menos | +0.9 | +1.4 | +1.5 | +1.6 | -0.0 | 14, 24, 40 |
-|  | Marca mais fundo | +2.3 | +1.2 | +1.3 | +1.4 | +0.0 | um só |
-|  | Três em leque | -1.7 | +0.3 | +2.1 | +3.0 | +0.0 | 24, 40 |
-|  | Fica cravada | +2.8 | +1.7 | +1.8 | +2.0 | +0.0 | um só |
-|  | Vira gelo | -2.2 | +3.1 | +2.1 | +1.1 | +1.5 | 14, defesa |
-| Corrente do livro | Salta mais uma | +0.0 | +2.7 | +2.6 | +2.5 | +0.0 | 14, 24, 40 |
-|  | Mais forte na primeira | +3.7 | +1.9 | +1.7 | +1.6 | +0.0 | um só |
-|  | Custa menos | +1.1 | +1.9 | +1.6 | +1.5 | -0.0 | um só, 14, 24, 40 |
-|  | Prende os pés | +0.0 | +0.0 | +0.0 | +0.0 | +3.0 | defesa |
-|  | Volta à mão | +0.0 | +0.0 | +0.0 | +0.0 | +7.9 | defesa |
-|  | Pelo osso | +0.0 | +3.3 | +2.8 | +2.6 | +0.0 | 14, 24, 40 |
-|  | Morde o mesmo | +4.7 | +0.5 | +0.5 | +0.4 | +0.0 | um só |
-| Os mortos se erguem | Pega dois | +0.0 | +3.3 | +2.9 | +2.6 | +0.0 | 14, 24, 40 |
-|  | Protegidos por você | +1.2 | +0.5 | +0.4 | +0.4 | +2.0 | um só, defesa |
-|  | Mortos dão vida | +0.0 | +0.0 | +0.0 | +0.0 | +5.7 | defesa |
-|  | Levantam outra vez | +2.5 | +1.1 | +0.9 | +0.8 | +1.0 | um só, 14 |
-|  | Mortos de gelo | +0.0 | +0.0 | +0.0 | +0.0 | +1.8 | defesa |
-|  | Mortos em brasa | +6.9 | +2.4 | +2.4 | +2.4 | +0.0 | 14, 24, 40 |
-|  | Mortos apressados | +7.6 | +2.3 | +2.0 | +1.8 | -1.2 | um só |
-| Toque de avançar | Dura mais | +2.4 | +1.1 | +1.0 | +1.0 | +0.0 | um só, 14, 24 |
-|  | Chegam inteiros | +0.9 | +0.4 | +0.3 | +0.3 | +2.3 | defesa |
-|  | Marca o alvo | +1.6 | +0.2 | +0.2 | +0.2 | +0.0 | um só |
-|  | Quedas prolongam | +0.0 | +2.5 | +2.2 | +2.1 | +0.0 | 14, 24, 40 |
-|  | Seguram o ponto | +0.0 | +3.9 | +3.4 | +3.2 | +2.9 | 14, 24, 40 |
-|  | Primeiro golpe pesado | +4.3 | +1.1 | +0.9 | +0.8 | +0.0 | um só |
-|  | Fazem uma roda | -2.9 | -1.5 | -1.3 | -1.2 | +6.2 | defesa |
-| Cortejo | Chama de mais longe | +0.8 | +1.7 | +1.4 | +1.3 | +1.8 | 14, 24, defesa |
-|  | Custa menos | +1.4 | +1.5 | +1.4 | +1.4 | -0.0 | um só, 40 |
-|  | Os a mais ficam | +1.4 | +0.6 | +0.5 | +0.5 | +0.0 | um só |
-|  | Erguer dá escudo | +0.0 | +0.0 | +0.0 | +0.0 | +6.7 | defesa |
-|  | Volta depressa | +1.9 | +0.8 | +0.7 | +0.7 | +2.4 | defesa |
-|  | Grito de guerra | +3.9 | +1.8 | +1.5 | +1.4 | +0.0 | um só, 14 |
-|  | Vão-se com estrondo | +0.0 | +1.6 | +2.3 | +2.7 | +0.0 | 24, 40 |
-| Estalar ossos | Alcança mais longe | +0.0 | +2.7 | +3.9 | +4.0 | +0.0 | 24 |
-|  | Mais forte no centro | +1.2 | +3.0 | +3.5 | +4.1 | +0.0 | um só, 14, 40 |
-|  | Estoura e se ergue | +1.8 | +0.7 | +0.6 | +0.6 | +0.0 | um só |
-|  | Grupo dá mana | +0.0 | +1.7 | +1.0 | +0.6 | -0.0 | 14 |
-|  | Atordoa | -1.0 | -3.5 | -3.7 | -4.0 | +3.5 | defesa |
-|  | Estoura duas vezes | +1.9 | +2.1 | +2.0 | +2.0 | +0.0 | um só |
-|  | Vira fogo | +1.4 | +3.1 | +3.4 | +3.8 | +0.0 | 14, 24, 40 |
-| Cova antiga | A terra cede | +1.1 | +1.3 | +1.2 | +1.2 | +0.0 | um só, 14, 24, 40 |
+| Golpe da arma | Enche mais mana | +2.6 | +2.6 | +2.3 | +2.3 | -0.0 | 14 |
+|  | Bate mais forte | +3.2 | +2.5 | +2.7 | +2.8 | +0.0 | um só, 24, 40 |
+|  | Bater protege | +0.0 | +0.0 | +0.0 | +0.0 | +4.7 | defesa |
+|  | Mais críticos | +2.2 | +2.0 | +2.0 | +2.0 | +0.0 | um só, 14, 24, 40 |
+|  | Abre a guarda | +3.1 | +1.1 | +1.1 | +1.2 | +0.0 | um só |
+|  | Embala | +0.7 | +3.8 | +4.0 | +4.2 | -0.0 | 14, 24, 40 |
+|  | Aponta o alvo | +3.0 | +1.2 | +1.0 | +0.9 | +4.7 | defesa |
+| Estilhaço de osso | Vai e volta | +1.2 | +1.9 | +2.0 | +2.2 | +0.0 | um só, 14, 24 |
+|  | Mais larga | +0.0 | +1.1 | +1.5 | +2.6 | +0.0 | 40 |
+|  | Custa menos | +0.9 | +1.5 | +1.6 | +1.7 | -0.0 | 14, 24, 40 |
+|  | Marca mais fundo | +2.5 | +1.3 | +1.4 | +1.5 | +0.0 | um só |
+|  | Três em leque | -1.5 | -0.5 | +1.0 | +1.7 | +0.0 | 40 |
+|  | Fica cravada | +1.6 | +1.0 | +1.0 | +1.1 | +0.0 | um só |
+|  | Vira gelo | -1.8 | +2.5 | +1.8 | +0.9 | +1.2 | 14, 24, defesa |
+| Corrente do livro | Salta mais uma | +0.0 | +2.7 | +2.7 | +2.5 | +0.0 | 14, 24, 40 |
+|  | Mais forte na primeira | +3.4 | +2.0 | +1.8 | +1.6 | +0.0 | um só |
+|  | Custa menos | +1.1 | +2.0 | +1.7 | +1.6 | -0.0 | um só, 14, 24, 40 |
+|  | Prende os pés | +0.0 | +0.0 | +0.0 | +0.0 | +2.7 | defesa |
+|  | Volta à mão | +0.0 | +0.0 | +0.0 | +0.0 | +8.1 | defesa |
+|  | Pelo osso | +0.0 | +3.1 | +2.6 | +2.4 | +0.0 | 14, 24, 40 |
+|  | Morde o mesmo | +4.3 | +0.5 | +0.4 | +0.4 | +0.0 | um só |
+| Os mortos se erguem | Pega dois | +0.0 | +3.0 | +2.5 | +2.3 | +0.0 | 14, 24, 40 |
+|  | Protegidos por você | +1.0 | +0.4 | +0.3 | +0.3 | +2.0 | defesa |
+|  | Mortos dão vida | +0.0 | +0.0 | +0.0 | +0.0 | +5.6 | defesa |
+|  | Levantam outra vez | +2.5 | +1.0 | +0.8 | +0.8 | +1.0 | um só |
+|  | Mortos de gelo | +0.0 | +0.0 | +0.0 | +0.0 | +2.0 | defesa |
+|  | Mortos em brasa | +6.2 | +2.3 | +2.2 | +2.2 | +0.0 | 14, 24, 40 |
+|  | Mortos apressados | +6.6 | +1.8 | +1.6 | +1.4 | -1.2 | um só |
+| Toque de avançar | Dura mais | +2.5 | +1.2 | +1.0 | +1.0 | +0.0 | um só, 14, 24 |
+|  | Chegam inteiros | +0.9 | +0.4 | +0.3 | +0.3 | +2.4 | defesa |
+|  | Marca o alvo | +1.1 | +0.2 | +0.2 | +0.2 | +0.0 | um só |
+|  | Quedas prolongam | +0.0 | +3.0 | +2.7 | +2.5 | +0.0 | 14, 24, 40 |
+|  | Seguram o ponto | +0.0 | +3.8 | +3.2 | +3.0 | +3.0 | 14, 24, 40 |
+|  | Primeiro golpe pesado | +2.3 | +0.4 | +0.3 | +0.2 | +0.0 | um só |
+|  | Fazem uma roda | -2.6 | -1.3 | -1.1 | -1.0 | +7.0 | defesa |
+| Cortejo | Chama de mais longe | +0.8 | +1.6 | +1.4 | +1.2 | +1.8 | 14, 24, defesa |
+|  | Custa menos | +1.4 | +1.5 | +1.3 | +1.3 | -0.0 | um só, 40 |
+|  | Os a mais ficam | +1.4 | +0.6 | +0.5 | +0.4 | +0.0 | um só |
+|  | Erguer dá escudo | +0.0 | +0.0 | +0.0 | +0.0 | +7.5 | defesa |
+|  | Volta depressa | +1.7 | +0.7 | +0.6 | +0.6 | +2.5 | defesa |
+|  | Grito de guerra | +4.1 | +1.8 | +1.5 | +1.4 | +0.0 | um só, 14 |
+|  | Vão-se com estrondo | +0.0 | +1.7 | +2.4 | +2.9 | +0.0 | 24, 40 |
+| Estalar ossos | Alcança mais longe | +0.0 | +2.8 | +4.0 | +4.0 | +0.0 | 14, 24, 40 |
+|  | Mais forte no centro | +1.1 | +2.6 | +3.0 | +3.5 | +0.0 | um só |
+|  | Estoura e se ergue | +1.8 | +0.7 | +0.6 | +0.5 | +0.0 | um só |
+|  | Grupo dá mana | +0.0 | +1.4 | +0.9 | +0.6 | -0.0 | 14 |
+|  | Atordoa | -1.0 | -3.0 | -3.2 | -3.5 | +3.5 | defesa |
+|  | Estoura duas vezes | +1.8 | +1.9 | +1.9 | +1.8 | +0.0 | um só |
+|  | Vira fogo | +1.5 | +3.5 | +3.8 | +4.3 | +0.0 | 14, 24, 40 |
+| Cova antiga | A terra cede | +1.0 | +1.3 | +1.2 | +1.2 | +0.0 | 14, 24, 40 |
 |  | Terra mole | +0.0 | +0.0 | +0.0 | +0.0 | +3.4 | defesa |
-|  | Num instante | +1.4 | +1.1 | +1.2 | +1.3 | +0.3 | um só |
-|  | Puxa de mais longe | +1.0 | +2.3 | +2.3 | +2.6 | +0.0 | 14, 24, 40 |
-|  | Puxa duas vezes | +1.2 | +3.3 | +2.0 | +1.4 | -0.2 | 14, 24, 40 |
-|  | Levanta sozinho | +2.6 | +1.1 | +0.9 | +0.8 | +0.0 | um só |
-|  | Caem dentro | +0.0 | +1.6 | +1.3 | +0.9 | +4.5 | defesa |
-| Sopro frio | Chega mais longe | +0.0 | +2.3 | +0.7 | +0.7 | +0.0 | 14 |
-|  | Mais forte de perto | +2.1 | +2.2 | +2.7 | +2.9 | +0.0 | um só, 24, 40 |
-|  | O efeito fica mais | +0.0 | +0.5 | +0.4 | +0.3 | +2.1 | defesa |
-|  | Corpos dão mana | +1.5 | +0.7 | +0.2 | +0.1 | -0.0 | um só |
-|  | Congela na hora | +0.0 | +1.5 | +1.2 | +0.8 | +4.3 | defesa |
-|  | Vira uma faixa | +1.0 | +4.8 | +3.2 | +2.9 | +0.0 | 14 |
-|  | Vira fogo | +6.6 | +4.4 | +5.3 | +5.9 | +0.0 | um só, 24, 40 |
-| Vela posta | Atira mais longe | +1.8 | +2.4 | +2.1 | +1.9 | +0.0 | um só, 14 |
-|  | Queima ao cravar | +0.0 | +2.2 | +2.6 | +2.7 | +0.0 | 24, 40 |
-|  | Tomba no fim | +0.0 | +4.3 | +4.8 | +4.9 | +0.0 | 14, 24, 40 |
-|  | Luz que protege | +0.0 | +0.0 | +0.0 | +0.0 | +4.2 | defesa |
-|  | Atira em dobro | +2.1 | +2.7 | +2.4 | +2.2 | +0.0 | 14, 24, 40 |
-|  | Anda com o exército | +3.6 | +1.4 | +1.2 | +1.1 | +0.0 | um só |
-|  | Vira chama fria | -4.1 | -1.2 | -1.6 | -2.3 | +2.1 | defesa |
-| Apagar | Mais gente, mais dano | +0.4 | +3.0 | +3.5 | +4.0 | +0.0 | 14, 24, 40 |
-|  | Forte num só | +3.6 | +0.0 | +0.0 | +0.0 | +0.0 | um só |
-|  | Devolve mais mana | +1.3 | +0.4 | +0.2 | +0.1 | -0.0 | um só |
-|  | Fumo nos olhos | +0.0 | +0.0 | +0.0 | +0.0 | +2.7 | defesa |
-|  | Passa o lume | +0.0 | +3.3 | +3.7 | +4.2 | +0.0 | 14, 24, 40 |
-|  | Guarda a força | +0.3 | +2.8 | +3.0 | +3.1 | +3.9 | defesa |
-|  | Cobra as feridas | +2.5 | +0.8 | +0.8 | +0.9 | +0.0 | um só |
+|  | Num instante | +1.3 | +1.1 | +1.2 | +1.3 | +0.3 | um só |
+|  | Puxa de mais longe | +1.0 | +2.3 | +2.2 | +2.6 | +0.0 | 14, 24, 40 |
+|  | Puxa duas vezes | +1.2 | +3.2 | +2.0 | +1.4 | -0.1 | 14, 24, 40 |
+|  | Levanta sozinho | +2.9 | +1.2 | +1.0 | +0.9 | +0.0 | um só |
+|  | Caem dentro | +0.0 | +1.6 | +1.2 | +0.9 | +4.5 | defesa |
+| Sopro frio | Chega mais longe | +0.0 | +2.4 | +0.7 | +0.7 | +0.0 | 14 |
+|  | Mais forte de perto | +2.2 | +2.2 | +2.9 | +3.0 | +0.0 | um só, 24, 40 |
+|  | O efeito fica mais | +0.0 | +0.5 | +0.4 | +0.3 | +2.2 | defesa |
+|  | Corpos dão mana | +1.2 | +0.5 | +0.2 | +0.2 | -0.0 | um só |
+|  | Congela na hora | +0.0 | +1.4 | +1.1 | +0.8 | +4.4 | defesa |
+|  | Vira uma faixa | +1.1 | +5.3 | +3.6 | +3.2 | +0.0 | **nada** |
+|  | Vira fogo | +6.9 | +5.3 | +6.1 | +6.6 | +0.0 | um só, 14, 24, 40 |
+| Vela posta | Atira mais longe | +2.1 | +2.5 | +2.1 | +2.0 | +0.0 | um só, 14 |
+|  | Queima ao cravar | +0.0 | +2.3 | +2.7 | +2.8 | +0.0 | 24, 40 |
+|  | Tomba no fim | +0.0 | +4.3 | +4.7 | +4.9 | +0.0 | 14, 24, 40 |
+|  | Luz que protege | +0.0 | +0.0 | +0.0 | +0.0 | +3.9 | defesa |
+|  | Atira em dobro | +2.2 | +3.1 | +2.7 | +2.5 | +0.0 | 14, 24, 40 |
+|  | Anda com o exército | +3.7 | +1.5 | +1.3 | +1.3 | +0.0 | um só |
+|  | Vira chama fria | -4.6 | -2.9 | -3.1 | -3.7 | +2.9 | defesa |
+| Apagar | Mais gente, mais dano | +0.4 | +3.4 | +3.9 | +4.5 | +0.0 | 14, 24, 40 |
+|  | Forte num só | +4.1 | +0.0 | +0.0 | +0.0 | +0.0 | um só |
+|  | Devolve mais mana | +1.6 | +0.3 | +0.2 | +0.1 | +0.0 | um só |
+|  | Fumo nos olhos | +0.0 | +0.0 | +0.0 | +0.0 | +2.9 | defesa |
+|  | Passa o lume | +0.0 | +2.9 | +3.3 | +3.8 | +0.0 | 14, 24, 40 |
+|  | Guarda a força | +0.3 | +2.7 | +3.0 | +3.1 | +4.0 | defesa |
+|  | Cobra as feridas | +2.7 | +1.1 | +1.2 | +1.4 | +0.0 | um só |
 | Ofício de trevas | Velas mais largas | +0.0 | +1.7 | +1.4 | +1.3 | +0.0 | 14, 24, 40 |
-|  | A contagem protege | +0.0 | +0.0 | +0.0 | +0.0 | +2.5 | defesa |
-|  | Velas dão mana | +2.0 | +0.7 | +0.3 | +0.2 | -0.0 | um só |
-|  | Último estrondo maior | +0.0 | +1.6 | +1.5 | +1.5 | +0.0 | 14, 24, 40 |
-|  | Dez velas | +0.0 | +2.2 | +2.3 | +2.3 | +0.0 | 14, 24 |
-|  | Cresce com as quedas | +0.0 | +1.8 | +2.2 | +2.7 | +0.0 | 40 |
+|  | A contagem protege | +0.0 | +0.0 | +0.0 | +0.0 | +2.6 | defesa |
+|  | Velas dão mana | +1.9 | +0.6 | +0.4 | +0.2 | -0.0 | um só |
+|  | Último estrondo maior | +0.0 | +1.6 | +1.6 | +1.6 | +0.0 | 14, 24, 40 |
+|  | Dez velas | +0.0 | +2.3 | +2.5 | +2.5 | +0.0 | 14, 24 |
+|  | Cresce com as quedas | +0.0 | +1.9 | +2.4 | +2.9 | +0.0 | 40 |
 |  | Somem com você | +0.0 | +0.0 | +0.0 | +0.0 | +4.1 | defesa |
+| Ossário de pé | Pisão mais largo | +1.4 | +1.1 | +1.1 | +1.1 | +0.4 | um só, 14, 24, 40 |
+|  | À sombra dela | +1.4 | +1.1 | +1.1 | +1.1 | +0.4 | um só, 14, 24, 40 |
+|  | Pisão dá mana | +1.2 | +1.3 | +1.2 | +1.2 | +0.4 | um só, 14, 24, 40 |
+|  | Mais tempo de pé | +1.2 | +1.3 | +1.2 | +1.2 | +0.4 | um só, 14, 24, 40 |
+|  | Besta que abraça | +1.6 | +1.4 | +1.5 | +1.5 | +0.6 | um só, 14, 24, 40 |
+|  | Besta que desaba | +1.6 | +1.4 | +1.5 | +1.5 | +0.6 | um só, 14, 24, 40 |
+|  | Besta da porta | +1.6 | +1.4 | +1.5 | +1.5 | +0.6 | um só, 14, 24, 40 |
 <!-- FIM TROCA -->
 
 ### O que mudou para caber
@@ -637,12 +644,12 @@ Nível 20. É o que o dano (num só, e em hordas de 14, 24 e 40) ou a resistênc
 | Meia-lua de São João | O giro volta com 40% | **20%** | Idem |
 | Lasca dobrada | 1 tiro de graça em cada 9 a 7 | **1 em 14 a 11** | Idem |
 | Carta sem Resposta | A 2ª variação vale metade | **Um terço** | Idem |
-| Elo solto | 50 a 80% outra vez | **30 a 45%** | Com a Corrente nova. Ainda não está no jogo |
+| Elo solto | 50 a 80% outra vez | **18 a 27%** | Com a Corrente nova. Ainda não está no jogo |
 
 **As 6 fracas e as 2 à sombra da irmã:**
 | Escolha | Era | Fica |
 |---|---|---|
-| Mortos em brasa | Mal se via | Sem preço no dano; Queimadura a 55%, e conta para o Apagar |
+| Mortos em brasa | Mal se via | Sem preço no dano; Queimadura a 50%, e conta para o Apagar |
 | Marca o alvo | 20% | 30% |
 | Custa menos (Cortejo) | 35 de mana | 25 |
 | Corpos dão mana (Sopro) | 4 | 10 |
@@ -730,7 +737,7 @@ Um passo por vez; o jogo joga-se no fim de cada um. **Antes:** etapa 1 do mapa p
 | id | Exatamente |
 |---|---|
 | `estilhaco_de_gelo` | Lentidão no 1º acerto na pessoa, Congelamento no 2º, com a espera de 6 s. Deixa de sangrar |
-| `mortos_de_gelo`, `mortos_de_brasa` | O golpe do lacaio passa a ter o elemento, **sem o preço de dano que a peça cobra.** Gelo: só Lentidão, nunca congela. Brasa: Queimadura com 55% da força. Peça com elemento no exército manda mais do que isto |
+| `mortos_de_gelo`, `mortos_de_brasa` | O golpe do lacaio passa a ter o elemento, **sem o preço de dano que a peça cobra.** Gelo: só Lentidão, nunca congela. Brasa: Queimadura com 50% da força. Peça com elemento no exército manda mais do que isto |
 | `estouro_de_brasa` | O estouro é de fogo; Queimadura em todos os que pega, também nos que levam 10% |
 | `sopro_de_brasa` | Fogo, +35% de dano, Queimadura; não atrasa nem congela. *O efeito fica mais* passa a valer para a Queimadura |
 | `vela_de_gelo` | A chama atrasa; em quem já está lento, congela |
@@ -739,16 +746,16 @@ Um passo por vez; o jogo joga-se no fim de cada um. **Antes:** etapa 1 do mapa p
 | id | Gatilho | Efeito e limite |
 |---|---|---|
 | `golpe_protege` | Golpe da arma acerta alguém | 6% menos dano por 3 s. Renova, não soma |
-| `golpe_que_abre` | 4º acerto seguido na mesma pessoa | Vulnerável por 3 s e a conta volta a zero. Bater noutro alvo principal, ou 3 s sem acertar, zera. No chefe também vale |
+| `golpe_que_abre` | 4º acerto seguido na mesma pessoa | Vulnerável por 2 s e a conta volta a zero. Bater noutro alvo principal, ou 2 s sem acertar, zera. No chefe também vale |
 | `golpe_que_ceifa` | Qualquer queda a até 10 m dele, de quem for | Animação do golpe 5% mais rápida por 5 s; até 3 vezes; cada queda renova o tempo |
 | `golpe_que_manda` | Acerto do golpe | O alvo principal fica marcado por 2 s: lacaios sem ordem de Avançar vão a ele e batem 20% mais nele; ele ataca o lacaio mais perto. Elite vira 1 s; chefe leva os 20%, mas não vira. É uma marca: vale a maior |
 | `erguer_larga` | Golpe de lacaio acerta | 50% do dano à pessoa mais perto do alvo, a até 1,5 m |
 | `erguer_junto` | Lacaio a até 4 m do herói | 20% menos dano no lacaio. Mede-se a cada 0,5 s |
 | `erguer_cura` | O golpe que derrubou foi de lacaio | Cura 1% da vida máxima, até 2% por segundo ao todo. Não passa pela poção |
 | `erguer_teimosos` | Lacaio cai, e passaram 10 s desde o último que voltou | Volta em 2 s com 40% da vida no mesmo sítio. Não deixa corpo enquanto espera. Um de cada vez no exército todo |
-| `mortos_depressa` | Sempre | Animação de ataque 38% mais rápida, vida 25% menor |
+| `mortos_depressa` | Sempre | Animação de ataque 33% mais rápida, vida 25% menor |
 | `avancar_protege` | Enquanto dura a ordem | 30% menos dano nos lacaios |
-| `avancar_marca` | Ao dar a ordem | A pessoa mais perto do ponto leva 30% mais dos lacaios até a ordem acabar. Se cai, a marca passa à mais perto dela |
+| `avancar_marca` | Ao dar a ordem | A pessoa mais perto do ponto leva 20% mais dos lacaios até a ordem acabar. Se cai, a marca passa à mais perto dela |
 | `avancar_quedas` | Queda enquanto dura a ordem | +0,5 s de ordem, até +3 s. Não mexe na recarga, que já corre |
 | `cerco` | Ao chegarem ao ponto | Quem está a 4 m só ataca lacaio por 3 s; e, enquanto dura a ordem, o golpe deles pega mais 2 ao lado, com 40%. **Já não perde dano.** Chefe não vira |
 | `carga`, `roda` | Como no jogo de hoje | Só os números novos |
@@ -760,8 +767,8 @@ Um passo por vez; o jogo joga-se no fim de cada um. **Antes:** etapa 1 do mapa p
 | id | Exatamente |
 |---|---|
 | `estilhaco_fundo` | O Sangramento que ela põe tira o dobro. Se ela é de gelo: Lentidão +1,5 s |
-| `estilhaco_em_leque` | 3 lascas a 40° de ponta a ponta, 52% cada, 3 pessoas cada. A mesma pessoa pode levar mais de uma, encostada. Se também volta, voltam as três, com 12% dos 52% |
-| `estilhaco_que_crava` | Uma lasca por pessoa, 6 s. O próximo Estalar que a pegue, ou crítico, tira 30% do dano da lasca e gasta-a |
+| `estilhaco_em_leque` | 3 lascas a 40° de ponta a ponta, 48% cada, 3 pessoas cada. A mesma pessoa pode levar mais de uma, encostada. Se também volta, voltam as três, com 10% dos 48% |
+| `estilhaco_que_crava` | Uma lasca por pessoa, 6 s. O próximo Estalar que a pegue, ou crítico, tira 20% do dano da lasca e gasta-a |
 | `estalar_corpo` | No máximo uma vez a cada 10 s: o corpo estoura e, se há lugar no exército, ergue-se em 1 s |
 | `estalar_mana` | Um estouro que pega 3 ou mais dá 9 de mana, com os tetos. O segundo estouro da mesma vez não dá |
 | `estouro_que_prende` | −25% de dano; Atordoamento por 1,5 s, com a espera de 6 s |

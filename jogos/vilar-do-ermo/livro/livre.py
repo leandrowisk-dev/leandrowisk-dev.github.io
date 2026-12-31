@@ -77,7 +77,7 @@ def prepara():
         def p(id, k, v): CONTA[id][f"{k}@{n}"] = round(v, 3)
         p("estilhaco_fura", "h:estilhaco", t["estilhaco_largo"] / t["estilhaco"] - 1); p("estilhaco_em_leque", "h:estilhaco", ITENS["estilhaco"]["ramos"]["transformacao"][0]["muda"]["dano_vezes"] * t["leque"] / t["estilhaco"] - 1)
         p("corrente_longa", "h:corrente", elo(t["corrente_mais"]) / elo(t["corrente"]) - 1); p("corrente_no_osso", "h:corrente", elo(t["corrente_osso"]) / elo(t["corrente"]) - 1)
-        p("estouro_largo", "h:estalar", t["estalar_largo"] / t["estalar"] - 1); p("estouro_seco", "h:estalar", .30 * t["estalar_centro"] / t["estalar"])
+        p("estouro_largo", "h:estalar", t["estalar_largo"] / t["estalar"] - 1); p("estouro_seco", "h:estalar", (ESCOLHA["estouro_seco"][2]["muda"]["centro_dano_vezes"] - 1) * t["estalar_centro"] / t["estalar"])
         p("sopro_alcance", "h:sopro", t["sopro_longe"] / t["sopro"] - 1); p("sopro_de_perto", "h:sopro", .35 * min(1, t["sopro_perto"] / t["sopro"])); p("sopro_longo", "h:sopro", 1.3 * t["sopro_faixa"] / t["sopro"] - 1)
         p("vela_acende", "h:vela_posta", t["vela_volta"] / 13.5); p("vela_que_cai", "h:vela_posta", 14 / 9 * t["vela_tomba"] / 13.5)
         p("trevas_largas", "ult", (98 * t["trevas_largas"] + 35 * t["trevas_fim"]) / (98 * t["trevas"] + 35 * t["trevas_fim"]) - 1)

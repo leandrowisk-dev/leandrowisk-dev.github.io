@@ -206,7 +206,7 @@ signal almas_mudaram(total: int, mais: int, onde: Vector3)
 ## Fora do adro: segundos que lhe restam para voltar (0 = voltou).
 signal ondas_fora(segundos: float)
 ## `como`: "venceu", "caiu" ou "saiu". O chefe cai antes disto: `ondas_venceu`.
-## `abriu` = o degrau que passa a poder jogar (0 = já o tinha).
+## `abriu` = quantos degraus passa a poder jogar a mais.
 signal ondas_venceu(onde: Vector3, degrau: int, abriu: int)
 signal ondas_acabaram(como: String)
 

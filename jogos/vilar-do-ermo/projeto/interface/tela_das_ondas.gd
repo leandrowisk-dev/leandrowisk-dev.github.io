@@ -207,14 +207,23 @@ func _da_entrada() -> void:
 		_coluna.add_child(Cartao.linha("suprema", "Recorde: %s%d Almas" % ["degrau %d, " % int(_heroi.recordes["ondas_degrau"]) if int(_heroi.recordes.get("ondas_degrau", 0)) > 0 else "", recorde], Estilo.OURO))
 	if _degrau == _ondas.degrau_aberto():
 		_coluna.add_child(Cartao.linha("sobe", "Vencer abre o degrau %d" % (_degrau + 1), ALMA))
+		_coluna.add_child(Cartao.linha("relogio", _do_salto(), ALMA))
 	else:
-		_coluna.add_child(Cartao.linha("certo", "Já vencido", ALMA))
-	_coluna.add_child(Cartao.linha("cova", "Quem cai leva metade das Almas e não perde mais nada", Estilo.VERDE))
+		_coluna.add_child(Cartao.linha("certo", "Já vencido" if _degrau <= int(_heroi.recordes.get("ondas_degrau", 0)) else "Saltado: conta como vencido", ALMA))
+	_coluna.add_child(Cartao.linha("cova", "Cair só tira metade das Almas", Estilo.VERDE))
 	if _impede != "":
 		_coluna.add_child(Cartao.linha("cadeado", _impede, Estilo.PIOR, 24, Estilo.PIOR))
 	_forte.text = "Jogar"
 	_forte.disabled = _impede != ""
 	_esquerdo.text = "Voltar"
+
+
+## "Chefe em 30 s abre 3, em 60 s, 2"
+func _do_salto() -> String:
+	var partes: Array[String] = []
+	for q: Dictionary in _ondas.regra()["degraus"]["salto"]:
+		partes.append(("Chefe em %d s abre %d" if partes.is_empty() else "em %d s, %d") % [int(q["ate_s"]), int(q["abre"])])
+	return ", ".join(partes)
 
 
 func _da_oferta() -> void:
@@ -249,6 +258,10 @@ func _do_bau() -> void:
 	_coluna.add_child(Cartao.linha("fogo" if falta == "" or falta.begins_with("Faltam") else "cadeado", "Custa %d Almas" % int(b["almas"]) if falta == "" else falta, ALMA if falta == "" else Estilo.PIOR, 24, Estilo.TEXTO if falta == "" else Estilo.PIOR))
 	_forte.text = "Abrir" if falta == "" or falta.begins_with("Faltam") else "Trancado"
 	_forte.disabled = falta != ""
+	var salto := _ondas.salto()
+	if not salto.is_empty():
+		_coluna.add_child(FichaDoHeroi._divisor())
+		_coluna.add_child(Cartao.linha("sobe", "Chefe em %d s: abriu %s" % [salto["chefe_s"], "1 degrau" if salto["abriu"] == 1 else "%d degraus" % salto["abriu"]], ALMA))
 	_esquerdo.text = "Acabar"
 	_direito.text = "Outra vez" if _ondas.degrau_a_seguir() == _ondas.degrau else "Degrau %d" % _ondas.degrau_a_seguir()
 

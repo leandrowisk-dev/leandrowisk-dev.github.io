@@ -68,7 +68,7 @@ func teste_todos_tem_efeito_valido_numero_na_faixa_e_texto() -> void:
 			confere(n >= minf(faixa[2], faixa[3]) and n <= maxf(faixa[2], faixa[3]), "%s: %s fora de %s" % [id, n, faixa])
 			confere(not Poderes.texto(id, sorte).contains("{") and Poderes.texto(id, sorte, true).contains(" a "), Poderes.texto(id, sorte, true))
 		confere(is_equal_approx(Poderes.numero(id, 0.0), faixa[2]) and is_equal_approx(Poderes.numero(id, 1.0), faixa[3]), "%s: pior e melhor" % id)
-	igual(Poderes.texto("estouro_em_cadeia", 0.5, true), "Quem cai pelo Estalar também estoura: 50% (40 a 60) do dano, a 2 m, um salto só", "o número da peça e a faixa")
+	igual(Poderes.texto("estouro_em_cadeia", 0.5, true), "Quem cai pelo Estalar também estoura: 38% (30 a 45) do dano, a 2 m, um salto só", "o número da peça e a faixa")
 	igual(Poderes.texto("osso_que_volta", 1.0), "O corpo estalado se ergue 3 s depois, uma vez a cada 10 s", "segundos")
 	igual(Poderes.texto("fila_sem_fim", 0.0), "Cada queda tira 0,8 s da recarga do Cortejo", "com fração")
 
@@ -196,7 +196,7 @@ func teste_estouro_em_cadeia() -> void:
 		var regra := f.regra_de("estalar")
 		igual(j.estalar_corpo(regra, f), 1, "o Estalar só pega um")
 		confere(not cai.vivo(), "e ele cai")
-		var quer := roundi(roundi(f.comando.habilidade_em(null, float(regra["dano"]), false) * 0.6)) if id != "" else 0
+		var quer := roundi(roundi(f.comando.habilidade_em(null, float(regra["dano"]), false) * 0.45)) if id != "" else 0
 		igual(2000 - fora.vida, quer, "%s: quem está ao lado de quem caiu" % id)
 		await _fechar()
 

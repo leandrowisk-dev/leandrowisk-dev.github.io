@@ -22,7 +22,43 @@ func teste_nivel_para_no_topo_e_morte_nao_tira_nivel() -> void:
 	igual(h.nivel, n, "nível depois da morte")
 	confere(h.xp >= 0, "experiência ficou negativa")
 	h.ganhar_xp(999999)
-	igual(h.nivel, int(Dados.tabela("rpg")["nivel"]["maximo_fatia_2"]), "nível máximo")
+	igual(h.nivel, int(Dados.tabela("rpg")["nivel"]["maximo"]), "nível máximo")
+
+
+## Quem parou no 12 com a experiência a zero sobe com 45 x 12 ^ 1,5 = 1.871, e ganha um ponto. Vale para um save de antes.
+func teste_do_12_ao_13() -> void:
+	var de_antes := Heroi.new()
+	while de_antes.nivel < 12:
+		de_antes.ganhar_xp(de_antes.xp_para_subir() - de_antes.xp)
+	igual([de_antes.nivel, de_antes.xp], [12, 0], "no 12, a zero")
+	var h := Heroi.new()
+	h.from_dict(JSON.parse_string(JSON.stringify(de_antes.to_dict())))
+	var tinha := h.pontos
+	igual(h.xp_para_subir(), 1871, "a conta")
+	igual([h.ganhar_xp(1870), h.nivel, h.xp], [1870, 12, 1870], "falta um")
+	h.ganhar_xp(1)
+	igual([h.nivel, h.xp, h.pontos - tinha], [13, 0, 1], "13, com mais um ponto")
+
+
+## O nível 30: 32 pontos, 7 lacaios, e a experiência passa a ouro, 10 por 1, até ao último pedaço.
+func teste_o_nivel_30() -> void:
+	var h := Heroi.new()
+	while h.nivel < 29:
+		h.ganhar_xp(h.xp_para_subir() - h.xp)
+	igual(h.ouro, 0, "antes do topo não há ouro por experiência")
+	h.ganhar_xp(h.xp_para_subir() - h.xp + 50)
+	igual([h.nivel, h.xp, h.pontos, h.contas(), h.contas_alem()], [30, 0, 32, 7, 0], "nível, experiência, pontos, lacaios")
+	igual(h.ouro, 5, "o que passou do topo já vira ouro")
+	igual([h.ganhar_xp(24), h.ouro], [0, 7], "24 dão 2, e guarda-se o resto")
+	h.ganhar_xp(6)
+	igual(h.ouro, 8, "4 + 6 fazem mais um")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(h.to_dict()))
+	var outro := Heroi.new()
+	outro.from_dict(d)
+	igual([outro.nivel, outro.pontos], [30, 32], "fica no save")
+	d["nivel"] = 99
+	outro.from_dict(d)
+	igual(outro.nivel, 30, "nem um save alterado passa do 30")
 
 
 func teste_ponto_so_no_que_esta_aberto() -> void:

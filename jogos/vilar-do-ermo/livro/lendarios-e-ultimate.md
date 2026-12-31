@@ -12,7 +12,7 @@
 <!-- PODERES2 -->
 | Leva | Poder | Vai em peça de | O que faz |
 |---|---|---|---|
-| 1ª | **Estouro em cadeia** | ataque | Quem cai pelo Estalar também estoura: 40 a 60% do dano, a 2 m, um salto só |
+| 1ª | **Estouro em cadeia** | ataque | Quem cai pelo Estalar também estoura: 30 a 45% do dano, a 2 m, um salto só |
 | 1ª | **Lâmina larga** | ataque | Durante o Avançar, golpe de lacaio pega mais 1, com 50 a 70% do dano |
 | 1ª | **Mão que marca** | ataque | Quem ele acerta leva 15 a 25% mais dos lacaios por 4 s |
 | 1ª | **Geada que passa** | ataque | Quem cai com Lentidão ou Congelamento dá Lentidão a quem está a 2 a 3 m |
@@ -33,7 +33,7 @@
 | 2ª | **Cova funda** | defesa | Quem se ergue da Cova antiga é de elite por 10 a 15 s |
 | 2ª | **Pavio curto** | ataque | Com um corpo a até 3 m, a vela atira 30 a 50% mais depressa |
 | 2ª | **Chamado longo** | defesa | Os corpos se erguem a até 9 a 11 m dele, e não 6 |
-| 2ª | **Olho de copista** | ataque | Cada crítico dá mais 5 a 8% de dano crítico por 5 s, até 3 vezes |
+| 2ª | **Olho de copista** | ataque | Cada crítico dá mais 3 a 5% de dano crítico por 5 s, até 3 vezes |
 | 2ª | **Ninguém cai sozinho** | ataque | Quem cai pelo golpe dele faz tropeçar os que estão a 2 a 3 m, uma vez a cada 4 s |
 | 2ª | **Essência de frio** | qualquer | Uma habilidade à escolha passa a ser de frio. Lentidão dura mais 0,5 a 1 s |
 | 2ª | **Essência de fogo** | qualquer | Uma habilidade à escolha passa a ser de fogo. Queimadura tira mais 5 a 10% do golpe |
@@ -76,7 +76,7 @@ Os números vêm dos catálogos; as animações estão aprovadas. "Acerta" e "so
 | **Ofício de trevas** | 6 | 0 | 60 s | Sete velas acendem-se à volta dele e andam com ele. Apagam-se uma por segundo: 14 de fogo a 3,5 m cada. A última: 50 a 6 m, e Atordoamento | `ult_tenebrae`: 0,6, 0,83 s | *Trevas lentas*: dez velas, e não sete; a última fere 30% menos; *Uma por irmão*: cada pessoa que cai na contagem soma 12% ao último estrondo, até 72%; *Trevas no livro*: só ele fica no escuro: enquanto há velas acesas, os inimigos à distância não o veem |
 <!-- FIM HAB2 -->
 
-9. **O teto de nível sobe para 12.** A jornada acaba perto do 8, e a etapa precisa de pontos para gastar depois do vale. São mais uns 25 minutos. O lacaio extra do nível 12 espera a etapa 3.
+9. **O teto de nível sobe para 12** (hoje 30). A jornada acaba perto do 8, e a etapa precisa de pontos para gastar depois do vale. São mais uns 25 minutos. O lacaio extra do nível 12 espera a etapa 3.
 10. **Ordem de chegada:** Sopro no 3, Vela no 5, Ofício no 6, Apagar no 7. Assim ele tem a Ultimate durante Pedralva inteira, e não só no fim.
 11. **Apagar sem ninguém a arder** não sai nem gasta recarga: o botão treme e diz "Ninguém arde".
 12. **A terceira Vela** tira a mais velha. Vela não bloqueia o passo e ninguém a ataca.

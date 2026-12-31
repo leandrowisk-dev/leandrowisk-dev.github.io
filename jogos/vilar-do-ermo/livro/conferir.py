@@ -259,8 +259,8 @@ def arvore_livre():
     "a árvore livre: 2 + 2 + 3, textos com o número dentro, desenho que existe, a cópia do jogo igual e os pilotos dentro dos pontos"
     import livre as L
     A, o = L.A, "arvore_livre"; vistos = Counter(); H = ler.bruto("necromante", "habilidades")["itens"]
-    folha = (AQUI.parent / "projeto/interface/pecas/folhas.json").read_text(); pal = re.search(r"const PALAVRAS := \{(.*?)\}", (AQUI.parent / "projeto/interface/paginas_da_arvore.gd").read_text(), re.S)[1]
-    PALAVRAS = set(re.findall(r'"(\w+)":', pal)); TAGS = set(A["etiquetas"]); FALTAM = set(A["desenhos_por_fazer"])
+    folha = (AQUI.parent / "projeto/interface/pecas/folhas.json").read_text()
+    PALAVRAS = set(re.findall(r'"s_(\w+)"', folha)); TAGS = set(A["etiquetas"]); FALTAM = set(A["desenhos_por_fazer"])
     ver(L.pontos_no(A["regras"]["nivel_maximo"]) == 32, o, "não são 32 pontos no 30")
     for h, x in L.ITENS.items():
         ver(x["grupo"] in L.GRUPOS and x["tipo"] in ("habilidade", "molde", "suprema"), h, "grupo ou tipo que não existe")

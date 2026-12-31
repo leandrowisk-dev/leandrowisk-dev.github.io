@@ -67,7 +67,7 @@ func teste_crava_e_o_estalar_arranca_a_lasca() -> void:
 	confere(a.tem_lasca(), "um golpe comum não a tira")
 	var antes := a.vida
 	f.ferir_com(a, 10, "", "golpe", true)
-	igual([a.tem_lasca(), antes - a.vida], [false, 10 + roundi(dela * 0.3)], "um crítico, sim: mais 30%")
+	igual([a.tem_lasca(), antes - a.vida], [false, 10 + roundi(dela * 0.2)], "um crítico, sim: mais 20%")
 	a.cravar(20, 6.0)
 	await _passos(6 * 60 + 5)
 	confere(not a.tem_lasca(), "cai ao fim de 6 s")
@@ -253,7 +253,7 @@ func teste_erguer_andando_olho_de_copista_e_pavio_curto() -> void:
 	var antes := f.comando.dano_de_critico()
 	for i in 5:
 		f.ferir_com(a, 5, "", "golpe", true)
-	igual(snappedf(f.comando.dano_de_critico() - antes, 0.1), 24.0, "8% por crítico, até três")
+	igual(snappedf(f.comando.dano_de_critico() - antes, 0.1), 15.0, "5% por crítico, até três")
 	await _passos(5 * 60 + 5)
 	igual(f.comando.dano_de_critico(), antes, "por 5 s")
 	await _fechar()
