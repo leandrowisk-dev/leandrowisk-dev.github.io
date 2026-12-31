@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=comum.css>
+<style>.nm{font:700 21px/22px Corpo;text-align:center;width:170px;color:#EDE3CC}</style>
+<img src="T/ramo_cena.png" style="width:1280px;height:592px">
+<div style="inset:0;background:linear-gradient(270deg,#05070af0 0,#05070ad9 330px,#0000 430px),linear-gradient(#05070ac0,#0000 80px),linear-gradient(0deg,#05070ad0,#0000 60px)"></div>
+<div class=abas id=ab></div><div id=no></div>
+<!-- o cartão: a escolha tocada -->
+<div class="c f som" style="left:898px;top:74px;white-space:nowrap">Estalar, 2º ajuste</div>
+<div class=som style="left:898px;top:98px;font:400 36px/42px Fell;white-space:nowrap;color:#FFE3AE">Grupo dá mana</div>
+<div class=som style="left:898px;top:150px;width:350px;font:700 25px/30px Corpo;color:#FFF1DC">Pegar <b class=n style="color:#FFE3AE">3 ou mais</b> com o estouro dá <b class=n style="color:#9CC4FF;white-space:nowrap">9 de mana</b>.</div>
+<div class=fio style="left:898px;top:226px;width:350px"></div>
+<div class=ic style="left:898px;top:240px;width:56px;height:56px;box-shadow:0 0 0 2px #6e6558"><img src="T/ic/cova.png"></div>
+<div class="c som" style="left:968px;top:240px;width:290px;line-height:27px;color:#D5C9B2">Combina com <b class=n style="color:#EDE3CC">Cova antiga</b>, que junta todos num ponto.</div>
+<div class="c som" style="left:898px;top:314px;width:356px;color:#B9AD97;line-height:26px">Ou <b class=n style="color:#EDE3CC">Estoura e se ergue</b>. É uma das duas, e trocar é grátis.</div>
+<div class=ferro style="left:898px;top:396px;width:346px">Provar na próxima luta</div>
+<div class=lacre>Usar 1 ponto</div>
+<script src=comum.js></script><script>
+ab.innerHTML=barra('Habilidades');
+const F={a11:[372,146,38,'Alcança mais longe','T','estalar','hue-rotate(0deg)'],a12:[590,128,38,'Mais forte no centro','o'],a21:[392,478,38,'Grupo dá mana','p'],a22:[606,488,38,'Estoura e se ergue','p'],t1:[792,160,44,'Atordoa','f'],t2:[828,306,44,'Estoura duas vezes','f'],t3:[792,456,44,'Vira fogo','f']};
+// desenho de cada escolha: linha clara, da mesma mão
+const D={a11:'<circle r=9 /><path d="M0 -14V-25M0 14V25M-14 0H-25M14 0H25M-5 -21L0 -26L5 -21M-5 21L0 26L5 21M-21 -5L-26 0L-21 5M21 -5L26 0L21 5"/>',
+a12:'<circle r=24 stroke-opacity=.45 /><circle r=14 /><circle r=5 fill="#F4E9D2"/>',
+a21:'<path d="M0 -23C8 -10 16 -4 16 7A16 16 0 0 1 -16 7C-16 -4 -8 -10 0 -23Z" fill="#2f6fd0"/><path d="M-7 8A8 8 0 0 0 0 15"/>',
+a22:'<path d="M0 24V-12M0 -4L-14 -14M0 -4L14 -14M-14 -14V-24M14 -14V-24M0 -12V-26M-22 24H22"/>',
+t1:'<path d="M0 -25L6 -7L25 -7L10 4L16 23L0 12L-16 23L-10 4L-25 -7L-6 -7Z"/>',
+t2:'<circle cx=-9 cy=5 r=15 /><circle cx=11 cy=-6 r=15 /><path d="M-9 -1V11M-15 5H-3M11 -12V0M5 -6H17"/>',
+t3:'<path d="M0 25C-14 25 -18 13 -14 3C-11 -5 -4 -8 -3 -25C8 -17 7 -9 10 -4C12 -7 12 -10 11 -13C18 -4 20 25 0 25Z"/><path d="M0 24C-7 21 -6 12 0 6C6 12 7 21 0 24Z"/>'};
+let h='';
+h+=`<div class=ic style="left:${170-57}px;top:${330-57}px;width:114px;height:114px"><img src="T/ic/estalar.png" style="filter:brightness(1.12)"></div>`;
+for(const [k,[x,y,r,nome,e]] of Object.entries(F)){const q=r-4,tem=e=='T',f=e=='f'||e=='o';
+ h+=`<div class=ic style="left:${x-q}px;top:${y-q}px;width:${2*q}px;height:${2*q}px;background:${tem?'radial-gradient(circle,#1c8a63,#06281d 72%)':e=='p'?'radial-gradient(circle,#4a3a22,#15100a 75%)':'#0b0a09'}"></div>
+ <svg width=70 height=70 viewBox="-35 -35 70 70" style="left:${x-35}px;top:${y-35}px;opacity:${f?.42:1};filter:drop-shadow(0 2px 2px #000)" fill=none stroke="#F4E9D2" stroke-width=3.4 stroke-linecap=round stroke-linejoin=round>${D[k]}</svg>`;
+ if(tem)h+=`<div style="left:${x-r-6}px;top:${y-r-6}px;width:${2*r+12}px;height:${2*r+12}px;border-radius:50%;box-shadow:0 0 0 2px #9dffd8,0 0 14px 4px #37ffb0cc;mix-blend-mode:screen"></div>`;
+ h+=estado(x+r*.86,y+r*.86,e=='o'?'p':e,13);
+ h+=`<div class="nm som" style="left:${x-85}px;top:${y+r+ (k[0]=='t'?17:19)}px;${f?'color:#B9AD97':''}">${nome}</div>`}
+// o grau: quantos pontos estão no golpe
+h+=`<div class="nm som" style="left:80px;top:422px;width:180px;font-size:24px;line-height:28px">Estalar ossos</div><div class="nm som" style="left:80px;top:449px;width:180px;color:#B9AD97">grau 1 de 5</div>`;
+h+=`<div class="nm som" style="left:838px;top:74px;width:10px"></div><div class="c som" style="left:640px;top:66px;width:290px;text-align:center;color:#B9AD97;white-space:nowrap">uma destas, no nível 8</div>`;
+h+=`<svg width=1280 height=592 style="left:0;top:0;filter:drop-shadow(0 0 6px #FF9A45)"><path transform="translate(392 478)" d="M-56 -34V-56H-34M34 -56H56V-34M56 34V56H34M-34 56H-56V34" fill=none stroke="#FFD9A0" stroke-width=4 stroke-linecap=round stroke-linejoin=round /></svg>`;
+// voltar à árvore toda
+h+=`<svg width=30 height=30 viewBox="0 0 30 30" style="left:28px;top:124px;filter:drop-shadow(0 1px 2px #000)"><path d="M19 5L8 15L19 25" fill=none stroke="#D9CDB4" stroke-width=4 stroke-linecap=round stroke-linejoin=round /></svg><div class="c som" style="left:60px;top:126px;white-space:nowrap;color:#D5C9B2">Árvore toda</div>`;
+no.innerHTML=h+pontos(1)+legenda;
+</script>
