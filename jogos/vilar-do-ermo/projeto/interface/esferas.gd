@@ -1,6 +1,7 @@
 class_name Esferas
 extends Control
-## O fundo do meio da tela: vida e mana em dois globos, uma caveira por lacaio no nicho entre eles e a experiência num fio por baixo.
+## O fundo do meio da tela: vida e mana em dois globos, no nicho entre eles a peça da classe (`PecaDoMeio`), e a experiência
+## num fio por baixo.
 ## Escuta `Eventos`; o nível e a experiência dá-os o HUD.
 
 ## Distância do centro da tela ao centro de cada esfera, e do centro delas à borda de baixo.
@@ -12,15 +13,11 @@ var vida_maxima := 100.0
 var escudo := 0.0
 var mana := 100.0
 var mana_maxima := 100.0
-var contas := 0
-var total := 3
 var nivel := 1
 ## De 0 a 1.
 var xp := 0.0
 ## O aro do globo.
 const LADO := 116.0
-## Caveiras a mais do que isto não se contam num relance: passa a número.
-const ATE_CAVEIRAS := 9
 var lado := LADO
 var _guarda := 0.0
 var _guarda_toda := 1.0
@@ -32,6 +29,8 @@ var _relogio := 0.0
 var _salto := 0.0
 ## Faltou mana para o que ele pediu: a esfera pisca.
 var _faltou := 0.0
+## O líquido do segundo globo: a cor é a do recurso da classe.
+var _do_recurso := Color(String(Classe.atual()["cara"]["cor_do_recurso"])) * 1.3
 
 
 func _init() -> void:
@@ -51,13 +50,13 @@ func da_mana() -> Vector2:
 
 func _ready() -> void:
 	_pouca = float(Dados.tabela("regras")["vida"]["pouca"])
-	total = int(Dados.tabela("regras")["limites"]["lacaios_vivos"])
-	Eventos.contas_maximas.connect(func(n: int) -> void: total = n)
+	var meio := PecaDoMeio.nova()
+	meio.position = _placa().position
+	add_child(meio)
 	Eventos.partida_comecou.connect(func(v: int, m: int) -> void:
 		vida = v
 		vida_maxima = m
-		_vida_vista = 1.0
-		contas = 0)
+		_vida_vista = 1.0)
 	Eventos.vida_mudou.connect(func(v: int, m: int, e: int) -> void:
 		if v < vida:
 			_salto = 1.0
@@ -74,7 +73,6 @@ func _ready() -> void:
 		var h: Dictionary = Classe.atual()["habilidades"]
 		if h.has(acao) and mana < float(h[acao]["mana"]):
 			_faltou = 1.0)
-	Eventos.contas_mudaram.connect(func(n: int) -> void: contas = n)
 
 
 func _process(delta: float) -> void:
@@ -88,6 +86,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## O nicho entre os globos.
+func _placa() -> Rect2:
+	return Rect2(size / 2.0 + Vector2(-PecaDoMeio.ESPACO.x / 2.0, -12.0), PecaDoMeio.ESPACO)
+
+
 ## As imagens primeiro e os números depois: a tela inteira de baixo sai em três desenhos.
 func _draw() -> void:
 	var c := size / 2.0
@@ -95,37 +98,22 @@ func _draw() -> void:
 	var pulso := 0.5 + 0.5 * sin(_relogio * 9.0) if pouca else 0.0
 	var nv := da_vida()
 	var nm := da_mana()
-	var placa := Rect2(c.x - 108.0, c.y - 12.0, 216.0, 54.0)
+	var placa := _placa()
 	_nicho(placa)
 	_esfera(nv, "vida", vida / vida_maxima, _vida_vista, Color.WHITE.lerp(Color(1.7, 1.3, 1.2), pulso), 1.0 + 0.05 * _salto, Color(1.0, 0.55 + 0.4 * pulso, 0.5) if pouca else Color.WHITE)
-	_esfera(nm, "mana", _mana_vista, 0.0, Color.WHITE.lerp(Color(1.8, 1.8, 1.8), _faltou), 1.0, Color.WHITE)
+	_esfera(nm, "recurso", _mana_vista, 0.0, _do_recurso.lerp(Color(1.8, 1.8, 1.8), _faltou), 1.0, Color.WHITE)
 	if _guarda > 0.0:  # um escudo por cima da vida, que se esvazia enquanto a Guarda passa
 		var topo := nv - Vector2(0, lado * 0.46)
 		Folhas.no_meio(self, "luta", "s_defesa", topo, 42.0, Color(0.05, 0.05, 0.07))
 		Folhas.no_meio(self, "luta", "s_defesa", topo, 34.0, Color(0.35, 0.37, 0.42))
 		var p := clampf(_guarda / _guarda_toda, 0.1, 1.0)
 		Folhas.por(self, "luta", "s_defesa", Rect2(topo + Vector2(-17.0, 17.0 - 34.0 * p), Vector2(34.0, 34.0 * p)), Estilo.ESCUDO, Rect2(0, 1.0 - p, 1, p))
-	_caveiras(placa)
 	var fio := Rect2(c.x - 86.0, placa.end.y + 5.0, 172.0, 4.0)
 	Folhas.liso(self, "luta", fio.grow(1.0), Color(0.02, 0.015, 0.01, 0.85))
 	Folhas.liso(self, "luta", Rect2(fio.position, Vector2(fio.size.x * _xp_visto, fio.size.y)), Color("e8c66a"))
 	var letra := 30
 	_numero(str(int(vida)) if escudo <= 0.0 else "%d+%d" % [int(vida), int(escudo)], nv + Vector2(0, letra * 0.34), letra if escudo <= 0.0 else Estilo.degrau(letra * 0.76), Estilo.ESCUDO if escudo > 0.0 else Color.WHITE)
 	_numero(str(int(mana)), nm + Vector2(0, letra * 0.34), letra, Color.WHITE)
-	if maxi(total, contas) > ATE_CAVEIRAS:
-		_numero("%d de %d" % [contas, total] if contas <= total else str(contas), Vector2(c.x + 16.0, placa.get_center().y + 9.0), 27, Color.WHITE)
-
-
-## Uma caveira por lacaio de pé; a apagada é lugar vago. Os de elite passam do limite e acendem mais uma.
-func _caveiras(placa: Rect2) -> void:
-	var quantas := maxi(total, contas)
-	if quantas > ATE_CAVEIRAS:
-		Folhas.no_meio(self, "luta", "cranio", placa.get_center() - Vector2(50, 0), 32.0, Color.WHITE if contas > 0 else Color(0.4, 0.4, 0.4))
-		return
-	var passo := minf(27.0, 168.0 / quantas)
-	var x := placa.get_center().x - passo * (quantas - 1) / 2.0
-	for i in quantas:
-		Folhas.no_meio(self, "luta", "cranio", Vector2(x + passo * i, placa.get_center().y), 32.0, Color.WHITE if i < contas else Color(0.32, 0.31, 0.32))
 
 
 func _numero(t: String, onde: Vector2, letra: int, cor: Color) -> void:
@@ -133,7 +121,7 @@ func _numero(t: String, onde: Vector2, letra: int, cor: Color) -> void:
 	draw_string(Estilo.numero(), onde - Vector2(60, 0), t, HORIZONTAL_ALIGNMENT_CENTER, 120.0, letra, cor)
 
 
-## A moldura do exército em três fatias: as pontas não esticam.
+## A moldura do nicho em três fatias: as pontas não esticam.
 func _nicho(r: Rect2) -> void:
 	var ponta := r.size.y * 0.32
 	var parte := ponta / (r.size.y * 240.0 / 56.0)

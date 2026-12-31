@@ -9,7 +9,7 @@ static func de(id: String) -> Dictionary:
 
 
 static func existe(id: String) -> bool:
-	return id.is_valid_filename() and FileAccess.file_exists("res://dados/classes/%s.json" % id)
+	return id.is_valid_filename() and Dados.ha("classes/" + id)
 
 
 static func inicial() -> String:

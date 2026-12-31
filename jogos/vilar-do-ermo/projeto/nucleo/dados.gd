@@ -28,6 +28,11 @@ func tabela(nome: String) -> Dictionary:
 	return _tabelas[nome]
 
 
+## A tabela existe? Já lida, ou em ficheiro.
+func ha(nome: String) -> bool:
+	return _tabelas.has(nome) or FileAccess.file_exists("res://dados/%s.json" % nome)
+
+
 ## Ficha técnica de um personagem do elenco (arquivo, velocidades, tempo dos golpes, kits).
 func ficha(slug: String) -> Dictionary:
 	return tabela("elenco").get(slug, {})
