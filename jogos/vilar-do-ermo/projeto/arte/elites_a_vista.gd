@@ -61,6 +61,7 @@ static func malha_da_roda() -> Mesh:
 		for i in LADOS:
 			for v: Vector2 in [Vector2(0, i + 0.5), Vector2(1, i), Vector2(1, i + 1)]:
 				s.set_uv(Vector2(v.x, 0))
+				s.set_uv2(Vector2(1, 0))
 				s.add_vertex(Vector3(sin(TAU * v.y / LADOS), 0, cos(TAU * v.y / LADOS)) * v.x)
 		_roda = s.commit()
 	return _roda
