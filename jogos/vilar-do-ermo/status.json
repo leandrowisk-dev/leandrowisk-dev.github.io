@@ -18,8 +18,9 @@
     },
     "combate": {
       "inicio": "2027-01-01T15:21:46+00:00",
-      "estado": "em_andamento",
-      "nota": "Baú Lendário das Ondas: trazer sempre ao menos uma peça melhor que a vestida"
+      "estado": "concluido",
+      "nota": "Baú Lendário traz sempre uma peça melhor, e quem perde guarda 3/4 das Brasas; entra no jogo junto com a masmorra",
+      "fim": "2027-01-01T18:41:32+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -40,10 +41,9 @@
       "fim": "2026-12-31T21:17:10+00:00"
     },
     "arte": {
-      "inicio": "2026-12-31T22:47:22+00:00",
-      "estado": "concluido",
-      "nota": "Portas com lareira, janelas de vidro, perigo em brasa. Círculo do herói fica no chão.",
-      "fim": "2027-01-01T01:36:29+00:00"
+      "inicio": "2027-01-01T18:41:32+00:00",
+      "estado": "em_andamento",
+      "nota": "Golpe da foice refeito em camadas: rastro, fio de luz, riscos e batida no chão"
     },
     "interface": {
       "inicio": "2026-12-31T19:59:05+00:00",
@@ -52,5 +52,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-01T15:21:46+00:00"
+  "atualizado": "2027-01-01T18:41:32+00:00"
 }
