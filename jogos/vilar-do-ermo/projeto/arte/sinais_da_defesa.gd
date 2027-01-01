@@ -3,7 +3,10 @@ extends Node3D
 ## O que se vê da defesa de cada lugar: janelas apagadas, fio de luz no pé das portas e carros de mão.
 ## Só mostra; quem decide é a `Defesa`. Sai de cena o que está longe.
 
-const FIO := Color(1.0, 0.68, 0.32)
+const FIO := Color(1.0, 0.66, 0.3)
+## A porta abre num repente, e no fim encosta-se devagar.
+const ABRE_S := 0.22
+const FECHA_S := 1.6
 const LONGE := 34.0
 
 var _blocos: Blocos
@@ -12,6 +15,11 @@ var _carros: Dictionary = {}
 ## Trecho -> {fio, portas (acesas no aviso)}
 var _trechos: Dictionary = {}
 var _acesas := 0.0
+var _abertas_ha := 0.0
+var _batendo := ""
+## A tinta de todas as portas abertas: só um trecho bate de cada vez.
+var _das_portas := Claridade.tinta_nova()
+var _das_frestas := Claridade.tinta()
 
 
 func _init(os_blocos: Blocos) -> void:
@@ -27,7 +35,15 @@ func _ready() -> void:
 	Eventos.tranqueira_abriu.connect(func(id: String) -> void:
 		if _carros.has(id):
 			(_carros[id] as CarroDeMao).quebrar())
-	Eventos.trincos_bateram.connect(func(_o: Vector3) -> void: _acesas = float(Dados.tabela("defesas")["vila_de_mercado"]["aviso_s"]) + 1.2)
+	_das_portas.set_shader_parameter("baixas", _blocos.foto_das_baixas())
+	_das_frestas.set_shader_parameter("baixas", _blocos.foto_das_baixas())
+	Eventos.trincos_bateram.connect(func(onde: Vector3) -> void:
+		_acesas = float(Dados.tabela("defesas")["vila_de_mercado"]["aviso_s"]) + 1.4 + FECHA_S
+		_abertas_ha = 0.0
+		for id: String in _trechos:
+			if _batendo == "" or (_trechos[id]["c"] as Vector3).distance_to(onde) < (_trechos.get(_batendo, _trechos[id])["c"] as Vector3).distance_to(onde):
+				_batendo = id
+		_ver())
 	Eventos.voltou.connect(func() -> void: refazer(_defesas))
 
 
@@ -53,7 +69,7 @@ func refazer(as_defesas: Array) -> void:
 						c.caido()
 					else:
 						c.encostar()
-				_trechos[t["id"]] = {"defesa": d, "fio": luzes(t["portas"], false), "portas": luzes(t["portas"], true), "c": Regiao.em3(t["c"])}
+				_trechos[t["id"]] = {"defesa": d, "fio": luzes(t["portas"], false), "portas": luzes(t["portas"], true, _das_portas), "c": Regiao.em3(t["c"])}
 				add_child(_trechos[t["id"]]["fio"])
 				add_child(_trechos[t["id"]]["portas"])
 	_blocos.apagar_janelas(apagadas)
@@ -69,26 +85,48 @@ func _por_carro(c: Dictionary) -> CarroDeMao:
 	return no
 
 
-## Um risco de luz no pé de cada porta; `inteira` = a porta toda acesa. Uma malha só.
-static func luzes(portas: Array, inteira: bool) -> MeshInstance3D:
-	var p := Pedreiro.new(3)
+## A luz que escapa por baixo de cada porta; `inteira` = a porta aberta, com a lareira lá dentro e o clarão na rua. Uma malha só.
+static func luzes(portas: Array, inteira: bool, material: ShaderMaterial = null) -> MeshInstance3D:
+	var c := Claridade.new()
 	for porta: Dictionary in portas:
 		var t := Transform3D(Basis(Vector3.UP, float(porta["giro"])), Regiao.em3(porta["c"]))
-		# a porta fica 0,65 m para trás do ponto de sair; a luz escorre pela soleira
-		if inteira:
-			p.caixa("luz", t * Transform3D(Basis.IDENTITY, Vector3(0, 1.0, -0.54)), Vector3(0.96, 1.96, 0.04), FIO)
-		p.caixa("luz", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.17, -0.27)), Vector3(1.05, 0.05, 0.6), FIO)
-		p.caixa("luz", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.03, 0.1)), Vector3(0.9 if not inteira else 1.4, 0.02, 0.34 if not inteira else 1.0), FIO * (0.55 if not inteira else 0.8))
-	var pai := Node3D.new()
-	var no: MeshInstance3D = p.entregar(pai)["luz"]
-	pai.remove_child(no)
-	pai.free()
-	no.owner = null
-	return no
+		var casa := float(porta.get("quem", 0))
+		# a porta fica 0,65 m para trás do ponto de sair, entre as ombreiras; a soleira é um degrau de 0,13 m
+		if Casario._a_vista(t.basis.z):
+			if inteira:
+				_em_pe(c, Claridade.PORTA, t, Vector2(-0.5, 0.12), Vector2(0.5, 2.0), -0.59, Rect2(-1, 0, 2, 1), casa)
+				_em_pe(c, Claridade.OMBREIRA, t, Vector2(-1.05, 0.12), Vector2(1.05, 2.55), -0.485, Rect2(-1.05, 0.12, 2.1, 2.43), casa)
+			else:
+				_em_pe(c, Claridade.FRESTA, t, Vector2(-0.5, 0.125), Vector2(0.5, 2.0), -0.59, Rect2(-1, 0, 2, 1), casa)
+		var qual := Claridade.SOALHO if inteira else Claridade.RENTE
+		var ate := 2.7 if inteira else 0.75
+		_deitada(c, qual, t, 0.7, 0.14, -0.6, -0.075, casa)
+		_deitada(c, qual, t, 2.3 if inteira else 0.9, 0.03, -0.075, ate, casa)
+	return c.entregar(material)
+
+
+static func _em_pe(c: Claridade, forma: int, t: Transform3D, de: Vector2, ate: Vector2, z: float, uv: Rect2, casa: float) -> void:
+	# duas alturas: a de baixo fica quando a câmera corta a casa a 0,6 m
+	var meio := 0.6
+	var v := lerpf(uv.position.y, uv.end.y, (meio - de.y) / (ate.y - de.y))
+	for faixa: Array in [[de.y, meio, uv.position.y, v], [meio, ate.y, v, uv.end.y]]:
+		c.quadro(forma, [t * Vector3(de.x, faixa[0], z), t * Vector3(ate.x, faixa[0], z), t * Vector3(ate.x, faixa[1], z), t * Vector3(de.x, faixa[1], z)],
+			[Vector2(uv.position.x, faixa[2]), Vector2(uv.end.x, faixa[2]), Vector2(uv.end.x, faixa[3]), Vector2(uv.position.x, faixa[3])], FIO, casa)
+
+
+## Luz no chão, de `z0` a `z1`; conta os metros a partir da porta.
+static func _deitada(c: Claridade, forma: int, t: Transform3D, meia: float, y: float, z0: float, z1: float, casa: float) -> void:
+	c.quadro(forma, [t * Vector3(-meia, y, z0), t * Vector3(meia, y, z0), t * Vector3(meia, y, z1), t * Vector3(-meia, y, z1)],
+		[Vector2(-meia, z0 + 0.6), Vector2(meia, z0 + 0.6), Vector2(meia, z1 + 0.6), Vector2(-meia, z1 + 0.6)], FIO, casa)
 
 
 func _process(delta: float) -> void:
-	_acesas -= delta
+	if _acesas > 0.0:
+		_acesas -= delta
+		_abertas_ha += delta
+		# abre com um solavanco, fica, e morre devagar
+		var abre := smoothstep(0.0, ABRE_S, _abertas_ha) * (1.0 + 0.12 * exp(-_abertas_ha * 5.0) * sin(_abertas_ha * 24.0))
+		_das_portas.set_shader_parameter("abre", clampf(abre, 0.0, 1.1) * smoothstep(0.0, FECHA_S, _acesas))
 	if Engine.get_process_frames() % 6 == 0:
 		_ver()
 
@@ -111,4 +149,4 @@ func _ver() -> void:
 		var perto := (t["c"] as Vector3).distance_to(onde) < LONGE
 		var armado := (t["defesa"] as DefesaDaFeira).sinais().any(func(s: Dictionary) -> bool: return s["armado"] and s["t"]["id"] == id)
 		(t["fio"] as Node3D).visible = perto and armado
-		(t["portas"] as Node3D).visible = perto and _acesas > 0.0 and not armado
+		(t["portas"] as Node3D).visible = perto and _acesas > 0.0 and id == _batendo and not armado

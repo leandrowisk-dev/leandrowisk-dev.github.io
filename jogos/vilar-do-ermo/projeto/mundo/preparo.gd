@@ -142,7 +142,7 @@ static func _avaliar(r: Regiao, l: Planta, t: Dictionary, a: Vector2, b: Vector2
 			continue
 		de_cada[int(d.dot(lado) > 0.0)] += 1
 		casas.append(int(casa.get("quem", 0)))
-		portas.append({"c": p, "giro": casa["giro"], "lado": signf(d.dot(lado))})
+		portas.append({"c": p, "giro": casa["giro"], "lado": signf(d.dot(lado)), "quem": int(casa.get("quem", 0))})
 	if portas.size() < int(t["portas"]) or de_cada.min() < 1:
 		return {}
 	var pontas: Array[Dictionary] = []

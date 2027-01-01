@@ -375,6 +375,11 @@ func apagar_janelas(quais: Array[int]) -> void:
 
 # --- a casa da frente baixa ---
 
+## A imagem que diz ao sombreador que casas estão cortadas (`casario`, `claridade`).
+func foto_das_baixas() -> Texture2D:
+	return _foto_baixas
+
+
 func baixada(q: Dictionary) -> float:
 	return _quanto.get(int(q["quem"]), 0.0)
 
