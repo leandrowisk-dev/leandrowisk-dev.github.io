@@ -1106,15 +1106,27 @@
   "da_lugar_a": "ajudante",
   "acorda_a_m": 9,
   "montam_longe_m": 12,
-  "atacam_a_mais": 6,
+  "atacam_a_mais": {
+   "normal": 6,
+   "tormento_2": 3
+  },
   "ultimos": 5,
-  "elites_por_lugar": [
-   0,
-   1,
-   1,
-   1,
-   0
-  ],
+  "elites_por_lugar": {
+   "normal": [
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "tormento_2": [
+    0,
+    0,
+    1,
+    1,
+    0
+   ]
+  },
   "vaga_com": 15,
   "intervalo_s": 0.45,
   "xp_dos_comuns": 0.27,

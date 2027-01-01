@@ -368,7 +368,7 @@ func teste_la_dentro_atacam_mais() -> void:
 	confere(j.atacam_a_mais() == 0, "no vale, a regra de sempre")
 	j._entrar_na_masmorra()
 	await _passos(2)
-	confere(j.atacam_a_mais() == int(j.atividades.masmorra.regra()["atacam_a_mais"]) and j.frade.max_atacantes >= j.atacam_a_mais(), "lá dentro, mais: %d" % j.frade.max_atacantes)
+	confere(j.atacam_a_mais() == int(j.atividades.masmorra.regra()["atacam_a_mais"]["normal"]) and j.frade.max_atacantes >= j.atacam_a_mais(), "lá dentro, mais: %d" % j.frade.max_atacantes)
 	await _fechar()
 
 
@@ -500,6 +500,27 @@ func teste_gente_de_mando_e_pressa() -> void:
 	confere(is_equal_approx((j.frade as Frade).volta_da_pocao(), volta * 0.5), "e a poção volta em metade do tempo")
 	j._sair_da_masmorra()
 	confere(is_equal_approx((j.frade as Frade).volta_da_pocao(), volta), "cá fora, como sempre")
+	await _fechar()
+
+
+## Com uma elite a mais, todas têm um poder só, mesmo onde teriam dois.
+func teste_com_gente_de_mando_cada_elite_tem_um_poder() -> void:
+	await _na_sala(0, {"partida": {"regras": ["gente_de_mando"]}})
+	var s: SalaDaMasmorra = m.agora
+	m.regra()["poderes_da_elite"]["normal"] = 2
+	var medir := func(faltam: int) -> int:
+		s._faltam_elites = faltam
+		var b := s.novo_grupo("prova%d" % faltam, "milicia", 8, Vector2.ZERO)
+		for q: Dictionary in b.membros:
+			if q.has("elite"):
+				return (q["elite"] as Array).size()
+		return 0
+	igual([medir.call(2), medir.call(1)], [1, 1], "com a regra, uma por poder")
+	m.partida()["regras"] = []
+	igual(medir.call(3), 2, "sem ela, os dois poderes do Tormento")
+	m.partida()["ofereceu"] = true
+	igual(medir.call(4), 1, "largada por estar difícil, continua um")
+	m.regra()["poderes_da_elite"]["normal"] = 1
 	await _fechar()
 
 

@@ -110,7 +110,7 @@ func em_cena() -> int:
 
 ## Quantas elites traz a sala deste lugar.
 func elites_em(n: int) -> int:
-	return int(_r["elites_por_lugar"][n]) + int(soma("elites"))
+	return int(da_faixa(_r["elites_por_lugar"])[n]) + int(soma("elites"))
 
 
 ## O que vale na dificuldade de agora, de uma tabela {normal, tormento_2}.

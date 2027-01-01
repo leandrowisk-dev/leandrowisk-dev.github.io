@@ -90,11 +90,15 @@ func _so_metade(b: Bando) -> void:
 		q["xp_vezes"] = float(m.regra()["xp_dos_comuns"])
 
 
+## Com uma elite a mais pela regra da vez, todas têm um poder só: duas de dois poderes na mesma sala eram uma parede nos Tormentos.
+## Quem largou a regra por estar difícil continua com um: a ajuda não pode trazer a elite mais forte.
 func trazer_elite(b: Bando) -> bool:
 	if not b.aceita_elite():
 		return false
 	var poderes := Elites.sortear(sorte, 99)
-	b.trazer_elite(poderes.slice(0, int(m.da_faixa(m.regra()["poderes_da_elite"]))))
+	var largou: bool = m.partida().get("ofereceu", false) and m.regras().is_empty()
+	var quantos := 1 if m.soma("elites") > 0 or largou else int(m.da_faixa(m.regra()["poderes_da_elite"]))
+	b.trazer_elite(poderes.slice(0, quantos))
 	return b.membros.any(func(q: Dictionary) -> bool: return q.has("elite"))
 
 

@@ -52,6 +52,12 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	if op["regras"] != "sorteio":
 		m.partida()["regras"] = Array((op["regras"] as String).split(",", false))
 	conta.merge({"como_e": [m.partida()["ordem"], m.partida()["espelho"], m.partida()["listas"]], "regras": m.partida()["regras"], "na_parede": 0})
+	conta["largou"] = 0  # às três quedas na mesma sala o jogo oferece seguir sem a regra: com o sorteio, o piloto aceita
+	var larga := func() -> void:
+		conta["largou"] = m.sala + 1
+		m.largar_a_regra.call_deferred()
+	if op["regras"] == "sorteio":
+		Eventos.masmorra_oferece.connect(larga)
 	j._entrar_na_masmorra()
 	var t := 0.0
 	var parados := {}
@@ -79,6 +85,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 				conta["preso"] = snappedf(p[1], 0.1)
 				conta["onde"] = [c.tipo, Campones.Estado.keys()[c.estado], m.sala + 1, snappedf(c.position.x - m.centro.x, 0.1), snappedf(c.position.z - m.centro.z, 0.1)]
 	Eventos.xp_ganha.disconnect(ganhou)
+	if op["regras"] == "sorteio":
+		Eventos.masmorra_oferece.disconnect(larga)
 	Eventos.masmorra_acabou.disconnect(acabou)
 	conta.merge({"arvore": a, "s": s, "t": roundi(t), "dif": j.dificuldade, "salas_s": m.tempos.map(func(x: float) -> int: return roundi(x)), "quedas": m.quedas_por_sala, "sala": m.sala + 1, "frase": m.frase(), "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
 	piloto.queue_free()

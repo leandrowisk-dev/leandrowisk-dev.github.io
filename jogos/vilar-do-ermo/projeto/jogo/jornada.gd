@@ -372,7 +372,7 @@ func pocao_volta_vezes() -> float:
 
 
 func atacam_a_mais() -> int:
-	return int(atividades.masmorra.regra()["atacam_a_mais"]) if atividades != null and atividades.masmorra.andando() else 0
+	return int(atividades.masmorra.da_faixa(atividades.masmorra.regra()["atacam_a_mais"])) if atividades != null and atividades.masmorra.andando() else 0
 
 
 func miram_a_mais() -> int:

@@ -42,7 +42,7 @@ A cada 10 s: limpar um grupo, ver por onde entra o seguinte, usar a sala a favor
 - **O exército entra inteiro**, como nas Ondas. Classe sem lacaios não perde nada: nenhum objetivo pede lacaio nem corpo.
 - **Porta:** abre quando o objetivo acaba. Cada sala vencida dá **1 poção**; a última passagem enche vida, recurso e poções.
 - **Vagas:** cada sala tem uma fila de grupos que entram pelas bocas quando sobram 15 ou menos de pé. É assim que a partida cresce: mais gente a chegar, não gente mais dura.
-- **Lá dentro atacam-no até 6 ao mesmo tempo a mais** do que no vale *(medido: sem isto ninguém caía em 28 partidas)*.
+- **Lá dentro atacam-no até 6 ao mesmo tempo a mais** do que no vale *(medido: sem isto ninguém caía em 28 partidas)*; do Tormento 2 em diante são 3, porque o Tormento já traz os seus.
 - **Começar da porta:** quem lhes atira ainda na passagem começa a sala. Antes o chefe morria à porta, sem pedra nem ajudantes.
 - **Últimos de pé:** com 5 ou menos e ninguém por entrar, os que restam vêm ter com ele.
 - **Cair:** volta à porta da sala em menos de 2 s, inteiro, com os lacaios que tinha ao entrar nela. A sala recomeça do zero; as vencidas continuam vencidas. Não tira experiência, peça nem prêmio, e não conta para baixar a dificuldade.
@@ -63,7 +63,7 @@ Na primeira visita não há nenhuma. Depois sai uma à sorte, nunca a mesma duas
 | id | Nome | Aperta | Ajuda |
 |---|---|---|---|
 | `pedra_solta` | Pedra solta | A cada 5 s cai uma pedra onde ele está: aviso de 1,2 s, raio de 1,8 m | A pedra fere também os outros: atraída para um grupo, limpa-o |
-| `gente_de_mando` | Gente de mando | Mais uma elite, de um poder, em cada sala | Cada elite larga uma peça Mágica ou melhor e devolve uma poção |
+| `gente_de_mando` | Gente de mando | Mais uma elite em cada sala, e todas de um poder | Cada elite larga uma peça Mágica ou melhor e devolve uma poção |
 | `pressa` | Pressa | Eles andam 15% mais depressa | As poções voltam duas vezes mais depressa |
 
 **Porquê estas três:** mudam onde se pisa, quem se mata primeiro e quando se bebe. Nenhuma olha para a build, e as peças já existem (`atividade_pedreira.gd`, `elites.gd`, `pocao_volta_vezes`). Regra nova = uma linha de dados.
@@ -76,7 +76,7 @@ Na primeira visita não há nenhuma. Depois sai uma à sorte, nunca a mesma duas
 | **Lendária, 1 de 3** | Na primeira vitória e depois a cada 3 | Cerca de 2,4 por hora *(conta)*; as Ondas dão perto de 3,5 |
 | Peças | 1 Rara, no Poder da dificuldade | Uma certa por partida |
 | Ouro e Ferro | Ouro de 2 eventos, 8 Ferro | Menos do que os baús das Ondas (3 eventos ou 12) |
-| Experiência | Comuns a 25%, porque são o dobro; elite e chefe inteiros; baú com 200 × força × dificuldade | Comum não larga ouro nem peça, como nas Ondas: muita gente não enche a bolsa |
+| Experiência | Comuns a 27%, porque são o dobro; elite e chefe inteiros; baú com 200 × força × dificuldade | Comum não larga ouro nem peça, como nas Ondas: muita gente não enche a bolsa |
 
 - **Firmar:** a força de um poder é um sorteio de 0 a 100 entre o pior e o melhor número (Estouro em cadeia: 30 a 45%). Ele escolhe um poder que **veste** ou que está **no Livro**, e ele sobe na peça e no Livro. Para aos 100. Não paga ouro nem volta a gravar.
 - **Casos de borda:** sem nenhum poder, ou tocando em **Guardar**, os pontos juntam-se para a próxima. Peça e Livro com forças diferentes: conta o maior, e os dois ficam iguais. O que passa de 100 volta à reserva. Com tudo a 100, dá 12 Ferro.
@@ -139,7 +139,7 @@ Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do gru
 - **Monte de armas:** vida **150 × vida da dificuldade**, a da paliçada de Vilar. Parte-se com golpe, habilidade ou lacaio. Com os três no chão, a sala acaba quando caem os que já entraram.
 - **Vela:** pega-se e pousa-se ao passar por cima, sem botão. Vai uma de cada vez, a flutuar atrás dele: **nenhuma classe precisa de gesto novo**, e luta-se à mesma. Não cai nem se apaga.
 - **Poço:** se todos caírem, entra logo o grupo seguinte. Aos 100 s param de entrar e os de pé fogem, como nas Ondas.
-- **Elites:** uma em cada lugar do meio (2, 3 e 4), no segundo grupo da sala (no Poço, aos 20 s). Nenhuma na Boca nem na Forja: com uma na Forja, todas as quedas eram lá *(medido)*. `trazer_elite` com 1 poder; 2 do Tormento 2 em diante.
+- **Elites:** uma em cada lugar do meio (2, 3 e 4; do Tormento 2 em diante só 3 e 4), no segundo grupo da sala (no Poço, aos 20 s). Nenhuma na Boca nem na Forja: com uma na Forja, todas as quedas eram lá, e no lugar 2 fazia 20 das 28 quedas dos Tormentos 2 e 3 *(medido)*. `trazer_elite` com 1 poder; 2 do Tormento 2 em diante.
 - **Chefe:** vida × 6,5 (nas Ondas é 2) e os golpes de hoje. Com 2,4 caía em 11 a 41 s. Chama 6 `corrida` pelas bocas aos 66% e aos 33%. **Só aqui:** a cada 6 s cai uma pedra onde o jogador está, com aviso de 1,2 s. Se apanhar Domingos, ele fica **descoberto 3 s** e leva o dobro, no máximo uma vez a cada 10 s. Qualquer classe o faz só com os pés. Com `pedra_solta`, cai a cada 4 s, e não há duas contagens.
 - **Reação:** o primeiro golpe de Domingos acerta a 0,40 s de animação; com o ritmo 0,9 e a pausa de 0,25 s, dá **0,69 s** *(conta)*. Pancada que pese mais de 25% da vida avisa no chão, como hoje.
 
