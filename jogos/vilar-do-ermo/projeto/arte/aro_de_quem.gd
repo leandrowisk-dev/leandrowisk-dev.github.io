@@ -1,7 +1,7 @@
 class_name AroDeQuem
 extends MeshInstance3D
-## O aro aos pés de quem importa. No herói é um fio marfim ("você") com o brilho da classe por fora, visto por cima de quem o tapa:
-## no meio de vinte ele não se perde. Nunca é um círculo cheio: isso é aviso de golpe.
+## O aro aos pés de quem importa. No herói é um fio marfim ("você") com o brilho da classe por fora.
+## Fica no chão: o corpo dele e os dos outros tapam-no. Nunca é um círculo cheio: isso é aviso de golpe.
 ## Laranja em elite e chefe, e em mais ninguém: ver laranja no chão quer dizer sempre isso.
 
 const FIO := Color(0.96, 0.92, 0.82)
@@ -50,7 +50,6 @@ static func _tinta(heroi: bool) -> StandardMaterial3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.vertex_color_use_as_albedo = true
 	m.albedo_color = Color.WHITE if heroi else DE_ELITE
-	m.no_depth_test = heroi
 	return m
 
 

@@ -48,6 +48,17 @@ var _imune_tropeco := 0.0
 var _empurrao := Vector3.ZERO
 
 const FREIO_DO_EMPURRAO := 12.0
+## Mais do que isto num passo só não é andar: é mudar de lugar, e não se desenha o caminho.
+const SALTO_M := 1.5
+var _estava := Vector3.INF
+
+
+## Entre dois passos da regra, o desenho vai pelo meio. Só o corpo: o que ele traz consigo já se mexe a cada quadro.
+func _init() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	child_entered_tree.connect(func(filho: Node) -> void:
+		if filho.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_INHERIT:
+			filho.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF)
 
 
 static func criar(slug: String, onde: Vector3) -> Lutador:
@@ -193,6 +204,9 @@ func no_cone(outro: Node3D, abertura: float) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if not _estava.is_finite() or _estava.distance_to(position) > SALTO_M:
+		reset_physics_interpolation()
+	_estava = position
 	_imune_tropeco = maxf(_imune_tropeco - delta, 0.0)
 	agarrado = maxf(agarrado - delta, 0.0)
 	if _empurrao.length() > 0.05:  # vale também para quem acabou de cair

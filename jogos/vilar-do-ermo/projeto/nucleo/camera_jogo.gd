@@ -78,7 +78,7 @@ func no_chao(controle: Vector2) -> Vector3:
 func _process(delta: float) -> void:
 	_tambem_s -= delta
 	if alvo:
-		var aonde := alvo.global_position
+		var aonde := alvo.get_global_transform_interpolated().origin if is_inside_tree() else alvo.global_position
 		if _tambem_s > 0.0:
 			aonde += (_tambem - aonde).limit_length(14.0) * _parte
 		_foco = _foco.lerp(aonde, 1.0 - exp(-suavidade * delta))

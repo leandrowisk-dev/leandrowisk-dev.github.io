@@ -30,6 +30,8 @@ var _subiu := false
 var _desde := 0.0
 ## A parte do ecrã que cabe em `pontos_maximos`, de 0 a 1.
 var _cabe := 1.0
+## A parte do ecrã que dá `pontos_minimos`. Num ecrã pequeno não conta: aí mandam só os degraus.
+var _minima := 0.0
 ## A nitidez que o jogador escolheu nas Opções; 0 = automática. Escolhida, só os inimigos mudam.
 var escala_escolhida := 0.0
 ## Nas medidas do robô nada desce nem sobe sozinho: o número não pode depender da carga da máquina.
@@ -54,12 +56,15 @@ func teto() -> int:
 
 ## Que parte da largura e da altura do ecrã se desenha em 3D, de 0 a 1.
 func escala() -> float:
-	return escala_escolhida if escala_escolhida > 0.0 else _escalas[_nitidez] * _cabe
+	return escala_escolhida if escala_escolhida > 0.0 else maxf(_escalas[_nitidez] * _cabe, _minima)
 
 
 ## Num ecrã denso, a nitidez automática não desenha o mundo com mais de `pontos_maximos`: a memória de vídeo crescia com o quadrado.
 func por_ecra(tamanho: Vector2i) -> void:
-	_cabe = minf(1.0, sqrt(float(_r["pontos_maximos"]) / maxf(float(tamanho.x) * tamanho.y, 1.0)))
+	var pontos := maxf(float(tamanho.x) * tamanho.y, 1.0)
+	_cabe = minf(1.0, sqrt(float(_r["pontos_maximos"]) / pontos))
+	var m := sqrt(float(_r["pontos_minimos"]) / pontos)
+	_minima = m if m < _cabe else 0.0
 
 
 ## Para as provas: o teto que elas pedem.

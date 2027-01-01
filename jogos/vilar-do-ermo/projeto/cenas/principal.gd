@@ -60,6 +60,7 @@ func _ready() -> void:
 			var tecla := InputEventKey.new()
 			tecla.physical_keycode = acao[1]
 			InputMap.action_add_event(acao[0], tecla)
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # só os corpos (`Lutador`)
 	camera.enquadrar_pelas_regras()
 	efeitos.camera = camera
 	controle.camera = camera

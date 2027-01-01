@@ -84,7 +84,7 @@ func escrever(em: PackedFloat32Array, i: int, delta: float) -> void:
 	var q := quadro()
 	var c: Dictionary = assado.clipes[tocador.assigned_animation]
 	var linha := minf(floorf(q), float(c["linha"]) + (c["em"] as PackedFloat32Array).size() - 2.0)
-	var t := global_transform
+	var t := get_global_transform_interpolated()
 	em[i] = t.basis.x.x
 	em[i + 1] = t.basis.y.x
 	em[i + 2] = t.basis.z.x

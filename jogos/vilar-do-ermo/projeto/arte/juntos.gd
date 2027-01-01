@@ -39,7 +39,7 @@ func _copiar() -> void:
 	for d in _donos:
 		if not d.is_visible_in_tree():
 			continue
-		multimesh.set_instance_transform(n, d.global_transform)
+		multimesh.set_instance_transform(n, d.get_global_transform_interpolated())
 		if _cor_de.is_valid():
 			multimesh.set_instance_color(n, _cor_de.call(d))
 		n += 1

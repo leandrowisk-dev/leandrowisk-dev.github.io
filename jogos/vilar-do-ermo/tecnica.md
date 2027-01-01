@@ -730,3 +730,9 @@ Covas: o iniciante acerta em 8 de 20.
 Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não caem no jogo. Reserva: motor em xz pouparia 3,5 MB, mas pede um decodificador na página.
 
 - **Folhas da interface (31/12):** `luta.png` e `itens.png` iam sem perda e levaram a página a 50,3 MB. Em webp a 92 a página volta a 47,6 MB, sem diferença visível a dobro do tamanho. Folha nova da interface: `compress/mode=1`, `lossy_quality=0.92`, e o `.import` entra no git com `git add -f`.
+
+## Andar liso e chão nítido (queixa do usuário, 2027-01-01)
+- **Interpolação de física ligada** só nos `Lutador` (`_init`); o que trazem por dentro fica de fora, e a cena toda também (`principal.gd`). Quem segue ou copia um corpo a cada quadro lê `get_global_transform_interpolated()`: câmara, `AtorDeLote.escrever`, `Juntos`. Medir: `testes/medir_suave.tscn` com `--fixed-fps 100` (o passo por quadro fugia 80% da média; agora é constante).
+- **Mudar de lugar** mais de 1,5 m num passo não se interpola (`SALTO_M`).
+- **Nitidez automática** em ecrã denso: até 2,4 milhões de pontos e nunca menos de 1,4 (`horda.json`). Com 1 milhão, um celular de 3,8 milhões desenhava metade da largura e o chão borrava a andar.
+- **O aro do herói** obedece à profundidade: o corpo tapa-o.
