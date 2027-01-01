@@ -31,8 +31,9 @@
     },
     "testador": {
       "inicio": "2027-01-01T00:06:08+00:00",
-      "estado": "em_andamento",
-      "nota": "Repete a bateria com o botão voltar do Android."
+      "estado": "aprovado",
+      "nota": "772 regras sem falha; círculo no chão e andar nítido",
+      "fim": "2027-01-01T03:08:47+00:00"
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -53,5 +54,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-01T01:36:29+00:00"
+  "atualizado": "2027-01-01T03:08:47+00:00"
 }
