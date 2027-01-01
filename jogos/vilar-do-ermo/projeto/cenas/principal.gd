@@ -7,6 +7,9 @@ enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, 
 ## Nome de lugar atrasado não serve: ele já está noutro.
 const NOME_ESPERA_S := 4.0
 
+## O último "voltar" pediu para sair do aplicativo.
+var saiu := false
+
 const VER_A_ARVORE := "Ver a árvore"
 const IR_AS_ONDAS := "Ir às Ondas"
 const VER_TORMENTOS := "Ver Tormentos"
@@ -936,6 +939,39 @@ func _notification(aviso: int) -> void:
 	if aviso in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
 		_guardar()
 		_pausar()
+	elif aviso == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		voltar_do_aparelho()
+
+
+## O "voltar" do Android: fecha o que está por cima, uma coisa de cada vez. No jogo, pausa; só na tela de início sai do aplicativo.
+func voltar_do_aparelho() -> void:
+	match fase:
+		Fase.ABERTURA:
+			if not hud.inicio.fechar_o_de_cima():
+				_sair()
+		Fase.JOGANDO:
+			_pausar()
+		Fase.PAUSA:
+			_escolher("Continuar")
+		Fase.OPCOES:
+			_fechar_opcoes()
+		Fase.FICHA, Fase.MAPA:
+			if not (hud.arvore.is_visible_in_tree() and hud.arvore.fechar_a_janela()):
+				_fechar_ficha()
+		Fase.PATIO:
+			for t: TelaDoPatio in hud.patio.values():
+				if t.visible:
+					t.fechar_tela()
+					return
+		Fase.ONDAS:  # dos baús e das ofertas não se sai sem escolher
+			if hud.ondas.modo in [TelaDasOndas.Modo.ENTRADA, TelaDasOndas.Modo.TORMENTOS]:
+				hud.ondas.voltar.emit()
+
+
+func _sair() -> void:
+	saiu = true
+	if OS.has_feature("android"):
+		get_tree().quit()
 
 
 # --- o que o robô pode chamar ou conferir ---
@@ -1875,6 +1911,10 @@ func linha_recuou() -> bool:
 
 func portas_batendo() -> bool:
 	return Provas.new(self, partida).feira().trechos.any(func(e: Dictionary) -> bool: return e["passo"] == DefesaDaFeira.Passo.AVISO)
+
+
+func pediu_para_sair() -> bool:
+	return saiu
 
 
 func carros_caidos() -> int:

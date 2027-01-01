@@ -27,6 +27,7 @@ Aqui se faz todo o resto. O que falta vai para `jogos/<slug>/encomendas.md`.
 | `sons.py <jogo>` | gera os efeitos sonoros básicos |
 | `testar.py <jogo>` | importa, roda os testes e põe o robô para jogar em 3 telas, com fotos |
 | `exportar.py <jogo>` | gera a versão de navegador e a confere num Chromium |
+| `apk.py <jogo> --chave <arquivo> --senha-em <arquivo>` | gera o APK para Android, assinado. A chave e a senha ficam com o dono do jogo, nunca no git |
 | `status.py <jogo> <setor> <estado> "nota"` | marca o andamento |
 | `painel.py` | gera o painel para publicar |
 

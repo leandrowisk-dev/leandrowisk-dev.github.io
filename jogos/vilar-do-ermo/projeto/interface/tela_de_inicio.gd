@@ -230,6 +230,14 @@ func _fechar_dialogo() -> void:
 	_veu.hide()
 
 
+## Havia uma pergunta por cima da tela? Então fecha-a.
+func fechar_o_de_cima() -> bool:
+	if not _dialogo.visible:
+		return false
+	_fechar_dialogo()
+	return true
+
+
 ## O osso é ficar com ele: apagar é o botão calado.
 func _abrir_o_apagar() -> void:
 	var r: Dictionary = _resumos[_qual]

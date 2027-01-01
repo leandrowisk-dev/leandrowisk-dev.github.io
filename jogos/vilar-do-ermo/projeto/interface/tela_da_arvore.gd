@@ -730,3 +730,11 @@ func _por_a_leitura(em_pe: bool) -> void:
 	_por(_titulo, Rect2(x, y + 26.0, w, 0))
 	var alto := _titulo.get_minimum_size().y if _titulo.get_line_count() <= 1 else 78.0
 	_por(_rolo, Rect2(x, y + 32.0 + alto, w, maxf(chao - y - 32.0 - alto, 60.0)))
+
+
+## A janela de uma build estava aberta? Então fecha-a.
+func fechar_a_janela() -> bool:
+	if not _janela.visible:
+		return false
+	_janela.hide()
+	return true
