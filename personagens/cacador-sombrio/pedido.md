@@ -26,3 +26,4 @@ No máximo dois agentes ao mesmo tempo, esforço baixo no simples e médio no di
 ## Log
 - 2027-01-01 — Pedido aberto. Roteirista começa.
 - 2027-01-01 — Roteiro aprovado pelo Diretor: luar branco-prata nos cortes das árvores. Três imagens: A Capa da Lua Nova, A Galhada, A Casca de Teixo. Designer começa o guia.
+- 2027-01-01 — Guia das três propostas aprovado pelo Diretor (`conceitos/propostas.md`). O Modelador desenha a 1 primeiro e para, para conferência da qualidade.
