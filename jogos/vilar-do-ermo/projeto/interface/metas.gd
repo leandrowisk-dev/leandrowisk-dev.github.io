@@ -10,6 +10,7 @@ extends RefCounted
 ## Aonde o botão leva quando não é um lugar do mapa.
 const TORMENTO := "tormento"
 const ARVORE := "arvore"
+const DO_CORPO := {"arma": "a arma", "cabeca": "a cabeça", "peito": "o peito", "bracos": "os braços", "pernas": "as pernas", "pes": "os pés"}
 
 
 static func do_vale(j: Jornada) -> Array[Dictionary]:
@@ -108,7 +109,7 @@ static func _fortaleza(j: Jornada) -> Dictionary:
 	var l := j.regiao.lugar(qual)
 	var total := l.quarteiroes.size()
 	var feitos := total - j.mundo.faltam(l.id)
-	return {"id": l.id, "qual": "fortaleza", "alvo": l.id, "tipo": "fortaleza", "nome": "Vencer %s" % l.nome, "da": "1 Lendária, à escolha entre 3", "conta": "Quarteirões vencidos", "feitos": feitos, "de": total,
+	return {"id": l.id, "qual": "fortaleza", "alvo": l.id, "tipo": "fortaleza", "nome": "Vencer %s" % TextosDosLugares.com_artigo(l.id, l.nome), "da": "1 Lendária, à escolha entre 3", "conta": "Quarteirões vencidos", "feitos": feitos, "de": total,
 		"diz": "Vença cada quarteirão e derrube quem manda lá." if feitos < total else "Falta quem manda lá.",
 		"ganha": [["suprema", "1 Lendária, à escolha entre 3"], ["vela", "Ponto de viagem"]], "leva": l.id, "botao": "Ir até lá"}
 
@@ -137,7 +138,7 @@ static func _novidade(j: Jornada) -> Dictionary:
 	if ev == null or ev.fase == EventoDoMapa.Fase.AVISO:
 		return _lugar(j)
 	var ganha: Array = TextosDosEventos.ganha(ev)
-	return {"id": EventoDoMapa.ID, "qual": "evento", "alvo": ev.id, "tipo": "evento", "nome": ev.nome(), "da": ganha[0][1], "conta": "Daqui até lá", "relogio": "%d m" % roundi(ev.centro().distance_to(j.frade.position)),
+	return {"id": EventoDoMapa.ID, "qual": "evento", "alvo": ev.id, "tipo": "evento", "nome": "Enfrentar a Maré Negra" if ev.grande() else "Entrar no %s" % ev.nome(), "da": ganha[0][1], "conta": "Daqui até lá", "relogio": "%d m" % roundi(ev.centro().distance_to(j.frade.position)),
 		"diz": " ".join(TextosDosEventos.no_mapa(ev).slice(1)), "ganha": ganha, "leva": EventoDoMapa.ID, "botao": "Ir até lá"}
 
 
@@ -149,7 +150,7 @@ static func _lugar(j: Jornada) -> Dictionary:
 	var a: Atividade = por_fazer.reduce(func(um: Atividade, outro: Atividade) -> Atividade: return outro if outro.distancia() < um.distancia() else um)
 	var ganha := TextosDosLugares.ganha(a.local["tipo"])
 	var todos := j.atividades.todas.size()
-	return {"id": a.id, "qual": "lugar", "alvo": a.id, "tipo": "lugar", "nome": "Explorar %s" % a.local["nome"], "da": ganha[0][1],
+	return {"id": a.id, "qual": "lugar", "alvo": a.id, "tipo": "lugar", "lugar": a.local["tipo"], "nome": "Explorar %s" % TextosDosLugares.com_artigo(a.local["tipo"], a.local["nome"]), "da": ganha[0][1],
 		"conta": "Lugares do vale", "feitos": j.atividades.todas.filter(func(q: Atividade) -> bool: return q.id in j.usados).size(), "de": todos,
 		"diz": "%s Fica a %d m daqui." % [TextosDosLugares.TEXTOS[a.local["tipo"]]["mapa"], roundi(a.distancia())], "ganha": ganha, "leva": a.id, "botao": "Ir até lá"}
 
@@ -180,7 +181,7 @@ static func _poder(j: Jornada) -> Dictionary:
 static func _do_livro(h: Heroi, id: String, qual: String, diz: String, j: Jornada = null) -> Dictionary:
 	var tem := Poderes.itens().keys().filter(func(p: String) -> bool: return h.livro.has(p)).size()
 	var nas_ondas := j != null and j.atividades.ondas.aberta()
-	var nome := ("Achar %s" if qual == "achar" else "Guardar %s") % Poderes.nome(id)
+	var nome := ("Achar o poder %s" if qual == "achar" else "Guardar o poder %s") % Poderes.nome(id)
 	return {"id": "%s:%s" % [qual, id], "qual": qual, "alvo": id, "tipo": "poder", "sinal": "s_suprema", "nome": nome, "da": Poderes.de(id)["curto"], "conta": "Poderes no Livro", "feitos": tem, "de": Poderes.itens().size(),
 		"diz": diz, "ganha": [["suprema", Poderes.de(id)["curto"]]], "leva": Jornada.MOSTEIRO if qual == "guardar" else (Ondas.ID if nas_ondas else ""), "botao": "Ir ao Ferreiro" if qual == "guardar" else "Jogar Ondas"}
 
@@ -198,7 +199,7 @@ static func _mais_forte(j: Jornada, todos: Array) -> Dictionary:
 	var sorte := float(h.livro[id])
 	if sorte >= 1.0:
 		return {}
-	return {"id": "mais_forte:%s:%.2f" % [id, sorte], "qual": "mais_forte", "alvo": [id, sorte], "tipo": "livro", "sinal": "s_suprema", "nome": "Achar %s mais forte" % Poderes.nome(id), "da": "O Livro guarda sempre o melhor",
+	return {"id": "mais_forte:%s:%.2f" % [id, sorte], "qual": "mais_forte", "alvo": [id, sorte], "tipo": "livro", "sinal": "s_suprema", "nome": "Melhorar o poder %s" % Poderes.nome(id), "da": "O Livro guarda sempre o melhor",
 		"conta": "Força no Livro", "feitos": roundi(sorte * 100.0), "de": 100, "diz": "Agora: %s. Uma peça com mais força sobe o número." % Poderes.texto(id, sorte),
 		"ganha": [["suprema", Poderes.de(id)["curto"]]], "leva": Ondas.ID if j.atividades.ondas.aberta() else "", "botao": "Jogar Ondas"}
 
@@ -211,7 +212,7 @@ static func _peca(j: Jornada) -> Dictionary:
 	var tem := h.poder_vestido(e)
 	if tem >= teto:
 		return {}
-	return {"id": "peca:%s:%d" % [e, teto], "qual": "peca", "alvo": [e, teto], "tipo": "peca", "sinal": "s_martelo", "nome": "%s de Poder %d" % [FichaDoHeroi.NOMES_DE_ENCAIXE[e], teto], "da": "É a sua peça mais fraca",
+	return {"id": "peca:%s:%d" % [e, teto], "qual": "peca", "alvo": [e, teto], "tipo": "peca", "sinal": "s_martelo", "nome": "Melhorar %s até Poder %d" % [DO_CORPO[e], teto], "da": "É a sua peça mais fraca",
 		"conta": "Poder de agora", "feitos": tem, "de": teto, "diz": "Vista uma melhor, ou melhore a sua no Ferreiro.", "ganha": [["mais", "Números maiores nas linhas dela"]], "leva": Jornada.MOSTEIRO, "botao": "Ir ao Ferreiro"}
 
 

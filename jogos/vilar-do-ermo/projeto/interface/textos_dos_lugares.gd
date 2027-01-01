@@ -14,6 +14,15 @@ const TEXTOS := {
 }
 
 
+## O artigo de cada nome, para dentro de uma frase. Povoação que não está aqui diz-se sem ele ("Vencer Pedralva da Feira").
+const ARTIGOS := {"cemiterio": "as", "carvoaria": "a", "anta": "a", "ermida": "a", "arraial": "o", "pedreira": "a", "moinho": "o", "casal_do_souto": "o"}
+
+
+## "as Covas dos Roçadores". `qual` = o tipo do lugar do campo, ou o id da povoação.
+static func com_artigo(qual: String, nome: String) -> String:
+	return "%s %s" % [ARTIGOS[qual], nome] if ARTIGOS.has(qual) else nome
+
+
 ## O que se ganha neste tipo de lugar. O reforço e o fio são de cada classe.
 static func ganha(tipo: String) -> Array:
 	var c := Classe.atual()

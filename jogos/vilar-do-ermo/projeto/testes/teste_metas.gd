@@ -23,7 +23,7 @@ func _boas(onde: String) -> void:
 		var dito := "%s, %s" % [onde, m["nome"]]
 		confere(m["nome"] != "" and m["da"] != "" and m["diz"] != "" and not (m["ganha"] as Array).is_empty(), "%s: falta texto: %s" % [dito, m])
 		confere(TelaDasMissoes.TIPOS.has(m["tipo"]), "%s: tipo sem desenho: %s" % [dito, m["tipo"]])
-		confere(TelaDasMissoes.TIPOS[m["tipo"]][0] != "" or Folhas.tem("luta", m["sinal"]), "%s: sem sinal" % dito)
+		confere(TelaDasMissoes.TIPOS[m["tipo"]][0] != "" or m.has("lugar") or Folhas.tem("luta", m["sinal"]), "%s: sem sinal" % dito)
 		for g: Array in m["ganha"]:
 			confere(Folhas.tem("luta", "s_" + g[0]), "%s: prêmio sem sinal: %s" % [dito, g])
 		if m.has("de"):
@@ -121,6 +121,27 @@ func teste_o_poder_que_falta() -> void:
 	h.livro["cova_funda"] = 0.1
 	_boas("Livro completo")
 	igual([_quais()[2], _metas()[2]["alvo"][0]], ["mais_forte", "cova_funda"], "Livro cheio: o mais fraco, com mais força")
+	await _fechar()
+
+
+## Cada nome com o artigo dele, e cada lugar com o sinal do mapa.
+func teste_os_nomes_soam_bem() -> void:
+	await _abrir()
+	j.heroi.pontos = 0
+	igual(_metas()[0]["nome"], "Vencer o Casal do Souto", "a fortaleza")
+	var nomes: Array[String] = []
+	var todos: Array = j.atividades.todas.map(func(a: Atividade) -> String: return a.id)
+	for a in j.atividades.todas:
+		j.usados = todos.filter(func(id: String) -> bool: return id != a.id)
+		var m: Dictionary = _metas()[2]
+		nomes.append(m["nome"])
+		igual(m["lugar"], a.local["tipo"], "o sinal de %s" % a.id)
+	nomes.sort()
+	igual(nomes, ["Explorar a Anta da Moura", "Explorar a Carvoaria do Cepo", "Explorar a Ermida da Charneca", "Explorar a Pedreira da Ponte", "Explorar as Covas dos Roçadores", "Explorar o Arraial da Vigia", "Explorar o Moinho do Passadiço"] as Array[String], "os sete lugares")
+	_tomar("casal_do_souto")
+	igual(_metas()[0]["nome"], "Vencer Vilar do Ermo", "sem artigo")
+	_tomar("vilar_do_ermo")
+	igual(_metas()[0]["nome"], "Vencer Pedralva da Feira", "sem artigo")
 	await _fechar()
 
 

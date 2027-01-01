@@ -475,6 +475,14 @@ func tudo_feito() -> void:
 	j.frade.vida = j.frade.vida_maxima
 
 
+## Só este lugar do campo por fazer.
+func so_falta(id: String) -> void:
+	j.usados.clear()
+	for a in j.atividades.todas:
+		if a.id != id:
+			j.usados.append(a.id)
+
+
 ## O Livro com todos os poderes, este quase sem força.
 func livro_cheio(menos: String) -> void:
 	for id: String in Poderes.itens():

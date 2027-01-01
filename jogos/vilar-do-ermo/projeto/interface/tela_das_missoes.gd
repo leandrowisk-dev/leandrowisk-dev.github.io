@@ -7,7 +7,7 @@ extends Control
 signal quer_ir(id: String)
 
 ## tipo -> [peça que segura a folha ("" = o sinal da meta, no anel), tamanho dela, cor do sinal e de quanto falta]
-const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, Cartao.BRASA], "lugar": ["prego", 120.0, Estilo.AVISO], "evento": ["mare", 112.0, Estilo.DESTAQUE], "ondas": ["", 0.0, Estilo.DESTAQUE],
+const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, Cartao.BRASA], "lugar": ["", 0.0, Estilo.AVISO], "evento": ["mare", 112.0, Estilo.DESTAQUE], "ondas": ["", 0.0, Estilo.DESTAQUE],
 	"tormento": ["", 0.0, Cartao.BRASA], "recorde": ["", 0.0, Estilo.OURO], "pontos": ["", 0.0, Estilo.DESTAQUE], "nivel": ["", 0.0, Estilo.DESTAQUE], "poder": ["", 0.0, Estilo.LENDARIO_ESCRITO], "livro": ["", 0.0, Estilo.LENDARIO_ESCRITO],
 	"peca": ["", 0.0, Estilo.FERRO], "mare": ["", 0.0, Estilo.DESTAQUE], "ouro": ["", 0.0, Estilo.OURO], "quedas": ["", 0.0, Cartao.BRASA]}
 
@@ -146,7 +146,12 @@ func _desenhar_a_folha(i: int) -> void:
 	var pequena := m < 0.9
 	var t: Array = TIPOS[q["tipo"]]
 	var no_canto := Vector2(r.position.x + 82.0 * m, r.get_center().y)
-	if t[0] == "":
+	if q.has("lugar"):  # o mesmo sinal que o mapa lhe dá
+		Folhas.no_meio(_mesa, "luta", "redondo", no_canto, 112.0 * m)
+		_mesa.draw_set_transform(no_canto, 0.0, Vector2.ONE * 3.2 * m)
+		FolhaDoMapa.sinal(_mesa, q["lugar"], Vector2.ZERO, t[2])
+		_mesa.draw_set_transform(Vector2.ZERO)
+	elif t[0] == "":
 		TelaDasOndas.icone(_mesa, q["sinal"], no_canto, 112.0 * m, t[2])
 	else:
 		Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m, Estilo.DESTAQUE if t[0] == "mare" else Color.WHITE)
