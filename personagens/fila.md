@@ -27,7 +27,7 @@ Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
    **Aprovado pelo usuário** (2027-01-01).
 4. **Manto de Finados:** capuz novo pronto e entregue (2026-12-27).
 5. **Bruxa do Fogo: aprovada** (2027-01-01), com varinha, orbe, livro e cajado. Animações a mais, pela ordem do Estúdio de Jogos e sem pressa: sopro (língua de fogo e fole), último fole, largar a nuvem, beber a poção, dia sem sol.
-6. **Próxima classe:** falta o usuário escolher entre a Bruxa das Águas, o Clérigo Sombrio e o Caçador Sombrio.
+6. **Caçador Sombrio:** em conceito desde 2027-01-01 (pasta `cacador-sombrio`); três propostas para o usuário escolher. Depois dele faltam a Bruxa das Águas e o Clérigo Sombrio.
 
 **Limite de custo (usuário, 2026-12-27):** no máximo 2 agentes ao mesmo tempo no estúdio.
 

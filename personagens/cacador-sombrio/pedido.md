@@ -1,0 +1,27 @@
+# Caçador Sombrio — Pedido
+
+- **Data:** 2027-01-01. O usuário pediu: "Pode começar os desenhos do Caçador Sombrio". São três desenhos para ele escolher.
+- **Quem:** Nuno Teixedo, 44 anos, couteiro, a quarta classe jogável a ser feita em Vilar do Ermo, vilão. História e cuidados em `personagens/classes.md`, secção 6 (a história muda se o usuário quiser outra).
+- **Papel no jogo:** longe e rápido, sem magia como arma principal. Atira, foge, arma o terreno e apanha pelas costas. Armas: Arco, Adagas duplas, Besta de mão, Armadilhas; cada uma passa por conceito mais tarde.
+- **Agora só conceito:** três propostas de personagem. **Nada de modelo sem o "sim" dele.**
+
+## O que o desenho tem de cumprir
+- Lê-se "Caçador Sombrio" à primeira vista, sem explicação. Protagonista de RPG de ação sombrio: perigoso, imponente, predador. Não é um camponês com arco: a Sancha Rodrigues (caçadora da vila) já é isso.
+- Contraste com os três prontos: Venâncio (magro, manto e capuz, verde-água, parado), Cavaleiro (ferro, osso, largo, crânio de cavalo, crina, brasa vermelha) e Bruxa do Fogo (lã ferrugem, gola aberta, trança branca, fogo laranja). Ele é baixo no gesto, silencioso, ágil.
+- Silhueta única vista de cima a 42°, de frente e de costas, e a 64 px. O que tem de ser lido mede 80 mm ou mais.
+- O esforço vai para roupa, silhueta e materiais, não para o rosto. O que leva na cabeça é proporcional a ele: o usuário já recusou um capuz enorme ("ridículo"). O capuz comprido é do Venâncio.
+- Uma cor ou luz só dele, que não seja verde-água, vermelho-brasa nem laranja de fogo; tem de se ver em chão escuro.
+- Materiais verdadeiros: couro, pele de bicho, lã, casca, madeira de teixo, chifre, ferro gasto. Nada de plástico ou massinha, nem miudezas que só se veem de perto.
+- As mãos ficam livres para trocar de arma, e a aljava, se houver, não pode ficar sem sentido com adagas ou armadilhas.
+- Adulto, vestido, humano realista, esqueleto Mixamo, versão cheia e leve; o que pende leva poucos ossos.
+
+## O que não pode ter
+- Sangue, bicho morto pendurado, troféu de gente, laço de forca, crânio como elmo (é do Cavaleiro).
+- Símbolo real de religião ou povo; nada que lembre herói de obra conhecida.
+- Dizer que os perdidos eram ladrões ou gente de fora.
+
+## Limite de custo
+No máximo dois agentes ao mesmo tempo, esforço baixo no simples e médio no difícil. Aproveita-se o código de cena, corpo, pano e matéria de `bruxa-do-fogo/conceitos/` e `cavaleiro-da-morte/conceitos/`.
+
+## Log
+- 2027-01-01 — Pedido aberto. Roteirista começa.

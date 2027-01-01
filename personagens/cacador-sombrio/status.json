@@ -1,0 +1,16 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2027-01-01T16:49:23+00:00",
+      "fim": "2027-01-01T16:49:23+00:00",
+      "estado": "concluido",
+      "nota": "Pedido aberto: três desenhos para escolher"
+    },
+    "roteirista": {
+      "inicio": "2027-01-01T16:49:23+00:00",
+      "estado": "em_andamento",
+      "nota": "Escrevendo a história e três ideias de visual"
+    }
+  },
+  "atualizado": "2027-01-01T16:49:23+00:00"
+}
