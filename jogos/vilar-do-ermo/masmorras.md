@@ -201,7 +201,7 @@ Uma por cidade vencida, com as mesmas salas em outra pedra, **um objetivo novo**
 | 3 | **Celeiro do Casal** | Abrir caminho entre fardos a arder | A Caseira: Lendária de um **encaixe** à escolha |
 | 4 | **Cisterna de Pedralva** | Abrir três comportas; a água baixa e mostra o caminho | Almotacé e Cravo (`almotace`): um **poder que falta**, à escolha entre 3 |
 
-A segunda só se começa depois do critério 11. Com duas abertas, a folha de Missões mostra a que tem a Lendária mais perto.
+A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém, só diz o que corrigir. Com duas abertas, a folha de Missões mostra a que tem a Lendária mais perto.
 
 **Pedido opcional ao Estúdio de Personagens, sem pressa:** um chefe próprio de galeria, mineiro adulto, com golpe de picareta no chão. Nada espera por ele.
 
