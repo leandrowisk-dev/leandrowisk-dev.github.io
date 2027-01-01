@@ -327,8 +327,27 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 | queima | 1 | 38 min | 34 min |
 | aguenta | 1 | 50 min | 23 min |
 
-- A conta põe o preço novo nas mesmas partidas e supõe que cada Lendária serve; ninguém jogou ainda a hora com ele. **Mesmo assim não chega aos 15 min:** a espera comprida é a de quem cai no degrau 4, que vem logo depois de saltar do 1. Quem cai sai com 7 a 22 Brasas e não abre o baú Peças. O próximo número a mexer seria esse, não o preço.
-- Repetir: `testes/medir_tormento.tscn -- --carreira=30 --horas=1` e, sem luta, `testes/medir_baus.tscn`.
+- Esta conta supunha que cada Lendária serve. **Jogada, não se confirma:** ver a seguir.
+
+**A hora jogada com o Lendário a 60, e o baú Peças a três preços** *(piloto, quatro árvores, duas corridas de uma hora cada; maior espera em minutos, contando a que a hora corta no fim)*:
+
+| Árvore | Peças a 35 (fica) | a 20 | a 10 |
+|---|---|---|---|
+| manda | 27 e 37 | 54 e 22 | 22 e 30 |
+| estoura | 17 e 22 | 35 e 23 | 21 e 20 |
+| queima | 23 e 46 | 23 e 21 | 63 e 34 |
+| aguenta | 63 e 19 | 46 e 23 | 43 e 36 |
+| **Média** | **32** | **31** | **34** |
+| Corridas até 15 min | 0 de 8 | 0 de 8 | 0 de 8 |
+| Lendárias por hora | 5,0 | 3,9 | 4,4 |
+
+- **A meta continua por cumprir, e o preço do baú Peças não a resolve: ficou a 35.** Entre os três preços a diferença é acaso; a mesma árvore varia mais de uma corrida para a outra.
+- **Porquê:** quem cai sai com 8 a 30 Brasas. A 20 abre às vezes uma Rara, a 10 quase sempre, mas a Rara só melhora em 0 a 48 de cada 100. A 10 seriam umas 10 Raras por hora.
+- **Dar mais Brasas a quem cai também não** *(só conta, sobre as partidas do passo 5)*: a guardar tudo em vez de metade, a maior espera média desce 0 a 2 min.
+- **Onde está a espera:** com Peças a 35, 9 dos 31 baús Lendários abertos não trouxeram peça melhor, e 7 das 11 esperas de mais de 15 min têm um desses baús no meio. Outras 7 têm uma derrota (há esperas com os dois).
+- **Proposta, por decidir:** o baú Lendário garantir que ao menos uma das três melhora uma peça vestida. Não dá mais Lendárias; falta medir, e não cobre a espera de quem só perde.
+- As Lendárias por hora estão no limite de cima (5,0 em oito corridas): não baixar mais o baú Lendário.
+- Repetir: `testes/medir_tormento.tscn -- --carreira=30 --horas=1 [--sementes=0-1] [--pecas=20] [--caiu=1]` e, sem luta, `testes/medir_baus.tscn`.
 
 **Fora desta etapa:** chave de entrada, masmorra, níveis de mestre, anéis e amuletos, joias, linha maior, 5ª melhoria com material próprio, Tormento 4 a 6, chefes e criaturas novos. Nada aqui espera por encomenda.
 
@@ -343,5 +362,5 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 | Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | **Provado:** os quatro chegam-se, acertam, pedem ajuda e acabam a partida | Ficam os quatro |
 | Do nível 12 ao 30 nada estreia | O usuário diz que subir não muda nada | A próxima etapa são os níveis de mestre, não mais pontos |
 | Dois golpes derrubam em todo Tormento: pode cansar | Mortes por elite no piloto (hoje é quem mais mata) | Baixar o teto do golpe para 45 |
-| Uma Lendária a cada 17 min pode encher as 6 peças em 2 h | **Contado** sobre as partidas do passo 5: 15 baús em 4 h 21. Falta jogar com o preço novo | Baú Lendário a 70 |
+| Uma Lendária a cada 17 min pode encher as 6 peças em 2 h | **Medido** com o baú a 60: 5,0 Lendárias por hora no piloto, uma a cada 12 min | Baú Lendário a 70 |
 | Varinha e Besta estão a ser equilibradas noutro ramo | Refazer as contas depois da junção | Só contas; nada aqui depende delas |

@@ -2,14 +2,14 @@ extends CasoDeJornada
 ## Mede o campo do vale tomado numa dificuldade: quedas, experiência por minuto, peças e Lendárias, quantas vezes ele cai e que parte
 ## do dano é dos lacaios. godot --headless --path projeto --fixed-fps 60 res://testes/medir_tormento.tscn --
 ##   --dificuldade=tormento_1 [--nivel=14] [--poder=35] [--minutos=20] [--arvores=manda,estoura,queima,aguenta] [--sementes=0-0] [--dano=1.7] [--atacam=1] [--teto=55] [--gente=1] [--vivos=40]
-##   --carreira=30 [--horas=1] [--nivel=10] [--degrau=1] [--campo=5]: um herói só, das Ondas ao campo e outra vez, até esse nível. O Tormento é sempre o maior aberto.
+##   --carreira=30 [--horas=1] [--nivel=10] [--degrau=1] [--campo=5] [--pecas=35] [--caiu=0.5]: um herói só, das Ondas ao campo e outra vez, até esse nível. O Tormento é sempre o maior aberto.
 
 const PILOTO := preload("res://testes/piloto_campo.gd")
 const DEGRAUS := {"tormento_1": 4, "tormento_2": 7, "tormento_3": 11}
 
 
 func _ready() -> void:
-	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "atacam": "", "teto": "", "vivos": "40", "gente": "", "carreira": "", "campo": "5", "degrau": "1", "horas": "8"}
+	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "atacam": "", "teto": "", "vivos": "40", "gente": "", "carreira": "", "campo": "5", "degrau": "1", "horas": "8", "pecas": "", "caiu": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -23,6 +23,10 @@ func _ready() -> void:
 	if op["gente"] != "":
 		for t in Dificuldade.tormentos():
 			Dados.tabela("dificuldade")["niveis"][t]["gente_no_campo"] = float(op["gente"])
+	if op["pecas"] != "":
+		Dados.tabela("ondas")["baus"]["pecas"]["almas"] = int(op["pecas"])
+	if op["caiu"] != "":
+		Dados.tabela("ondas")["caiu_parte"] = float(op["caiu"])
 	var m := Dificuldade.de(op["dificuldade"])
 	if op["nivel"] == "":
 		op["nivel"] = str(int(m.get("nivel_previsto", 10)))
