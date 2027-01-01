@@ -248,7 +248,7 @@
   },
   "lendario": {
    "nome": "Lendário",
-   "almas": 90,
+   "almas": 60,
    "um_por_partida": true,
    "so_vencendo": true
   }

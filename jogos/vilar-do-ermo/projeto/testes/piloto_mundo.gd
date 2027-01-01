@@ -104,11 +104,7 @@ func _cuidar() -> void:
 				melhor = i
 		j.despojos.ficar_com(melhor)
 	elif j.despojos.pendente.has("evento"):
-		var onde := Itens.ENCAIXES[0]
-		for e in Itens.ENCAIXES:  # o que falta, ou o mais fraco
-			if h.equipado.get(onde) != null and (h.equipado.get(e) == null or int(h.equipado[e]["poder"]) < int(h.equipado[onde]["poder"])):
-				onde = e
-		j.despojos.escolher_encaixe(onde)
+		_cuidar_do_encaixe()
 	if not h.mudou.is_connected(_rever):
 		h.mudou.connect(_rever)
 	var olhar := _por_rever  # a conta de cada peça é cara: só quando o herói mudou
@@ -131,6 +127,16 @@ func _cuidar() -> void:
 				break
 		if h.pontos == antes:
 			return
+
+
+## O baú deixa-o dizer o encaixe: o que falta, ou o mais fraco.
+func _cuidar_do_encaixe() -> void:
+	var h := j.heroi
+	var onde := Itens.ENCAIXES[0]
+	for e in Itens.ENCAIXES:
+		if h.equipado.get(onde) != null and (h.equipado.get(e) == null or int(h.equipado[e]["poder"]) < int(h.equipado[onde]["poder"])):
+			onde = e
+	j.despojos.escolher_encaixe(onde)
 
 
 func _rever() -> void:

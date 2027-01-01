@@ -90,7 +90,7 @@ func teste_vale_tomado_sao_degrau_tormento_e_poder() -> void:
 	j.heroi.ondas["degrau_aberto"] = 11
 	_boas("todos os Tormentos")
 	igual(_quais()[1], "brasas", "com todos abertos, o recorde")
-	igual(_metas()[1]["alvo"], 90, "primeiro, as do baú Lendário")
+	igual(_metas()[1]["alvo"], int(Dados.tabela("ondas")["baus"]["lendario"]["almas"]), "primeiro, as do baú Lendário")
 	j.heroi.recordes["ondas_almas"] = 90
 	igual(_metas()[1]["alvo"], 100, "bateu: o seguinte")
 	j.heroi.recordes["ondas_almas"] = 137

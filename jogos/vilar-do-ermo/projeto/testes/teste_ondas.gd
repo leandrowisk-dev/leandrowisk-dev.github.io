@@ -332,7 +332,21 @@ func teste_os_quatro_baus() -> void:
 	j.despojos.ficar_com(0)
 	igual(h.bolsa[-1]["raridade"], "lendario", "ficou com uma")
 	igual(o.falta_para_o_bau("lendario"), "Já abriu o desta partida", "e só uma por partida")
-	confere(not j.abrir_bau_das_ondas("pecas") or o.almas == 0, "faltam Brasas para mais")
+	o.almas = 34
+	confere(not j.abrir_bau_das_ondas("pecas") and o.almas == 34, "faltam Brasas para mais")
+	await _fechar()
+
+
+## Uma vitória só com ofertas de ajuda deu ao piloto 63 Brasas: tem de chegar para o baú Lendário. A 90, só uma
+## de 24 partidas medidas o abriu.
+func teste_vencer_sem_riscos_paga_o_bau_lendario() -> void:
+	await _nas_ondas()
+	await _ate_o_chefe()
+	confere(await _derrubar_o_chefe(), "venceu")
+	await _ate(func() -> bool: return o.deve(), 6.0)
+	o.almas = 63
+	igual(o.falta_para_o_bau("lendario"), "", "com 63 abre")
+	confere(j.abrir_bau_das_ondas("lendario") and j.despojos.pendente["itens"].size() == 3, "três para escolher")
 	await _fechar()
 
 

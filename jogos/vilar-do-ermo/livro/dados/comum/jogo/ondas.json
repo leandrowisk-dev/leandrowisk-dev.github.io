@@ -54,7 +54,7 @@
   "ouro": {"nome": "Ouro", "almas": 20, "eventos": 3},
   "ferro": {"nome": "Ferro", "almas": 20, "ferro": 12},
   "pecas": {"nome": "Peças", "almas": 35, "escolhe": "raro", "outra": "magico"},
-  "lendario": {"nome": "Lendário", "almas": 90, "um_por_partida": true, "so_vencendo": true}
+  "lendario": {"nome": "Lendário", "almas": 60, "um_por_partida": true, "so_vencendo": true}
  },
  "sobra_ouro": 5,
  "caiu_parte": 0.5
