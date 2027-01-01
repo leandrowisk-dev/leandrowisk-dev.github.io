@@ -18,6 +18,7 @@ var _pedra: Node3D
 var _porta: Node3D
 var _marca_da_mo: Node3D
 var _boca: Node3D
+var _coisas: CoisasDaMasmorra
 var _chamas := Node3D.new()
 var _acesas: Array[int] = [-1]
 
@@ -39,7 +40,8 @@ func _ready() -> void:
 	_porta = porta()
 	_marca_da_mo = marca_da_mo()
 	_boca = boca()
-	for no: Node3D in [_pedra, _porta, _marca_da_mo, _boca, _chamas]:
+	_coisas = CoisasDaMasmorra.new(atividades.masmorra)
+	for no: Node3D in [_pedra, _porta, _marca_da_mo, _boca, _chamas, _coisas]:
 		add_child(no)
 	_esconder(null)
 
@@ -58,7 +60,7 @@ static func amostra(onde: Vector3) -> Node3D:
 	aviso.material_override = AvisoNoChao.tinta()
 	aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(aviso)
-	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), chamas([Vector3.ZERO])]:
+	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela()]:
 		pai.add_child(no)
 	return pai
 

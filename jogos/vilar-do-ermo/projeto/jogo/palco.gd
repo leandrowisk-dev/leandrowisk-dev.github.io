@@ -293,6 +293,15 @@ func abrir_passagem(id: String) -> void:
 	terreno.abrir(id)
 
 
+## Uma habilidade em área passou aqui: os montes de armas da masmorra partem-se também assim.
+func abalar(_onde: Vector3, _raio: float, _base: float, _de: Comando) -> void:
+	pass
+
+
+func fechar_passagem(id: String) -> void:
+	terreno.fechar(id)
+
+
 func ferir_tranqueira(_id: String, _dano: int, _e_ele := false) -> void:
 	pass
 

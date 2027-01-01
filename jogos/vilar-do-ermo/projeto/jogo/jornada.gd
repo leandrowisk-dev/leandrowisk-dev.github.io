@@ -768,6 +768,17 @@ func abrir_passagem(id: String) -> void:
 	terreno.abrir(id)
 
 
+func fechar_passagem(id: String) -> void:
+	terreno.fechar(id)
+	if blocos:
+		blocos.fechar_tranqueira(id)
+
+
+func abalar(onde: Vector3, raio: float, base: float, de: Comando) -> void:
+	if atividades.masmorra.andando():
+		atividades.masmorra.abalar(onde, raio, de.habilidade_em(null, base, false))
+
+
 func _quarteirao_caiu(c: Conquista, qual: int) -> void:
 	ultimo_marco = "%s/%d" % [c.planta.id, qual]
 	if _m["conquista"]["quarteirao"]["enche_pocoes"]:

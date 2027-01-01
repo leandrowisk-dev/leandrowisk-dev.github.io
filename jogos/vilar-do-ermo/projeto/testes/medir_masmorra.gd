@@ -1,0 +1,60 @@
+extends CasoDeJornada
+## Mede uma masmorra inteira com o piloto, da porta ao fim: tempo e quedas por sala, experiência e quem fica preso.
+## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
+##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=900]
+
+const PILOTO := preload("res://testes/piloto.gd")
+
+
+func _ready() -> void:
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1"}
+	for arg in OS.get_cmdline_user_args():
+		var par := arg.trim_prefix("--").split("=")
+		if par.size() == 2:
+			op[par[0]] = par[1]
+	Ator.so_regras = true
+	var faixa: PackedStringArray = op["sementes"].split("-")
+	for a: String in op["arvores"].split(","):
+		for s in range(int(faixa[0]), int(faixa[1]) + 1):
+			print("MASMORRA ", JSON.stringify(await _partida(a, s, op)))
+	get_tree().quit()
+
+
+func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
+	await _abrir({"semente": s})
+	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]), int(op["com_poder"]))
+	j.trocar_dificuldade(op["dificuldade"])
+	j.horda.ritmo.por_teto(int(op["teto"]))
+	var piloto := PILOTO.new()
+	piloto.preparar(j, "misturar", s, 0.65, float(op["vagar"]))
+	add_child(piloto)
+	var m := j.atividades.masmorra
+	m.forca_de_prova = int(op["conquistas"]) + 1
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": ""}
+	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
+	var acabou := func(como: String) -> void: conta["como"] = como
+	Eventos.xp_ganha.connect(ganhou)
+	Eventos.masmorra_acabou.connect(acabou)
+	j._entrar_na_masmorra()
+	var t := 0.0
+	var parados := {}
+	while m.andando() and t < float(op["ate"]):
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
+		for c in j.camponeses:
+			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < 13.0 or c.golpeando() or c.estados.parado():
+				parados.erase(c)
+				continue
+			var p: Array = parados.get(c, [c.position, 0.0])
+			p = [p[0], p[1] + 1.0 / 60.0] if c.position.distance_to(p[0]) < 0.6 else [c.position, 0.0]
+			parados[c] = p
+			if p[1] > float(conta["preso"]):
+				conta["preso"] = snappedf(p[1], 0.1)
+				conta["onde"] = [c.tipo, Campones.Estado.keys()[c.estado], m.sala + 1, snappedf(c.position.x - m.centro.x, 0.1), snappedf(c.position.z - m.centro.z, 0.1)]
+	Eventos.xp_ganha.disconnect(ganhou)
+	Eventos.masmorra_acabou.disconnect(acabou)
+	conta.merge({"arvore": a, "s": s, "t": roundi(t), "salas_s": m.tempos.map(func(x: float) -> int: return roundi(x)), "quedas": m.quedas_por_sala, "sala": m.sala + 1, "frase": m.frase(), "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
+	piloto.queue_free()
+	await _fechar()
+	return conta

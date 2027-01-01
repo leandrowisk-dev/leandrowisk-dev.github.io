@@ -38,6 +38,13 @@ func _limpar_a_sala(limite := 90.0) -> bool:
 	for i in roundi(limite * 60.0):
 		if not m.andando() or m.sala != qual or m.fase == Masmorra.Fase.VITORIA:
 			return true
+		if i % 20 == 10 and m.agora:  # o que a sala pede
+			if m.agora is SalaDoPaiol:
+				var q := m.tranqueira(j.frade.position, INF)
+				if not q.is_empty():
+					m.ferir(q["id"], 200)
+			elif m.agora is SalaDasVelas and not (m.agora as SalaDasVelas).postas() == 3:
+				j.frade.position = m.alvo() * Vector3(1, 0, 1) + Vector3(0, 0, 1.0)
 		await _matar(j.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(j.frade) < (7.0 if c.tipo != "garca" else 14.0) and j.terreno.em_reta(j.frade.position, c.position)).slice(0, 3))
 		if i % 60 == 0:
 			j.frade.position = m.centro_da_sala()
@@ -257,4 +264,106 @@ func teste_tetos_do_aparelho() -> void:
 		confere(await _limpar_a_sala(), "com teto de %d a sala 1 acaba: %s" % [teto, m.frase()])
 		get_tree().physics_frame.disconnect(olha)
 		confere(pico[0] <= mini(teto, 24), "com teto de %d houve %d de pé" % [teto, pico[0]])
+		await _fechar()
+
+
+# --- as salas do meio ---
+
+## Lá dentro, à porta desta sala (a primeira é 0), com as de trás vencidas.
+func _na_sala(n: int, com := {}) -> void:
+	await _abrir(com)
+	await vale_todo()
+	m = j.atividades.masmorra
+	(j.frade as Frade).protegido = true
+	m.cavar()
+	m.partida()["sala"] = n
+	j._entrar_na_masmorra()
+	await _passos(2)
+
+
+func _ao_pe_de(p: Vector3) -> void:
+	j.frade.position = Vector3(p.x, 0, p.z)
+	await _passos(3)
+
+
+func teste_a_seta_leva_ate_a_sala_comecar() -> void:
+	for n in 4:
+		await _na_sala(n)
+		m.fase = Masmorra.Fase.PASSAGEM
+		j.frade.position = m.alvo() + Vector3(0, 0, 0.9)  # quem a segue para um pouco antes
+		await _passos(2)
+		confere(m.fase == Masmorra.Fase.SALA, "sala %d começa ao chegar onde a seta aponta" % n)
+		await _fechar()
+
+
+func teste_montes_partem_se_e_cortam_a_fila() -> void:
+	await _na_sala(1)
+	var s := m.agora as SalaDoPaiol
+	await _passos(3)
+	confere(s.montes.size() == 3 and s.montes.all(func(q: Dictionary) -> bool: return not j.terreno.livre(Regiao.em3(q["c"]), 0.1)), "três montes, e tapam o chão")
+	var q := s.montes[0]
+	var ao_lado := Regiao.em3(q["c"]) + Vector3(0, 0, 1.0)
+	j.golpe_no_vazio(ao_lado)
+	confere(int(q["vida"]) < int(q["toda"]), "o golpe parte-o")
+	var antes := int(q["vida"])
+	j.abalar(ao_lado, 2.5, 20.0, j.comando_de(j.frade))
+	confere(int(q["vida"]) < antes, "a habilidade também")
+	confere(j.tranqueira_perto(ao_lado, 8.0).get("id", "") == q["id"], "e um lacaio dá por ele")
+	j.ferir_tranqueira(q["id"], 99999)
+	confere(s.de_pe() == 2 and j.terreno.livre(Regiao.em3(q["c"]), 0.1), "partido, passa-se por cima")
+	s._falta = 0.01
+	await _passos(2)
+	confere(s.chamados == 8, "dois de pé chamam 8: %d" % s.chamados)
+	for i in 6:
+		s._falta = 0.01
+		await _passos(2)
+	confere(s.chamados == 24, "e nunca mais de 24: %d" % s.chamados)
+	j._voltar_a_sala()
+	confere((m.agora as SalaDoPaiol).de_pe() == 3 and not j.terreno.livre(Regiao.em3(q["c"]), 0.1), "caiu: os montes estão inteiros outra vez")
+	await _fechar()
+
+
+func teste_velas_uma_de_cada_vez() -> void:
+	await _na_sala(2)
+	var s := m.agora as SalaDasVelas
+	await _passos(2)
+	await _ao_pe_de(s.velas[0]["onde"])
+	confere(s.pegas == 1 and s.velas[0]["como"] == SalaDasVelas.Vela.NA_MAO, "pegou ao passar por cima")
+	await _ao_pe_de(s.velas[1]["onde"])
+	confere(s.pegas == 1, "só leva uma")
+	await _ao_pe_de(s.bases[0]["c"] + Vector3(0, 0, 1.0))
+	confere(s.postas() == 1 and s.velas[0]["como"] == SalaDasVelas.Vela.NA_BASE, "pousou ao chegar")
+	for i: int in [1, 2]:
+		await _ao_pe_de(s.velas[i]["onde"])
+		await _ao_pe_de(s.bases[i]["c"] + Vector3(0, 0, 1.0))
+	confere(s.postas() == 3 and not s.feita(), "três postas, mas falta a gente que acordou")
+	confere(s.grupos.any(func(b: Bando) -> bool: return b.membros.any(func(q: Dictionary) -> bool: return q.has("elite"))), "um dos grupos traz a elite")
+	await _fechar()
+
+
+func teste_poco_fecha_aguenta_e_abre() -> void:
+	await _na_sala(3)
+	var s := m.agora as SalaDoPoco
+	await _passos(3)
+	confere(j.terreno.fechadas.has("sul_3") and j.terreno.fechadas.has("norte_3"), "as portas fecham")
+	confere(j.lacaios.all(func(l: Lacaio) -> bool: return l.position.z < Regiao.em3(m.galeria.salas[3]["sul"]).z), "com os dele do lado de dentro")
+	var pico := 0
+	for i in 60 * 20:
+		await _passos(1)
+		pico = maxi(pico, j.camponeses.size())
+	confere(pico > 10 and pico <= 24, "entra gente, até 24: %d" % pico)
+	confere(s.ainda_paga(79) and not s.ainda_paga(80), "só 80 pagam")
+	s.resta = 0.02
+	await _passos(4)
+	confere(m.fase != Masmorra.Fase.SALA and j.camponeses.all(func(c: Campones) -> bool: return not c.na_luta()), "no fim param e fogem")
+	await _fechar()
+
+
+func teste_no_maximo_duas_a_atirar() -> void:
+	for semente in 4:
+		await _na_sala(1, {"semente": semente})
+		var atiram := 0
+		for b in m.bandos():
+			atiram += b.membros.filter(func(q: Dictionary) -> bool: return q["tipo"] == "garca").size()
+		confere(atiram <= 2, "semente %d: %d arqueiras" % [semente, atiram])
 		await _fechar()

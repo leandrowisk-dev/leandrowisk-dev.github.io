@@ -432,6 +432,12 @@ func _no_lugar(que: String, onde: Vector3) -> void:
 			_soltar("terra", onde + Vector3(0, 0.3, 0))
 			_soltar("ossos", onde + Vector3(0, 0.3, 0))
 			camera.tremer(float(_r["tremor_estalo"]))
+		"monte_apanha":
+			_soltar("faisca", onde)
+		"monte_quebra":
+			_soltar("terra", onde)
+			_soltar("cova", onde - Vector3(0, 0.5, 0))
+			camera.tremer(float(_r["tremor_queda"]))
 		"veio_quebra":
 			_soltar("clarao", onde + Vector3(0, 0.6, 0))
 			_soltar("ossos", onde + Vector3(0, 0.6, 0))

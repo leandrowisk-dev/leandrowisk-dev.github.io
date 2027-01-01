@@ -111,6 +111,7 @@ func _erguer(_p: Dictionary) -> void:
 	_paredes()
 	for s in salas:
 		_mobilar(s)
+		_por_os_montes(s)
 		_por_local(s)
 	for b: Vector2i in _blocos_com_rocha():
 		pecas.append({"oque": "rocha_da_galeria", "c": Vector2(b.x + 0.5, -(b.y + 0.5)) * BLOCO, "meia": Vector2.ONE * BLOCO / 2.0, "giro": 0.0, "alto": 0.05, "solido": false, "semente": semente + b.y, "bloco": b})
@@ -148,6 +149,17 @@ func _mobilar(s: Dictionary) -> void:
 	for q: Array in s["regra"]["pecas"]:
 		pecas.append({"oque": q[0], "c": na_sala(s["n"], q[1], q[2]), "meia": Vector2(q[3], q[4]), "giro": float(q[5]), "alto": float(q[6]),
 			"solido": q.size() < 8 or int(q[7]) == 1, "semente": _s.randi()})
+
+
+## Fecham o chão como uma tranqueira: partidos, passa-se por cima. Quem os desenha é `CoisasDaMasmorra`.
+func _por_os_montes(s: Dictionary) -> void:
+	s["montes"] = [] as Array[Dictionary]
+	var r: Dictionary = s["regra"].get("montes", {})
+	for q: Array in r.get("onde", []):
+		var id := "monte_%d_%d" % [s["n"], (s["montes"] as Array).size()]
+		var c := na_sala(s["n"], q[0], q[1])
+		(s["montes"] as Array[Dictionary]).append({"id": id, "c": c, "giro": float(q[2]), "larg": r["larg"]})
+		terreno.por_tranqueira(id, c, Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"])), float(q[2]))
 
 
 ## Cada sala é um lugar do campo para quem desenha: chão, luz e ar.

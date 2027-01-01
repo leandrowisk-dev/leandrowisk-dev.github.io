@@ -24,6 +24,8 @@ var lacaios_ao_entrar := 0
 var elites_ao_entrar := 0
 ## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
 var pagos: Dictionary = {}
+## Só para medir: a força que teria com outro número de cidades.
+var forca_de_prova := 0
 var _t := 0.0
 var _respiro := 0.0
 
@@ -98,7 +100,7 @@ func convite_da_boca() -> Array[Dictionary]:
 
 func forca() -> int:
 	var f: Dictionary = _r["forca"]
-	return clampi(mundo.conquistas() + int(f["mais"]), int(f["de"]), int(f["ate"]))
+	return clampi(mundo.conquistas() + int(f["mais"]) if forca_de_prova == 0 else forca_de_prova, int(f["de"]), int(f["ate"]))
 
 
 ## Quantos cabem de pé, sem contar com o teto do aparelho.
@@ -173,7 +175,7 @@ func passo(delta: float, sem_luta: float) -> void:
 	match fase:
 		Fase.PASSAGEM:
 			agora.passo(delta, sem_luta)
-			if h.position.z <= Regiao.em3(galeria.salas[sala]["sul"]).z + 0.5:
+			if h.position.z <= Regiao.em3(galeria.salas[sala]["sul"]).z - 1.2:
 				_entrou()
 		Fase.SALA:
 			_t += delta
@@ -230,6 +232,18 @@ func abrir_porta(qual_porta: String) -> void:
 				Eventos.no_lugar.emit("porta_abre", Regiao.em3(p["c"]))
 
 
+## Fecha-se com ele e os dele do lado de dentro.
+func fechar_porta(qual_porta: String) -> void:
+	var s: Vector2 = galeria.salas[sala]["sul"]
+	var h := luta.heroi_perto(centro)
+	for l in luta.lacaios:
+		if l.position.z > s.y - 0.8:
+			l.position = luta.terreno.limitar(h.position, h.position + Vector3(luta.sorte.randf_range(-1.5, 1.5), 0, luta.sorte.randf_range(-1.5, 0.0)), 0.35)
+	if not luta.terreno.fechadas.has(qual_porta):
+		luta.fechar_passagem(qual_porta)
+		Eventos.no_lugar.emit("porta_fecha", Regiao.em3(s))
+
+
 ## A última sala está limpa e ele já respirou: acabou a partida.
 func _acabou() -> void:
 	largar()
@@ -269,6 +283,13 @@ func tranqueira(de: Vector3, ate: float) -> Dictionary:
 	return agora.tranqueira(de, ate) if agora and fase == Fase.SALA else {}
 
 
+## Uma habilidade que pega à volta também parte o que está no chão.
+func abalar(onde: Vector3, raio: float, dano: int) -> void:
+	var t := tranqueira(onde, raio)
+	if not t.is_empty():
+		ferir(t["id"], dano)
+
+
 func ferir(qual_coisa: String, quanto: int) -> void:
 	if agora and fase == Fase.SALA:
 		agora.ferir(qual_coisa, quanto)
@@ -295,8 +316,7 @@ func frase() -> String:
 func alvo() -> Vector3:
 	match fase:
 		Fase.PASSAGEM:
-			var s: Vector2 = galeria.salas[sala]["sul"]
-			return Regiao.em3(s + Vector2(0, -1.0))
+			return entra() + Vector3(0, 0, -1.0)
 		Fase.SALA:
 			return agora.alvo()
 	return Vector3.INF
@@ -304,6 +324,10 @@ func alvo() -> Vector3:
 
 func marcas() -> Array[Dictionary]:
 	return agora.marcas() if andando() and agora and fase == Fase.SALA else ([] as Array[Dictionary])
+
+
+func coisas() -> Array[Dictionary]:
+	return agora.coisas() if andando() and agora else ([] as Array[Dictionary])
 
 
 func bandos() -> Array[Bando]:

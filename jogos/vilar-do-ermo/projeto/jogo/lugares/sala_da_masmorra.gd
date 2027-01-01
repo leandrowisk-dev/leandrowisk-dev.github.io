@@ -12,12 +12,19 @@ var regra: Dictionary = {}
 var grupos: Array[Bando] = []
 var sorte := RandomNumberGenerator.new()
 var _porta_veio := false
+var _grupos_feitos := 0
 
 
 static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 	var r: Dictionary = da_masmorra.galeria.salas[qual]["regra"]
 	var s: SalaDaMasmorra
 	match r["objetivo"]:
+		"quebrar":
+			s = SalaDoPaiol.new()
+		"levar":
+			s = SalaDasVelas.new()
+		"aguentar":
+			s = SalaDoPoco.new()
 		_:
 			s = SalaDaMasmorra.new()
 	s.m = da_masmorra
@@ -41,8 +48,8 @@ func comecar() -> void:
 	pass
 
 
-## Um bando de uma receita de horda.json, com o tamanho da dificuldade e o prêmio do tamanho do Normal.
-func novo_grupo(chave: String, receita: String, quantos: int, onde: Vector2) -> Bando:
+## Um bando de uma receita de horda.json, com o tamanho da dificuldade e o prêmio do tamanho do Normal. O que a planta manda traz a elite.
+func novo_grupo(chave: String, receita: String, quantos: int, onde: Vector2, pode_ser_a_dela := true) -> Bando:
 	var h: Dictionary = Dados.tabela("horda")
 	var gente := Bando.de_receita(h["receitas"].get(receita, h["mato"].get(receita, {})), sorte, m.forca(), m.gente(quantos))
 	_poucas_a_atirar(gente)
@@ -55,7 +62,19 @@ func novo_grupo(chave: String, receita: String, quantos: int, onde: Vector2) -> 
 	b.repartir_o_premio(float(quantos))
 	for q in b.membros:
 		q["xp_vezes"] = float(m.regra()["xp_dos_comuns"])
+	if pode_ser_a_dela:
+		_grupos_feitos += 1
+		if _grupos_feitos == int(regra.get("elite_no_grupo", 0)):
+			trazer_elite(b)
 	return b
+
+
+func trazer_elite(b: Bando) -> bool:
+	if not b.aceita_elite():
+		return false
+	var poderes := Elites.sortear(sorte, 99)
+	b.trazer_elite(poderes.slice(0, int(m.regra()["poderes_da_elite"]["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"])))
+	return b.membros.any(func(q: Dictionary) -> bool: return q.has("elite"))
 
 
 ## Quem atira fica atrás e é quem sobra: nunca mais de duas na sala.
@@ -161,6 +180,11 @@ func reforcar(_quem: Lutador) -> bool:
 
 
 func marcas() -> Array[Dictionary]:
+	return []
+
+
+## O que se vê e muda: {que, c, giro, ha, ...}. Quem desenha é `CoisasDaMasmorra`.
+func coisas() -> Array[Dictionary]:
 	return []
 
 

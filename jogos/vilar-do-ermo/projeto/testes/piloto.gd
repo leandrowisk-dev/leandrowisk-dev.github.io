@@ -243,6 +243,25 @@ func _a_atirar(f: Frade) -> Vector3:
 
 ## Resposta à defesa do lugar, antes de tudo o mais. INF = segue o costume.
 func _responder() -> Vector3:
+	if partida is Jornada and (partida as Jornada).atividades.masmorra.andando():
+		return _na_masmorra((partida as Jornada).atividades.masmorra)
+	return Vector3.INF
+
+
+## Numa masmorra: bate no monte que tem à mão, e vai pôr a vela que leva, se ninguém o aperta.
+func _na_masmorra(m: Masmorra) -> Vector3:
+	var f := partida.frade as Frade
+	if _aperto() or f.vida < f.vida_maxima * 0.4:
+		return Vector3.INF
+	var t := m.tranqueira(f.position, 9.0)
+	if not t.is_empty():
+		var onde := Palco.na_tranqueira(t, f.position)
+		if onde.distance_to(f.position) > 1.5:
+			return _ate(onde)
+		_batendo = true
+		return Vector3.ZERO
+	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
+		return _ate(m.alvo())
 	return Vector3.INF
 
 

@@ -403,6 +403,15 @@ func abrir_tranqueira(id: String) -> void:
 	_tranqueiras.erase(id)
 
 
+## Fecha outra vez uma porta da região de agora (o terreno já a fechou).
+func fechar_tranqueira(id: String) -> void:
+	for t in regiao.portas:
+		if t["id"] == id and not _tranqueiras.has(id):
+			var b := Regiao.bloco_de(t["c"])
+			if _prontos.has(b):
+				(_prontos[b] as Node3D).add_child(_tranqueira(t))
+
+
 ## Só estas casas ficam com as janelas apagadas (trechos de emboscada).
 func apagar_janelas(quais: Array[int]) -> void:
 	for y in FOTO.y:
