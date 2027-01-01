@@ -28,6 +28,7 @@ var ficha := FichaDoHeroi.new()
 var arvore := TelaDaArvore.new()
 var missoes := TelaDasMissoes.new()
 var escolha := Escolha.new()
+var firmar := TelaDoFirmar.new()
 var ondas := TelaDasOndas.new()
 ## As telas do pátio, pelo nome de quem está lá.
 var patio: Dictionary = {"aldara": TelaDaAldara.new(), "rui": TelaDoRui.new(), "bau": TelaDoBau.new()}
@@ -154,6 +155,7 @@ func _ready() -> void:
 	add_child(missoes)
 	add_child(ondas)
 	add_child(escolha)
+	add_child(firmar)
 	for quem: String in patio:
 		add_child(patio[quem])
 	add_child(painel)
@@ -263,7 +265,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.DESTAQUE.ligh
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
+	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "firmar", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -312,6 +314,8 @@ func ensaiar(tela: String) -> void:
 			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi)
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "raro")
+		"firmar":
+			firmar.abrir(heroi, 10)
 		"santuario":
 			escolha.abrir_santuario(["mare", "lendaria"])
 		"gravar":
@@ -369,6 +373,7 @@ func descansar() -> void:
 	arvore.hide()
 	missoes.hide()
 	escolha.hide()
+	firmar.hide()
 	for t: TelaDoPatio in patio.values():
 		t.hide()
 	painel.fechar()

@@ -23,6 +23,8 @@ static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 			s = SalaDoPaiol.new()
 		"levar":
 			s = SalaDasVelas.new()
+		"chefe":
+			s = SalaDaForja.new()
 		"aguentar":
 			s = SalaDoPoco.new()
 		_:
@@ -53,20 +55,30 @@ func novo_grupo(chave: String, receita: String, quantos: int, onde: Vector2, pod
 	var h: Dictionary = Dados.tabela("horda")
 	var gente := Bando.de_receita(h["receitas"].get(receita, h["mato"].get(receita, {})), sorte, m.forca(), m.gente(quantos))
 	_poucas_a_atirar(gente)
-	var b := Bando.novo(luta, "%s_%d_%s" % [m.qual, n, chave], onde, m.forca())
-	b.chama_vizinhos = false
-	b.so_por = planta["bocas"]
-	b.intervalo_das_bocas = float(m.regra()["intervalo_s"])
-	b.acorda_a = float(m.regra()["acorda_a_m"])
+	var b := novo_bando(chave, onde)
 	b.formar(gente, sorte)
 	b.repartir_o_premio(float(quantos))
-	for q in b.membros:
-		q["xp_vezes"] = float(m.regra()["xp_dos_comuns"])
+	_so_metade(b)
 	if pode_ser_a_dela:
 		_grupos_feitos += 1
 		if _grupos_feitos == int(regra.get("elite_no_grupo", 0)):
 			trazer_elite(b)
 	return b
+
+
+## Um bando vazio que só entra pelas bocas desta sala e não chama os vizinhos.
+func novo_bando(chave: String, onde: Vector2) -> Bando:
+	var b := Bando.novo(luta, "%s_%d_%s" % [m.qual, n, chave], onde, m.forca())
+	b.chama_vizinhos = false
+	b.so_por = planta["bocas"]
+	b.intervalo_das_bocas = float(m.regra()["intervalo_s"])
+	b.acorda_a = float(m.regra()["acorda_a_m"])
+	return b
+
+
+func _so_metade(b: Bando) -> void:
+	for q in b.membros:
+		q["xp_vezes"] = float(m.regra()["xp_dos_comuns"])
 
 
 func trazer_elite(b: Bando) -> bool:

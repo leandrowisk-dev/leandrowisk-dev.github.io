@@ -774,6 +774,10 @@ func fechar_passagem(id: String) -> void:
 		blocos.fechar_tranqueira(id)
 
 
+func despojos_da_masmorra(regra: Dictionary, forca: int, com_lendaria: bool) -> void:
+	despojos.bau_da_masmorra(regra, forca, com_lendaria)
+
+
 func abalar(onde: Vector3, raio: float, base: float, de: Comando) -> void:
 	if atividades.masmorra.andando():
 		atividades.masmorra.abalar(onde, raio, de.habilidade_em(null, base, false))
@@ -1174,8 +1178,8 @@ func sem_masmorra() -> String:
 	var m := atividades.masmorra
 	if not m.aberta():
 		return "A partir do nível %d." % int(m.dela()["nivel"])
-	if atividades.ondas.deve():
-		return "Abra primeiro os baús das Ondas."
+	if atividades.ondas.deve() or m.deve():
+		return "Abra primeiro o baú."
 	if regente.agora != null and regente.agora.dentro(m.frente()):
 		return "Espere o evento acabar."
 	return sem_viagem()

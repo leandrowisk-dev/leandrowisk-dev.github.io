@@ -298,6 +298,11 @@ func abalar(_onde: Vector3, _raio: float, _base: float, _de: Comando) -> void:
 	pass
 
 
+## Venceu uma masmorra: o que o baú dela paga.
+func despojos_da_masmorra(_regra: Dictionary, _forca: int, _com_lendaria: bool) -> void:
+	pass
+
+
 func fechar_passagem(id: String) -> void:
 	terreno.fechar(id)
 

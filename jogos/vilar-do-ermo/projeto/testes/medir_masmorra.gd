@@ -1,13 +1,13 @@
 extends CasoDeJornada
 ## Mede uma masmorra inteira com o piloto, da porta ao fim: tempo e quedas por sala, experiência e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
-##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=900]
+##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1"}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -26,7 +26,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	j.trocar_dificuldade(op["dificuldade"])
 	j.horda.ritmo.por_teto(int(op["teto"]))
 	var piloto := PILOTO.new()
-	piloto.preparar(j, "misturar", s, 0.65, float(op["vagar"]))
+	piloto.preparar(j, "misturar" if op["so_golpe"] != "1" else "colher", s, 0.65, float(op["vagar"]))
 	add_child(piloto)
 	var m := j.atividades.masmorra
 	m.forca_de_prova = int(op["conquistas"]) + 1
@@ -35,12 +35,19 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	var acabou := func(como: String) -> void: conta["como"] = como
 	Eventos.xp_ganha.connect(ganhou)
 	Eventos.masmorra_acabou.connect(acabou)
+	if op["so_golpe"] != "":
+		for l in j.lacaios.duplicate():
+			j.lacaios.erase(l)
+			l.queue_free()
 	j._entrar_na_masmorra()
 	var t := 0.0
 	var parados := {}
 	while m.andando() and t < float(op["ate"]):
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+		if op["so_golpe"] != "":
+			for c in j.corpos.duplicate():
+				c.afundar(0.05)
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
 		for c in j.camponeses:
 			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < 13.0 or c.golpeando() or c.estados.parado():

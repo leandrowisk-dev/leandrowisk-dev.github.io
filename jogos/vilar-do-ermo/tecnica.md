@@ -415,6 +415,20 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - **As pinturas dos baús** são duas, fechados e abertos, da mesma câmera (`interface/nova/motor/baus.py`, `levar_baus.py`): a tela põe a primeira e recorta da segunda só o baú que ele abriu. Aqui só se usa a folha "luta": chamar a "telas" por um halo custava a folha inteira em vídeo.
 - **Paliçadas:** `TerrenoMundo.rumo` contorna-as pela ponta mais perto. Antes, quem vinha de frente empurrava até elas caírem.
 
+### As masmorras (`masmorras.json`, copiado do livro; o desenho é `masmorras.md`; feitos os passos 1 a 3)
+- **O terreno** é outro: `mundo/galeria.gd` (`Galeria extends Regiao`) cava-se ao entrar, a leste do vale, e larga-se ao sair. `Regiao.origem` diz onde começa; `TerrenoMundo.new(tamanho, origem)` faz toda a conta a partir dela. `Jornada.regiao` **continua a ser o vale**.
+- **A troca de chão** é só em `Jornada._mudar_de_terreno(para)`, com a tela escura: herói, lacaios, Besta, cortejo, `Blocos.mudar_de_regiao`, `LuzDoLugar.mudar_de_regiao` e o sinal `terreno_mudou` (mapa pequeno). Os blocos de um saem antes de entrarem os do outro.
+- **A regra** é `jogo/lugares/masmorra.gd` (fases `FORA, SALA, PASSAGEM, VITORIA`): portas, quedas, quem já pagou, prêmio. **Cada sala** é uma `SalaDaMasmorra` (limpar) ou uma que herda: `SalaDoPaiol`, `SalaDasVelas`, `SalaDoPoco`, `SalaDaForja`. Objetivo novo = uma classe e uma linha no `match` de `SalaDaMasmorra.de`.
+- **Quem entra** vem sempre das bocas: `Bando.so_por` (lista de pontos) desliga a entrada à volta dele, o sumir por longe e o voltar a dormir.
+- **Lá dentro** corre `Jornada._passo_na_masmorra`: sem mato, eventos, cidades nem viagem. Mudar a dificuldade fica pedido até sair.
+- **Dados:** `salas[]` = `avanco`, portas `sul`/`norte` (x), `bocas`, `grupos` [receita, quantos, x, avanço], `pecas` [o quê, x, avanço, meia x, meia z, giro, alto, sólido?] e o campo do objetivo (`montes`, `velas`, `poco`, `chefe` + `pedra`). `elite_no_grupo` = qual grupo a traz. `regra` e `premio` são de todas.
+- **O que muda na sala** (montes, velas) vem de `coisas()` e desenha-o `arte/coisas_da_masmorra.gd`; o resto é dos blocos (`mundo/rocha_da_galeria.gd`).
+- **Uma habilidade em área** que também deva partir os montes chama `Palco.abalar(onde, raio, dano_base, comando)`.
+- **`Campones.expor(segundos, vezes)`**: leva mais de tudo por esse tempo. Não soma com a janela do golpe dele.
+- **Firmar:** contas em `jogo/firmar.gd`, tela em `interface/tela_do_firmar.gd`. A Lendária do lado do chefe é `Premios.do_lado`.
+- **Save** (sem mudar a versão): herói `masmorras` = `{vitorias, firmeza, ultima_regra, partida}`; `partida` = `{qual, semente, regras, sala, quedas, pagos, bau, pontos}`. Com partida aberta o jogo reabre à boca. `bau: true` = venceu e falta firmar; o resto do baú já foi pago.
+- **Medir:** `testes/medir_masmorra.tscn -- --nivel=10 --dificuldade=normal --poder=30 [--arvores= --sementes=0-1 --teto=24 --so_golpe=1]`. Roteiros `masmorra` e `masmorra-peso`. O robô pode chamar `na_masmorra()`, `masmorra_fase()`, `masmorra_sala()`, `masmorra_quedas()`, `masmorra_vitorias()`, `firmando()` e as provas `na_boca`, `na_galeria`, `sai_da_galeria`, `na_sala(n)`, `na_sala_em(x, avanço)`, `sala_cai`, `pedra_no_chefe`, `poderes_no_livro(n)`, `masmorra_vence`, `galeria_com_quarenta`.
+
 ### Eventos do mundo (`eventos.json`, `jogo/regente.gd`; o desenho está em `eventos.md`)
 - Evento novo: uma linha em `eventos`, uma em `paletas`, uma classe em `jogo/eventos` e o caso dela em `Regente._novo`. `ligado: false` tira só aquele; `ligados: false` tira todos.
 - **Mancha com quatro canais** (`mundo/corrupcao.gd`): r = tomado, g = janelas mortas, b = evento, a = rasto. O canal guarda a distância até à borda, e a paleta diz até onde vai (`ev_cresce`):

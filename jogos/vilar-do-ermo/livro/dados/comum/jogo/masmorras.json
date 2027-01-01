@@ -7,7 +7,7 @@
   "lugar": "pedreira_da_ponte",
   "nivel": 6,
   "boca": {"c": [5.0, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
-  "chefe": "Domingos, o ferreiro",
+  "chefe": "o Cravo, ferreiro", "da": "armas, cabeça e braços",
   "planta": {"longe_m": 220, "fora_m": 8, "largura": 32, "fundo": 124, "passagem_larg": 4, "passagem_fundo": 6, "boca_larg": 3, "boca_fundo": 4, "boca_a_m": 9.5, "parede_alta": 2.4, "parede_baixa": 0.6},
   "salas": [
    {"id": "boca", "nome": "Boca da Galeria", "avanco": [4, 20], "largura": 24, "sul": 0, "norte": 6, "bocas": false, "piso": "cascalho",
@@ -33,8 +33,21 @@
     "grupos": [],
     "poco": {"dura_s": 60, "a_cada_s": 2, "de_cada_vez": 6, "pagam": 80, "receitas": ["milicia", "matilha"], "foge_s": 2.2},
     "pecas": [["muro_baixo", 0, 11, 0.95, 0.22, 0, 0.7], ["muro_baixo", 0, 7, 0.95, 0.22, 0, 0.7], ["muro_baixo", -2, 9, 0.95, 0.22, 1.5708, 0.7], ["muro_baixo", 2, 9, 0.95, 0.22, 1.5708, 0.7],
-     ["bloco", -10.6, 2, 0.8, 0.55, 0.5, 0.8], ["bloco", 10.6, 2, 0.8, 0.55, -0.4, 0.8], ["bloco", -10.8, 16.4, 0.8, 0.55, -0.5, 1.0], ["bloco", 10.4, 16.5, 0.8, 0.55, 0.3, 1.0], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["lasca", 4.5, 5, 0.4, 0.4, 0, 0.3, 0], ["degrau", 4, 17.3, 1.6, 0.6, 0, 1.1]]}
+     ["bloco", -10.6, 2, 0.8, 0.55, 0.5, 0.8], ["bloco", 10.6, 2, 0.8, 0.55, -0.4, 0.8], ["bloco", -10.8, 16.4, 0.8, 0.55, -0.5, 1.0], ["bloco", 10.4, 16.5, 0.8, 0.55, 0.3, 1.0], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["lasca", 4.5, 5, 0.4, 0.4, 0, 0.3, 0], ["degrau", 4, 17.3, 1.6, 0.6, 0, 1.1]]},
+   {"id": "forja", "nome": "Forja do Cravo", "avanco": [98, 120], "largura": 24, "sul": -6, "bocas": true, "piso": "laje",
+    "objetivo": "chefe", "diz": "Leve a pedra até ele",
+    "grupos": [],
+    "chefe": {"quem": "domingos", "em": [0, 13.5], "vida_vezes": 2.4, "ajudantes": ["milicia", 12], "chama": ["corrida", 4]},
+    "pedra": {"a_cada_s": 6, "aviso_s": 1.2, "raio_m": 1.8, "dano": 15, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "expoe_s": 3, "expoe_vezes": 2, "outra_vez_s": 10},
+    "pecas": [["fogueira", 0, 18, 0.65, 0.65, 0, 0.9], ["esteio", -6, 7, 0.5, 0.45, 0.2, 2.4], ["esteio", 6, 7, 0.5, 0.45, -0.1, 1.5], ["esteio", -6, 15, 0.5, 0.45, 0, 2.4], ["esteio", 6, 15, 0.5, 0.45, 0.3, 2.4],
+     ["lancas", -3.5, 21.2, 0.8, 0.45, 0, 1.7], ["lancas", 3.5, 21.2, 0.8, 0.45, 0, 1.7], ["caixote", 9.8, 20.8, 0.4, 0.4, 0.3, 1.0], ["caixote", 10.8, 20.4, 0.4, 0.4, 0.9, 1.0], ["barril", -10.8, 20.6, 0.32, 0.32, 0, 0.8], ["saco", -10.1, 21, 0.28, 0.28, 0, 0.6], ["lenha", -7.5, 21, 1.0, 0.5, 0, 1.0], ["lasca", 9, 3, 0.4, 0.4, 0, 0.3, 0], ["lasca", -4.5, 11, 0.4, 0.4, 0, 0.3, 0], ["lasca", 8.5, 17, 0.4, 0.4, 0, 0.3, 0]]}
   ]
+ },
+ "premio": {
+  "firmar": {"facil": 10, "normal": 10, "dificil": 15, "tormento_1": 15, "tormento_2": 20, "tormento_3": 25},
+  "tudo_cheio_ferro": 12,
+  "lendaria": {"a_cada": 3, "lado": "gume"},
+  "peca": "raro", "eventos": 2, "ferro": 8, "xp": 200
  },
  "regra": {
   "forca": {"mais": 1, "de": 1, "ate": 3},

@@ -83,6 +83,7 @@ func _ready() -> void:
 	hud.pediu.connect(_escolher)
 	hud.missoes.quer_ir.connect(_ir_ate_la)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
+	hud.firmar.escolheu.connect(_firmou)
 	hud.ondas.jogar.connect(_jogar_ondas)
 	hud.ondas.voltar.connect(_voltar_das_ondas)
 	hud.ondas.aceitou.connect(_aceitar_oferta)
@@ -170,7 +171,9 @@ func _escutar() -> void:
 	Eventos.masmorra_venceu.connect(func(_o: Vector3) -> void:
 		hud.anunciar("Galeria vencida", Estilo.DESTAQUE)
 		_guardar())
-	Eventos.masmorra_acabou.connect(func(_c: String) -> void: _guardar.call_deferred())
+	Eventos.masmorra_acabou.connect(func(_c: String) -> void:
+		_espera_escolha = maxf(_espera_escolha, 1.2)
+		_guardar.call_deferred())
 	Eventos.trincos_bateram.connect(_mostrar_trecho)
 	for s: Signal in [Eventos.evento_comecou, Eventos.evento_acabou, Eventos.evento_pedido]:
 		s.connect(func(_a: Variant = null, _b: Variant = null) -> void: _guardar.call_deferred())  # depois de a regra acabar o que estava a fazer
@@ -862,8 +865,28 @@ func _abrir_a_masmorra() -> void:
 	var botoes: Array[String] = []
 	if falta == "":
 		botoes.append(JOGAR_A_MASMORRA if int(m.partida().get("sala", 0)) == 0 else CONTINUAR_A_MASMORRA)
+	var menores: Array[String] = ["Voltar"]
+	if botoes.is_empty():
+		botoes.append(menores.pop_back())
 	_parar(Fase.PAUSA)
-	hud.painel.abrir(m.dela()["nome"], Estilo.DESTAQUE, TextosDaMasmorra.da_entrada(m, falta), botoes, ["Voltar"] as Array[String])
+	hud.painel.abrir(m.dela()["nome"], Estilo.DESTAQUE, TextosDaMasmorra.da_entrada(m, falta), botoes, menores)
+
+
+## O que é certo no baú já foi pago; falta dizer que poder fica mais forte. Com todos cheios, ou sem nenhum, fecha-se sozinho.
+func _abrir_o_firmar() -> void:
+	var m := partida.atividades.masmorra
+	if Firmar.tudo_cheio(partida.heroi):
+		_firmou("")
+		return
+	_parar(Fase.ESCOLHA, false)
+	hud.firmar.abrir(partida.heroi, m.pontos())
+
+
+func _firmou(id: String) -> void:
+	var diz := partida.atividades.masmorra.firmar(id)
+	_comecar()
+	Eventos.aviso.emit(diz, 3.0)
+	_guardar()
 
 
 # --- salvar ---
@@ -912,6 +935,9 @@ func _process(delta: float) -> void:
 	if not partida.despojos.pendente.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
 		_abrir_escolha()
 		return
+	if partida.atividades.masmorra.deve() and _espera_escolha <= 0.0 and not partida.acabou():
+		_abrir_o_firmar()
+		return
 	if not _venceu and partida.mundo.vale_inteiro() and _espera_escolha <= 0.0:  # save antigo: a que ele tinha perdido conta como vencida
 		_vencer()
 		return
@@ -937,7 +963,7 @@ func _dizer_onde() -> void:
 	var l := partida.regiao.lugar_em(c)
 	var texto: String = _biomas[partida.regiao.paisagem_em(c)]["nome"]
 	if partida.atividades.masmorra.andando():
-		texto = "%s: %d de %d" % [partida.atividades.masmorra.nome_da_sala(), partida.atividades.masmorra.sala + 1, partida.atividades.masmorra.quantas()]
+		texto = partida.atividades.masmorra.nome_da_sala() if partida.em_luta_de_chefe() else "%s: %d de %d" % [partida.atividades.masmorra.nome_da_sala(), partida.atividades.masmorra.sala + 1, partida.atividades.masmorra.quantas()]
 	elif l:
 		texto = l.nome
 	elif not partida.mundo.local_atual.is_empty():
@@ -1899,6 +1925,14 @@ func masmorra_fase() -> String:
 ## A sala em que está, ou a que vem a seguir (a primeira é 1).
 func masmorra_sala() -> int:
 	return partida.atividades.masmorra.sala + 1
+
+
+func masmorra_vitorias() -> int:
+	return partida.atividades.masmorra.vitorias()
+
+
+func firmando() -> bool:
+	return hud.firmar.visible
 
 
 func masmorra_quedas() -> int:

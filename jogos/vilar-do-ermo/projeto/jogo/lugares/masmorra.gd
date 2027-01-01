@@ -139,7 +139,7 @@ func comecar_em(onde: Galeria) -> void:
 
 ## O terreno para esta partida; a semente é a da que ficou por acabar, se há uma.
 func cavar() -> Galeria:
-	if partida().is_empty():
+	if partida().is_empty() or partida().get("bau", false):
 		_heroi().masmorras["partida"] = {"qual": qual, "semente": luta.sorte.randi() & 0xffffff, "regras": [], "sala": 0, "quedas": 0, "bau": false, "pagos": []}
 	return Galeria.cavar(qual, mundo.regiao.tamanho, int(partida()["semente"]))
 
@@ -246,9 +246,55 @@ func fechar_porta(qual_porta: String) -> void:
 
 ## A última sala está limpa e ele já respirou: acabou a partida.
 func _acabou() -> void:
+	var f := forca()
 	largar()
-	_heroi().masmorras["partida"] = {}
+	var h := _heroi()
+	h.masmorras["vitorias"][qual] = vitorias() + 1
+	h.masmorras["partida"] = {"qual": qual, "semente": semente, "regras": [], "sala": 0, "quedas": quedas, "bau": true, "pagos": [], "pontos": int(premio()["firmar"].get(luta.dificuldade, 10))}
+	luta.despojos_da_masmorra(premio(), f, (vitorias() - 1) % int(premio()["lendaria"]["a_cada"]) == 0)
 	Eventos.masmorra_acabou.emit("venceu")
+
+
+func premio() -> Dictionary:
+	return Dados.tabela("masmorras")["premio"]
+
+
+func vitorias() -> int:
+	return int((_heroi().masmorras["vitorias"] as Dictionary).get(qual, 0))
+
+
+## Quantas faltam, com esta, para a próxima Lendária certa. 1 = é nesta.
+func faltam_para_a_lendaria() -> int:
+	var cada := int(premio()["lendaria"]["a_cada"])
+	return 1 if vitorias() == 0 else cada - (vitorias() - 1) % cada
+
+
+## Venceu e ainda não disse que poder firmar.
+func deve() -> bool:
+	return not andando() and partida().get("bau", false)
+
+
+## Os pontos deste baú e os que ele tinha guardado.
+func pontos() -> int:
+	return int(partida().get("pontos", 0)) + int(_heroi().masmorras["firmeza"])
+
+
+## Escolheu o poder ("" = guardar). Fecha o baú, uma vez só. Com todos cheios, o baú paga em Ferro. Devolve o que dizer.
+func firmar(id: String) -> String:
+	if not deve():
+		return ""
+	var h := _heroi()
+	var tinha := pontos()
+	var diz := "Pontos guardados: %d" % tinha
+	h.masmorras["partida"] = {}
+	if Firmar.tudo_cheio(h):
+		h.ganhar_ferro(int(premio()["tudo_cheio_ferro"]))
+		h.mudou.emit()
+		return "+%d de ferro" % int(premio()["tudo_cheio_ferro"])
+	h.masmorras["firmeza"] = Firmar.firmar(h, id, tinha) if id != "" else tinha
+	if id != "" and int(h.masmorras["firmeza"]) < tinha:
+		diz = "%s ficou mais forte" % Poderes.nome(id)
+	return diz
 
 
 ## Caiu: a sala volta ao começo, as vencidas ficam vencidas.
@@ -324,6 +370,14 @@ func alvo() -> Vector3:
 
 func marcas() -> Array[Dictionary]:
 	return agora.marcas() if andando() and agora and fase == Fase.SALA else ([] as Array[Dictionary])
+
+
+## A pedra que vem, com o raio e o aviso dela: {c, t, raio, aviso}. Vazio = nenhuma.
+func pedra() -> Dictionary:
+	var s := agora as SalaDaForja
+	if s == null or s.pedra.is_empty():
+		return {}
+	return {"c": s.pedra["c"], "t": s.pedra["t"], "raio": s.regra["pedra"]["raio_m"], "aviso": s.regra["pedra"]["aviso_s"]}
 
 
 func coisas() -> Array[Dictionary]:

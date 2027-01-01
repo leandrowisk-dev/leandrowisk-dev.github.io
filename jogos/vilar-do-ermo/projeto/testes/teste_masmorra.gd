@@ -159,7 +159,9 @@ func teste_entrar_limpar_e_o_vale_igual() -> void:
 	confere(var_to_str(j.to_dict()["conquistas"]) == conquistas and var_to_str(j.to_dict()["mundo"]) == mundo, "as mesmas cidades")
 	confere(j.encontros.map(func(e: Dictionary) -> Array: return [(e["bando"] as Bando).posto, (e["bando"] as Bando).restam()]) == postos, "os mesmos postos, com a mesma gente")
 	confere(j.camponeses.all(func(c: Campones) -> bool: return c.position.x < j.regiao.tamanho.x), "ninguém da galeria veio atrás")
-	confere(m.partida().is_empty(), "a partida acabou e não fica nada por continuar")
+	confere(m.deve() and not m.andando(), "a partida acabou e só falta o baú")
+	m.firmar("")
+	confere(m.partida().is_empty() and int(j.heroi.masmorras["firmeza"]) == 10, "guardou os pontos e não fica nada por continuar")
 	await _fechar()
 
 
@@ -367,3 +369,104 @@ func teste_no_maximo_duas_a_atirar() -> void:
 			atiram += b.membros.filter(func(q: Dictionary) -> bool: return q["tipo"] == "garca").size()
 		confere(atiram <= 2, "semente %d: %d arqueiras" % [semente, atiram])
 		await _fechar()
+
+
+# --- o chefe e o baú ---
+
+func teste_pedra_abre_o_chefe() -> void:
+	await _na_sala(4)
+	var s := m.agora as SalaDaForja
+	await _passos(3)
+	var c := s.chefe()
+	confere(c != null and c.vida_maxima > 330 * 2.3, "o Cravo tem 2,4 vezes a vida: %d" % (c.vida_maxima if c else 0))
+	j.frade.position = m.galeria.salas[4]["centro"]
+	s.pedra = {"c": c.position, "t": 1.19}
+	await _passos(2)
+	confere(c.exposto() and s.acertos == 1, "a pedra abriu-o")
+	confere(m.marcas().size() == 1, "e vê-se no chão")
+	c.cobertura = 1.0
+	var em_dobro := c._medir_solto(50)
+	confere(em_dobro == 100, "leva o dobro: %d" % em_dobro)
+	s.pedra = {"c": c.position, "t": 1.19}
+	await _passos(2)
+	confere(s.acertos == 1, "outra logo a seguir não conta")
+	await _passos(185)
+	confere(not c.exposto(), "três segundos depois fechou")
+	s._descanso = 0.0
+	s.pedra = {"c": c.position + Vector3(5, 0, 0), "t": 1.19}
+	await _passos(2)
+	confere(s.acertos == 1, "ao lado não pega")
+	await _fechar()
+
+
+func teste_chefe_chama_duas_vezes() -> void:
+	await _na_sala(4)
+	var s := m.agora as SalaDaForja
+	await _passos(3)
+	var c := s.chefe()
+	j.frade.position = m.galeria.salas[4]["centro"]
+	c.percebeu.emit()
+	await _passos(10)
+	for parte: float in [0.6, 0.3]:
+		c.vida = roundi(c.vida_maxima * parte)
+		c.apanhar(1, j.frade)
+		await _ate(func() -> bool: return s._levas == (1 if parte > 0.5 else 2), 12.0)
+	confere(s._levas == 2, "chama aos 66%% e aos 33%%: %d" % s._levas)
+	await _fechar()
+
+
+func teste_vencer_paga_uma_vez_e_firma() -> void:
+	await _na_sala(4)
+	j.heroi.livro = {"estouro_em_cadeia": 0.5}
+	var ferro := j.heroi.ferro
+	await _passos(3)
+	for c: Campones in j.camponeses.duplicate():
+		await _matar([c])
+	await _limpar_a_sala()
+	confere(await _ate(func() -> bool: return not m.andando(), 6.0), "acabou: %s" % m.frase())
+	confere(m.vitorias() == 1 and m.deve(), "uma vitória, e o baú por fechar")
+	confere(j.heroi.ferro == ferro + 8, "8 de ferro")
+	var tres: Array = j.despojos.pendente.get("itens", [])
+	confere(tres.size() == 3 and tres.all(func(i: Dictionary) -> bool: return i["encaixe"] in ["arma", "cabeca", "bracos"] and Poderes.da_peca(i) != ""), "três Lendárias de ataque, na primeira vitória")
+	confere(j.sem_masmorra() != "", "não se entra outra vez com o baú por fechar")
+	var salvo: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	await _fechar()
+	await _abrir({"salvo": salvo})
+	m = j.atividades.masmorra
+	confere(m.deve() and m.pontos() == 10 and j.heroi.ferro == ferro + 8 and m.vitorias() == 1, "reabriu: o baú espera e nada se paga outra vez")
+	confere((j.despojos.pendente.get("itens", []) as Array).size() == 3, "e as três também esperam")
+	j.despojos.ficar_com(0)
+	m.firmar("estouro_em_cadeia")
+	confere(is_equal_approx(float(j.heroi.livro["estouro_em_cadeia"]), 0.6), "subiu 10 no Livro: %s" % j.heroi.livro)
+	m.firmar("estouro_em_cadeia")
+	confere(is_equal_approx(float(j.heroi.livro["estouro_em_cadeia"]), 0.6) and not m.deve(), "uma vez só")
+	confere(j.sem_masmorra() == "", "e pode jogar outra")
+	await _fechar()
+
+
+func teste_lendaria_certa_a_cada_tres() -> void:
+	await _abrir()
+	m = j.atividades.masmorra
+	var certas: Array[int] = []
+	for v in 8:
+		confere(m.faltam_para_a_lendaria() >= 1, "faltam sempre uma ou mais")
+		if m.faltam_para_a_lendaria() == 1:
+			certas.append(v + 1)
+		j.heroi.masmorras["vitorias"]["galeria"] = v + 1
+		confere(((v) % 3 == 0) == (v + 1 in certas), "a vitória %d diz o mesmo que paga" % (v + 1))
+	confere(certas == [1, 4, 7], "na primeira e depois a cada três: %s" % [certas])
+	await _fechar()
+
+
+func teste_firmar_casos_de_borda() -> void:
+	var h := Heroi.new()
+	confere(Firmar.lista(h).is_empty() and Firmar.firmar(h, "estouro_em_cadeia", 10) == 10 and h.livro.is_empty(), "sem poder nenhum os pontos ficam")
+	confere(not Firmar.tudo_cheio(h), "e sem nenhum não está tudo cheio")
+	var id: String = Poderes.itens().keys()[0]
+	var encaixe: String = ["arma", "cabeca", "bracos", "peito", "pernas", "pes"].filter(func(e: String) -> bool: return Poderes.cabe(id, e))[-1]
+	h.equipado[encaixe] = Poderes.por(Itens.de_raridade(RandomNumberGenerator.new(), encaixe, 10, "lendario"), id, 0.4)
+	h.livro[id] = 0.7
+	confere(Firmar.firmar(h, id, 10) == 0, "coube tudo")
+	confere(is_equal_approx(Poderes.sorte_da_peca(h.equipado[encaixe]), 0.8) and is_equal_approx(float(h.livro[id]), 0.8), "conta o maior, e peça e Livro ficam iguais")
+	confere(Firmar.firmar(h, id, 25) == 5 and is_equal_approx(float(h.livro[id]), 1.0), "para aos 100 e devolve o que sobra")
+	confere(Firmar.tudo_cheio(h), "tudo cheio")

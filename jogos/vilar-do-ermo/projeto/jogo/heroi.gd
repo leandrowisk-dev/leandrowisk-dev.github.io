@@ -933,7 +933,7 @@ static func _masmorras_de(d: Variant) -> Dictionary:
 		var salas: Array = Dados.tabela("masmorras")[p["qual"]].get("salas", [])
 		if not salas.is_empty():
 			saida["partida"] = {"qual": p["qual"], "semente": _inteiro_de(p.get("semente")), "regras": p["regras"] if p.get("regras") is Array else [], "sala": mini(_inteiro_de(p.get("sala")), salas.size() - 1),
-				"quedas": _inteiro_de(p.get("quedas")), "bau": p.get("bau") is bool and p["bau"], "pagos": (p["pagos"] as Array).filter(func(k: Variant) -> bool: return k is String) if p.get("pagos") is Array else []}
+				"quedas": _inteiro_de(p.get("quedas")), "bau": p.get("bau") is bool and p["bau"], "pontos": mini(_inteiro_de(p.get("pontos")), 100), "pagos": (p["pagos"] as Array).filter(func(k: Variant) -> bool: return k is String) if p.get("pagos") is Array else []}
 	return saida
 
 

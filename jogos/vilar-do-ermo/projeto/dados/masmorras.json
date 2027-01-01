@@ -15,7 +15,8 @@
    "frente_m": 2.3,
    "alcance_m": 2.6
   },
-  "chefe": "Domingos, o ferreiro",
+  "chefe": "o Cravo, ferreiro",
+  "da": "armas, cabeça e braços",
   "planta": {
    "longe_m": 220,
    "fora_m": 8,
@@ -645,8 +646,209 @@
       1.1
      ]
     ]
+   },
+   {
+    "id": "forja",
+    "nome": "Forja do Cravo",
+    "avanco": [
+     98,
+     120
+    ],
+    "largura": 24,
+    "sul": -6,
+    "bocas": true,
+    "piso": "laje",
+    "objetivo": "chefe",
+    "diz": "Leve a pedra até ele",
+    "grupos": [],
+    "chefe": {
+     "quem": "domingos",
+     "em": [
+      0,
+      13.5
+     ],
+     "vida_vezes": 2.4,
+     "ajudantes": [
+      "milicia",
+      12
+     ],
+     "chama": [
+      "corrida",
+      4
+     ]
+    },
+    "pedra": {
+     "a_cada_s": 6,
+     "aviso_s": 1.2,
+     "raio_m": 1.8,
+     "dano": 15,
+     "dano_em_lacaio": 30,
+     "dano_em_inimigo": 40,
+     "expoe_s": 3,
+     "expoe_vezes": 2,
+     "outra_vez_s": 10
+    },
+    "pecas": [
+     [
+      "fogueira",
+      0,
+      18,
+      0.65,
+      0.65,
+      0,
+      0.9
+     ],
+     [
+      "esteio",
+      -6,
+      7,
+      0.5,
+      0.45,
+      0.2,
+      2.4
+     ],
+     [
+      "esteio",
+      6,
+      7,
+      0.5,
+      0.45,
+      -0.1,
+      1.5
+     ],
+     [
+      "esteio",
+      -6,
+      15,
+      0.5,
+      0.45,
+      0,
+      2.4
+     ],
+     [
+      "esteio",
+      6,
+      15,
+      0.5,
+      0.45,
+      0.3,
+      2.4
+     ],
+     [
+      "lancas",
+      -3.5,
+      21.2,
+      0.8,
+      0.45,
+      0,
+      1.7
+     ],
+     [
+      "lancas",
+      3.5,
+      21.2,
+      0.8,
+      0.45,
+      0,
+      1.7
+     ],
+     [
+      "caixote",
+      9.8,
+      20.8,
+      0.4,
+      0.4,
+      0.3,
+      1.0
+     ],
+     [
+      "caixote",
+      10.8,
+      20.4,
+      0.4,
+      0.4,
+      0.9,
+      1.0
+     ],
+     [
+      "barril",
+      -10.8,
+      20.6,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "saco",
+      -10.1,
+      21,
+      0.28,
+      0.28,
+      0,
+      0.6
+     ],
+     [
+      "lenha",
+      -7.5,
+      21,
+      1.0,
+      0.5,
+      0,
+      1.0
+     ],
+     [
+      "lasca",
+      9,
+      3,
+      0.4,
+      0.4,
+      0,
+      0.3,
+      0
+     ],
+     [
+      "lasca",
+      -4.5,
+      11,
+      0.4,
+      0.4,
+      0,
+      0.3,
+      0
+     ],
+     [
+      "lasca",
+      8.5,
+      17,
+      0.4,
+      0.4,
+      0,
+      0.3,
+      0
+     ]
+    ]
    }
   ]
+ },
+ "premio": {
+  "firmar": {
+   "facil": 10,
+   "normal": 10,
+   "dificil": 15,
+   "tormento_1": 15,
+   "tormento_2": 20,
+   "tormento_3": 25
+  },
+  "tudo_cheio_ferro": 12,
+  "lendaria": {
+   "a_cada": 3,
+   "lado": "gume"
+  },
+  "peca": "raro",
+  "eventos": 2,
+  "ferro": 8,
+  "xp": 200
  },
  "regra": {
   "forca": {

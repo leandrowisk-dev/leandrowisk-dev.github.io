@@ -17,6 +17,7 @@ var _olhar := MeshInstance3D.new()
 var _pedra: Node3D
 var _porta: Node3D
 var _marca_da_mo: Node3D
+var _raio_da_sombra := 0.0
 var _boca: Node3D
 var _coisas: CoisasDaMasmorra
 var _chamas := Node3D.new()
@@ -193,7 +194,10 @@ func _process(delta: float) -> void:
 	elif a is AtividadeErmida:
 		_por_chamas(a as AtividadeErmida)
 	elif a is AtividadePedreira:
-		_por_pedra(a as AtividadePedreira)
+		var p := a as AtividadePedreira
+		_por_pedra({} if p.pedra.is_empty() else {"c": p.pedra["c"], "t": p.pedra["t"], "raio": p.regra()["raio_da_pedra"], "aviso": p.regra()["aviso_s"]})
+	elif a is Masmorra:
+		_por_pedra((a as Masmorra).pedra())
 	elif a is AtividadeArraial:
 		_por_olhar(a as AtividadeArraial)
 	elif a is AtividadeMoinho:
@@ -212,7 +216,7 @@ func _esconder(a: Atividade) -> void:
 	if _boca.visible:
 		_boca.position = atividades.masmorra.boca()
 		_boca.rotation.y = atividades.masmorra.giro_da_boca()
-	if not a is AtividadePedreira:
+	if not a is AtividadePedreira and not a is Masmorra:
 		_sombra.hide()
 		_pedra.hide()
 	if not a is AtividadeArraial:
@@ -241,22 +245,24 @@ func _por_chamas(a: AtividadeErmida) -> void:
 
 
 ## A sombra enche; no último instante a pedra desce, e fica um pouco no chão.
-func _por_pedra(a: AtividadePedreira) -> void:
-	_sombra.visible = not a.pedra.is_empty()
-	if a.pedra.is_empty():
+## `p` = {c, t, raio, aviso}.
+func _por_pedra(p: Dictionary) -> void:
+	_sombra.visible = not p.is_empty()
+	if p.is_empty():
 		_pedra.position.y = move_toward(_pedra.position.y, -1.4, get_process_delta_time() * (0.5 if _pedra.position.y > 0.2 else 1.5))
 		_pedra.visible = _pedra.visible and _pedra.position.y > -1.3
 		return
-	var raio := float(a.regra()["raio_da_pedra"])
-	if _sombra.mesh == null:
+	var raio := float(p["raio"])
+	if _sombra.mesh == null or _raio_da_sombra != raio:
+		_raio_da_sombra = raio
 		_sombra.mesh = AvisoNoChao._fatia(raio, PI)
-	var parte := float(a.pedra["t"]) / float(a.regra()["aviso_s"])
-	_sombra.position = (a.pedra["c"] as Vector3) + Vector3(0, 0.05, 0)
+	var parte := float(p["t"]) / float(p["aviso"])
+	_sombra.position = (p["c"] as Vector3) + Vector3(0, 0.05, 0)
 	var m := _sombra.material_override as ShaderMaterial
 	m.set_shader_parameter("cheio", parte)
 	m.set_shader_parameter("forca", 1.0)
 	_pedra.visible = parte > 0.55
-	_pedra.position = (a.pedra["c"] as Vector3) + Vector3(0, lerpf(9.0, 0.35, clampf((parte - 0.55) / 0.45, 0.0, 1.0)), 0)
+	_pedra.position = (p["c"] as Vector3) + Vector3(0, lerpf(9.0, 0.35, clampf((parte - 0.55) / 0.45, 0.0, 1.0)), 0)
 	_pedra.rotation = Vector3(parte * 3.0, parte * 2.0, 0)
 
 
