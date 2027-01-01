@@ -6,6 +6,8 @@ enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, 
 
 ## Nome de lugar atrasado não serve: ele já está noutro.
 const NOME_ESPERA_S := 4.0
+## Sem luta há tanto tempo, pode-se baixar uma versão nova.
+const CALMA_S := 3.0
 
 ## O último "voltar" pediu para sair do aplicativo.
 var saiu := false
@@ -29,6 +31,7 @@ var _peca_dita := ""
 var mapa: Mapa
 var aquecimento := Aquecimento.new()
 var opcoes := Opcoes.new()
+var atualizador := Atualizador.new()
 var fase := Fase.AQUECENDO
 ## De onde as opções foram abertas: é para lá que se volta.
 var _antes_das_opcoes := Fase.PAUSA
@@ -56,6 +59,7 @@ var _tiros := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(aquecimento)
+	add_child(atualizador)
 	for acao: Array in [["mapa", KEY_M], ["bolsa", KEY_I]]:
 		if not InputMap.has_action(acao[0]):
 			InputMap.add_action(acao[0])
@@ -91,6 +95,8 @@ func _ready() -> void:
 	hud.opcoes.quer_dificuldade.connect(_trocar_dificuldade)
 	hud.inicio.jogar.connect(_jogar)
 	hud.inicio.quer_opcoes.connect(_abrir_opcoes)
+	hud.inicio.quer_atualizar.connect(Arranque.reabrir)
+	atualizador.mudou.connect(func() -> void: hud.inicio.avisar(atualizador.novidade))
 	hud.inicio.quer_dificuldade.connect(func(id: String) -> void:
 		if _por_estrear and hud.inicio.escolhido() == _de_quem:
 			partida.trocar_dificuldade(id))
@@ -287,6 +293,8 @@ func _abertura(tem_salvo: bool) -> void:
 		Guardar.Situacao.MAIS_NOVO:
 			recado = "O seu salvo é de um jogo mais novo que este e está guardado. Feche e abra para atualizar. Se jogar agora, nada será salvo."
 	hud.inicio.abrir(recado, partida.dificuldade)
+	Arranque.chegou()
+	atualizador.procurar()
 
 
 ## Continuar ou começar com o herói deste lugar. Se não é o que está por baixo, monta-se o jogo dele.
@@ -827,6 +835,7 @@ func _guardar() -> void:
 # --- a cada quadro ---
 
 func _process(delta: float) -> void:
+	atualizador.calar(fase == Fase.JOGANDO and partida.sem_luta < CALMA_S)
 	if fase == Fase.OPCOES:
 		if Input.is_action_just_pressed("pausar"):
 			_fechar_opcoes()
@@ -992,6 +1001,11 @@ func _sair() -> void:
 
 func estado() -> String:
 	return (Fase.keys()[fase] as String).to_lower()
+
+
+## Como se o servidor tivesse respondido: "pronta", "instalar" ou "".
+func novidade(qual: String) -> void:
+	hud.inicio.avisar(qual)
 
 
 ## Alguém prepara um golpe mesmo por baixo do botão de atacar, onde o dedo o tapa.

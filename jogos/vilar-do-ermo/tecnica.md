@@ -739,3 +739,13 @@ Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não
 - **Mudar de lugar** mais de 1,5 m num passo não se interpola (`SALTO_M`).
 - **Nitidez automática** em ecrã denso: até 2,4 milhões de pontos e nunca menos de 1,4 (`horda.json`). Com 1 milhão, um celular de 3,8 milhões desenhava metade da largura e o chão borrava a andar.
 - **O aro do herói** obedece à profundidade: o corpo tapa-o.
+
+## Atualizar sozinho (só no APK; `nucleo/arranque.gd`, `nucleo/atualizador.gd`)
+- **Quem faz o quê:** `Atualizador` (chamado na tela de início) lê `versao.json`, confere a assinatura, baixa para uma vaga livre, confere tamanho e sha256 e avisa `TelaDeInicio.avisar`. `Arranque` decide na abertura seguinte que jogo se abre. `atualizacao.json` (versão, motor, endereço, chave pública) só existe dentro do APK: sem ele, como na web, nada disto corre.
+- **Porquê assim:** a Godot oficial recusa `--main-pack` fora do APK (`main.cpp`, `disable_path_overrides` ligado nos modelos). Mas lê e monta os autoloads um a um, e `load_resource_pack` refaz a lista de classes: se o primeiro autoload puser o pacote no seu `_init`, tudo o que vem depois (autoloads, classes, cena, dados) já é do pacote.
+- **O que um pacote não troca:** a Godot, o `project.godot` e o próprio `arranque.gd`. Estão no `motor`; se mudam, pede APK novo. `arranque.gd` não pode citar nenhuma classe do jogo: ficava a do APK. Ficheiro apagado numa versão nova continua à vista se o APK o tinha.
+- **Volta atrás:** `estado.json` fica com `arrancando` até a tela de início se desenhar. Se na abertura seguinte ainda lá está, essa versão vai para `ruins` e abre a do APK. Fechar nos primeiros 20 s, ainda a carregar, perdoa-se uma vez.
+- **Onde fica:** no Android em `no_backup/atualizacao`, fora da cópia do Google (limite de 25 MB, que o pacote estourava e levava o jogo salvo atrás). Lá `DirAccess.*_absolute` com caminho do sistema é recusado: usar sempre `user://../` e `DirAccess.open("user://").rename`.
+- **Na luta não baixa** (`CALMA_S` em `principal.gd`); fora dela, 64 KB por quadro.
+- **Provar:** `teste_atualizacao.gd` (a lógica), roteiro `inicio` (o botão) e `provar_atualizacao.py` (rede, pacotes e reabertura, na Godot oficial de Linux).
+- **Por provar num Android de verdade:** reabrir sozinho (o código da Godot trata disso, a documentação diz que não faz efeito em celular: por isso o aviso "abra-o você"), a pasta `no_backup`, o https com o certificado do servidor e o peso de baixar.

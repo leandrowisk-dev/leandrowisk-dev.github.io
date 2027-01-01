@@ -128,6 +128,14 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"apagar": func() -> void:
 					hud.inicio.abrir()
 					hud.inicio._abrir_dialogo("Apagar Venâncio?", ["Nível 12, 4 h 10 min de jogo. Não volta.", "Quer guardar o código dele antes?"] as Array[String], [["Apagar mesmo", Callable(), false], ["Ver o código", Callable(), false], ["Ficar com ele", Callable(), true]] as Array[Array]),
+				"versão pronta": func() -> void:
+					hud.inicio.abrir()
+					hud.inicio.avisar("pronta")
+					hud.inicio._abrir_a_versao(),
+				"versão por instalar": func() -> void:
+					hud.inicio.abrir()
+					hud.inicio.avisar("instalar")
+					hud.inicio._abrir_a_versao(),
 				"pausa": func() -> void: hud.painel.abrir("Pausa", Estilo.TEXTO, ["Normal, nível 12.\n128 min de jogo, 14 mortes.", "O jogo se salva sozinho."] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String]),
 				"derrota": func() -> void: hud.painel.abrir("De volta", Estilo.TEXTO, ["Arraial da Vigia Velha resiste bem.", "Se quiser, mude a dificuldade. Dá para voltar atrás nas Opções."] as Array[String], ["Continuar", "Mudar para Normal"] as Array[String]),
 				"opções": func() -> void:
