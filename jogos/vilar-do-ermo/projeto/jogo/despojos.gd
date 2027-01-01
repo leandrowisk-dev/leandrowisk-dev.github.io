@@ -75,7 +75,7 @@ func bau_das_ondas(qual: String, regra: Dictionary, forca: int, degrau: int) -> 
 	if regra.has("escolhe"):
 		pendente = {"evento": Ondas.ID, "raridade": regra["escolhe"], "como": como}
 	if qual == "lendario":
-		pendente = {"ondas": true, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, como), luta.heroi.ja_tomou.size(), false)}
+		pendente = {"ondas": true, "itens": Premios.do_bau(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, como), luta.heroi.ja_tomou.size())}
 	luta.heroi.mudou.emit()
 
 

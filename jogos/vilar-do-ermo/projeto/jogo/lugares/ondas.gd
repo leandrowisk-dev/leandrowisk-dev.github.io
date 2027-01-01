@@ -561,13 +561,13 @@ func escolher(i: int) -> void:
 
 # --- o fim ---
 
-## Vencida, as Brasas ficam todas; de outro modo, metade. A partida passa a dever os baús.
+## Vencida, as Brasas ficam todas; de outro modo, `caiu_parte`. A partida passa a dever os baús.
 func acabar_partida(como: String) -> void:
 	if not andando():
 		return
 	largar()
 	if como != "venceu":
-		almas = _metade(almas)
+		almas = _o_que_fica(almas)
 	fase = Fase.BAUS
 	var h := _heroi()
 	h.recordes["ondas_almas"] = maxi(int(h.recordes.get("ondas_almas", 0)), ganhas)
@@ -579,7 +579,7 @@ func acabar_partida(como: String) -> void:
 	Eventos.ondas_acabaram.emit(como)
 
 
-func _metade(quantas_almas: int) -> int:
+func _o_que_fica(quantas_almas: int) -> int:
 	return floori(quantas_almas * float(_r["caiu_parte"]))
 
 
@@ -603,7 +603,7 @@ func retomar() -> void:
 		return
 	if not p.get("baus", false):
 		ganhas = int(p["almas"])
-		p.merge({"almas": _metade(int(p["almas"])), "baus": true, "venceu": false, "abertos": []}, true)
+		p.merge({"almas": _o_que_fica(int(p["almas"])), "baus": true, "venceu": false, "abertos": []}, true)
 		_heroi().recordes["ondas_almas"] = maxi(int(_heroi().recordes.get("ondas_almas", 0)), ganhas)
 	degrau = int(p["degrau"])
 	onda = int(p["onda"])

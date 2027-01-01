@@ -2,14 +2,14 @@ extends CasoDeJornada
 ## Mede o campo do vale tomado numa dificuldade: quedas, experiência por minuto, peças e Lendárias, quantas vezes ele cai e que parte
 ## do dano é dos lacaios. godot --headless --path projeto --fixed-fps 60 res://testes/medir_tormento.tscn --
 ##   --dificuldade=tormento_1 [--nivel=14] [--poder=35] [--minutos=20] [--arvores=manda,estoura,queima,aguenta] [--sementes=0-0] [--dano=1.7] [--atacam=1] [--teto=55] [--gente=1] [--vivos=40]
-##   --carreira=30 [--horas=1] [--nivel=10] [--degrau=1] [--campo=5]: um herói só, das Ondas ao campo e outra vez, até esse nível. O Tormento é sempre o maior aberto.
+##   --carreira=30 [--horas=1] [--nivel=10] [--degrau=1] [--campo=5] [--pecas=35] [--caiu=0.5]: um herói só, das Ondas ao campo e outra vez, até esse nível. O Tormento é sempre o maior aberto.
 
 const PILOTO := preload("res://testes/piloto_campo.gd")
 const DEGRAUS := {"tormento_1": 4, "tormento_2": 7, "tormento_3": 11}
 
 
 func _ready() -> void:
-	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "atacam": "", "teto": "", "vivos": "40", "gente": "", "carreira": "", "campo": "5", "degrau": "1", "horas": "8"}
+	var op := {"dificuldade": "normal", "nivel": "", "poder": "", "minutos": "20", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "sementes": "0-0", "lendarias": "0", "dano": "", "atacam": "", "teto": "", "vivos": "40", "gente": "", "carreira": "", "campo": "5", "degrau": "1", "horas": "8", "pecas": "", "caiu": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -23,6 +23,10 @@ func _ready() -> void:
 	if op["gente"] != "":
 		for t in Dificuldade.tormentos():
 			Dados.tabela("dificuldade")["niveis"][t]["gente_no_campo"] = float(op["gente"])
+	if op["pecas"] != "":
+		Dados.tabela("ondas")["baus"]["pecas"]["almas"] = int(op["pecas"])
+	if op["caiu"] != "":
+		Dados.tabela("ondas")["caiu_parte"] = float(op["caiu"])
 	var m := Dificuldade.de(op["dificuldade"])
 	if op["nivel"] == "":
 		op["nivel"] = str(int(m.get("nivel_previsto", 10)))
@@ -131,6 +135,7 @@ func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.item_caiu.connect(caiu)
 	# as peças que lhe chegaram à bolsa e melhoram a que ele veste: [minuto, encaixe, quanto]
 	var melhores: Array = []
+	var do_jogo: Array = []
 	var vistas: Array = h.bolsa.duplicate()
 	var limite := 3600.0 * float(op["horas"])
 	var t := {"telas": 0.0}  # num dicionário: a lambda guarda uma cópia dos números
@@ -139,6 +144,8 @@ func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 			if vistas.any(func(v: Dictionary) -> bool: return is_same(v, item)):
 				continue
 			vistas.append(item)
+			if Ficha.melhora(h, item):  # o "Melhor que a sua" das telas
+				do_jogo.append(snappedf((j.tempo + t["telas"]) / 60.0, 0.1))
 			var vale: float = piloto._vale_vestir(item)
 			if vale > NOTA_SE:
 				melhores.append([snappedf((j.tempo + t["telas"]) / 60.0, 0.1), item["encaixe"], snappedf(vale, 0.1)])
@@ -189,7 +196,7 @@ func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 	for k: String in conta:
 		var c: Array = conta[k]
 		resumo[k] = {"min": roundi(c[0] / 60.0), "xp_min": roundi(c[1] / maxf(c[0] / 60.0, 0.1)), "mortes": c[2], "lendarias": c[3]}
-	var saida := {"arvore": a, "s": s, "nivel": h.nivel, "degrau": h.degrau_aberto(), "min": roundi((j.tempo + t["telas"]) / 60.0), "telas_min": roundi(t["telas"] / 60.0), "conta": resumo, "niveis": niveis, "partidas": partidas, "melhores": melhores,
+	var saida := {"arvore": a, "s": s, "nivel": h.nivel, "degrau": h.degrau_aberto(), "min": roundi((j.tempo + t["telas"]) / 60.0), "telas_min": roundi(t["telas"] / 60.0), "conta": resumo, "niveis": niveis, "partidas": partidas, "melhores": melhores, "do_jogo": do_jogo,
 		"poder": h.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "lend_vestidas": h.poderes_vestidos().size()}
 	piloto.queue_free()
 	await _fechar()

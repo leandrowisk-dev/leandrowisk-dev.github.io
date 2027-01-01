@@ -233,7 +233,7 @@ func _da_entrada() -> void:
 		_coluna.add_child(Cartao.linha("relogio", _do_salto(), ALMA))
 	else:
 		_coluna.add_child(Cartao.linha("certo", "Já vencido" if _degrau <= int(_heroi.recordes.get("ondas_degrau", 0)) else "Saltado: conta como vencido", ALMA))
-	_coluna.add_child(Cartao.linha("cova", "Cair só tira metade das Brasas", Estilo.DESTAQUE))
+	_coluna.add_child(Cartao.linha("cova", "Quem cai guarda 3/4 das Brasas", Estilo.DESTAQUE))
 	if _impede != "":
 		_coluna.add_child(Cartao.linha("cadeado", _impede, Estilo.PIOR, 24, Estilo.PIOR))
 	_forte.text = "Jogar"
@@ -326,7 +326,8 @@ func _dentro(id: String, b: Dictionary) -> Array[Array]:
 			return [["ferro", "%d de Ferro" % int(b["ferro"]), Estilo.FERRO]]
 		"pecas":
 			return [["bau", "Uma peça Rara, no lugar que você escolher", Estilo.RARIDADES["raro"]], ["bau", "Outra, Mágica ou melhor", Estilo.RARIDADES["magico"]]]
-	return [["suprema", "Uma peça Lendária: escolha 1 de 3", Estilo.LENDARIO_ESCRITO]]
+	var ha := Premios.por_melhorar(_heroi, Itens.poder_do_premio(_heroi.nivel, Dificuldade.do_degrau(_ondas.degrau)), _heroi.ja_tomou.size()) != ""
+	return [["suprema", "Escolha 1 de 3: uma supera a sua" if ha else "Uma peça Lendária: escolha 1 de 3", Estilo.LENDARIO_ESCRITO]]
 
 
 ## Quanto cresce, dito de modo curto: "+25%" ou "× 3,4".

@@ -103,8 +103,14 @@ static func _familia(sorte: RandomNumberGenerator, encaixe: String, cidades: int
 	var r: Dictionary = Dados.tabela("elementos")["arma"]
 	var x := _a_parte(sorte, "pa")
 	var de_que := "pa" if x < float(r["parte_de_pa"]) else ("varinha" if x < float(r["parte_de_pa"]) + float(r["parte_de_varinha"]) else "")
-	var caem := todas.keys().filter(func(id: String) -> bool: return todas[id]["cai"] and cidades >= int(todas[id].get("desde_cidades", 0)) and (encaixe != "arma" or (String(todas[id]["tipo"]) if todas[id]["tipo"] in ["pa", "varinha"] else "") == de_que))
+	var caem := que_caem(encaixe, cidades).filter(func(id: String) -> bool: return encaixe != "arma" or (String(todas[id]["tipo"]) if todas[id]["tipo"] in ["pa", "varinha"] else "") == de_que)
 	return caem[int(_a_parte(sorte, "familia") * caem.size())]
+
+
+## As famílias deste encaixe que já caem para quem tomou estas cidades.
+static func que_caem(encaixe: String, cidades: int) -> Array:
+	var todas := familias(encaixe)
+	return todas.keys().filter(func(id: String) -> bool: return todas[id]["cai"] and cidades >= int(todas[id].get("desde_cidades", 0)))
 
 
 ## As famílias que cabem num encaixe.
