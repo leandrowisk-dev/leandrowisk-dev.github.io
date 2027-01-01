@@ -53,3 +53,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-30: o usuário não gostou do ataque do orbe ("nao gostei do ataque do orbe"). O Diretor pede dois rascunhos: o orbe não sai mais da mão dela.
 - 2026-12-30: o usuário escolheu o rascunho A (duas mãos) para o ataque do orbe.
 - 2026-12-30: o usuário aprovou os ataques do orbe, do livro e do cajado ("Aprovo o orbe, o livro e o cajado"). As quatro armas estão aprovadas.
+- 2027-01-01: o usuário aprovou a magia forte ("Sim, aprovo a magia forte com as quatro armas"). Segue para a revisão final.
