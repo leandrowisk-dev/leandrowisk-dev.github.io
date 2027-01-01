@@ -32,7 +32,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	add_child(piloto)
 	var m := j.atividades.masmorra
 	m.forca_de_prova = int(op["conquistas"]) + 1
-	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "pior": [100, 100, 100, 100, 100]}
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "paredes": [], "pior": [100, 100, 100, 100, 100]}
 	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
 	var acabou := func(como: String) -> void: conta["como"] = como
 	Eventos.xp_ganha.connect(ganhou)
@@ -75,6 +75,9 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 		for c in j.camponeses:
 			if c.vivo() and not j.terreno.livre(c.position, 0.1):
 				conta["na_parede"] += 1
+				var aonde: Array = [c.tipo, Campones.Estado.keys()[c.estado], m.sala + 1, snappedf(c.position.x - m.centro.x, 0.1), snappedf(c.position.z - m.centro.z, 0.1)]
+				if int(conta["na_parede"]) % 20 == 1 and conta["paredes"].size() < 12:
+					conta["paredes"].append(aonde)
 			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < 13.0 or c.golpeando() or c.estados.parado():
 				parados.erase(c)
 				continue

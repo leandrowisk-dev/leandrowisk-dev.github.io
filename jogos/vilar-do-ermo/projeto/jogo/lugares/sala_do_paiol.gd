@@ -10,14 +10,15 @@ var _falta := 0.0
 var _levas := 0
 
 
+## Os montes fecham o chão primeiro, para ninguém tomar posto dentro de um.
 func preparar() -> void:
-	super()
 	var r: Dictionary = regra["montes"]
 	var vida := roundi(float(r["vida"]) * float(luta.medida().get("vida_deles", 1.0)))
 	for q: Dictionary in planta["montes"]:
 		montes.append({"id": q["id"], "c": q["c"], "giro": q["giro"], "larg": float(q["larg"]), "vida": vida, "toda": vida, "treme": 0.0})
 		(luta.terreno as TerrenoMundo).fechar(q["id"])
 	_falta = float(r["a_cada_s"])
+	super()
 
 
 func passo(delta: float, sem_luta: float) -> void:

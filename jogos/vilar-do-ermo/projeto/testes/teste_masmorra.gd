@@ -503,6 +503,25 @@ func teste_gente_de_mando_e_pressa() -> void:
 	await _fechar()
 
 
+## Os montes fecham o chão antes de a gente tomar os postos: ninguém dorme dentro de um.
+func teste_ninguem_dorme_dentro_de_um_monte() -> void:
+	var dentro := 0
+	for semente in range(1, 9):
+		await _na_sala(1, {"semente": semente})
+		for vez in 12:
+			var s := SalaDaMasmorra.de(m, 1)
+			s.preparar()
+			for b in s.grupos:
+				for q: Dictionary in b.membros:
+					if not j.terreno.livre(Vector3(q["c"].x, 0, q["c"].y), 0.1):
+						dentro += 1
+			for q in (s as SalaDoPaiol).montes:
+				j.terreno.abrir(q["id"])
+			m.semente += 1
+		await _fechar()
+	igual(dentro, 0, "dentro de um monte")
+
+
 ## Com uma elite a mais, todas têm um poder só, mesmo onde teriam dois.
 func teste_com_gente_de_mando_cada_elite_tem_um_poder() -> void:
 	await _na_sala(0, {"partida": {"regras": ["gente_de_mando"]}})
