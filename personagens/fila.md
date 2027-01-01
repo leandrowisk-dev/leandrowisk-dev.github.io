@@ -24,7 +24,7 @@ Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
 1. **Besta do Ossário** (pasta `gigante-do-ossario`): o usuário escolheu a proposta 2. **Aprovada** e entregue (2026-12-27). `ult_ossuary` do Venâncio **aprovada** (efeito aos 0,90 s).
 2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Versões de multidão da Arqueira, do Malhador, do Pastor e do Forcado **aprovadas** (`camponeses/horda.md`); os outros passam com a redução automática do jogo.
 3. **Cavaleiro da Morte:** o usuário escolheu a proposta 1, O Cavaleiro sem Cavalo (2026-12-27). Design, modelo, materiais, animações; as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça) passam antes por conceito.
-   Pronto e revisto (2026-12-28), à espera do aval final do usuário.
+   **Aprovado pelo usuário** (2027-01-01).
 4. **Manto de Finados:** capuz novo pronto e entregue (2026-12-27).
 5. **Bruxa do Fogo: aprovada** (2027-01-01), com varinha, orbe, livro e cajado. Animações a mais, pela ordem do Estúdio de Jogos e sem pressa: sopro (língua de fogo e fole), último fole, largar a nuvem, beber a poção, dia sem sol.
 6. **Próxima classe:** falta o usuário escolher entre a Bruxa das Águas, o Clérigo Sombrio e o Caçador Sombrio.

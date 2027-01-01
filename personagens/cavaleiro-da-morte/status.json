@@ -26,8 +26,9 @@
     },
     "aprovacao": {
       "inicio": "2026-12-28T02:04:13+00:00",
-      "estado": "em_andamento",
-      "nota": "Pronto. Esperando a sua aprovação"
+      "estado": "aprovado",
+      "nota": "Aprovado por você em 1 de janeiro",
+      "fim": "2027-01-01T05:10:05+00:00"
     },
     "props": {
       "inicio": "2026-12-27T20:15:26+00:00",
@@ -54,5 +55,5 @@
       "fim": "2026-12-28T02:04:13+00:00"
     }
   },
-  "atualizado": "2026-12-28T02:04:13+00:00"
+  "atualizado": "2027-01-01T05:10:05+00:00"
 }

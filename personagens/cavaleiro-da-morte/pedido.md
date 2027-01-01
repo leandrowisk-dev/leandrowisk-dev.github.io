@@ -39,3 +39,4 @@
 - 2026-12-27 — Ações de uma mão refeitas para a espada grande e o escudo, aprovadas pelo Diretor e juntas ao modelo. Começam as de duas mãos (machado e lança). Para o jogo: a ponta alcança 1,8 / 1,7 / 2,1 m nos golpes 1 / 2 / 3.
 - 2026-12-28 — As onze ações de duas mãos (machado e lança) aprovadas pelo Diretor e juntas ao modelo: 20 ações ao todo. A lança passou a ser segurada 0,55 m acima (`armas.json`). O painel mostra as quatro escolhas de arma, cada uma com os seus golpes. Segue para o Revisor.
 - 2026-12-28 — Revisão: aprovado com notas (`revisao.md`). Feitos os quatro acertos: pomo da maça leve preso, textos da lança, da cabeça e dos conjuntos. Decisão: a brasa da arma apaga com a do corpo, aos 1,60 s. Ficha escrita. Falta o aval final do usuário.
+- 2027-01-01: o usuário deu o aval final ("Aprovo o cavaleiro").

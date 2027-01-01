@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Status:** aprovado pelo Diretor (2026-12-28, 1 rodada de revisão); à espera do aval final do usuário.
+**Status:** aprovado pelo Diretor (2026-12-28, 1 rodada de revisão) e pelo usuário (2027-01-01).
 **Conceito:** o Cavaleiro sem Cavalo, um soldado a pé que veste o cavalo morto: o crânio dele por elmo, a crina pelas costas e as costelas no peito.
 
 ## Identidade
