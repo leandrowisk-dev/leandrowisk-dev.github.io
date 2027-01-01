@@ -22,3 +22,15 @@ Consulte antes de começar um jogo novo ou de criar um sistema grande. Conferido
 - Uma ferramenta não dá qualidade sozinha: luz, ritmo da luta e telas são trabalho nosso.
 
 Origem: um reel do Facebook (Emric) que cita Jolt, Terrain3D, Effekseer, Voxel Tools e Recast. As outras cinco ferramentas dele não têm nome na legenda. LimboAI e gltfpack são acréscimos nossos.
+
+## Receita de golpe forte (para todos os jogos)
+
+Ideia tirada da capa de um vídeo mandado pelo usuário (Mottion, "Crea efectos visuales y de sonido para tu juego con Claude"; o vídeo em si não abriu aqui, só a capa e três quadros). Um golpe que se lê de longe tem camadas, não uma cor só:
+
+1. Corpo escuro do rasto, da cor do elemento.
+2. Fio de luz quase branco só na beira de fora.
+3. Riscos finos soltos, no sentido do movimento, que somem antes do corpo.
+4. Batida no chão: clarão curto, lascas para fora, mancha que fica um instante.
+5. Som em camadas no mesmo instante: o ar, a batida, o resto. O som e o clarão caem no quadro em que o dano entra.
+
+Modelo simples e efeito caprichado: visto de cima e de longe, é o efeito que dá a força. A forma e a cor são da classe e do elemento, nunca copiadas da referência. Cabe no teto de desenhos e entra no ensaio de arranque.
