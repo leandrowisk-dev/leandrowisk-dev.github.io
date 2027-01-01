@@ -131,7 +131,7 @@ Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do gru
 | Sala | O que se faz | Lista A | Lista B |
 |---|---|---|---|
 | **1 Boca da Galeria** | **Limpar.** Três grupos dormem; quatro vagas entram pela porta norte | `feira` 12, `ceifa` 10, `feira` 12; vagas `milicia`, `carroca`, `romaria`, `milicia`, de 12 | `ceifa` 11, `feira` 12, `ceifa` 11; vagas `romaria`, `milicia`, `carroca`, `milicia` |
-| **Paiol** | **Quebrar** os 3 montes de armas. Cada um de pé chama 4 a cada 8 s, **24 no total** | `milicia` 12, `carroca` 10, `feira` 12; cinco vagas de 12; chegam `corrida` | `romaria` 12, `milicia` 12, `feira` 10; cinco vagas; chegam `corrida` |
+| **Paiol** | **Quebrar** os 3 montes de armas. Cada um de pé chama 3 a cada 10 s, **18 no total** | `milicia` 12, `carroca` 10, `feira` 12; cinco vagas de 12; chegam `corrida` | `romaria` 12, `milicia` 12, `feira` 10; cinco vagas; chegam `corrida` |
 | **Três Velas** | **Levar** cada vela à sua base. Pegar numa acorda um grupo, e outro segue-o | `romaria` 12; velas: `matilha` 9, `feira` 12, `ceifa` 11; seguem `milicia`, `carroca`, `milicia` | `feira` 12; velas: `milicia` 11, `matilha` 9, `romaria` 12; seguem `romaria`, `milicia`, `carroca` |
 | **Poço** | **Sobreviver 100 s.** As portas fecham; 8 a cada 2 s, por uma boca de cada vez; 130 pagam experiência | `milicia` e `carroca` à vez | `feira` e `romaria` à vez |
 | **5 Forja do Cravo** | **Domingos** (`domingos`) | `milicia` 12 | `carroca` 10 |
@@ -140,7 +140,7 @@ Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do gru
 - **Vela:** pega-se e pousa-se ao passar por cima, sem botão. Vai uma de cada vez, a flutuar atrás dele: **nenhuma classe precisa de gesto novo**, e luta-se à mesma. Não cai nem se apaga.
 - **Poço:** se todos caírem, entra logo o grupo seguinte. Aos 100 s param de entrar e os de pé fogem, como nas Ondas.
 - **Elites:** uma em cada lugar do meio (2, 3 e 4), no segundo grupo da sala (no Poço, aos 20 s). Nenhuma na Boca nem na Forja: com uma na Forja, todas as quedas eram lá *(medido)*. `trazer_elite` com 1 poder; 2 do Tormento 2 em diante.
-- **Chefe:** vida × 6 (nas Ondas é 2) e os golpes de hoje. Com 2,4 caía em 11 a 41 s. Chama 6 `corrida` pelas bocas aos 66% e aos 33%. **Só aqui:** a cada 6 s cai uma pedra onde o jogador está, com aviso de 1,2 s. Se apanhar Domingos, ele fica **descoberto 3 s** e leva o dobro, no máximo uma vez a cada 10 s. Qualquer classe o faz só com os pés. Com `pedra_solta`, cai a cada 4 s, e não há duas contagens.
+- **Chefe:** vida × 6,5 (nas Ondas é 2) e os golpes de hoje. Com 2,4 caía em 11 a 41 s. Chama 6 `corrida` pelas bocas aos 66% e aos 33%. **Só aqui:** a cada 6 s cai uma pedra onde o jogador está, com aviso de 1,2 s. Se apanhar Domingos, ele fica **descoberto 3 s** e leva o dobro, no máximo uma vez a cada 10 s. Qualquer classe o faz só com os pés. Com `pedra_solta`, cai a cada 4 s, e não há duas contagens.
 - **Reação:** o primeiro golpe de Domingos acerta a 0,40 s de animação; com o ritmo 0,9 e a pausa de 0,25 s, dá **0,69 s** *(conta)*. Pancada que pese mais de 25% da vida avisa no chão, como hoje.
 
 ### A conta de uma partida *(medido no Normal, nível 10, força 3, lista A, sem regra)*
@@ -155,9 +155,9 @@ Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do gru
 | **Total, com passagens** | | **6 a 7 min e meio**, perto de 1.600 de experiência |
 
 - **De onde vem o tempo:** de vagas, nunca de vida nos comuns. No nível 6 são perto de 7 min; nos Tormentos, 8 a 10.
-- **Para matar Domingos:** 330 × 6 × 1,51 = **2.990 de vida**. Alvo: 40 a 70 s, com três a cinco pedras acertadas.
+- **Para matar Domingos:** 330 × 6,5 × 1,51 = **3.240 de vida**. Alvo: 40 a 70 s, com três a cinco pedras acertadas.
 - **Para morrer:** um golpe não passa de 45% da vida prevista (50% no Tormento): da vida cheia são precisos **três** no Normal, **dois** no Tormento, sem peças nem poção.
-- **Laços com limite:** 24 chamados no Paiol, 130 pagos no Poço, 12 chamados na Forja, pedra a cada 4 s no mínimo.
+- **Laços com limite:** 18 chamados no Paiol, 130 pagos no Poço, 12 chamados na Forja, pedra a cada 4 s no mínimo.
 
 ### Peso
 

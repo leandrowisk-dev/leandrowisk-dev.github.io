@@ -618,7 +618,8 @@ func na_sala(n: int) -> void:
 	j.atividades.masmorra.partida()["sala"] = int(n) - 1
 
 
-var _como := {}
+## Estática: cada prova nasce num `Provas` novo, e `na_sala` tem de saber o que a anterior pediu.
+static var _como := {}
 
 
 ## Uma partida com esta ordem (0 a 5), este lado, estas listas (um bit por sala) e estas regras ("a,b"). Entra-se com `na_sala` ou pela boca.

@@ -349,9 +349,9 @@
      "larg": 1.9,
      "meia_funda": 0.55,
      "vida": 150,
-     "a_cada_s": 8,
-     "chama": 4,
-     "ao_todo": 24,
+     "a_cada_s": 10,
+     "chama": 3,
+     "ao_todo": 18,
      "receita": "corrida"
     },
     "lista_b": {
@@ -1117,7 +1117,7 @@
   ],
   "vaga_com": 15,
   "intervalo_s": 0.45,
-  "xp_dos_comuns": 0.25,
+  "xp_dos_comuns": 0.27,
   "pocoes_por_sala": 1,
   "poderes_da_elite": {
    "normal": 1,

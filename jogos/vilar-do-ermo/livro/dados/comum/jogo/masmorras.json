@@ -22,7 +22,7 @@
     "objetivo": "quebrar", "diz": "Quebre os montes de armas",
     "grupos": [["milicia", 12, 0.5, 11], ["carroca", 10, -7, 9], ["feira", 12, 6.5, 14.8]],
     "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12]],
-    "montes": {"onde": [[-7, 12, 0.3], [0, 8, -0.2], [7, 12.4, 0.5]], "larg": 1.9, "meia_funda": 0.55, "vida": 150, "a_cada_s": 8, "chama": 4, "ao_todo": 24, "receita": "corrida"},
+    "montes": {"onde": [[-7, 12, 0.3], [0, 8, -0.2], [7, 12.4, 0.5]], "larg": 1.9, "meia_funda": 0.55, "vida": 150, "a_cada_s": 10, "chama": 3, "ao_todo": 18, "receita": "corrida"},
     "lista_b": {"grupos": [["romaria", 12, 0.5, 11], ["milicia", 12, -7, 9], ["feira", 10, 6.5, 14.8]], "vagas": [["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12], ["carroca", 12]]},
     "pecas": [["lenha", -10.6, 2.2, 1.0, 0.5, 0.1, 1.0], ["saco", 10.8, 2.0, 0.28, 0.28, 0, 0.6], ["saco", 10.9, 2.9, 0.28, 0.28, 0.7, 0.6], ["saco", 10.3, 1.5, 0.28, 0.28, 1.4, 0.6], ["lenha", 10.4, 16.9, 1.1, 0.5, -0.05, 1.2], ["saco", -11.2, 16.6, 0.28, 0.28, 0.4, 0.6], ["barril", -10.5, 17.2, 0.32, 0.32, 0, 0.8],
      ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["degrau", 2.5, 17.3, 1.6, 0.6, 0, 1.1], ["caixote", 11.2, 5.0, 0.4, 0.4, 0.3, 1.0], ["lasca", -4, 4.5, 0.4, 0.4, 0, 0.3, 0]]},
@@ -66,7 +66,7 @@
   "em_cena": {"normal": 24, "tormento_2": 32},
   "atiram_no_maximo": 2, "atira_tipo": "garca", "da_lugar_a": "ajudante",
   "acorda_a_m": 9, "montam_longe_m": 12, "atacam_a_mais": 6, "ultimos": 5, "elites_por_lugar": [0, 1, 1, 1, 0], "vaga_com": 15, "intervalo_s": 0.45,
-  "xp_dos_comuns": 0.25,
+  "xp_dos_comuns": 0.27,
   "pocoes_por_sala": 1,
   "poderes_da_elite": {"normal": 1, "tormento_2": 2}, "regras_da_vez": {"normal": 1, "tormento_2": 2}, "oferece_com_quedas": 3,
   "escurece_s": 0.5, "vitoria_s": 2.6

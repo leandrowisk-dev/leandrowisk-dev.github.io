@@ -17,6 +17,7 @@ const SAIR_DA_MASMORRA := "Sair da galeria"
 const JOGAR_A_MASMORRA := "Jogar"
 const CONTINUAR_A_MASMORRA := "Continuar na galeria"
 const SEM_A_REGRA := "Seguir sem ela"
+const SEM_AS_REGRAS := "Seguir sem elas"
 const COM_A_REGRA := "Ficar como está"
 const IR_AS_ONDAS := "Ir às Ondas"
 const VER_TORMENTOS := "Ver Tormentos"
@@ -255,6 +256,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	mapa.marcou.connect(_marcar)
 	mapa.viajou.connect(_viajar)
 	mapa.quer_ondas.connect(_ir_ate_la.bind(Ondas.ID))
+	mapa.quer_masmorra.connect(_ir_ate_la.bind(Masmorra.ID))
 	partida.mundo.entrou_no_local.connect(func(l: Dictionary) -> void: hud.anunciar(l["nome"], Estilo.TEXTO, 1.9, NOME_ESPERA_S))
 	_lugar = ""
 	_venceu = salvo.get("venceu", false)
@@ -379,7 +381,7 @@ func _escolher(o_que: String) -> void:
 			if fase == Fase.DERROTA:  # ficou como estava: não se pergunta outra vez neste lugar
 				_oferta = []
 			_comecar()
-		SEM_A_REGRA:
+		SEM_A_REGRA, SEM_AS_REGRAS:
 			_comecar()
 			partida.atividades.masmorra.largar_a_regra()
 			_guardar()
@@ -546,6 +548,10 @@ func _ir_ate_la(id: String) -> void:
 		_fechar_ficha()
 		_abrir_entrada_das_ondas()
 		return
+	if id == Masmorra.ID:
+		_fechar_ficha()
+		_abrir_a_masmorra()
+		return
 	if id == Metas.TORMENTO:
 		_fechar_ficha()
 		_abrir_tormentos(func() -> void:
@@ -569,6 +575,7 @@ func _mostrar_o_mapa() -> void:
 		mapa.do_campo[a.id] = TextosDosLugares.no_mapa(a, a.id in partida.usados)
 	var o := partida.atividades.ondas
 	mapa.das_ondas = {"id": o.id_do_lugar(), "degrau": o.degrau_aberto(), "recorde": int(partida.heroi.recordes.get("ondas_almas", 0))} if o.aberta() else {}
+	mapa.da_masmorra = TextosDaMasmorra.no_mapa(partida.atividades.masmorra)
 	mapa.contas_ganhas = partida.heroi.contas_a_mais()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
@@ -887,7 +894,7 @@ func _oferecer_sem_a_regra() -> void:
 	if fase != Fase.JOGANDO:
 		return
 	_parar(Fase.PAUSA)
-	hud.painel.abrir("Está difícil?", Estilo.TEXTO, TextosDaMasmorra.das_regras(partida.atividades.masmorra) + (["Pode seguir sem isto. O prêmio é o mesmo."] as Array[String]), [SEM_A_REGRA] as Array[String], [COM_A_REGRA] as Array[String])
+	hud.painel.abrir("Está difícil?", Estilo.TEXTO, TextosDaMasmorra.das_regras(partida.atividades.masmorra) + (["Pode seguir sem isto. O prêmio é o mesmo."] as Array[String]), [SEM_A_REGRA if partida.atividades.masmorra.regras().size() < 2 else SEM_AS_REGRAS] as Array[String], [COM_A_REGRA] as Array[String])
 
 
 ## O que é certo no baú já foi pago; falta dizer que poder fica mais forte. Com todos cheios, ou sem nenhum, fecha-se sozinho.
@@ -1904,8 +1911,8 @@ func de_costas_na_tela() -> bool:
 
 
 ## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).
-func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null) -> void:
-	Provas.new(self, partida).callv(qual, [a, b, c].filter(func(v: Variant) -> bool: return v != null))
+func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null, d: Variant = null) -> void:
+	Provas.new(self, partida).callv(qual, [a, b, c, d].filter(func(v: Variant) -> bool: return v != null))
 
 
 func builds_guardadas() -> int:
@@ -1951,6 +1958,10 @@ func masmorra_vitorias() -> int:
 
 func firmando() -> bool:
 	return hud.firmar.visible
+
+
+func pedra_a_cair() -> bool:
+	return not partida.atividades.masmorra.pedra().is_empty()
 
 
 func masmorra_quedas() -> int:

@@ -12,6 +12,15 @@ static func das_regras(m: Masmorra) -> Array[String]:
 	return saida
 
 
+## O que o mapa mostra da masmorra: {id, nome, sala, linhas, regras}. Vazio = ainda não se abriu.
+static func no_mapa(m: Masmorra) -> Dictionary:
+	if not m.aberta():
+		return {}
+	var faltam := m.faltam_para_a_lendaria()
+	return {"id": m.local["id"], "nome": m.dela()["nome"], "sala": int(m.partida().get("sala", 0)), "regras": das_regras(m),
+		"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio()["firmar"].get(m.luta.dificuldade, 10))], ["suprema", "1 Lendária, à escolha entre 3" if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
+
+
 static func da_entrada(m: Masmorra, falta: String) -> Array[String]:
 	var saida: Array[String] = ["%s. No fim: %s." % [Dificuldade.nome(m.luta.dificuldade), m.dela()["chefe"]]]
 	if int(m.partida().get("sala", 0)) > 0:

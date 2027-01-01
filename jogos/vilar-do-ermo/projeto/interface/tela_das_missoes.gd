@@ -3,11 +3,11 @@ extends Control
 ## A página Missões: na mesma mesa do mapa, sempre três folhas, cada uma com uma meta (`Metas`): o que fazer, o que dá e quanto falta.
 ## Toca-se numa folha para a ler à direita; o lacre marca o caminho, ou abre a tela de que ela fala. Só mostra o que o jogo já tem.
 
-## Um lugar do mapa, as Ondas, `Metas.TORMENTO` ou `Metas.ARVORE`.
+## Um lugar do mapa, as Ondas, a masmorra, `Metas.TORMENTO` ou `Metas.ARVORE`.
 signal quer_ir(id: String)
 
 ## tipo -> [peça que segura a folha ("" = o sinal da meta, no anel), tamanho dela, cor do sinal e de quanto falta]
-const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, Cartao.BRASA], "lugar": ["", 0.0, Estilo.AVISO], "evento": ["mare", 112.0, Estilo.DESTAQUE], "ondas": ["", 0.0, Estilo.DESTAQUE],
+const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, Cartao.BRASA], "lugar": ["", 0.0, Estilo.AVISO], "evento": ["mare", 112.0, Estilo.DESTAQUE], "ondas": ["", 0.0, Estilo.DESTAQUE], "masmorra": ["", 0.0, Estilo.AVISO],
 	"tormento": ["", 0.0, Cartao.BRASA], "recorde": ["", 0.0, Estilo.OURO], "pontos": ["", 0.0, Estilo.DESTAQUE], "nivel": ["", 0.0, Estilo.DESTAQUE], "poder": ["", 0.0, Estilo.LENDARIO_ESCRITO], "livro": ["", 0.0, Estilo.LENDARIO_ESCRITO],
 	"peca": ["", 0.0, Estilo.FERRO], "mare": ["", 0.0, Estilo.DESTAQUE], "ouro": ["", 0.0, Estilo.OURO], "quedas": ["", 0.0, Cartao.BRASA]}
 

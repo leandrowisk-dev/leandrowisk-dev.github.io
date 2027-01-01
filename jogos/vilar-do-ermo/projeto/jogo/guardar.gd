@@ -232,6 +232,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_11_para_12(d)
 	if _inteiro(d.get("versao"), 0) == 12 and d.get("herois") is Dictionary:
 		_de_12_para_13(d)
+	if _inteiro(d.get("versao"), 0) == 13 and d.get("herois") is Dictionary:
+		_de_13_para_14(d)
 	return d if _serve(d) else {}
 
 
@@ -422,6 +424,14 @@ static func _de_12_para_13(d: Dictionary) -> void:
 		(h["recordes"] as Dictionary).merge({"ondas_degrau": 0, "ondas_almas": 0})
 		h["tormento_aberto"] = maxi(_inteiro(h.get("tormento_aberto"), 0), 0)
 	d["versao"] = 13
+
+
+## Chega a masmorra: um campo novo, vazio. Quem a jogou numa versão de prova, ainda na 13, fica com o que lá tinha.
+static func _de_13_para_14(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			h["masmorras"] = Heroi._masmorras_de(h.get("masmorras"))
+	d["versao"] = 14
 
 
 static func _nos_de_11(nos: Variant) -> Dictionary:

@@ -1,6 +1,7 @@
 extends CasoDeJornada
 ## Mede uma masmorra inteira com o piloto, da porta ao fim: tempo e quedas por sala, experiência e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
+##   [--ordem=0-5] [--espelho=1] [--listas=0-31] [--regras=pressa,pedra_solta|sorteio] (sem nada: à sorte, e sem regra)
 ##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
 
 const PILOTO := preload("res://testes/piloto.gd")
@@ -40,13 +41,16 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 		for l in j.lacaios.duplicate():
 			j.lacaios.erase(l)
 			l.queue_free()
+	if op["regras"] == "sorteio":  # como no jogo: semente 0 é a primeira visita, sem regra; as outras já venceram
+		j.heroi.masmorras["vitorias"][m.qual] = s
 	m.cavar()
 	for campo: String in ["ordem", "listas"]:
 		if op[campo] != "":
 			m.partida()[campo] = int(op[campo])
 	if op["espelho"] != "":
 		m.partida()["espelho"] = op["espelho"] == "1"
-	m.partida()["regras"] = Array((op["regras"] as String).split(",", false))
+	if op["regras"] != "sorteio":
+		m.partida()["regras"] = Array((op["regras"] as String).split(",", false))
 	conta.merge({"como_e": [m.partida()["ordem"], m.partida()["espelho"], m.partida()["listas"]], "regras": m.partida()["regras"], "na_parede": 0})
 	j._entrar_na_masmorra()
 	var t := 0.0

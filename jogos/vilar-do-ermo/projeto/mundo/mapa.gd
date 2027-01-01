@@ -16,6 +16,8 @@ const LEGENDA_EM_PE := 112.0
 
 ## Quer jogar as Ondas: a entrada abre.
 signal quer_ondas
+## Quer jogar a masmorra: a entrada dela abre.
+signal quer_masmorra
 
 const LADO := 362.0
 const BREU := Color(0.024, 0.016, 0.012)
@@ -38,6 +40,8 @@ var do_mosteiro: Array[String] = []
 var do_campo: Dictionary = {}
 ## As Ondas, se já se abriram: {id (o lugar onde são), degrau, recorde}. Vazio = ainda não.
 var das_ondas: Dictionary = {}
+## A masmorra, se já se abriu: {id (o lugar onde é), nome, sala, linhas: [[sinal, texto]], regras: [texto]}. Vazio = ainda não.
+var da_masmorra: Dictionary = {}
 ## Aberto dentro do Livro: a barra dele já tem o fechar.
 var no_livro := false
 var _veu := Control.new()
@@ -79,6 +83,8 @@ func _ready() -> void:
 		var id := folha.escolhido
 		if id == das_ondas.get("id", ""):
 			quer_ondas.emit()
+		elif id == da_masmorra.get("id", ""):
+			quer_masmorra.emit()
 		elif _viaja != "":
 			viajou.emit(_viaja, id if id != _viaja else "")
 		elif folha.destino == id:
@@ -161,6 +167,7 @@ func abrir(jogador: Vector3, frente: Vector3, destino: String) -> void:
 	folha.frente = frente
 	folha.destino = destino
 	folha.das_ondas = das_ondas
+	folha.da_masmorra = da_masmorra
 	_fechar.visible = not no_livro
 	show()
 	_arrumar()
@@ -258,6 +265,8 @@ func escolher(id: String) -> void:
 		_textos(do_mosteiro)
 	elif id == das_ondas.get("id", ""):
 		_das_ondas()
+	elif id == da_masmorra.get("id", ""):
+		_da_masmorra()
 	else:
 		for q in estado.regiao.locais.lista:
 			if q["id"] == id:
@@ -274,6 +283,9 @@ func escolher(id: String) -> void:
 	if id == das_ondas.get("id", ""):
 		_ir.disabled = false
 		_ir.text = "Jogar"
+	elif id == da_masmorra.get("id", ""):
+		_ir.disabled = false
+		_ir.text = "Jogar" if int(da_masmorra["sala"]) == 0 else "Continuar"
 	_marca.visible = not chega.is_empty() and (_viaja != "" or folha.destino == id)
 	_marca.text = "Tirar destino" if folha.destino == id else "Só marcar"
 	Estilo.crescer(_coluna, 1.3 if size.y > size.x else minf(Estilo.letra, 1.1))
@@ -292,6 +304,18 @@ func _das_ondas() -> void:
 	var c: Dictionary = do_campo.get(das_ondas["id"], {})
 	if not c.is_empty() and not c["feito"]:  # a Ermida ainda tem o que é dela
 		_titulo("Na Ermida, ainda por fazer")
+		_textos((c["linhas"] as Array).slice(0, 1), 22, Estilo.TEXTO_FRACO)
+
+
+## A Pedreira, depois de a galeria se abrir: o que se ganha lá em baixo, e por fim o que a Pedreira ainda tem de seu.
+func _da_masmorra() -> void:
+	_cabeca(da_masmorra["nome"], "Jogue quantas vezes quiser" if int(da_masmorra["sala"]) == 0 else "Você parou na sala %d" % (int(da_masmorra["sala"]) + 1), Estilo.AVISO)
+	for l: Array in da_masmorra["linhas"]:
+		_rolo.dentro.add_child(Cartao.linha(l[0], l[1], Estilo.OURO))
+	_textos(da_masmorra["regras"])
+	var c: Dictionary = do_campo.get(da_masmorra["id"], {})
+	if not c.is_empty() and not c["feito"]:
+		_titulo("Na Pedreira, ainda por fazer")
 		_textos((c["linhas"] as Array).slice(0, 1), 22, Estilo.TEXTO_FRACO)
 
 

@@ -321,11 +321,11 @@ func teste_montes_partem_se_e_cortam_a_fila() -> void:
 	confere(s.de_pe() == 2 and j.terreno.livre(Regiao.em3(q["c"]), 0.1), "partido, passa-se por cima")
 	s._falta = 0.01
 	await _passos(2)
-	confere(s.chamados == 8, "dois de pé chamam 8: %d" % s.chamados)
+	confere(s.chamados == 2 * int(s.regra["montes"]["chama"]), "os dois de pé chamam: %d" % s.chamados)
 	for i in 6:
 		s._falta = 0.01
 		await _passos(2)
-	confere(s.chamados == 24, "e nunca mais de 24: %d" % s.chamados)
+	confere(s.chamados == int(s.regra["montes"]["ao_todo"]), "e nunca mais do que ao todo: %d" % s.chamados)
 	j._voltar_a_sala()
 	confere((m.agora as SalaDoPaiol).de_pe() == 3 and not j.terreno.livre(Regiao.em3(q["c"]), 0.1), "caiu: os montes estão inteiros outra vez")
 	await _fechar()
@@ -548,6 +548,26 @@ func teste_reabrir_em_cada_sala_da_a_mesma_partida() -> void:
 		confere(m.galeria.salas.map(func(s: Dictionary) -> Array: return [s["id"], s["sul"], s["regra"]["grupos"]]) == era, "sala %d: a mesma ordem, o mesmo lado e a mesma gente" % n)
 		confere(m.regras() == ["pressa", "pedra_solta"], "sala %d: as mesmas regras" % n)
 		await _fechar()
+
+
+## Da 13 para a 14 só entra um campo; uma partida a meio, escrita na 13, continua.
+func teste_save_da_13_abre_na_14() -> void:
+	for nome: String in ["salvo_v2_no_meio", "salvo_v4_nivel_8", "salvo_v5", "salvo_v8_vale_lendaria", "salvo_v9_2a"]:
+		var lido := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/%s.json" % nome)))
+		confere(int(lido["versao"]) == 14, "%s chega à 14" % nome)
+		for h: Dictionary in (lido["herois"] as Dictionary).values():
+			confere(h["masmorras"] == Heroi.masmorras_de_novo(), "%s: sem vitórias e sem partida" % nome)
+	var d := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")))
+	d["versao"] = 13
+	var h1: Dictionary = (d["herois"] as Dictionary).values()[0]
+	h1["masmorras"] = {"vitorias": {"galeria": 2.0}, "firmeza": 10.0, "ultima_regra": "", "partida": {"qual": "galeria", "semente": 77.0, "regras": [], "sala": 3.0, "quedas": 1.0, "pagos": ["a:1"], "bau": false}}
+	var antes: Dictionary = h1.duplicate(true)
+	var no_14 := Guardar.migrar(d.duplicate(true))
+	var h2: Dictionary = (no_14["herois"] as Dictionary).values()[0]
+	for campo: String in antes:
+		confere(campo == "masmorras" or h2[campo] == antes[campo], "%s igual" % campo)
+	h2 = h2["masmorras"]
+	confere(int(h2["vitorias"]["galeria"]) == 2 and int(h2["firmeza"]) == 10 and int(h2["partida"]["sala"]) == 3 and int(h2["partida"]["semente"]) == 77 and h2["partida"]["pagos"] == ["a:1"], "a partida a meio continua: %s" % h2)
 
 
 # --- o chefe e o baú ---

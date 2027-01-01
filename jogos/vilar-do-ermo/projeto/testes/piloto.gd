@@ -132,6 +132,13 @@ func _olhar_o_chao(delta: float) -> void:
 		v.resize(5)
 		v[4] = a
 		aqui[a["n"]] = v
+	# a pedra que vem do teto, com a sombra dela no chão: vê-a como quem joga, e só às vezes sai a tempo
+	if not partida.perigo.is_empty() and Vector2(p.x - partida.perigo["c"].x, p.z - partida.perigo["c"].z).length() <= float(partida.perigo["raio"]) + 0.25:
+		var n := -1 - absi(hash(partida.perigo["c"]))
+		var v: Array = _chao.get(n, [0.0, _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO, 0.0, {}])
+		v[0] += delta
+		v[4] = {"n": n, "onde": partida.perigo["c"], "raio": partida.perigo["raio"]}
+		aqui[n] = v
 	_chao = aqui
 
 

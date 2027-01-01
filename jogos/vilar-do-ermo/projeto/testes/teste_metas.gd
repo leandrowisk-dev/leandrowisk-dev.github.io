@@ -32,7 +32,7 @@ func _boas(onde: String) -> void:
 			confere(m["relogio"] != "", "%s: sem quanto falta" % dito)
 		confere(not Metas.cumprida(j, m), "%s: já está cumprida" % dito)
 		confere((m["leva"] == "") or m["botao"] != "", "%s: botão sem nome" % dito)
-		confere(m["leva"] in ["", Ondas.ID, Metas.TORMENTO, Metas.ARVORE, EventoDoMapa.ID] or j.onde_fica(m["leva"]) != Vector3.INF, "%s: leva a lado nenhum: %s" % [dito, m["leva"]])
+		confere(m["leva"] in ["", Ondas.ID, Masmorra.ID, Metas.TORMENTO, Metas.ARVORE, EventoDoMapa.ID] or j.onde_fica(m["leva"]) != Vector3.INF, "%s: leva a lado nenhum: %s" % [dito, m["leva"]])
 		for p in PALAVRAS_FORA:
 			confere(not ("%s %s %s %s" % [m["nome"], m["da"], m["diz"], m.get("relogio", "")]).to_lower().contains(p), "%s: fala de prazo: %s" % [dito, p])
 	igual(ids.size(), tres.size(), "%s: metas repetidas" % onde)
@@ -82,19 +82,21 @@ func teste_vale_tomado_sao_degrau_tormento_e_poder() -> void:
 	j.heroi.bolsa.clear()
 	j.heroi.bau.clear()
 	_boas("vale tomado")
-	igual(_quais(), ["degrau", "tormento", "achar"], "as três do sem fim")
-	igual([_metas()[0]["leva"], _metas()[1]["leva"]], [Ondas.ID, Metas.TORMENTO], "um toque leva lá")
+	igual(_quais(), ["degrau", "masmorra", "achar"], "as três do sem fim")
+	igual([_metas()[0]["leva"], _metas()[1]["leva"]], [Ondas.ID, Masmorra.ID], "um toque leva lá")
+	_livro_cheio(1.0)
+	igual(_quais(), ["degrau", "masmorra", "tormento"], "com o Livro todo a 100, a primeira reserva é o Tormento")
 	j.heroi.ondas["degrau_aberto"] = 3
 	_boas("degrau 3")
 	confere((_metas()[0]["da"] as String).contains("Tormento 1"), "vencer o 3 abre o Tormento 1: %s" % _metas()[0]["da"])
 	j.heroi.ondas["degrau_aberto"] = 11
 	_boas("todos os Tormentos")
-	igual(_quais()[1], "brasas", "com todos abertos, o recorde")
-	igual(_metas()[1]["alvo"], int(Dados.tabela("ondas")["baus"]["lendario"]["almas"]), "primeiro, as do baú Lendário")
+	igual(_quais()[2], "brasas", "com todos abertos, o recorde")
+	igual(_metas()[2]["alvo"], int(Dados.tabela("ondas")["baus"]["lendario"]["almas"]), "primeiro, as do baú Lendário")
 	j.heroi.recordes["ondas_almas"] = 90
-	igual(_metas()[1]["alvo"], 100, "bateu: o seguinte")
+	igual(_metas()[2]["alvo"], 100, "bateu: o seguinte")
 	j.heroi.recordes["ondas_almas"] = 137
-	igual(_metas()[1]["alvo"], 140, "e sempre acima do que ele tem")
+	igual(_metas()[2]["alvo"], 140, "e sempre acima do que ele tem")
 	await _fechar()
 
 
@@ -121,6 +123,33 @@ func teste_o_poder_que_falta() -> void:
 	h.livro["cova_funda"] = 0.1
 	_boas("Livro completo")
 	igual([_quais()[2], _metas()[2]["alvo"][0]], ["mais_forte", "cova_funda"], "Livro cheio: o mais fraco, com mais força")
+	await _fechar()
+
+
+## A masmorra entra no nível dela, fica sempre, e diz quantas faltam para a Lendária certa.
+func teste_a_masmorra_nas_missoes() -> void:
+	await _abrir()
+	j.heroi.nivel = 5
+	confere("masmorra" not in _quais(), "no nível 5 ainda não")
+	j.heroi.nivel = 6
+	_boas("nível 6")
+	igual(_quais(), ["fortaleza", "masmorra", "pontos" if j.heroi.pontos > 0 else "nivel"], "no 6, logo a seguir à fortaleza")
+	var m := _metas()[1]
+	igual([m["nome"], m["feitos"], m["de"], m["leva"], m["botao"]], ["Vencer a Galeria da Pedreira", 0, 1, Masmorra.ID, "Jogar"], "a primeira")
+	var diz: Array[String] = []
+	for v in range(1, 5):
+		j.heroi.masmorras["vitorias"]["galeria"] = v
+		confere(Metas.cumprida(j, m), "venceu a %d" % v)
+		_boas("com %d vitórias" % v)
+		m = _metas()[1]
+		diz.append("%s %d/%d" % [m["da"], m["feitos"], m["de"]])
+	igual(diz, ["Faltam 3 vitórias para a Lendária certa 0/3", "Faltam 2 vitórias para a Lendária certa 1/3", "1 Lendária, à escolha entre 3 2/3", "Faltam 3 vitórias para a Lendária certa 0/3"] as Array[String], "a barra de 3")
+	j.atividades.masmorra.cavar()
+	j.heroi.masmorras["partida"]["sala"] = 2
+	m = _metas()[1]
+	igual([m["botao"], m["diz"]], ["Continuar", "Você parou na sala 3 de 5."], "a meio, continua-se")
+	_livro_cheio(0.5)
+	igual(Metas._mais_forte(j, Poderes.itens().keys())["leva"], Masmorra.ID, "com o Livro cheio, melhora-se lá")
 	await _fechar()
 
 
@@ -165,10 +194,10 @@ func teste_com_tudo_feito_ainda_ha_tres() -> void:
 	_boas("nível 30 com tudo feito")
 	j.regente.conheceu = true
 	_boas("e a Maré")
-	igual(_quais(), ["degrau", "brasas", "encher_a_mare"], "ficam as que não acabam")
+	igual(_quais(), ["degrau", "masmorra", "brasas"], "ficam as que não acabam")
 	j.heroi.fome = int(Dados.tabela("eventos")["fome"]["cheia"])
 	_boas("Maré cheia")
-	igual(_metas()[2]["leva"], Jornada.MOSTEIRO, "cheia, solta-se num Santuário")
+	igual(Metas._mare(j)["leva"], Jornada.MOSTEIRO, "cheia, solta-se num Santuário")
 	await _fechar()
 
 
@@ -245,6 +274,7 @@ func teste_varias_de_uma_vez_sao_um_aviso() -> void:
 	_segundos(a, hud, 1)
 	hud.voz.calar()
 	j.heroi.ondas["degrau_aberto"] = 4
+	j.heroi.masmorras["vitorias"]["galeria"] = 1
 	j.atividades.ondas.fase = Ondas.Fase.BAUS
 	_segundos(a, hud, 3)
 	confere(hud.voz.calada(), "com baús por abrir, espera")
