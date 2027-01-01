@@ -92,28 +92,62 @@ def ferro(nome="ferro"):
     return _com_luar(s, s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Metallic": s.mat("SUBTRACT", .95, s.mat("MULTIPLY", suj, .8)), "Specular IOR Level": .4}))
 
 
-def chifre(nome="chifre"):
+def chifre(nome="chifre", claro="#A8916F", meio="#7A6248", fundo="#5E4836"):
     """Chifre polido: veio comprido, fundos castanhos, quina quase branca."""
     s = No(nome)
     loc, q = s.atr("loc", True), s.atr("quina")
     v, n1, n2 = s.ruido(loc, 60, 6, .7, (1, 1, .12)), s.ruido(loc, 11, 5, .6), s.ruido(loc, 44, 5, .7)
-    c = s.mix(s.faixa(v, .36, .66), rgba("#A8916F"), rgba("#7A6248"))
-    c = s.mix(s.mat("MULTIPLY", s.faixa(n1, .50, .70), .6), c, rgba("#5E4836"))
+    c = s.mix(s.faixa(v, .36, .66), rgba(claro), rgba(meio))
+    c = s.mix(s.mat("MULTIPLY", s.faixa(n1, .50, .70), .6), c, rgba(fundo))
     c = s.mix(s.faixa(_ao(s, .02), .88, .30, 0, .9), c, rgba("#3A2A20"))
     c = s.mix(s.mat("MULTIPLY", s.faixa(s.mat("ADD", q, s.mat("MULTIPLY", s.mat("SUBTRACT", n2, .5), 1.5)), .45, 1.0), .7), c, rgba("#E2D3B8"))
     b = s.n("Bump", e={"Strength": .45, "Distance": .003, "Height": s.mat("ADD", v, s.mat("MULTIPLY", n2, .5))}).outputs[0]
     return _com_luar(s, s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": s.faixa(n1, .3, .7, .40, .58), "Normal": b, "Specular IOR Level": .45, "Subsurface Weight": .08, "Subsurface Radius": (1, .7, .4), "Subsurface Scale": .004}))
 
 
-def luar(nome="luar", forca=1.15):
+def teixo(nome="teixo"):
+    """Casca de teixo raspada e encerada: lascas ao alto, vermelho-arroxeado, sulcos fundos. `madeira` = bisel cortado, claro."""
+    s = No(nome)
+    loc, q, su, ma = s.atr("loc", True), s.atr("quina"), s.atr("sulco"), s.atr("madeira")
+    n1, n2 = s.ruido(loc, 7, 6, .66), s.ruido(loc, 30, 6, .7)
+    v = s.ruido(loc, 46, 6, .72, (1, 1, .16))
+    c = s.mix(s.faixa(n1, .34, .66), rgba("#604845"), rgba("#433231"))
+    c = s.mix(s.mat("MULTIPLY", s.faixa(v, .46, .66), .55), c, rgba("#77594F"))
+    c = s.mix(s.mat("MULTIPLY", s.faixa(n2, .52, .74), .45), c, rgba("#33272A"))
+    c = s.mix(s.mat("MULTIPLY", su, .9), c, rgba("#3A2629"))
+    c = s.mix(s.mat("MULTIPLY", s.faixa(_ao(s, .03), .90, .30), .8), c, rgba("#1C1113"))
+    roi = s.mat("MULTIPLY", s.mat("SUBTRACT", s.ruido(loc, 30, 7, .78), .5), 2.2)
+    g = s.faixa(s.mat("ADD", q, roi), .55, 1.1)
+    c = s.mix(s.mat("MULTIPLY", g, .6), c, rgba("#94796D"))
+    an = s.ruido(loc, 90, 5, .7, (1, 1, .10))
+    md = s.mix(s.faixa(an, .36, .66), rgba("#AE9C82"), rgba("#806D57"))
+    md = s.mix(s.faixa(_ao(s, .012), .9, .3, 0, .8), md, rgba("#755D48"))
+    c = s.mix(ma, c, md)
+    r = s.mat("ADD", s.faixa(n2, .3, .7, .38, .54), s.mat("MULTIPLY", s.mat("MAXIMUM", su, s.mat("MULTIPLY", ma, .5)), .30))
+    h = s.mat("ADD", s.mat("MULTIPLY", v, 1.6), s.mat("ADD", s.mat("MULTIPLY", n2, .7), s.mat("MULTIPLY", s.ruido(loc, 140, 4, .7), .25)))
+    b = s.n("Bump", e={"Strength": .55, "Distance": .0035, "Height": h}).outputs[0]
+    return _com_luar(s, s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Specular IOR Level": .45, "Coat Weight": s.mat("MULTIPLY", s.mat("SUBTRACT", 1.0, ma), .22), "Coat Roughness": .35}))
+
+
+def pelo(nome="pelo"):
+    """Pele de lobo: raiz escura, ponta clara; madeixas inteiras mais claras ou mais escuras."""
+    s = No(nome)
+    a, k, g = s.atr("ao_longo"), s.atr("tom"), s.atr("queima")
+    c = s.mix(s.faixa(s.mat("ADD", a, s.mat("MULTIPLY", s.mat("SUBTRACT", k, .5), .55)), .22, .95), rgba("#332F34"), rgba("#9C969C"))
+    c = s.mix(s.mat("MULTIPLY", g, .75), c, rgba("#2B272C"))
+    return s.fim(s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": .72, "Specular IOR Level": .25}))
+
+
+def luar(nome="luar", forca=.95):
     """O fundo do corte: miolo claro, corpo prata, violeta ao chegar à parede (atributo `fundo` = mm até à parede). Apagado é osso de couro cru."""
     s = No(nome)
     loc, d = s.atr("loc", True), s.atr("fundo")
     n = s.ruido(loc, 9, 4, .55)
-    k = s.faixa(s.mat("ADD", d, s.mat("MULTIPLY", s.mat("SUBTRACT", n, .5), 9.0)), -1.0, 30.0)
-    c = s.mix(s.faixa(k, .10, .42), rgba("#5D4E7E"), s.mix(s.faixa(k, .40, .98), rgba(LUAR), rgba("#F5F3FA")))
+    k = s.faixa(s.mat("ADD", d, s.mat("MULTIPLY", s.mat("SUBTRACT", n, .5), 9.0)), -1.0, 43.0)
+    c = s.mix(s.faixa(k, .05, .40), rgba("#5D4E7E"), s.mix(s.faixa(k, .30, .74), rgba("#9F90BC"), s.mix(s.faixa(k, .80, 1.0), rgba(LUAR), rgba("#F5F3FA"))))
     fi = s.ruido(loc, 90, 5, .7, (1, 1, .08))                              # veio da madeira cortada, muito ao de leve
-    e = s.n("Emission", e={"Color": c, "Strength": s.mat("MULTIPLY", s.mat("MULTIPLY", s.faixa(k, .05, .9, .28, 1.0), s.faixa(fi, .3, .7, .82, 1.06)), forca)})
+    forca = s.mat("MULTIPLY", s.mat("SUBTRACT", 1.0, s.atr("menos")), forca)     # `menos` = quanto este corte fica abaixo do máximo
+    e = s.n("Emission", e={"Color": c, "Strength": s.mat("MULTIPLY", s.mat("MULTIPLY", s.faixa(k, .05, 1.0, .30, .95), s.faixa(fi, .3, .7, .82, 1.06)), forca)})
     e.name = "LUAR"
     b = s.n("Bump", e={"Strength": .4, "Distance": .003, "Height": fi}).outputs[0]
     p = s.n("BsdfPrincipled", e={"Base Color": s.mix(s.faixa(fi, .35, .65), s.mix(k, rgba("#3E3552"), rgba("#A29DA8")), s.mix(k, rgba("#2E273E"), rgba("#77717F"))), "Roughness": .8, "Normal": b})
@@ -179,10 +213,16 @@ def materiais():
     la("ardosia", "#605E64", "#4C4A51", "#343238", "#858189")
     la("calca", "#4B484D", "#3B393E", "#28262A", "#68646A", 520.)
     la("prata", "#A4A1AB", "#8F8C98", "#6A6774", "#C2BFC8", 360., .22)
+    la("prata_suja", "#827E87", "#6D6973", "#4B4752", "#9A96A0", 360., .22)
     la("linha", "#8C7A67", "#736353", "#4C4035", "#A08E79", 900.)
     la("avesso", "#7E7061", "#6B5E51", "#473C34", "#9A8A78", 700.)
+    la("pelo_couro", "#3A363B", "#2E2A2F", "#221F23", "#4A464B", 700.)
     ferro()
     chifre()
+    chifre("chifre_claro", "#CFC0A4", "#A08A6C", "#7D664E")
+    chifre("haste", "#97805F", "#5E4936", "#3F2E22")
+    teixo()
+    pelo()
     luar()
     pele()
     olho()

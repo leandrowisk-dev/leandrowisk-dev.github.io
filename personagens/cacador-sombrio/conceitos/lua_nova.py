@@ -25,7 +25,7 @@ from vestes import costurada, pontos, vinca
 BEIRA = ([1560, 1600, 1625, 1660, 1700, 1740, 1775, 1800, 1830], [-170, -146, -124, -106, -99, -108, -140, -190, -260])
 
 
-CAPUZ = [(1528, 0, -24, 132, 104, 96), (1556, 0, -29, 115, 99, 93), (1585, 0, -34, 104, 98, 91), (1625, 0, -42, 99, 104, 94), (1670, 0, -54, 101, 114, 104), (1715, 0, -58, 104, 116, 108), (1760, 0, -60, 100, 112, 106), (1795, 0, -58, 88, 100, 96), (1822, 0, -56, 69, 80, 80), (1842, 0, -52, 44, 52, 56), (1852, 0, -50, 18, 22, 26), (1854, 0, -50, 3, 3, 4)]
+CAPUZ = [(1556, 0, -29, 104, 76, 93), (1585, 0, -34, 100, 84, 91), (1625, 0, -42, 99, 102, 94), (1670, 0, -54, 101, 114, 104), (1715, 0, -58, 104, 116, 108), (1760, 0, -60, 100, 112, 106), (1795, 0, -58, 88, 100, 96), (1822, 0, -56, 69, 80, 80), (1842, 0, -52, 44, 52, 56), (1852, 0, -50, 18, 22, 26), (1854, 0, -50, 3, 3, 4)]
 
 
 def _pregas(q):
@@ -39,24 +39,130 @@ def _pregas(q):
     return 5.2 * bx * al + 5.0 * lg * liso(.75, 1.2, k) * liso(3.1, 2.5, k) * (1 - .6 * bx)
 
 
+def _nuca(q):
+    """Três dobras em U, do alto de um lado ao outro, com o pano a pesar na nuca."""
+    tr = liso(-30, 25, q.y)
+    e = 0
+    for z0, am, lg, x0, ab in ((1700, 7.5, 9, 6, .0075), (1664, 9.0, 10, -8, .0060), (1628, 7.0, 9, 4, .0045)):
+        e = e + am * gauss(q.z - z0 - ab * (q.x - x0) ** 2 + 5 * ruido(q.P, 60, 306), lg) * liso(96, 60, np.abs(q.x - x0))
+    return e * tr
+
+
 @costurada
 def capuz():
-    """Justo à cabeça, com folga de 12 a 20; cai a direito para dentro do decote da capa. Beira virada de 18 na linha do cabelo."""
+    """Justo à cabeça, com folga de 12 a 20; a boca acaba debaixo da gola. Beira virada de 18 na linha do cabelo."""
     c = Ba.revolto(CAPUZ, passo=1.8)
     edge = lambda q: np.interp(q.z, *BEIRA).astype(np.float32) + 4 * gauss(q.x - 12, 9) * (q.z > 1760)  # noqa: E731
 
     def corte(q):
-        return smax(-smax(q.y - edge(q), 1610 - q.z - .10 * np.abs(q.x), 26), 1542 + 7 * np.sin(q.x / 24.) - q.z, 4)
+        return smax(-smax(q.y - edge(q), 1610 - q.z - .10 * np.abs(q.x), 26), 1584 - q.z, 4)
 
     def extra(q):
         g = corte(q)
-        e = _pregas(q) + 2.6 * ruido(q.P, (60, 60, 44), 303) + 1.0 * ruido(q.P, 22, 305)
-        e = e - 3.6 * gauss(q.x - 14 - .12 * (q.y + 60), 7) * liso(1790, 1835, q.z) + 3.6 * gauss(q.x + 6 - .1 * (q.y + 60), 11) * liso(1790, 1835, q.z)     # uma prega mole no cimo
+        e = _pregas(q) * (1 - .7 * liso(-20, 20, q.y)) + _nuca(q) + 2.6 * ruido(q.P, (60, 60, 44), 303) + 1.0 * ruido(q.P, 22, 305)
         return e + (3.6 + 1.6 * ruido(q.P, 30, 304)) * np.sqrt(np.clip(1 - ((g + 10) / 10.5) ** 2, 0, 1))      # beira virada
 
     def qx(q):
-        return .5 * liso(3.0, 7.5, _pregas(q))
-    return dict(c=c, corte=corte, extra=extra, quina=qx, sobe=0, esp=4, rolo=3, chanfro=4, cai=1, ponto=21, passo=13, comp=8, fio=1.4, lo=(-150, -215, 1522), hi=(150, 125, 1880), vox=1.7, sem=31, gasta=7)
+        return .5 * np.maximum(liso(3.0, 7.5, _pregas(q)), liso(3, 8, _nuca(q)))
+    return dict(c=c, corte=corte, extra=extra, quina=qx, sobe=0, esp=4, rolo=3, chanfro=4, cai=1, ponto=21, passo=13, comp=8, fio=1.4, lo=(-150, -215, 1570), hi=(150, 125, 1880), vox=1.7, sem=31, gasta=7)
+
+
+@Ba.peca
+def ponta_capuz():
+    """A ponta do capuz: um bico curto de pano que tomba do cocuruto para a nuca. Sai menos de 30 mm do crânio."""
+    L = [(0, -40, 1842, 26, 8), (4, 2, 1832, 38, 14), (10, 34, 1802, 40, 17), (16, 50, 1762, 33, 17), (20, 56, 1722, 23, 14), (21, 52, 1690, 12, 9), (19, 47, 1672, 5, 5)]
+
+    def rugas(P):
+        t = P[:, 2] + .55 * (P[:, 0] - 10) + 6 * ruido(P, 50, 331)
+        return 3.2 * gauss(t - 1806, 7) + 3.6 * gauss(t - 1770, 7) + 2.6 * gauss(t - 1738, 6) + 2.2 * gauss(P[:, 0] - 10 - .1 * (1800 - P[:, 2]), 4) * liso(1800, 1760, P[:, 2])
+
+    def f(P):
+        return (haste(P, L, ref=(1, 0, 0)) - rugas(P) - 1.2 * ruido(P, 26, 332)).astype(np.float32)
+    return f, lambda P: (np.maximum(.45 * liso(2, 4, rugas(P)), .8 * liso(1690, 1672, P[:, 2])), np.zeros(len(P), np.float32)), (-70, -70, 1650), (80, 100, 1870), 1.6
+
+
+_GOLA = {}
+
+
+@costurada
+def _gola_solta(chave):
+    c, larg, az, _ = _GOLA[chave]
+
+    def ang(q):
+        return np.angle(np.exp(1j * (np.arctan2(q.x - az[0], q.y - az[1]) - az[2])))          # 0 = nuca
+
+    def corte(q):
+        return q.a - np.interp(ang(q), np.linspace(-math.pi, math.pi, 73), larg).astype(np.float32) + 2.5 * ruido(q.P, 40, 341)
+
+    def extra(q):
+        t = ang(q)
+        ab = liso(40, 130, q.a)
+        al = .5 + .5 * np.sin(t * 9 + 1.6 * np.sin(t * 2.3 + 1) + .012 * q.a)
+        vo = 6.5 * gauss(q.a - 32 - 8 * np.sin(t * 2 + .5) - 5 * ruido(q.P, 60, 343), 11) + 5.0 * gauss(q.a - 62 - 12 * np.sin(t * 1.5 + 2), 10) * liso(-.5, .5, np.cos(t * 1.5 + .4))
+        return (7.5 * al ** 2 * ab + vo) * (.45 + .55 * liso(-.8, .2, np.cos(t))) + 2.2 * ruido(q.P, 46, 342)
+    return dict(c=c, corte=corte, extra=extra, quina=lambda q: .45 * liso(7, 12, extra(q)), sobe=3, esp=5, rolo=3.6, chanfro=6, cai=1, ponto=11, passo=14, comp=9, fio=1.6,
+                lo=c.S.min(0) - 30, hi=c.S.max(0) + 30, vox=1.9, sem=35, gasta=9, martelo=0)
+
+
+def gola_capuz(f, capa_):
+    """A gola do capuz pousa POR CIMA da capa, da lapela e do gibão: desce do pescoço e segue o que lá está. Chamar depois de tudo o que fica por baixo."""
+    ps = f.pose
+    base_ = np.vstack([g[0] for l in f.grupos.values() for g in l]) * 1000             # a máscara ainda não está vestida
+    cz = capa_[0].V
+    k = (cz[:, 2] > 1596) & (cz[:, 2] < 1622)
+    H = ps.veste(cz[k] / 1000.) * 1000
+    ce = H.mean(0)
+    R = ps.R["Spine2"]
+    yaw = math.atan2(R[1, 0], R[0, 0])
+    nb = 72
+    an = lambda P: np.angle(np.exp(1j * (np.arctan2(P[:, 0] - ce[0], P[:, 1] - ce[1]) + yaw)))  # noqa: E731
+    th = np.linspace(-math.pi, math.pi, nb + 1)
+    bi = lambda P: np.clip(((an(P) + math.pi) / (2 * math.pi) * nb).round().astype(int), 0, nb) % nb  # noqa: E731
+    r = np.hypot(H[:, 0] - ce[0], H[:, 1] - ce[1])
+    Ri = np.zeros(nb)
+    np.maximum.at(Ri, bi(H), r)
+    Zi = np.array([H[bi(H) == i, 2].mean() for i in range(nb)])
+    Ri, Zi = (ndi.gaussian_filter1d(x, 1.5, mode="wrap") for x in (Ri, Zi))
+    # mapa de alturas do que está por baixo, em ângulo e raio
+    d = np.hypot(base_[:, 0] - ce[0], base_[:, 1] - ce[1])
+    k = (d < 330) & (d > 60) & (base_[:, 2] > ce[2] - 330) & (base_[:, 2] < ce[2] + 30)
+    Q, d = base_[k], d[k]
+    nr = 56
+    M = np.full((nr, nb), -1e9)
+    np.maximum.at(M, (np.minimum((d / 6).astype(int), nr - 1), bi(Q)), Q[:, 2])
+    va = M > -1e8
+    M = M[tuple(ndi.distance_transform_edt(~va, return_indices=True)[1])]
+    M = ndi.maximum_filter(M, (3, 3), mode=("nearest", "wrap"))
+    M = ndi.gaussian_filter(M, (1.4, 1.4), mode=("nearest", "wrap"))
+    rr = (np.arange(nr) + .5) * 6
+    S = np.zeros((92, nb + 1, 3))
+    for i in range(nb):
+        re = np.arange(Ri[i] + 14, 326, 4.)
+        ze = np.minimum.accumulate(np.interp(re, rr, M[:, i]) + 8)
+        # do capuz para fora: sai encostado a ele e deita-se no ombro
+        R_ = np.r_[Ri[i] + 2, Ri[i] + 4, re]
+        Z_ = np.r_[max(Zi[i] + 34, ze[0] + 30), max(Zi[i] + 14, ze[0] + 10), ze]
+        s_ = np.r_[0, np.cumsum(np.hypot(np.diff(R_), np.diff(Z_)))]
+        t = np.linspace(0, 228, 92)
+        R_, Z_ = np.interp(t, s_, R_), np.interp(t, s_, Z_)
+        R_, Z_ = (ndi.gaussian_filter1d(x, 3, mode="nearest") for x in (R_, Z_))
+        a = th[i] - yaw
+        S[:, i] = np.stack([ce[0] + R_ * math.sin(a), ce[1] + R_ * math.cos(a), Z_], 1)
+    S[:, nb] = S[:, 0]
+    G = np.stack([ndi.gaussian_filter(S[:, :nb, k], (1.5, 1.6), mode=("nearest", "wrap")) for k in range(3)], -1)
+    G = np.stack([ndi.zoom(np.concatenate([G[:, -6:, k], G[:, :, k], G[:, :7, k]], 1), (1, 3), order=3, grid_mode=False) for k in range(3)], -1)
+    pc = (G.shape[1] - 1) / (nb + 12)
+    G = G[:, int(round(6 * pc)):int(round((nb + 6) * pc)) + 1]
+    G[:, -1] = G[:, 0]
+    import hashlib
+    from forja import Carta
+    ch = hashlib.sha1(np.round(G, 1).tobytes()).hexdigest()[:12]
+    gr = np.degrees(np.abs(np.linspace(-math.pi, math.pi, 73)))
+    larg = np.interp(gr, [0, 25, 60, 100, 140, 180], [158, 146, 120, 100, 84, 92])
+    _GOLA[ch] = (Carta(G, ce - [0, 0, 120], G.shape[1] // 2, True), larg, (ce[0], ce[1], -yaw), None)
+    for p, m in zip(_gola_solta(ch), ("couro_fino", "linha")):
+        if p is not None:
+            f.solta(p, m, tom=.3)
 
 
 @costurada
@@ -129,15 +235,16 @@ def campo_vestido(f, vox=.009):
     return D, lo, float(v[0])
 
 
-def perfil(f):
+def perfil(f, decote=None, compr=None, nl=None, nc=None, sai=.30):
     """Cada coluna desce o mais a pique que o corpo vestido deixa."""
     ps = f.pose
     D, lo, v = campo_vestido(f)
     h = lambda X: ndi.map_coordinates(D, ((X - lo) / v).T, order=1, mode="nearest")  # noqa: E731
-    T = np.array(DECOTE, float)
+    compr, nl, nc = compr or COMPR, nl or NL, nc or NC
+    T = np.array(decote or DECOTE, float)
     o = np.argsort(T[:, 4])
     T = T[o]
-    u = np.linspace(T[0, 4], T[-1, 4], NC)
+    u = np.linspace(T[0, 4], T[-1, 4], nc)
     Q = PchipInterpolator(T[:, 4], T[:, :4], axis=0)(u)
     p = ps.veste(Q[:, :3] / 1000, W=ps.pesos(Q[:, :3] / 1000, 24, .05))
     R = ps.R["Spine2"]
@@ -148,15 +255,15 @@ def perfil(f):
         hh = h(p)
         p = p + np.maximum(.012 - hh, 0)[:, None] * (d * .25 + A3(0, 0, 1))
     p = ndi.gaussian_filter1d(p, 2, axis=0, mode="nearest")
-    ds = COMPR / 1000 / (NL - 1)
+    ds = compr / 1000 / (nl - 1)
     an = np.radians(np.arange(-83, 62, 4))
     L = [p]
-    ant = np.zeros(NC)
-    for i in range(1, NL):
+    ant = np.zeros(nc)
+    for i in range(1, nl):
         X = L[-1][:, None] + ds * 1.6 * (np.cos(an)[None, :, None] * d[:, None] + np.sin(an)[None, :, None] * A3(0, 0, 1))
-        ok = h(X.reshape(-1, 3)).reshape(NC, -1) > .017
+        ok = h(X.reshape(-1, 3)).reshape(nc, -1) > .017
         k = np.where(ok.any(1), ok.argmax(1), len(an) - 1)
-        a = np.minimum(an[k], ant + .30) if i > 1 else an[k]
+        a = np.minimum(an[k], ant + sai) if i > 1 else an[k]
         a = np.maximum(a, ant - .22) if i > 1 else a                       # couro não faz quina viva
         a = np.where(h(L[-1] + ds * (np.cos(a)[:, None] * d + np.sin(a)[:, None] * A3(0, 0, 1))) > .012, a, an[k])
         a = ndi.gaussian_filter1d(a, 1.6, mode="nearest")
@@ -282,6 +389,9 @@ class Pano:
         from base import _amplia
         G = np.asarray(G, float) * 1000
         G = np.stack([ndi.gaussian_filter(G[..., k], .9, mode="nearest") for k in range(3)], -1)
+        # nas pontas a folha enrola-se sobre si: sem alisar, a carta vê duas camadas e o forro sai roído
+        w = liso(620, 980, np.linspace(0, COMPR, len(G)))[:, None, None]
+        G = G * (1 - w) + w * np.stack([ndi.gaussian_filter(G[..., k], (4, 5), mode="nearest") for k in range(3)], -1)
         # a zona da marca fica lisa: é painel dobrado, não pano
         z = G[:, jc, 2][:, None]
         w = liso(215, 120, np.abs(u))[None] * liso(1020, 1110, z) * liso(1520, 1450, z)
@@ -347,7 +457,7 @@ def marca(q):
 
 def recorte(q):
     """O contorno da capa, medido no molde: duas lâminas desiguais, abertas ao meio."""
-    r = 2.4 * ruido(q.P, 34, 402) + 1.2 * ruido(q.P, 11, 403)
+    r = 2.4 * ruido(q.P, 60, 402) + .6 * ruido(q.P, 26, 403)
     e = q.e
     g = np.maximum(8 - q.s, np.maximum(q.u - 448, -286 - q.u) * e)
     z, u = q.a, q.u
@@ -398,13 +508,13 @@ def couro_capa(pano):
             return np.clip(a, 0, 1), w(P)[1]
         return f, quina
     lo, hi = caixa(pano)
-    return _solida("couro_capa", pano, faz, lo, hi, 2.4)
+    return _solida("couro_capa", pano, faz, lo, hi, 2.1)
 
 
 def forro(pano):
     """Lã de prata por dentro, recuada 7 mm da beira."""
     def faz():
-        f, w = chapa(pano, lambda q: np.maximum(recorte(q) + 7, 14 - marca(q)), sobe=-4.5, esp=5, rolo=2.4, chanfro=5, cai=-1.0, extra=lambda q: _ondas(q) - 1.4 * np.abs(ruido(q.P, 40, 422)), martelo=0)
+        f, w = chapa(pano, lambda q: np.maximum(recorte(q) + 9, 14 - marca(q)), sobe=-4.5, esp=5, rolo=2.4, chanfro=5, cai=-1.0, extra=lambda q: _ondas(q) - 1.4 * np.abs(ruido(q.P, 40, 422)), martelo=0)
         return f, lambda P: (.3 * liso(-12, 0, recorte(pano(P)) + 7), np.zeros(len(P), np.float32))
     lo, hi = caixa(pano)
     return _solida("forro", pano, faz, lo, hi, 2.7)
@@ -462,15 +572,15 @@ def lapela(pano, G):
 
     def faz():
         def corte(q):
-            lar = np.interp(q.a, [0, 50, 190, 340, 470, 560], [62, 84, 104, 78, 30, -6])
-            return smax(np.maximum(q.b - lar - 3 * np.sin(q.a / 31.), -4 - q.b), np.maximum(6 - q.a, q.a - 545), 4)
+            lar = np.interp(q.a, [0, 40, 130, 220, 290, 345], [70, 88, 92, 74, 40, 4])
+            return smax(np.maximum(q.b - lar - 3 * np.sin(q.a / 31.), -4 - q.b), np.maximum(6 - q.a, q.a - 335), 16)
 
         def extra(q):
-            t = q.a + .9 * q.b
-            dob = 5.5 * np.clip(np.sin(t / 27. + .8 * np.sin(q.a / 90.)), 0, 1) ** 1.5 * liso(0, 40, q.b)
-            return 9 * np.sqrt(np.clip(1 - ((q.b - 9) / 15) ** 2, 0, 1)) + dob + 1.6 * ruido(q.P, 46, 441) - 2.0 * gauss(corte(q) + 11, 2.4)
-        f, w = chapa(c, corte, sobe=17, esp=8, rolo=3.6, chanfro=6, cai=2, extra=extra, martelo=0)
-        return f, lambda P: (.85 * liso(-8, -2, corte(c(P))), np.zeros(len(P), np.float32))
+            t = q.a + .75 * q.b + 14 * ruido(q.P, 80, 443)
+            dob = 9 * (.5 + .5 * np.sin(t / 14. + .9 * np.sin(q.a / 70.))) ** 2.2 * liso(4, 46, q.b)     # pregas moles que abrem para a beira
+            return 15 * np.sqrt(np.clip(1 - ((q.b - 12) / 24) ** 2, 0, 1)) + dob + 2.4 * ruido(q.P, 46, 441) + 1.6 * vinca(q.P, (34, 34, 60), 442) * liso(10, 50, q.b)
+        f, w = chapa(c, corte, sobe=21, esp=6, rolo=3.0, chanfro=5, cai=1, extra=extra, martelo=0)
+        return f, lambda P: (.55 * liso(-8, -2, corte(c(P))), np.zeros(len(P), np.float32))
     p = _solida("lapela", pano, faz, S.reshape(-1, 3).min(0) - 40, S.reshape(-1, 3).max(0) + 40, 1.9)
     return p
 
@@ -501,7 +611,7 @@ def veste_capa(f, so_luz=False):
     p, fu = fundo_marca(pa)
     f.solta(p, "luar", tom=.5, fundo=fu)
     p = lapela(pa, G)
-    f.solta(p, "prata", tom=.9)
+    f.solta(p, "prata_suja", tom=.9)
     return pa
 
 
@@ -565,20 +675,20 @@ def lingua():
     """A ponta da capa que vem do ombro esquerdo ao broche: couro por baixo, prata virada por cima."""
     c = Corpo(70)
     pol = [(22, 1374), (104, 1398), (190, 1500), (186, 1560), (78, 1560), (62, 1500)]
-    return dict(c=c, corte=lambda q: smax(forma(q.x, q.z, pol, 12), q.y - 10, 6), sobe=40, esp=6, extra=lambda q: 2.0 * ruido(q.P, 50, 461) + 3.0 * vinca(q.P + np.stack([.7 * q.z, 0 * q.z, 0 * q.z], 1), (26, 90, 90), 462),
+    return dict(c=c, corte=lambda q: smax(forma(q.x, q.z, pol, 12), q.y - 10, 6), sobe=40, esp=6, extra=lambda q: 3.0 * ruido(q.P, 50, 461) + 7.0 * vinca(q.P + np.stack([.7 * q.z, 0 * q.z, 0 * q.z], 1), (26, 90, 90), 462),
                 lo=(0, -260, 1350), hi=(215, 30, 1600), vox=1.8, sem=44, gasta=6)
 
 
 def broche(f):
     par = Ve.tronco
-    par(f, lingua(), "prata", tom=.9)
+    par(f, lingua(), "prata_suja", tom=.9)
     par(f, aro_broche(), "ferro", tom=.5)
     p = placa_broche()
     c = Corpo(70)
     d = forma(*_bro(c(p[0].V))[2:], CORTE, 2)
     par(f, p[0], "chifre", tom=.5, lume=.9 * liso(4, 0, d))
     p = fundo_broche()[0]
-    par(f, p, "luar", tom=.5, fundo=-forma(*_bro(c(p.V))[2:], CORTE, 2) * 1.5)
+    par(f, p, "luar", tom=.5, fundo=-forma(*_bro(c(p.V))[2:], CORTE, 2) * 2.4)
     # correia que fecha a capa por baixo da ombreira direita
     a, n = c.assenta([(6, -165, 1432), (-40, -150, 1458), (-96, -128, 1494), (-140, -90, 1528), (-170, -30, 1548), (-186, 30, 1552)], 39)
     par(f, Ve.R_fita(a, n, 40, 6), "couro_castanho", tom=.4)
@@ -587,8 +697,12 @@ def broche(f):
 
 
 def capuz_posto(f):
-    Ve.par(f, capuz(), "couro_fino", tom=.3)
+    """Chamar no fim: a gola assenta por cima da capa."""
+    c = capuz()
+    gola_capuz(f, c)
     Ve.par(f, mascara(), "couro_castanho", tom=.6)
+    Ve.par(f, c, "couro_fino", tom=.3)
+    f.justa(ponta_capuz(), "couro_fino", tom=.3)
 
 
 def capuz_descido(f):

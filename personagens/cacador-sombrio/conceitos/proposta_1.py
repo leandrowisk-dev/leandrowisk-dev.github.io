@@ -28,14 +28,14 @@ def figura(capuz=True):
     a = math.radians(AZ)
     P.cara(f, (P.MIRA * math.sin(a), -P.MIRA * math.cos(a), .9))
     P.sobrancelhas(f)
-    if capuz:
-        Ca.capuz_posto(f)
-    else:
+    if not capuz:
         P.cabelo_e_barba(f)
     pa = Ca.veste_capa(f)
     Ve.ombro_direito(f)
     Ca.broche(f)
-    if not capuz:
+    if capuz:
+        Ca.capuz_posto(f)
+    else:
         Ca.capuz_descido(f)
     for b, z, w in ((0, 1215, .55), (105, 1340, .42), (-90, 1320, .36)):
         i = np.argmin(np.hypot(pa.B - b, pa.S[:, 2] - z) + 500 * (np.abs(pa.B) > 260))
@@ -54,7 +54,7 @@ def previa(trab, am, k):
 
 def perto(trab, am, k):
     P.cena(figura)
-    for n, az, el, alvo, fov in (("1", AZ, 4, (-.03, -.05, 1.52), 5.0), ("2", AZ_C, 6, (0, .1, 1.32), 5.6), ("3", AZ, 4, (0, 0, 1.02), 5.4), ("4", AZ, 6, (0, 0, .34), 5.4)):
+    for n, az, el, alvo, fov in (("1", AZ, 4, (-.03, -.05, 1.52), 5.0), ("2", AZ_C, 20, (0, .1, 1.42), 5.6), ("3", AZ, 4, (0, 0, 1.02), 5.4), ("4", AZ, 6, (0, 0, .34), 5.4)):
         P.sozinho(trab / f"z_{n}.png", az, (int(1000 * k), int(1000 * k)), am, el, alvo, fov)
 
 

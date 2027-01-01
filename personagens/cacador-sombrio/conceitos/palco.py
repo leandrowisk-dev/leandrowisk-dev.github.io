@@ -144,11 +144,11 @@ def sobrancelhas(f):
 def cabelo_e_barba(f):
     lv = lambda Y: f.leva("Head", Y.reshape(-1, 3)).reshape(Y.shape)  # noqa: E731
     P, rg = _raizes(17000, _couro_cabeludo, 11)
-    cima = liso(1750, 1800, P[:, 2])
+    cima = liso(1690, 1830, P[:, 2])
     comp = 26 + 46 * cima + rg.uniform(-5, 7, len(P))
-    dr = lambda p: np.stack([p[:, 0] * .004 + .15 * np.sign(p[:, 0]), np.full(len(p), 1.0), .10 - .9 * liso(1790, 1700, p[:, 2])], 1)  # noqa: E731
+    dr = lambda p: np.stack([p[:, 0] * .004 + .15 * np.sign(p[:, 0]), 1 - .95 * liso(-15, 40, p[:, 1]), .10 - 1.1 * np.maximum(liso(1790, 1700, p[:, 2]), liso(0, 50, p[:, 1]))], 1)  # noqa: E731
     X = _cresce(P, rg, dr, comp, 3.5 + 7.5 * cima + 2.5 * ruido(P.astype(np.float32), 24, 503), 13, .26)
-    gris = liso(1795, 1735, P[:, 2]) * liso(60, -40, P[:, 1]) * .95 + .12
+    gris = liso(1815, 1700, P[:, 2]) * liso(70, -50, P[:, 1]) * .62 + .14
     H.poe(Z, "cabelo", lv(X), rg.beta(2, 1.6, len(P)), np.repeat(gris[:, None], 13, 1), r=.00030)
     P, rg = _raizes(9000, _barba, 12)
     dr = lambda p: np.stack([p[:, 0] * .006, np.full(len(p), -.25) + .5 * liso(50, 80, np.abs(p[:, 0])), np.full(len(p), -1.0)], 1)  # noqa: E731
@@ -297,3 +297,52 @@ def folha_prova(trab, dest, quadros, com_contorno=True):
         T.paste(Image.fromarray((M[..., None] / 255. * np.array([0xE9, 0xE6, 0xDE])).astype(np.uint8)), (x, y))
         d.text((x + 16, y + 12), leg, font=folha.letra(24), fill="#15171D")
     folha.grava(T, dest, 2.6e6)
+
+
+# --------------------------------------------------------------------------
+# O programa das propostas 2 e 3
+# --------------------------------------------------------------------------
+def programa(n, figura, az, az_c, alvo=(0, 0, .97), retrato=(24, 5, (0, 0, 1.45), 6.6), perto=(), legenda="de perto"):
+    """perto: (nome, azimute, elevação, alvo, campo) de cada pormenor de trabalho."""
+    import argparse
+    a = argparse.ArgumentParser()
+    a.add_argument("--trab", required=True)
+    a.add_argument("--so", nargs="*", default=["grande", "jogo", "contorno", "apagada", "retrato", "vizinhos", "prancha"])
+    a.add_argument("--amostras", type=int, default=40)
+    a.add_argument("--escala", type=float, default=1.0)
+    a = a.parse_args()
+    trab = pathlib.Path(a.trab)
+    trab.mkdir(parents=True, exist_ok=True)
+    k, am = a.escala, a.amostras
+    px = lambda x, y: (int(x * k), int(y * k))  # noqa: E731
+    if {"previa", "perto", "jogo", "contorno", "retrato"} & set(a.so):
+        cena(figura)
+    if "previa" in a.so:
+        for q, z, el in (("a", az, 5), ("b", az_c, 5), ("c", 285, 5)):
+            sozinho(trab / f"p_{q}.png", z, px(760, 1100), am, el, alvo, 14.5)
+    if "perto" in a.so:
+        for q, z, el, al, fov in perto:
+            sozinho(trab / f"z_{q}.png", z, px(1000, 1000), am, el, al, fov)
+    if "jogo" in a.so:
+        sozinho(trab / "jogo.png", az_c, px(1010, 770), am, 42, (0, 0, .90), 8.8, dist=14)
+    if "retrato" in a.so:
+        z, el, al, fov = retrato
+        sozinho(trab / "retrato.png", z, px(640, 800), am, el, al, fov)
+    if "contorno" in a.so:
+        contorno(trab / "c.png", az, 5)
+        contorno(trab / "cj.png", az_c, 42)
+    if "apagada" in a.so:
+        cena(figura, aceso=False)
+        grande(trab / "apagada.png", az, px(1010, 770), am, vira=az - az_c)
+    if "grande" in a.so:
+        cena(figura)
+        grande(trab / "grande.png", az, px(2300, 1800), am, vira=az - az_c)
+    if "vizinhos" in a.so:
+        vizinhos(trab)
+    if "prancha" in a.so:
+        import folha
+        folha.grava(halo(trab / "grande.png", trab / "_grande.png"), AQUI / f"proposta_{n}.png", 4.8e6)
+        V, L = 18, 1010
+        folha_prova(trab, AQUI / f"prova_{n}.jpg", [
+            ("jogo.png", "câmera do jogo, 42°, costas", L, 770, V, V), ("apagada.png", "luar apagado", L, 770, 2 * V + L, V),
+            ("retrato.png", legenda, 640, 800, V, 2 * V + 770), (None, "64 px: Venâncio, Caçador, Cavaleiro, Bruxa", 2 * L + V - 640 - V, 800, 2 * V + 640, 2 * V + 770)])

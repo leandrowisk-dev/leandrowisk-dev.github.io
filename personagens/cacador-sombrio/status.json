@@ -20,9 +20,15 @@
     },
     "modelador": {
       "inicio": "2027-01-01T16:52:54+00:00",
+      "estado": "concluido",
+      "nota": "Três desenhos prontos",
+      "fim": "2027-01-01T21:17:18+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2027-01-01T21:17:18+00:00",
       "estado": "em_andamento",
-      "nota": "Desenhando a proposta 1, A Capa da Lua Nova"
+      "nota": "À espera da sua escolha: 1, 2 ou 3"
     }
   },
-  "atualizado": "2027-01-01T16:52:54+00:00"
+  "atualizado": "2027-01-01T21:17:18+00:00"
 }

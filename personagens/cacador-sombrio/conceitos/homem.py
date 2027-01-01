@@ -29,7 +29,7 @@ B.MULHER, B.ROSTO = HOMEM, ROSTO
 B.Q.ESTICA, B.Q.MAO = 1.035, 1.07
 _descanso = B.descanso
 B.descanso = lambda altura=ALTO: _descanso(altura)
-Ba.MODULOS = Ba.MODULOS + ("homem", "vestes", "couros", "lua_nova", "palco", "__main__")
+Ba.MODULOS = Ba.MODULOS + ("homem", "vestes", "couros", "lua_nova", "galhada", "casca", "palco", "__main__")
 
 CAIXAS = {"tronco": ((-330, -270, -12.), (330, 230, 1900.), 5.0), "braco": ((150, -170, 1380.), (760, 130, 1640.), 3.0), "mao": ((690, -170, 1430.), (1010, 90, 1600.), 1.5), "cabeca": ((-130, -200, 1540.), (130, 150, 1900.), 2.5)}
 
@@ -44,8 +44,9 @@ def _grade(fecha, qual):
         V = V0 * 1000.
         a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
         n = unit(np.cross(b - a, c - a))
-        P = np.concatenate([a, b, c, (a + b + c) / 3, (a + b) / 2, (b + c) / 2, (a + c) / 2])
-        N = np.concatenate([n] * 7)
+        ba = [(i / 5, j / 5) for i in range(6) for j in range(6 - i)]                       # amostra apertada: com poucas, as canelas ficam aneladas
+        P = np.concatenate([a + (b - a) * u + (c - a) * v for u, v in ba])
+        N = np.concatenate([n] * len(ba))
         lo, hi, vox = CAIXAS[qual]
         lo, hi = np.array(lo), np.array(hi)
         k = ((P > lo - 60) & (P < hi + 60)).all(1)
@@ -62,7 +63,7 @@ def _grade(fecha, qual):
             D = np.minimum(D, np.where(D < fecha, E, D))
             D = ndi.gaussian_filter(D, min(9, fecha * .3) / vox)
         return D.astype(np.float32), lo, np.array([vox])
-    return C.guardar("cac_grade", conta, repr(HOMEM), repr(ROSTO), ALTO, fecha, qual, CAIXAS[qual], 2)
+    return C.guardar("cac_grade", conta, repr(HOMEM), repr(ROSTO), ALTO, fecha, qual, CAIXAS[qual], 3)
 
 
 class Corpo(Pele):
@@ -95,11 +96,52 @@ def pose_1():
     ps.perna("Left", pe, (.30, -1, 0), 26)
     ps.ombro("Left", -4, 3)
     ps.ombro("Right", -3, -2)
-    s = ps.leva("Hips", ps.h0("Hips") + [.226, -.022, .078])
+    s = ps.leva("Hips", ps.h0("Hips") + [.262, -.004, .040])
     ps.braco("Left", s, (.95, .50, -.1), quadro_mao((-.42, -.74, -.56), (-.84, .50, .02), "Left"))
     ps.dedos("Left", {"Index": (8, 20, 12), "Middle": (14, 26, 16), "Ring": (20, 30, 18), "Pinky": (24, 32, 20)}, (6, 16, 14, 14), 10)
     ps.braco("Right", ps.p["RightArm"] + [-.185, .055, -.535], (-.45, 1, 0), quadro_mao((-.10, -.18, -1), (.95, .25, -.1), "Right"))
     ps.dedos("Right", {"Index": (6, 16, 8), "Middle": (16, 26, 14), "Ring": (22, 32, 18), "Pinky": (24, 36, 20)}, (2, 14, 12, 16), 12)
+    return ps
+
+
+def _solto(ps, lado, punho, cotovelo, dedos=(-.10, -.20, -1), palma=(.95, .25, -.1)):
+    """Braço caído e vivo: punho a partir do ombro, dedos meio abertos com o indicador esticado."""
+    k = 1 if lado == "Left" else -1
+    m = lambda v: (v[0] * k, v[1], v[2])  # noqa: E731
+    ps.braco(lado, ps.p[lado + "Arm"] + np.array(m(punho)), m(cotovelo), quadro_mao(m(dedos), m((-palma[0], palma[1], palma[2])), lado))
+    ps.dedos(lado, {"Index": (6, 16, 8), "Middle": (16, 26, 14), "Ring": (22, 32, 18), "Pinky": (24, 36, 20)}, (2, 14, 12, 16), 12)
+
+
+def pose_2():
+    """Dono do lugar: pés a 380, peso na esquerda, direito meio passo à frente; peito aberto, queixo alto, a olhar por cima da pele."""
+    ps = Pose()
+    ps.tronco(quadril=(.040, 0, 0), bacia=(0, 5, 2))
+    pe, pd = A3(.165, .040, .078 + SOLA), A3(-.210, -.120, .078 + SOLA)
+    ps.assenta({"Left": pe, "Right": pd}, .993)
+    ps.dorso(coluna=(-5, 2, -4), cabeca=(-5, -2, -24))
+    ps.perna("Left", pe, (.24, -1, 0), 22)
+    ps.perna("Right", pd, (-.26, -1, 0), 24)
+    ps.ombro("Left", -5, -5)
+    ps.ombro("Right", -5, 2)
+    _solto(ps, "Left", (.235, .030, -.505), (.55, 1, 0))
+    _solto(ps, "Right", (.215, -.020, -.520), (.50, 1, 0))
+    return ps
+
+
+def pose_3():
+    """Segue a presa a passo comprido: direita à frente com o peso, esquerda atrás de calcanhar no ar; braço esquerdo à frente, baixo."""
+    ps = Pose()
+    ps.tronco(quadril=(-.020, .0, 0), bacia=(5, -3, -8))
+    pd, pe = A3(-.085, -.300, .078 + SOLA), A3(.095, .330, .172 + SOLA)
+    ps.assenta({"Right": pd}, .965)
+    ps.dorso(coluna=(9, 2, -14), cabeca=(-17, -2, 20))
+    ps.perna("Right", pd, (-.12, -1, 0), 10)
+    ps.perna("Left", pe, (.16, -1, 0), 12, 30)
+    ps.ombro("Left", 8, 0)
+    ps.ombro("Right", -6, 0)
+    ps.braco("Left", ps.p["LeftArm"] + [.100, -.330, -.345], (.75, .75, -.2), quadro_mao((-.05, -.90, -.34), (-.50, .10, -.85), "Left"))
+    ps.dedos("Left", {"Index": (4, 12, 8), "Middle": (12, 20, 12), "Ring": (18, 26, 16), "Pinky": (20, 30, 20)}, (0, 16, 10, 14), 8)
+    _solto(ps, "Right", (.170, .230, -.470), (.45, 1, .1), (.05, .22, -1), (.90, .20, -.1))
     return ps
 
 

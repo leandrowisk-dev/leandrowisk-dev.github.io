@@ -172,7 +172,7 @@ BARRA = 838
 
 
 @costurada
-def gibao():
+def gibao(barra=BARRA):
     """Lã ardósia em gomos ao alto, do pescoço à coxa; racha dos lados e sobreposição à frente."""
     c = Corpo(70)
 
@@ -181,7 +181,7 @@ def gibao():
         g = np.where(q.z > 1390, ax - 226, -60.)
         r = np.hypot(q.x, (q.y + 22) * 1.02)
         g = smax(g, np.where(q.z > 1500, 70 - r, -60.), 8)
-        bar = BARRA + 10 * np.sin(np.arctan2(q.x, -(q.y + 25)) * 3 + 1) - 16 * gauss(q.x, 90) * (q.y < -30)
+        bar = barra + 10 * np.sin(np.arctan2(q.x, -(q.y + 25)) * 3 + 1) - 16 * gauss(q.x, 90) * (q.y < -30)
         g = smax(g, bar - q.z, 6)
         g = smax(g, 26 * liso(985, 845, q.z) - np.abs(q.y + 30 + .15 * (985 - q.z)) - 200 * (ax < 60) - 60 * (q.z > 985), 6)      # rachas dos lados
         g = smax(g, 20 * liso(1000, 845, q.z) - np.abs(q.x + 14) - 200 * (q.y > -30) - 60 * (q.z > 1000), 6)                     # à frente
@@ -230,10 +230,10 @@ def manga(ate=740):
     def extra(q):
         a = ANG(q)
         s = np.abs(np.sin(a * 4 + .3))
-        co = gauss(q.x - 498, 62)
-        p = vinca(q.P + np.stack([20 * np.cos(a), 0 * a, 0 * a], 1), (24, 130, 130), 61)
+        co = gauss(q.x - 498, 80)
+        p = vinca(q.P + np.stack([20 * np.cos(a), 0 * a, 0 * a], 1), (44, 120, 120), 61)
         e = 7.5 * s ** .65 * (1 - .55 * co) + 2.2 * ruido(q.P, (30, 70, 70), 62)
-        return e + 6.5 * co * np.clip(p, -.2, 1) + 2.6 * liso(330, 220, q.x) * vinca(q.P, (30, 80, 80), 63) + 4 * liso(430, 260, q.x)
+        return e + 3.4 * co * np.clip(p, -.2, 1) + 2.6 * liso(330, 220, q.x) * vinca(q.P, (30, 80, 80), 63) + 4 * liso(430, 260, q.x)
     return dict(c=c, corte=lambda q: np.maximum(196 - q.x, q.x - ate), extra=extra, quina=lambda q: .5 * liso(.75, 1.0, np.abs(np.sin(ANG(q) * 4 + .3))) * (1 - gauss(q.x - 498, 70)), sobe=6, esp=5, rolo=3.5, chanfro=6, ponto=0,
                 lo=(180, -150, 1390), hi=(755, 110, 1620), vox=2.1, sem=4, gasta=5)
 
@@ -257,7 +257,7 @@ def calca():
         jo = gauss(q.z - 530, 80)
         vi = gauss(q.z - 900, 70)
         return 2.0 * vinca(q.P, (70, 70, 34), 91) * (.5 + jo) + 5 * jo * liso(-60, 20, q.y) * vinca(q.P, (110, 110, 22), 92) + 3.5 * vi * vinca(q.P + np.stack([0 * q.x, 0 * q.x, .6 * q.x], 1), (110, 110, 26), 93)
-    return dict(c=c, corte=lambda q: np.maximum(np.maximum(400 - q.z, q.z - 1000), 5 - q.x), extra=extra, sobe=5, esp=5, rolo=0, chanfro=0, ponto=0, lo=(0, -190, 390), hi=(260, 130, 1010), vox=2.5, sem=6)
+    return dict(c=c, corte=lambda q: np.maximum(np.maximum(492 - q.z, q.z - 1000), 5 - q.x), extra=extra, sobe=5, esp=5, rolo=0, chanfro=0, ponto=0, lo=(0, -190, 390), hi=(260, 130, 1010), vox=2.5, sem=6)
 
 
 PAINEL = [(78, 905), (72, 800), (88, 690), (118, 590), (196, 590), (222, 700), (232, 830), (226, 930)]
@@ -274,7 +274,7 @@ def coxote():
                 quina=lambda q: .55 * gauss(np.abs(q.x - 152) - 3, 4) * (q.z < 880) * (q.z > 640) + .5 * liso(.75, 1, vinca(q.P, (110, 110, 20), 102)) * gauss(q.z - 620, 40), sobe=13, esp=5, lo=(50, -200, 570), hi=(260, 10, 950), vox=1.9, sem=7)
 
 
-PE = [(198, 22, 44, 42, 32), (199, -20, 56, 54, 36), (199, -80, 48, 48, 41), (199, -140, 36, 38, 45), (196, -190, 28, 30, 42), (190, -226, 23, 24, 32), (186, -252, 18, 17, 16)]
+PE = [(198, 22, 44, 42, 32), (199, -20, 56, 54, 36), (199, -80, 48, 48, 41), (199, -140, 38, 40, 46), (197, -186, 32, 33, 45), (194, -218, 28, 28, 40), (192, -236, 23, 23, 31)]
 CANO = 512
 
 
@@ -286,14 +286,16 @@ def _pe(P):
 
 
 def _fole(P):
-    """Três pregas fundas no tornozelo, mais altas à frente."""
-    z = P[:, 2] + .42 * (P[:, 1] + 20)
-    return sum(np.sqrt(np.clip(1 - ((z - k) / 15.) ** 2, 0, 1)) for k in (98, 126, 156))
+    """Poucas pregas no tornozelo, nenhuma à volta toda: cada uma nasce e morre onde o couro dobra."""
+    a = np.arctan2(P[:, 0] - 199, -(P[:, 1] + 20))                        # 0 = frente
+    z, y = P[:, 2] + 5 * ruido(P, 44, 97), P[:, 1] + 20
+    r = lambda k, t, larg, a0, ab: gauss(z + t * y - k, larg) * np.exp(-(np.angle(np.exp(1j * (a - a0))) / ab) ** 2)  # noqa: E731
+    return r(112, .55, 8, .25, 1.0) + .8 * r(142, .30, 9, -.9, .9) + .7 * r(134, -.28, 8, 2.5, .8) + .5 * r(176, .42, 11, .9, .7)
 
 
 @Ba.peca
 def bota():
-    """Bota macia sem salto: cano justo até ao joelho, três pregas no tornozelo, sola cosida."""
+    """Bota macia sem salto: cano justo até ao joelho, poucas pregas no tornozelo, sola cosida."""
     c = Corpo(10)
 
     def corpo_(P):
@@ -302,12 +304,10 @@ def bota():
         d = smin(d, smax(pl + 1, np.abs(z - 8) - 12, 8), 14)
         g = np.maximum(np.maximum(c.h(P) - 7.5 - 4 * liso(330, 200, z), 62 - z), 8 - P[:, 0])
         h = smin(g, d, 36)
-        am = gauss(z - 128, 60)
-        h = h - 5.5 * _fole(P) * am - (1.6 + 2.2 * am) * vinca(np.stack([P[:, 0], P[:, 1], z + .35 * P[:, 0] + .2 * P[:, 1]], 1).astype(np.float32), (150, 150, 62), 95) - 1.4 * ruido(P, 70, 96) + 2
+        h = h - 6.5 * _fole(P) - .8 * ruido(P, (110, 110, 260), 95) - .25 * ruido(P, 36, 96) + 1.5
         cos = gauss(P[:, 0] - 199 - .0 * z, 2.4) * (P[:, 1] > 0) + gauss(P[:, 1] + 20 - .10 * (z - 120), 2.4) * (z > 170) * (P[:, 0] > 199)
-        bq = P[:, 1] + 168 + .010 * (P[:, 0] - 196) ** 2                     # biqueira cosida
         meio = gauss(P[:, 0] - 199 + .05 * (P[:, 1] + 100), 2.2) * (P[:, 1] < -60) * (P[:, 1] > -168) * (z > 34)
-        return h + 1.8 * cos - (1.8 * gauss(np.abs(bq) - 5, 3) - 2.4 * gauss(bq, 2.0)) * (z > 16) * (z < 90) + 2.2 * meio
+        return h + 1.8 * cos + 2.2 * meio
 
     def f(P):
         z = P[:, 2]
@@ -322,8 +322,7 @@ def bota():
     def quina(P):
         z = P[:, 2]
         _, pl = _pe(P)
-        w = np.maximum(.75 * gauss(z - CANO, 7), .62 * liso(.55, .95, _fole(P)) * gauss(z - 128, 55))
-        w = np.maximum(w, .55 * gauss(P[:, 1] + 250, 26) * (z < 46))
+        w = np.maximum(.75 * gauss(z - CANO, 7), .55 * liso(.55, .95, _fole(P)))
         w = np.maximum(w, .60 * gauss(z - 7, 5) * (pl > 0))
         return np.clip(w, 0, 1), ((corpo_(P) < -4) & (z > 445)).astype(np.float32)
     return f, quina, (95, -300, -24), (300, 120, CANO + 20), 2.1
@@ -359,6 +358,20 @@ def correia_bota():
     i = np.argmax(p[:, 0])
     t = unit(p[i + 1] - p[i - 1])
     return R_fita(p, n, 30, 5), junta(fivela(p[i] + n[i] * 2, n[i], t, 38, 3.4))
+
+
+@costurada
+def ligaduras():
+    """Correias cruzadas por cima do cano, do tornozelo ao joelho, e uma larga a fechar em cima."""
+    c = Corpo(10)
+
+    def corte(q):
+        a = np.arctan2(q.x - np.interp(q.z, [150, 480], [199, 176]), -(q.y + np.interp(q.z, [150, 480], [5, 12]))) / math.pi
+        on = lambda v: np.abs(((v / 104.) % 1) - .5) * 104  # noqa: E731
+        g = np.minimum(on(q.z - 176 + 104 * (.5 + a)), on(q.z - 176 + 104 * (.5 - a))) - 9
+        g = np.maximum(g, np.maximum(188 - q.z, q.z - 470))
+        return np.maximum(np.minimum(g, np.abs(q.z - 482) - 17), 8 - q.x)
+    return dict(c=c, corte=corte, sobe=17, esp=6, rolo=3, chanfro=5, cai=1.5, ponto=0, lo=(20, -190, 170), hi=(310, 140, 515), vox=1.9, sem=24, gasta=5)
 
 
 def _campo_bota(P):
@@ -649,22 +662,23 @@ def _bota_no_pe(f, l, p, mat):
     t = liso(66, 130, p.V[:, 2])
     W[:, ps.i[l + "Leg"]], W[:, ps.i[l + "Foot"]] = t, 1 - t
     V, N = ps.veste(p.V / 1000., p.N.astype(float), W)
-    f._junta(V, N, p, mat, .4, mat == "couro_bota", {})
+    f._junta(V, N, p, mat, .25 + .75 * liso(150, 90, p.V[:, 2]), mat == "couro_bota", {})
 
 
-def pernas(f):
+def pernas(f, coxa=True, dobra=True):
     ca = calca()
     bo, (co, fi) = bota(), correia_bota()
     for l in ("Left", "Right"):
         par(f, ca, "calca", l, tom=.4)
-        par(f, coxote(), "couro_negro", l, tom=.3)
-        for p, m in ((bo, "couro_bota"), (co, "couro_luva"), (fi, "ferro")):
+        if coxa:
+            par(f, coxote(), "couro_negro", l, tom=.3)
+        for p, m in ((bo, "couro_bota"), (co, "couro_bota"), (fi, "ferro")):
             _bota_no_pe(f, l, p, m)
-        for p, m in zip(canhao(), ("avesso", "linha")):
+        for p, m in zip(canhao() if dobra else (), ("avesso", "linha")):
             _bota_no_pe(f, l, p, m)
 
 
-def maos(f):
+def maos(f, dois=False):
     """Luvas pelos pesos da mão (curtos, para um dedo não puxar o outro); braçal e canhões presos ao antebraço."""
     ps = f.pose
     lu = luva()
@@ -675,12 +689,33 @@ def maos(f):
         V, N = ps.veste(V0 / 1000., p.N.astype(float), ps.pesos(V0 / 1000., 6, .006))
         f._junta(V, N, p, "couro_luva", .4, False, {})
         pu = punho()
-        if l == "Right":
+        if l == "Right" and not dois:
             par(f, pu, "couro_luva", l, l + "ForeArm", tom=.5)
-    par(f, bracal(), "couro_negro", None, "LeftForeArm", tom=.3)
-    co, fv = correias_bracal()
-    f.presa(co, "couro_castanho", "LeftForeArm", tom=.5)
-    f.presa(fv, "ferro", "LeftForeArm", tom=.5)
+        else:
+            par(f, bracal(), "couro_negro", l, l + "ForeArm", tom=.3)
+            for q, mat in zip(correias_bracal(), ("couro_castanho", "ferro")):
+                f.presa(espelha(q) if l == "Right" else q, mat, l + "ForeArm", tom=.5)
+
+
+def mangas(f, l, mat="ardosia", r=None):
+    """A manga dobra com pesos largos no cotovelo: a lã faz curva, não faz quina."""
+    ps = f.pose
+    for p, m in zip(r or manga(), (mat, "linha")):
+        if p is None:
+            continue
+        p = espelha(p) if l == "Right" else p
+        V0 = p.V / 1000.
+        W = ps.pesos(V0, 24, .05)
+        W2 = W.copy()
+        a, b = ps.i[l + "Arm"], ps.i[l + "ForeArm"]
+        x = np.abs(p.V[:, 0])
+        t = liso(498 - 95, 498 + 95, x)
+        k = liso(360, 400, x) * liso(660, 610, x)
+        so = W[:, a] + W[:, b]
+        W2[:, a], W2[:, b] = so * (1 - t), so * t
+        W = W * (1 - k[:, None]) + W2 * k[:, None]
+        V, N = ps.veste(V0, p.N.astype(float), W)
+        f._junta(V, N, p, m, .5, m == mat, {})
 
 
 def gibao_(f):
@@ -688,7 +723,7 @@ def gibao_(f):
     par(f, colchetes(), "couro_castanho", tom=.5)
     par(f, gola(), "ardosia", tom=.3)
     for l in ("Left", "Right"):
-        par(f, manga(), "ardosia", l, tom=.5)
+        mangas(f, l)
         par(f, sovaco(), "ardosia", l, tom=.5)
 
 
