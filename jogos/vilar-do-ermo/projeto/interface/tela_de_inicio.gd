@@ -6,6 +6,7 @@ extends Control
 
 signal jogar(id: String, novo: bool, dificuldade: String)
 signal quer_opcoes
+signal quer_atualizar
 signal quer_dificuldade(id: String)
 ## O herói deste lugar foi apagado ou veio por código.
 signal trocou(id: String)
@@ -26,6 +27,9 @@ var _codigo := FichaDoHeroi.botao("Código de cópia", 28, Vector2(320, 78))
 var _apagar := FichaDoHeroi.botao("Apagar", 28, Vector2(320, 78))
 var _ir := FichaDoHeroi.botao("Continuar", 40, Vector2(330, 100), true)
 var _opcoes := Livro._de_sinal("Opções", "engrenagem")
+## Só aparece quando o `Atualizador` tem o que dizer.
+var _versao := FichaDoHeroi.botao("Atualizar agora", 25, Vector2(290, 66))
+var _novidade := ""
 var _dialogo := PanelContainer.new()
 var _veu := ColorRect.new()
 var _sala := SalaDosPendoes.new()
@@ -73,10 +77,11 @@ func _ready() -> void:
 	_ir.name = "Jogar"
 	_ir.tocado.connect(_ao_jogar)
 	_opcoes.tocado.connect(func() -> void: quer_opcoes.emit())
-	for b: BotaoToque in [_codigo, _apagar, _ir]:
+	_versao.tocado.connect(_abrir_a_versao)
+	for b: BotaoToque in [_codigo, _apagar, _ir, _versao]:
 		b.clip_text = true
 		b.resized.connect(Estilo.caber.bind(b))
-	for c: Control in [_codigo, _apagar, _ir, _opcoes]:
+	for c: Control in [_codigo, _apagar, _ir, _opcoes, _versao]:
 		add_child(c)
 	_sala.comecar.connect(_ao_jogar)
 	_sala.quer_opcoes.connect(func() -> void: quer_opcoes.emit())
@@ -145,6 +150,7 @@ func _dizer() -> void:
 	var r: Dictionary = _resumos.get(_qual, {})
 	for c: Control in _janelas.values() + _nomes.values() + [_titulo, _quadro, _ir, _codigo, _apagar, _opcoes]:
 		c.visible = not r.is_empty()
+	_versao.visible = not r.is_empty() and _novidade != ""
 	if r.is_empty():
 		_sala.abrir(not _resumos.is_empty(), dificuldade, _recado)
 		return
@@ -189,6 +195,26 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if is_visible_in_tree() and evento.is_action_pressed("confirmar") and not evento.is_echo():
 		get_viewport().set_input_as_handled()
 		_ao_jogar()
+
+
+# --- versão nova ---
+
+## "pronta" (baixada, falta reabrir), "instalar" (pede outro APK) ou "" (nada).
+func avisar(novidade: String) -> void:
+	_novidade = novidade
+	_versao.text = "Atualizar agora" if novidade == "pronta" else "Versão nova"
+	_versao.visible = novidade != "" and _resumos.has(_qual)
+	Estilo.caber(_versao)
+
+
+func _abrir_a_versao() -> void:
+	if _dialogo.visible:
+		return
+	if _novidade == "pronta":
+		_abrir_dialogo("Versão nova", ["O jogo fecha e abre outra vez, já atualizado.", "Se não abrir sozinho, abra-o você. O jogo salvo não muda."] as Array[String],
+			[["Agora não", _fechar_dialogo, false], ["Atualizar", func() -> void: quer_atualizar.emit(), true]] as Array[Array])
+	else:
+		_abrir_dialogo("Versão nova", ["Esta precisa do aplicativo novo. O jogo salvo não muda.", "Instale-o por cima deste, sem apagar nada."] as Array[String], [["Entendi", _fechar_dialogo, true]] as Array[Array])
 
 
 # --- apagar e código ---
@@ -314,6 +340,8 @@ func _arrumar() -> void:
 	var direita := 0.0 if em_pe else 344.0
 	_titulo.position = Vector2(26, 8)
 	_opcoes.position = Vector2(size.x - (78.0 if em_pe else 88.0), 5)
+	_versao.size = Vector2(290, 66)
+	_versao.position = Vector2(_opcoes.position.x - 300.0, 6)
 	var larg := (size.x - direita - 40.0) / 3.0
 	var topo := 100.0 if em_pe else 74.0
 	var alto := larg * 1.75 if em_pe else size.y - topo - 134.0

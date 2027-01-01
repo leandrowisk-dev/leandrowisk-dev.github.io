@@ -6,6 +6,8 @@ enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, 
 
 ## Nome de lugar atrasado não serve: ele já está noutro.
 const NOME_ESPERA_S := 4.0
+## Sem luta há tanto tempo, pode-se baixar uma versão nova.
+const CALMA_S := 3.0
 
 ## O último "voltar" pediu para sair do aplicativo.
 var saiu := false
@@ -13,6 +15,7 @@ var saiu := false
 const VER_A_ARVORE := "Ver a árvore"
 const IR_AS_ONDAS := "Ir às Ondas"
 const VER_TORMENTOS := "Ver Tormentos"
+const VER_METAS := "Ver Missões"
 var partida: Jornada
 var camera := CameraJogo.new()
 var _conta_em := 0.0
@@ -23,10 +26,12 @@ var sons := SonsDoJogo.new()
 var seta := SetaDoMundo.new()
 var gente: GenteDoMosteiro
 var conselhos := Conselhos.new()
+var das_metas := AvisoDasMetas.new()
 var _peca_dita := ""
 var mapa: Mapa
 var aquecimento := Aquecimento.new()
 var opcoes := Opcoes.new()
+var atualizador := Atualizador.new()
 var fase := Fase.AQUECENDO
 ## De onde as opções foram abertas: é para lá que se volta.
 var _antes_das_opcoes := Fase.PAUSA
@@ -54,6 +59,7 @@ var _tiros := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(aquecimento)
+	add_child(atualizador)
 	for acao: Array in [["mapa", KEY_M], ["bolsa", KEY_I]]:
 		if not InputMap.has_action(acao[0]):
 			InputMap.add_action(acao[0])
@@ -89,6 +95,8 @@ func _ready() -> void:
 	hud.opcoes.quer_dificuldade.connect(_trocar_dificuldade)
 	hud.inicio.jogar.connect(_jogar)
 	hud.inicio.quer_opcoes.connect(_abrir_opcoes)
+	hud.inicio.quer_atualizar.connect(Arranque.reabrir)
+	atualizador.mudou.connect(func() -> void: hud.inicio.avisar(atualizador.novidade))
 	hud.inicio.quer_dificuldade.connect(func(id: String) -> void:
 		if _por_estrear and hud.inicio.escolhido() == _de_quem:
 			partida.trocar_dificuldade(id))
@@ -285,6 +293,8 @@ func _abertura(tem_salvo: bool) -> void:
 		Guardar.Situacao.MAIS_NOVO:
 			recado = "O seu salvo é de um jogo mais novo que este e está guardado. Feche e abra para atualizar. Se jogar agora, nada será salvo."
 	hud.inicio.abrir(recado, partida.dificuldade)
+	Arranque.chegou()
+	atualizador.procurar()
 
 
 ## Continuar ou começar com o herói deste lugar. Se não é o que está por baixo, monta-se o jogo dele.
@@ -348,6 +358,10 @@ func _escolher(o_que: String) -> void:
 		VER_TORMENTOS:
 			_comecar()
 			_abrir_tormentos()
+		VER_METAS:
+			_comecar()
+			_abrir_ficha()
+			_virar_para("missoes")
 		VER_A_ARVORE:
 			_comecar()
 			abrir_arvore()
@@ -489,11 +503,14 @@ func _ir_ate_la(id: String) -> void:
 		_fechar_ficha()
 		_abrir_entrada_das_ondas()
 		return
-	if id == TelaDasMissoes.TORMENTO:
+	if id == Metas.TORMENTO:
 		_fechar_ficha()
 		_abrir_tormentos(func() -> void:
 			_abrir_ficha()
 			_virar_para("missoes"))
+		return
+	if id == Metas.ARVORE:
+		_virar_para("arvore")
 		return
 	partida.destino = id
 	_fechar_ficha()
@@ -791,13 +808,16 @@ func _vencer() -> void:
 	var campas := partida.atividades.ondas.aberta()
 	partida.heroi.ondas["apresentado"] = campas
 	_parar(Fase.VITORIA)
-	var linhas: Array[String] = ["Nenhum sino toca mais.", "%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
+	var linhas: Array[String] = ["%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
 		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]]
 	var botoes: Array[String] = ["Continuar"]
 	if campas:
-		linhas.append("As Ondas da Ermida se abriram.")
+		linhas.push_front("Vença os degraus delas: abrem Tormentos e pagam peças mais fortes. Não há último degrau.")
+		linhas.push_front("E as Ondas da Ermida se abriram.")
 		botoes.push_front(IR_AS_ONDAS)
-	hud.painel.abrir("O Vale do Ermo é seu", Estilo.DESTAQUE, linhas, botoes, ["Tela de início"] as Array[String])
+	else:
+		linhas.push_front("Nenhum sino toca mais.")
+	hud.painel.abrir("O Vale do Ermo é seu", Estilo.DESTAQUE, linhas, botoes, [VER_METAS, "Tela de início"] as Array[String])
 	_guardar()
 
 
@@ -815,6 +835,7 @@ func _guardar() -> void:
 # --- a cada quadro ---
 
 func _process(delta: float) -> void:
+	atualizador.calar(fase == Fase.JOGANDO and partida.sem_luta < CALMA_S)
 	if fase == Fase.OPCOES:
 		if Input.is_action_just_pressed("pausar"):
 			_fechar_opcoes()
@@ -861,6 +882,7 @@ func _process(delta: float) -> void:
 	if not _oferta.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
 		_oferecer_dificuldade()
 		return
+	das_metas.passo(delta, partida, hud)
 	if Engine.get_process_frames() % 6 == 0:
 		_dizer_onde()
 
@@ -917,7 +939,7 @@ func _objetivo(l: Planta) -> String:
 		return "Segure a praça"
 	var id := partida.o_que_importa()
 	if id == "":
-		return "O vale é seu"
+		return "Vença o degrau %d das Ondas" % partida.heroi.degrau_aberto() if partida.atividades.ondas.aberta() else "O vale é seu"
 	return "%s: %d m" % [_nome_de(id), roundi(partida.onde_fica(id).distance_to(partida.frade.position))]
 
 
@@ -979,6 +1001,11 @@ func _sair() -> void:
 
 func estado() -> String:
 	return (Fase.keys()[fase] as String).to_lower()
+
+
+## Como se o servidor tivesse respondido: "pronta", "instalar" ou "".
+func novidade(qual: String) -> void:
+	hud.inicio.avisar(qual)
 
 
 ## Alguém prepara um golpe mesmo por baixo do botão de atacar, onde o dedo o tapa.
@@ -1168,6 +1195,16 @@ func faltam(lugar: String) -> int:
 
 func onde_estou() -> String:
 	return _lugar
+
+
+## Quantas folhas com meta a página Missões mostra.
+func metas() -> int:
+	return hud.missoes._missoes.size() if hud.missoes.visible else 0
+
+
+## O aviso da meta cumprida está na tela.
+func meta_avisada() -> bool:
+	return hud.conselho().begins_with(AvisoDasMetas.CUMPRIDA.trim_suffix("%s"))
 
 
 func destino_marcado() -> String:

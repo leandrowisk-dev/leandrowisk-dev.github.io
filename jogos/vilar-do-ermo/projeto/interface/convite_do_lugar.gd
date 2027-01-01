@@ -4,6 +4,8 @@ extends AlvoDeFora
 ## Só com sossego, e só até o prêmio sair pela primeira vez.
 
 const LETRA := 24
+## O que o herói e quem anda com ele ocupam na tela, à volta do peito dele.
+const DELE := Rect2(-190, -130, 380, 230)
 
 var jornada: Jornada
 ## Só no ensaio da tela de carregamento.
@@ -47,6 +49,16 @@ func _centro() -> Vector2:
 	return c
 
 
+## O nome e os metros só onde não tapam o herói; nem quando já estão no canto, por ser para lá que ele vai. O disco e a seta ficam sempre.
+func escreve(onde: Rect2) -> bool:
+	if ensaio:
+		return true
+	if jornada.destino == _qual.id:
+		return false
+	var heroi := get_viewport().get_camera_3d().unproject_position(frade.global_position + Vector3(0, 0.9, 0))
+	return not onde.intersects(Rect2(heroi + DELE.position, DELE.size))
+
+
 func _draw() -> void:
 	if _qual == null:
 		return
@@ -63,5 +75,7 @@ func _draw() -> void:
 	var de := size.x * 0.36 if baixo and lado_livre < 0.0 else 12.0
 	var ate := size.x * 0.64 if baixo and lado_livre > 0.0 else size.x - 12.0
 	var o := Vector2(clampf(c.x - larg / 2.0, de, ate - larg), c.y + (58.0 if _aonde.y < 0.5 else -40.0))
+	if not escreve(Rect2(o - Vector2(0, 26), Vector2(larg, 34))):
+		return
 	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(LETRA), 8, BORDA)
 	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(LETRA), Color(1.0, 0.92, 0.74))

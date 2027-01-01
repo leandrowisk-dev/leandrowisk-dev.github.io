@@ -92,7 +92,7 @@ O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho nã
 | Ouro | 20 | 3 vezes o ouro de um evento (192 no Normal) | Trocar linha e comprar |
 | Ferro | 20 | 12 Ferro | Uma peça de Poder 30 melhorada até o fim pede 21 |
 | Peças | 35 | 2 peças: uma Rara no encaixe que ele escolher e outra Mágica ou melhor | Tapar um buraco certo |
-| Lendário, um por partida, só vencendo | 90 | 1 Lendária à escolha entre 3 | Pede risco, ou degrau alto. Dá uma a cada 10 a 15 min *(estimativa)* |
+| Lendário, um por partida, só vencendo | 60 (era 90) | 1 Lendária à escolha entre 3 | Vencer sem riscos chega. A 90 só abriu em 1 de 24 partidas (passo 5). Dá uma a cada 17 min *(conta)* |
 
 **Prêmio da luta:** nas Ondas, cada queda dá 60% da experiência (o papel dizia 40%) e nada de ouro ou peça no chão. *Porquê:* assim a partida vencida rende uns 1.600 de experiência no Normal, perto do que o vale rende no mesmo tempo *(conta sobre a medida)*. No máximo 60 quedas por onda pagam experiência.
 
@@ -313,7 +313,22 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 **Passo 5. O que puxa de volta.** As três metas em Missões, o recado do vale tomado e o acerto dos números com o que os passos 1 a 4 mediram.
 - Missões nunca está vazia, com qualquer save.
 - Uma hora de piloto depois do vale dá uma peça que melhora a dele a cada 15 min ou menos.
-- **O teste que manda:** o usuário joga três partidas seguidas por vontade. Se não jogar, volta-se à luta e às ofertas, não ao prêmio.
+- **O teste que manda (falta):** o usuário joga três partidas seguidas por vontade. Se não jogar, volta-se à luta e às ofertas, não ao prêmio.
+
+**Passo 5, feito, menos uma meta que não cumpre:**
+- **Missões:** sempre três metas, com qualquer save. Cumprida uma, entra a seguinte, e um aviso curto espera pelo fim da luta. "Não há mais nada por fazer" saiu; tomar o vale leva às Ondas. Sem relógio, prazo nem castigo.
+- **Uma hora depois do vale** *(piloto, quatro árvores, uma corrida cada, nível 10 com seis Raras de Poder 30; conta só a peça achada, não a comprada nem a melhorada no Ferreiro)*: **não cumpria** os 15 min.
+- **Porquê:** o baú Lendário traz peça melhor em 68 a 100 de cada 100, a Rara do baú Peças em 0 a 48 e o que cai no campo em 1 a 7. Mas custava 90, e quem venceu saiu com 54 a 91. Por isso passou a 60. Dano e dificuldade ficaram como estavam.
+
+| Árvore | Peças melhores, a 90 | Maior espera, a 90 | Maior espera, a 60 *(conta)* |
+|---|---|---|---|
+| manda | 4 | 37 min | 21 min |
+| estoura | 0 | 63 min | 30 min |
+| queima | 1 | 38 min | 34 min |
+| aguenta | 1 | 50 min | 23 min |
+
+- A conta põe o preço novo nas mesmas partidas e supõe que cada Lendária serve; ninguém jogou ainda a hora com ele. **Mesmo assim não chega aos 15 min:** a espera comprida é a de quem cai no degrau 4, que vem logo depois de saltar do 1. Quem cai sai com 7 a 22 Brasas e não abre o baú Peças. O próximo número a mexer seria esse, não o preço.
+- Repetir: `testes/medir_tormento.tscn -- --carreira=30 --horas=1` e, sem luta, `testes/medir_baus.tscn`.
 
 **Fora desta etapa:** chave de entrada, masmorra, níveis de mestre, anéis e amuletos, joias, linha maior, 5ª melhoria com material próprio, Tormento 4 a 6, chefes e criaturas novos. Nada aqui espera por encomenda.
 
@@ -328,5 +343,5 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 | Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | **Provado:** os quatro chegam-se, acertam, pedem ajuda e acabam a partida | Ficam os quatro |
 | Do nível 12 ao 30 nada estreia | O usuário diz que subir não muda nada | A próxima etapa são os níveis de mestre, não mais pontos |
 | Dois golpes derrubam em todo Tormento: pode cansar | Mortes por elite no piloto (hoje é quem mais mata) | Baixar o teto do golpe para 45 |
-| Uma Lendária a cada 10 a 15 min pode encher as 6 peças em 2 h | Contar no passo 5 | Baú Lendário a 110 |
+| Uma Lendária a cada 17 min pode encher as 6 peças em 2 h | **Contado** sobre as partidas do passo 5: 15 baús em 4 h 21. Falta jogar com o preço novo | Baú Lendário a 70 |
 | Varinha e Besta estão a ser equilibradas noutro ramo | Refazer as contas depois da junção | Só contas; nada aqui depende delas |

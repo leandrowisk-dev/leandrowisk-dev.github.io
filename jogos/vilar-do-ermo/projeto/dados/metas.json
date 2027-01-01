@@ -1,0 +1,11 @@
+{
+ "_leia": "As três metas de Missões (interface/metas.gd). quantas = folhas à mostra. brasas_de = a meta do recorde nas Ondas é sempre o próximo múltiplo disto; enquanto não chega ao preço do baú Lendário, é esse preço. ouro_de e quedas_de = as últimas reservas, que não acabam: o próximo múltiplo disto. aviso: de quanto em quanto tempo se confere, e quanto dura o aviso da meta cumprida.",
+ "quantas": 3,
+ "brasas_de": 10,
+ "ouro_de": 1000,
+ "quedas_de": 500,
+ "aviso": {
+  "confere_a_cada_s": 1.0,
+  "dura_s": 4.5
+ }
+}

@@ -1,15 +1,23 @@
 class_name TelaDasMissoes
 extends Control
-## A página Missões: na mesma mesa do mapa, até três folhas com o que o vale tem para fazer agora. Toca-se numa folha para a ler à
-## direita; o lacre marca o caminho e fecha. Só mostra o que o jogo já tem.
+## A página Missões: na mesma mesa do mapa, sempre três folhas, cada uma com uma meta (`Metas`): o que fazer, o que dá e quanto falta.
+## Toca-se numa folha para a ler à direita; o lacre marca o caminho, ou abre a tela de que ela fala. Só mostra o que o jogo já tem.
 
+## Um lugar do mapa, as Ondas, `Metas.TORMENTO` ou `Metas.ARVORE`.
 signal quer_ir(id: String)
 
-## O id da folha dos Tormentos: não é um lugar, abre a escolha deles.
-const TORMENTO := "tormento"
+## tipo -> [peça que segura a folha ("" = o sinal da meta, no anel), tamanho dela, cor do sinal e de quanto falta]
+const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, Cartao.BRASA], "lugar": ["", 0.0, Estilo.AVISO], "evento": ["mare", 112.0, Estilo.DESTAQUE], "ondas": ["", 0.0, Estilo.DESTAQUE],
+	"tormento": ["", 0.0, Cartao.BRASA], "recorde": ["", 0.0, Estilo.OURO], "pontos": ["", 0.0, Estilo.DESTAQUE], "nivel": ["", 0.0, Estilo.DESTAQUE], "poder": ["", 0.0, Estilo.LENDARIO_ESCRITO], "livro": ["", 0.0, Estilo.LENDARIO_ESCRITO],
+	"peca": ["", 0.0, Estilo.FERRO], "mare": ["", 0.0, Estilo.DESTAQUE], "ouro": ["", 0.0, Estilo.OURO], "quedas": ["", 0.0, Cartao.BRASA]}
 
-## tipo -> [peça que segura a folha, tamanho dela, o que é, cor de quem lê]
-const TIPOS := {"fortaleza": ["lacre_por_vencer", 200.0, "Fortaleza por vencer", Cartao.BRASA], "lugar": ["prego", 120.0, "Lugar do vale", Color("ffd36a")], "ondas": ["", 0.0, "Jogue quantas vezes quiser", Estilo.DESTAQUE], "tormento": ["", 0.0, "Muda o vale inteiro", Cartao.BRASA], "evento": ["mare", 112.0, "Acontece agora", Estilo.DESTAQUE]}
+const TINTA := Color("1e0f05")
+## A barra: ouro velho num sulco escuro, para se ler de longe sobre o pergaminho.
+const VAZIA := Color("5a4129")
+const CHEIA := Color("f0b84a")
+const SEGUINDO := Color("8a1a0e")
+## Até quantas a barra tem uma casa por cada; acima disto é corrida.
+const CASAS := 12
 
 var _missoes: Array[Dictionary] = []
 var _escolhida := 0
@@ -52,62 +60,21 @@ func _ready() -> void:
 	_coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cartao.add_child(_coluna)
 	_ir.name = "Ir até lá"
-	_ir.tocado.connect(func() -> void: quer_ir.emit(_missoes[_escolhida]["id"]))
+	_ir.tocado.connect(func() -> void: quer_ir.emit(_missoes[_escolhida]["leva"]))
 	add_child(_ir)
 	_cartao.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())  # o texto só sabe a altura depois de saber a largura
 	resized.connect(_arrumar)
 	hide()
 
 
-## O que o vale tem agora: a terra a vencer, o evento que corre e os lugares por fazer, do mais perto ao mais longe.
-static func do_vale(j: Jornada) -> Array[Dictionary]:
-	var saida: Array[Dictionary] = []
-	var qual := j.mais_facil()
-	var l := j.regiao.lugar(qual) if qual != "" else null
-	if l:
-		var total := l.quarteiroes.size()
-		var feitos := total - j.mundo.faltam(l.id)
-		saida.append({"id": l.id, "tipo": "fortaleza", "nome": "Vencer %s" % l.nome, "conta": "Quarteirões vencidos", "feitos": feitos, "de": total,
-			"diz": "" if feitos < total else "Falta quem manda lá.", "ganha": [["bau", "Escolha 1 de 3 peças"], ["vela", "Ponto de viagem"]]})
-	if j.atividades.ondas.aberta():
-		var recorde := int(j.heroi.recordes.get("ondas_almas", 0))
-		saida.append({"id": Ondas.ID, "tipo": "ondas", "nome": "Ondas na Ermida", "conta": "Degrau %d" % j.atividades.ondas.degrau_aberto(), "relogio": "recorde de %d Brasas" % recorde if recorde > 0 else "ainda por jogar",
-			"diz": "Vencer abre o degrau %d. Cair não tira nada." % (j.atividades.ondas.degrau_aberto() + 1), "ganha": [["bau", "Quatro baús para abrir com Brasas"], ["suprema", "Uma peça Lendária por partida"]]})
-		saida.append(_dos_tormentos(j))
-	var ev := j.regente.agora
-	if ev:
-		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDosEventos.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev).slice(1)), "ganha": TextosDosEventos.ganha(ev)})
-	var todas := j.atividades.todas.filter(func(a: Atividade) -> bool: return a.id not in j.usados)
-	todas.sort_custom(func(a: Atividade, b: Atividade) -> bool: return a.distancia() < b.distancia())
-	for a: Atividade in todas:
-		if saida.size() >= 3:
-			break
-		var t: Dictionary = TextosDosLugares.TEXTOS[a.local["tipo"]]
-		saida.append({"id": a.id, "tipo": "lugar", "nome": a.local["nome"], "conta": "Daqui até lá", "relogio": "%d m" % roundi(a.distancia()), "diz": t["mapa"], "ganha": TextosDosLugares.ganha(a.local["tipo"])})
-	return saida
-
-
-## O próximo Tormento por abrir; com todos abertos, qual está ligado.
-static func _dos_tormentos(j: Jornada) -> Dictionary:
-	var degrau := j.heroi.degrau_aberto()
-	var id := Dificuldade.proxima(degrau)
-	var ligado := "%s ligado." % Dificuldade.nome(j.dificuldade) if Dificuldade.e_tormento(j.dificuldade) else ""
-	if id == "":
-		var ultimo: String = Dificuldade.maior_tormento(degrau)
-		return {"id": TORMENTO, "tipo": "tormento", "sinal": TextosDaDificuldade.sinal(ultimo), "nome": "Tormentos", "conta": "Agora", "relogio": Dificuldade.nome(j.dificuldade), "diz": "Todos abertos. Ligue o que aguentar.", "ganha": [["bau", TextosDaDificuldade.pecas(ultimo)]]}
-	var pede := Dificuldade.pede(id)
-	return {"id": TORMENTO, "tipo": "tormento", "sinal": TextosDaDificuldade.sinal(id), "nome": "Abrir o %s" % Dificuldade.nome(id), "conta": "Degraus das Ondas", "feitos": mini(degrau - 1, pede), "de": pede, "diz": "%s. %s" % [TextosDaDificuldade.falta(id), ligado] if ligado != "" else TextosDaDificuldade.falta(id) + ".",
-		"ganha": [["bau", TextosDaDificuldade.pecas(id)]]}
-
-
 func abrir(j: Jornada) -> void:
-	_missoes = do_vale(j)
+	_missoes = Metas.do_vale(j)
 	_seguida = j.destino
 	show()
 	var qual := 0
 	for i in 3:
 		_toques[i].visible = i < _missoes.size()
-		if i < _missoes.size() and _missoes[i]["id"] == _seguida:
+		if _segue(i):
 			qual = i
 	_arrumar()
 	_escolher(qual)
@@ -116,18 +83,18 @@ func abrir(j: Jornada) -> void:
 func _escolher(i: int) -> void:
 	_escolhida = i
 	Cartao.esvaziar(_coluna)
-	_ir.visible = i < _missoes.size()
 	_mesa.queue_redraw()
 	if _missoes.is_empty():
 		return
 	var m := _missoes[i]
-	_ir.text = {"ondas": "Jogar", "tormento": "Ver Tormentos"}.get(m["tipo"], "Ir até lá")
+	_ir.visible = m["leva"] != ""
+	_ir.text = m["botao"]
 	var t: Array = TIPOS[m["tipo"]]
 	var n := Cartao.quebra(Estilo.nome(m["nome"], 32, NoDaArvore.PODE))
 	n.add_theme_constant_override("line_spacing", -6)
 	n.custom_minimum_size.x = 260.0
 	_coluna.add_child(n)
-	_coluna.add_child(Estilo.rotulo(t[2], 23, t[3]))
+	_coluna.add_child(Cartao.quebra(Estilo.rotulo(_quanto(m), 23, t[2])))
 	_coluna.add_child(FichaDoHeroi._divisor())
 	var rolo := Rolo.new(4)
 	rolo.toca_e_vira = true
@@ -143,6 +110,18 @@ func _escolher(i: int) -> void:
 	_arrumar()
 
 
+## É esta a que ele já vai: duas metas no mesmo lugar, só a primeira o diz.
+func _segue(i: int) -> bool:
+	if _seguida == "" or i >= _missoes.size() or _missoes[i]["leva"] != _seguida:
+		return false
+	return not range(i).any(func(k: int) -> bool: return _missoes[k]["leva"] == _seguida)
+
+
+## "Experiência: 120 de 360"
+static func _quanto(m: Dictionary) -> String:
+	return "%s: %s" % [m["conta"], "%d de %d" % [m["feitos"], m["de"]] if m.has("de") else m["relogio"]]
+
+
 func _folhas() -> Rect2:
 	return _da.folhas()
 
@@ -153,52 +132,64 @@ func _tira(i: int) -> Rect2:
 
 func _desenhar() -> void:
 	Mesa.pintar(_mesa, "missoes.jpg", _da.pintura(), size)
-	var em_pe := size.y > size.x
-	var m := _da.da_letra()
-	var pequena := m < 0.9
 	for i in _missoes.size():
-		var r := _tira(i)
-		var t: Array = TIPOS[_missoes[i]["tipo"]]
-		var no_canto := Vector2(r.position.x + 82.0 * m, r.get_center().y)
-		if _missoes[i]["id"] == Ondas.ID:
-			TelaDasOndas.icone(_mesa, "s_fogo", no_canto, 112.0 * m, TelaDasOndas.ALMA)
-		elif _missoes[i]["id"] == TORMENTO:
-			TelaDasOndas.icone(_mesa, _missoes[i]["sinal"], no_canto, 112.0 * m, Cartao.BRASA)
-		else:
-			Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m, Estilo.DESTAQUE if t[0] == "mare" else Color.WHITE)
-		if _missoes[i].has("de"):
-			barra(_mesa, Rect2(r.position.x + 164.0 * m, r.end.y - 40.0 * m, r.size.x - 220.0 * m, 14.0 * m), _missoes[i]["feitos"], _missoes[i]["de"])
-		if _missoes[i]["id"] == _seguida:
-			Folhas.no_meio(_mesa, "luta", "s_marcador", Vector2(r.end.x - 42.0 * m, r.position.y + 38.0 * m), 28.0, FolhaDoMapa.ESCRITO_ACESO)
+		_desenhar_a_folha(i)
 	if not _missoes.is_empty():
 		Estilo.moldura("cantos").por(_mesa.get_canvas_item(), _tira(_escolhida).grow(3))
-	for i in 3:
-		var r := _tira(i)
-		if i >= _missoes.size():
-			_escrever("Nada mais por agora", Vector2(r.get_center().x, r.get_center().y + 8.0), 0, 24, Estilo.titulo(), Color(FolhaDoMapa.ESCRITO, 0.6), r.size.x)
-			continue
-		var q := _missoes[i]
-		var x := r.position.x + 164.0 * m
-		var fim := r.end.x - 40.0 * m
-		var segue: bool = q["id"] == _seguida
-		var larg_segue := 0.0
-		if segue and not em_pe:
-			larg_segue = _escrever("Seguindo", Vector2(fim - 20.0, r.position.y + 45.0 * m), 1, 22, Estilo.texto(), FolhaDoMapa.ESCRITO_ACESO, 200.0) + 40.0
-		elif segue:
-			larg_segue = 44.0
-		var meio := r.get_center().y + (-4.0 if q.has("de") else 4.0) * m
-		_escrever(q["nome"], Vector2(x, meio - 10.0 * m), -1, 32 if not pequena else 25, Estilo.titulo(), FolhaDoMapa.ESCRITO, fim - x - larg_segue)
-		var quanto: String = "%d de %d" % [q["feitos"], q["de"]] if q.has("de") else q["relogio"]
-		_escrever("%s: %s" % [q["conta"], quanto], Vector2(x, meio + 22.0 * m), -1, 23 if not pequena else 21, Estilo.numero(), Color("2c1809"), fim - x)
 
 
-## Quarteirões vencidos: uma casa por quarteirão, cheia ou vazia.
+## Três linhas: o que fazer, o que dá, e a barra com quanto falta.
+func _desenhar_a_folha(i: int) -> void:
+	var q := _missoes[i]
+	var r := _tira(i)
+	var m := _da.da_letra()
+	var pequena := m < 0.9
+	var t: Array = TIPOS[q["tipo"]]
+	var no_canto := Vector2(r.position.x + 82.0 * m, r.get_center().y)
+	if q.has("lugar"):  # o mesmo sinal que o mapa lhe dá
+		Folhas.no_meio(_mesa, "luta", "redondo", no_canto, 112.0 * m)
+		_mesa.draw_set_transform(no_canto, 0.0, Vector2.ONE * 3.2 * m)
+		FolhaDoMapa.sinal(_mesa, q["lugar"], Vector2.ZERO, t[2])
+		_mesa.draw_set_transform(Vector2.ZERO)
+	elif t[0] == "":
+		TelaDasOndas.icone(_mesa, q["sinal"], no_canto, 112.0 * m, t[2])
+	else:
+		Folhas.no_meio(_mesa, "telas", t[0], no_canto, float(t[1]) * m, Estilo.DESTAQUE if t[0] == "mare" else Color.WHITE)
+	var x := r.position.x + 164.0 * m
+	var fim := r.end.x - 44.0 * m
+	var meio := r.get_center().y
+	var larg_segue := 0.0
+	if _segue(i):
+		Folhas.no_meio(_mesa, "luta", "s_marcador", Vector2(r.end.x - 42.0 * m, r.position.y + 38.0 * m), 28.0, SEGUINDO)
+		larg_segue = 44.0
+		if size.x > size.y:
+			larg_segue = _escrever("Seguindo", Vector2(fim - 20.0, r.position.y + 45.0 * m), 1, 22, Estilo.texto(), SEGUINDO, 200.0) + 40.0
+	_escrever(q["nome"], Vector2(x, meio - 20.0 * m), -1, 32 if not pequena else 25, Estilo.titulo(), FolhaDoMapa.ESCRITO, fim - x - larg_segue)
+	_escrever(q["da"], Vector2(x, meio + 12.0 * m), -1, 24 if not pequena else 22, Estilo.texto(), TINTA, fim - x)
+	var em_baixo := meio + 44.0 * m
+	if not q.has("de"):
+		_escrever(_quanto(q), Vector2(x, em_baixo), -1, 22 if not pequena else 20, Estilo.texto(), TINTA, fim - x)
+		return
+	var da_barra := Rect2(x, em_baixo - 15.0 * m, fim - x - 170.0 * m, 14.0 * m)
+	barra(_mesa, da_barra, q["feitos"], q["de"])
+	_escrever("%d de %d" % [q["feitos"], q["de"]], Vector2(da_barra.end.x + 14.0 * m, em_baixo), -1, 24 if not pequena else 22, Estilo.texto(), TINTA, 160.0 * m)
+
+
+## Uma casa por cada, cheia ou vazia; se são muitas, uma barra corrida.
 static func barra(em: CanvasItem, r: Rect2, feitos: int, n: int) -> void:
+	if n > CASAS:
+		Folhas.liso(em, "telas", r, FolhaDoMapa.ESCRITO)
+		Folhas.liso(em, "telas", r.grow(-2.0), VAZIA)
+		var cheia := r.grow(-2.0)
+		cheia.size.x *= clampf(float(feitos) / n, 0.0, 1.0)
+		if cheia.size.x >= 1.0:
+			Folhas.liso(em, "telas", cheia, CHEIA)
+		return
 	var larg := (r.size.x - 6.0 * (n - 1)) / n
 	for k in n:
 		var casa := Rect2(r.position.x + k * (larg + 6.0), r.position.y, larg, r.size.y)
 		Folhas.liso(em, "telas", casa, FolhaDoMapa.ESCRITO)
-		Folhas.liso(em, "telas", casa.grow(-2.0), FolhaDoMapa.ESCRITO_MELHOR if k < feitos else Color("b59468"))
+		Folhas.liso(em, "telas", casa.grow(-2.0), CHEIA if k < feitos else VAZIA)
 
 
 func _escrever(texto: String, onde: Vector2, lado: int, tam: int, fonte: Font, cor: Color, cabe: float) -> float:

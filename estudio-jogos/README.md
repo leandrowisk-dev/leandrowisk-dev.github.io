@@ -28,8 +28,21 @@ Aqui se faz todo o resto. O que falta vai para `jogos/<slug>/encomendas.md`.
 | `testar.py <jogo>` | importa, roda os testes e põe o robô para jogar em 3 telas, com fotos |
 | `exportar.py <jogo>` | gera a versão de navegador e a confere num Chromium |
 | `apk.py <jogo> --chave <arquivo> --senha-em <arquivo>` | gera o APK para Android, assinado. A chave e a senha ficam com o dono do jogo, nunca no git |
+| `apk.py ... --endereco https://... --chave-da-atualizacao <arquivo>` | o mesmo, e o APK passa a atualizar-se sozinho daquela pasta (sem endereço, não pede internet) |
+| `atualizacao.py <jogo> --chave-da-atualizacao <arquivo> --saida <pasta>` | gera a pasta que o servidor serve: `versao.json`, a assinatura e o pacote |
 | `status.py <jogo> <setor> <estado> "nota"` | marca o andamento |
 | `painel.py` | gera o painel para publicar |
+
+### Atualizar sem instalar outra vez
+1. Uma vez por jogo: `atualizacao.py --nova-chave-da-atualizacao <arquivo>`. A chave fica fora do git e fora do servidor, com uma cópia
+   noutro lugar. Não é a chave do APK.
+2. Uma vez: `apk.py` com `--endereco` e `--chave-da-atualizacao`, e instalar esse APK. O endereço é uma pasta `https` com certificado
+   reconhecido (Let's Encrypt serve; um feito em casa não).
+3. A cada versão: `atualizacao.py`, e copiar a pasta para o servidor: primeiro o `.pck`, `versao.json` no fim. Basta servir arquivos.
+
+Mudou a Godot, o `project.godot` ou `nucleo/arranque.gd`? O `motor` muda e quem tem o APK antigo é avisado de que precisa do novo: gere e
+entregue um APK. A versão é ano, mês, dia e hora (UTC): um pacote feito na mesma hora do APK não conta como mais novo.
+Só `vilar-do-ermo` tem o recurso (`nucleo/arranque.gd`, `nucleo/atualizador.gd`); os porquês estão na `tecnica.md` dele.
 
 O jogo `sala-de-teste` é o próprio projeto-base (`base/`): serve para ver um personagem
 recém-chegado andando, batendo e trocando de equipamento.

@@ -34,6 +34,9 @@ Quem depende de quem em `jogo/`:
 | `arte/sinais_do_evento.gd` | As covas do Transbordo e as luzes no chão |
 | `interface/medidor_do_evento.gd`, `ponta_do_evento.gd` | Nome, relógio, nomes e Espanto no alto; a seta para quem está fora da zona |
 | `interface/mesa.gd` | A mesa comum do Mapa, das Missões e das Ondas: onde cai a pintura e cada folha; em pé estica as folhas e continua a madeira até ao fim |
+| `interface/metas.gd` (`dados/metas.json`) | As três metas de Missões, tiradas do estado da partida: `Metas.do_vale(jornada)` devolve sempre três, `Metas.cumprida(jornada, meta)` diz se já está feita. Nada vai no save |
+| `interface/tela_das_missoes.gd` | A página: três folhas com o que fazer, o que dá e a barra; `quer_ir` leva um lugar, as Ondas, `Metas.TORMENTO` ou `Metas.ARVORE` |
+| `interface/aviso_das_metas.gd` | O aviso da meta cumprida e da que entrou. Guarda-o até haver sossego: nunca em luta, nas Ondas ou com prêmio por escolher |
 | `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas, baús e Tormentos, na mesa de `missoes.jpg` e `baus.jpg` |
 | `interface/medidor_das_ondas.gd`, `faixa_da_onda.gd` | Onda, tempo e Almas no alto da tela; a frase grande que cala as outras |
 | `textos_do_dobre.gd` | O que a barra da praça diz de quem a segura |
@@ -298,7 +301,7 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
   - `nivel_previsto`: `Campones.vida_prevista(força, medida)` usa o maior entre o do lugar e o da dificuldade.
   - **Nas Ondas** a dificuldade do mundo não entra. `Dificuldade.do_degrau(d)` é a faixa: dela vêm experiência, ouro, Poder, raridade e a vida prevista; vida e dano continuam a ser só os do degrau.
   - Telas: `TelaDasOndas` modo `TORMENTOS` (da entrada, de Missões ou do aviso; `Voltar` regressa a quem a abriu), Opções (segundo seletor, só com as Ondas abertas: os abertos e o próximo trancado) e a folha `tormento` em Missões. Os textos saem dos números, em `interface/textos_da_dificuldade.gd`.
-  - Medir: `testes/medir_tormento.tscn -- --dificuldade=tormento_2 --minutos=20 [--dano= --teto= --atacam= --poder= --gente= --vivos=40]` joga o campo do vale tomado; `--carreira=30 --nivel=13 --degrau=4` leva um herói das Ondas ao campo e outra vez, e diz os minutos de cada nível. Ver: `abrir_tormentos()`, `prova("degraus", n, true)` (com aviso); roteiros `tormento` e `tormento-peso`.
+  - Medir: `testes/medir_tormento.tscn -- --dificuldade=tormento_2 --minutos=20 [--dano= --teto= --atacam= --poder= --gente= --vivos=40]` joga o campo do vale tomado; `--carreira=30 --nivel=13 --degrau=4` leva um herói das Ondas ao campo e outra vez, e diz os minutos de cada nível. Ver: `abrir_tormentos()`, `prova("degraus", n, true)` (com aviso); roteiros `tormento` e `tormento-peso`. Sem luta: `testes/medir_baus.tscn -- [--vezes=100]` diz em quantos de cada 100 baús vem peça melhor que a vestida.
 - **Mais gente no campo:** `dificuldade.json`, `gente_no_campo` (1,25 / 1,4 / 1,55) multiplica os bandos, quem vem atrás e a horda do mato, sempre com o prêmio repartido pela mesma conta. O que não cabe nos 40 vivos espera e entra quando o bando cai a `segunda_leva_a` (`horda.json`, 0,5).
 - **Memória do 3D:** `MundoCoberto.cobrir(v)` / `descobrir(v, escala)` é a única maneira de tapar o mundo: `disable_3d` sozinho não solta nada, só com a escala a 0,1. `Folhas.virar()` solta a pintura da página anterior. Com o robô a correr, `RitmoDaHorda.travado` prende a nitidez, para a medida não depender da máquina. Roteiro `memoria`; passo `memoria(rótulo)` da prova falha acima de 155 MB; `volta_do_mundo()` compara a imagem antes e depois de tapar.
 - `Jornada.trocar_dificuldade(id)` é a única porta, e recusa o que está fechado. Vale já para quem dorme e para quem ainda vem; quem luta fica como nasceu. Em luta de chefe fica em `dificuldade_pedida` e entra quando ela acaba.
@@ -736,3 +739,13 @@ Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não
 - **Mudar de lugar** mais de 1,5 m num passo não se interpola (`SALTO_M`).
 - **Nitidez automática** em ecrã denso: até 2,4 milhões de pontos e nunca menos de 1,4 (`horda.json`). Com 1 milhão, um celular de 3,8 milhões desenhava metade da largura e o chão borrava a andar.
 - **O aro do herói** obedece à profundidade: o corpo tapa-o.
+
+## Atualizar sozinho (só no APK; `nucleo/arranque.gd`, `nucleo/atualizador.gd`)
+- **Quem faz o quê:** `Atualizador` (chamado na tela de início) lê `versao.json`, confere a assinatura, baixa para uma vaga livre, confere tamanho e sha256 e avisa `TelaDeInicio.avisar`. `Arranque` decide na abertura seguinte que jogo se abre. `atualizacao.json` (versão, motor, endereço, chave pública) só existe dentro do APK: sem ele, como na web, nada disto corre.
+- **Porquê assim:** a Godot oficial recusa `--main-pack` fora do APK (`main.cpp`, `disable_path_overrides` ligado nos modelos). Mas lê e monta os autoloads um a um, e `load_resource_pack` refaz a lista de classes: se o primeiro autoload puser o pacote no seu `_init`, tudo o que vem depois (autoloads, classes, cena, dados) já é do pacote.
+- **O que um pacote não troca:** a Godot, o `project.godot` e o próprio `arranque.gd`. Estão no `motor`; se mudam, pede APK novo. `arranque.gd` não pode citar nenhuma classe do jogo: ficava a do APK. Ficheiro apagado numa versão nova continua à vista se o APK o tinha.
+- **Volta atrás:** `estado.json` fica com `arrancando` até a tela de início se desenhar. Se na abertura seguinte ainda lá está, essa versão vai para `ruins` e abre a do APK. Fechar nos primeiros 20 s, ainda a carregar, perdoa-se uma vez.
+- **Onde fica:** no Android em `no_backup/atualizacao`, fora da cópia do Google (limite de 25 MB, que o pacote estourava e levava o jogo salvo atrás). Lá `DirAccess.*_absolute` com caminho do sistema é recusado: usar sempre `user://../` e `DirAccess.open("user://").rename`.
+- **Na luta não baixa** (`CALMA_S` em `principal.gd`); fora dela, 64 KB por quadro.
+- **Provar:** `teste_atualizacao.gd` (a lógica), roteiro `inicio` (o botão) e `provar_atualizacao.py` (rede, pacotes e reabertura, na Godot oficial de Linux).
+- **Por provar num Android de verdade:** reabrir sozinho (o código da Godot trata disso, a documentação diz que não faz efeito em celular: por isso o aviso "abra-o você"), a pasta `no_backup`, o https com o certificado do servidor e o peso de baixar.

@@ -355,7 +355,7 @@ static func sinal(em: CanvasItem, tipo: String, c: Vector2, tinta := TINTA) -> v
 				var v := Vector2.from_angle(i * PI / 3.0) * 7.0
 				em.draw_line(c - v, c + v, tinta, 2.5)
 		"carvoaria":
-			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, 1), 7.5), Color(0.6, 0.22, 0.08))
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, 1), 7.5), Color(0.6, 0.22, 0.08) if tinta == TINTA else tinta)  # no pergaminho, brasa; num anel escuro, a cor dos outros
 		"pedreira":
 			em.draw_colored_polygon(PackedVector2Array([c + Vector2(-8, 6), c + Vector2(-2, -6), c + Vector2(2, 1), c + Vector2(4, -3), c + Vector2(8, 6)]), tinta)
 		"arraial":

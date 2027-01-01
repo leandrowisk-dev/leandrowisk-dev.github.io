@@ -453,6 +453,42 @@ func degraus(n: int, avisa := false) -> void:
 	j.heroi.recordes["ondas_almas"] = 84
 
 
+## Tudo o que tem fim já feito: nível, Tormentos, Livro, lugares e peças no teto.
+func tudo_feito() -> void:
+	vale_todo()
+	degraus(41)
+	var h := j.heroi
+	h.nivel = int(Dados.tabela("rpg")["nivel"]["maximo"])
+	h.pontos = 0
+	h.recordes["ondas_almas"] = 137
+	for id: String in Poderes.itens():
+		h.livro[id] = 1.0
+	for e in Itens.ENCAIXES:
+		h.equipado[e] = Itens.de_raridade(j.sorte, e, Oficina.teto(h), "raro")
+	for a in j.atividades.todas:
+		if a.id not in j.usados:
+			j.usados.append(a.id)
+	j.regente.conheceu = true
+	j.destino = ""
+	h.fome = 23
+	h.mudou.emit()
+	j.frade.vida = j.frade.vida_maxima
+
+
+## Só este lugar do campo por fazer.
+func so_falta(id: String) -> void:
+	j.usados.clear()
+	for a in j.atividades.todas:
+		if a.id != id:
+			j.usados.append(a.id)
+
+
+## O Livro com todos os poderes, este quase sem força.
+func livro_cheio(menos: String) -> void:
+	for id: String in Poderes.itens():
+		j.heroi.livro[id] = 0.1 if id == menos else 0.6
+
+
 ## O chefe que vem a seguir nas Ondas.
 func chefe_das_ondas(quem: String) -> void:
 	Dados.tabela("ondas")["chefe"]["quem"] = [quem]
