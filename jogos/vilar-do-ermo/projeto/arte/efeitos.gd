@@ -9,6 +9,9 @@ const BRASA := Color(1.0, 0.62, 0.25)
 const VIDA := Color(1.0, 0.25, 0.22)
 const MANA := Color(0.3, 0.6, 1.0)
 const TERRA := Color(0.33, 0.26, 0.2)
+const DA_ORDEM := Color(0.35, 0.68, 1.0)
+## O bronze da vila: sino, ferro e grito deles. O laranja é só do golpe que vai cair.
+const BRONZE := Color(0.95, 0.74, 0.36)
 
 ## Cada nome de `_soltar`, em `PancadasAVista`: o que é, e com quê. Os que faltam são ainda nuvens (`_nuvem`).
 const QUE_SALTA := {
@@ -24,9 +27,9 @@ var _elementos := ElementosAVista.new()
 var _por_soltar: Dictionary = {}
 var _r: Dictionary = Dados.tabela("regras")["camera"]
 var _nuvens: Dictionary = {}
-var _onda := MeshInstance3D.new()
+var _onda := Claridade.roda(Claridade.ONDA, Estilo.luz(), 0.0)
 var _tween_onda: Tween
-var _rugido := MeshInstance3D.new()
+var _rugido := Claridade.roda(Claridade.ONDA, OSSO, 0.6)
 var _tween_rugido: Tween
 var _clarao := StandardMaterial3D.new()
 var _mota := QuadMesh.new()
@@ -34,8 +37,8 @@ var _tex: GradientTexture2D
 ## Uma tinta por cor de bola que voa até ele.
 var _voando: Dictionary = {}
 var _avisos: Array[AvisoNoChao] = []
-var _alvo_da_ordem := MeshInstance3D.new()
-var _praca := MeshInstance3D.new()
+var _alvo_da_ordem := Claridade.roda(Claridade.RISCO, DA_ORDEM, 0.8)
+var _praca := Claridade.roda(Claridade.RISCO, Estilo.luz(), 0.5)
 var _gritos: Array[MeshInstance3D] = []
 var _faixa := FaixaNoChao.new()
 var _das_elites := ElitesAVista.new()
@@ -133,7 +136,7 @@ func _ready() -> void:
 	_montar_marca()
 	_montar_ordem()
 	_montar_praca()
-	Eventos.ordem_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(1.0, 0.6, 0.25), Campones.Estado.ORDENA))
+	Eventos.ordem_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, BRONZE, Campones.Estado.ORDENA))
 	Eventos.nome_anunciado.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(0.95, 0.82, 0.6), Campones.Estado.NOMEIA))
 	Eventos.cura_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, CURA, Campones.Estado.NOMEIA))
 	Eventos.curou.connect(func(quem: Array[Node3D]) -> void:
@@ -142,7 +145,7 @@ func _ready() -> void:
 	Eventos.mato_mexeu.connect(func(onde: Vector3) -> void:
 		for i in 2:
 			_soltar("terra", onde + Vector3(randf_range(-1.5, 1.5), 0.5, randf_range(-1.5, 1.5))))
-	Eventos.bando_sem_mando.connect(func(onde: Vector3) -> void: _abrir_onda(onde, 6.0, 0.7, Color(1.0, 0.6, 0.25)))
+	Eventos.bando_sem_mando.connect(func(onde: Vector3) -> void: _abrir_onda(onde, 6.0, 0.7, BRONZE))
 	Eventos.nome_soltou.connect(func(onde: Vector3) -> void: _soltar("alma", onde + Vector3(0, 1.0, 0)))
 	Eventos.osso_do_marco.connect(func(onde: Vector3) -> void: _soltar("cova", onde + Vector3(0, 0.1, 0)))
 	Eventos.quarteirao_caiu.connect(func(_l: String, _q: int) -> void: _abrir_onda(frade.position, 11.0, 1.2))
@@ -236,6 +239,10 @@ func ensaiar(quem: Campones) -> void:
 		aro.set_meta("passageiro", true)
 		add_child(aro)
 		aro.position = onde + Vector3(0, 0.05, 0)
+	# o mundo: porta que se abre, cova do Transbordo
+	for no: Node3D in [SinaisDaDefesa.luzes([{"c": Vector2(onde.x, onde.z), "giro": 0.6}], true, Claridade.tinta_nova()), SinaisDaDefesa.luzes([{"c": Vector2(onde.x, onde.z), "giro": 0.6}], false)]:
+		no.set_meta("passageiro", true)
+		add_child(no)
 
 
 ## Fim do ensaio: nada em cena e nada pela metade.
@@ -364,15 +371,8 @@ func _mao() -> Vector3:
 
 
 func _montar_onda() -> void:
-	_rugido.mesh = AnelDoCorpo._malha(1.0, 0.014)
-	_rugido.material_override = _brilho(OSSO, false)
-	(_rugido.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-	_rugido.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rugido.hide()
 	add_child(_rugido)
-	_onda.mesh = AnelDoCorpo._malha(1.0, 0.035)
-	_onda.material_override = _brilho(Estilo.luz(), false)
-	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_onda.visible = false
 	add_child(_onda)
 
@@ -388,27 +388,16 @@ func _aviso_livre() -> AvisoNoChao:
 
 
 func _montar_ordem() -> void:
-	_alvo_da_ordem.mesh = AnelDoCorpo._malha(1.0, 0.018)
-	_alvo_da_ordem.material_override = _brilho(Color(0.35, 0.68, 1.0), false)
-	(_alvo_da_ordem.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-	_alvo_da_ordem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_alvo_da_ordem.visible = false
 	add_child(_alvo_da_ordem)
 
 
 ## O círculo da praça durante o dobre. A `Conquista` diz o raio; quem chama diz onde.
 func _montar_praca() -> void:
-	_praca.mesh = AnelDoCorpo._malha(1.0, 0.012)
-	_praca.material_override = _brilho(Estilo.luz(), false)
-	_praca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_praca.hide()
 	add_child(_praca)
 	for i in 2:
-		var g := MeshInstance3D.new()
-		g.mesh = AnelDoCorpo._malha(1.0, 0.03)
-		g.material_override = _brilho(BRASA, false)
-		(g.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
-		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var g := Claridade.roda(Claridade.ONDA, BRONZE, 0.7)
 		g.hide()
 		_gritos.append(g)
 		add_child(g)
@@ -482,10 +471,10 @@ func _escutar_defesas() -> void:
 		_abrir_onda(frade.position, 7.0, 0.9))
 	Eventos.mensageira_correu.connect(marcar)
 	Eventos.mensageira_parou.connect(func(_c: bool) -> void: marcar(null))
-	Eventos.ferro_batendo.connect(func(quem: Node3D, s: float) -> void: _gritar(quem, 7.0, s, BRASA, Campones.Estado.BATE))
+	Eventos.ferro_batendo.connect(func(quem: Node3D, s: float) -> void: _gritar(quem, 7.0, s, BRONZE, Campones.Estado.BATE))
 	Eventos.ferro_tocou.connect(func(onde: Vector3) -> void:
 		_soltar("clarao", onde + Vector3(0, 1.3, 0))
-		_abrir_onda(onde, 14.0, 1.1))
+		_abrir_onda(onde, 14.0, 1.1, BRONZE))
 	Eventos.faixa_acesa.connect(_faixa.acender)
 	Eventos.faixa_apagou.connect(_faixa.apagar)
 	Eventos.laminas_presas.connect(func(_n: int, onde: Vector3) -> void:
@@ -549,7 +538,6 @@ func _gritar(quem: Node3D, raio: float, segundos: float, cor: Color, enquanto: i
 	var g: MeshInstance3D = _gritos.pop_front()
 	_gritos.append(g)
 	g.show()
-	var m := g.material_override as StandardMaterial3D
 	var ref: WeakRef = weakref(quem)  # quem grita pode sair de cena no meio
 	var t := _novo_tween()
 	t.tween_method(func(f: float) -> void:
@@ -559,7 +547,7 @@ func _gritar(quem: Node3D, raio: float, segundos: float, cor: Color, enquanto: i
 		if vale:
 			g.position = dono.global_position + Vector3(0, 0.06, 0)
 			g.scale = Vector3.ONE * lerpf(0.3, raio, f)
-			m.albedo_color = Color(cor, 0.5 + 0.4 * f), 0.0, 1.0, segundos)
+			Claridade.tingir(g, Color(cor, 0.55 + 0.45 * f)), 0.0, 1.0, segundos)
 	t.tween_callback(g.hide)
 
 
@@ -567,7 +555,6 @@ func _gritar(quem: Node3D, raio: float, segundos: float, cor: Color, enquanto: i
 func _mostrar_o_rugido(quem: Node3D, raio: float, segundos: float) -> void:
 	camera.tremer(float(_r["tremor_da_besta"]))
 	var ref: WeakRef = weakref(quem)
-	var m := _rugido.material_override as StandardMaterial3D
 	if _tween_rugido:
 		_tween_rugido.kill()
 	_rugido.show()
@@ -578,7 +565,7 @@ func _mostrar_o_rugido(quem: Node3D, raio: float, segundos: float) -> void:
 		if _rugido.visible:
 			_rugido.position = dona.global_position + Vector3(0, 0.07, 0)
 			_rugido.scale = Vector3.ONE * raio * lerpf(0.15, 1.0, ease(minf(s / 0.35, 1.0), 0.4))
-			m.albedo_color = Color(OSSO, 0.95 if s < 0.6 else lerpf(0.7, 0.25, s / segundos)), 0.0, segundos, segundos)
+			Claridade.tingir(_rugido, Color(OSSO, 0.95 if s < 0.6 else lerpf(0.7, 0.25, s / segundos))), 0.0, segundos, segundos)
 	_tween_rugido.tween_callback(_rugido.hide)
 
 
@@ -586,12 +573,11 @@ func _mostrar_o_rugido(quem: Node3D, raio: float, segundos: float) -> void:
 func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
 	_alvo_da_ordem.position = Vector3(onde.x, 0.07, onde.z)
 	_alvo_da_ordem.visible = true
-	var m := _alvo_da_ordem.material_override as StandardMaterial3D
 	var t := _novo_tween()
 	t.tween_method(func(f: float) -> void:
 		_alvo_da_ordem.scale = Vector3.ONE * lerpf(raio * 1.5, raio * 0.7, f)
-		m.albedo_color = Color(0.35, 0.68, 1.0, lerpf(0.2, 0.9, f)), 0.0, 1.0, 0.25)
-	t.tween_property(m, "albedo_color:a", 0.0, segundos).set_ease(Tween.EASE_IN)
+		Claridade.tingir(_alvo_da_ordem, Color(DA_ORDEM, lerpf(0.2, 1.0, f))), 0.0, 1.0, 0.25)
+	t.tween_method(func(f: float) -> void: Claridade.tingir(_alvo_da_ordem, Color(DA_ORDEM, f)), 1.0, 0.0, segundos).set_ease(Tween.EASE_IN)
 	t.tween_callback(_alvo_da_ordem.hide)
 
 
@@ -602,12 +588,11 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := Estilo.luz(), f
 		_tween_onda.kill()
 	_onda.position = Vector3(onde.x, 0.06, onde.z)
 	_onda.visible = true
-	var m := _onda.material_override as StandardMaterial3D
 	var t := _novo_tween()
 	_tween_onda = t
 	t.tween_method(func(f: float) -> void:
 		_onda.scale = Vector3(1, 1, 1) * lerpf(raio if fecha else 0.4, 0.4 if fecha else raio, f)
-		m.albedo_color = Color(cor, 0.75 * (1.0 - f)), 0.0, 1.0, dura).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		Claridade.tingir(_onda, Color(cor, 1.0 - f * f)), 0.0, 1.0, dura).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(_onda.hide)
 
 

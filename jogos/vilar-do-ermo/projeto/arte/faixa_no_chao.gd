@@ -32,6 +32,7 @@ func acender(faixa: Dictionary, segundos: float) -> void:
 			var va := -1.0 + 2.0 * i / LADOS
 			var vb := -1.0 + 2.0 * (i + 1) / LADOS
 			for v: Array in [[de, a, va], [ate, a, va], [ate, b, vb], [de, a, va], [ate, b, vb], [de, b, vb]]:
+				s.set_uv2(Vector2((ate - de) / 0.86, (p.y - p.x) * 0.5 * float(v[0])))
 				s.set_uv(Vector2(0.14 + 0.86 * inverse_lerp(de, ate, v[0]), v[2]))
 				s.add_vertex(Vector3(sin(v[1]), 0, -cos(v[1])) * float(v[0]))
 	mesh = s.commit()

@@ -20,7 +20,7 @@ func _init(do_regente: Regente = null) -> void:
 
 func _ready() -> void:
 	add_child(_covas)
-	_marcas.material_override = SinaisDosLugares.tinta()
+	_marcas.material_override = Claridade.tinta()
 	_marcas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_marcas)
 	if regente == null:
@@ -30,24 +30,39 @@ func _ready() -> void:
 ## As cinco numa malha só. Quanto custam lê-se nas luzes da lápide: uma, duas ou três.
 static func covas(pai: Node3D, quais: Array) -> void:
 	var p := Pedreiro.new(77)
+	var luz := Claridade.new()
 	for q: Dictionary in quais:
 		var o := Regiao.em3(q["c"])
-		var terra := Color(0.23, 0.21, 0.2)
+		var terra := Color(0.23, 0.2, 0.175)
 		if q["usada"]:
-			p.caixa("terra", Transform3D(Basis(Vector3.UP, 0.1), o + Vector3(0, 0.12, 0)), Vector3(1.3, 0.28, 2.1), terra)
+			for i in 14:  # tapada: um monte de torrões
+				var a := i * 2.4
+				var r := sqrt(i / 14.0)
+				_torrao(p, o + Vector3(cos(a) * r * 0.55, 0.16 - 0.1 * r, sin(a) * r * 0.95), 0.62, terra)
 		else:
-			p.caixa("luz", Transform3D(Basis.IDENTITY, o + Vector3(0, 0.03, 0)), Vector3(1.25, 0.03, 2.1), Color(0.05, 0.037, 0.02))
-			p.caixa("luz", Transform3D(Basis.IDENTITY, o + Vector3(0, 0.04, 0)), Vector3(0.75, 0.03, 1.5), Color(0.34, 0.23, 0.08))
-			for lado: float in [-1.0, 1.0]:
-				p.caixa("terra", Transform3D(Basis(Vector3.BACK, lado * 0.5), o + Vector3(lado * 0.85, 0.1, 0)), Vector3(0.55, 0.3, 2.4), terra * (1.0 + 0.1 * lado))
-			p.caixa("terra", Transform3D(Basis(Vector3.RIGHT, 0.5), o + Vector3(0, 0.08, 1.25)), Vector3(1.5, 0.26, 0.5), terra)
+			luz.placa(Claridade.COVA, o + Vector3(0, 0.045, 0), Vector3(0.78, 0, 0), Vector3(0, 0, 1.22), ACESO)
+			for i in 22:  # a terra tirada, amontoada à beira
+				var a := TAU * i / 22.0
+				var fora := Vector3(signf(cos(a)) * pow(absf(cos(a)), 0.6) * 0.88, 0, signf(sin(a)) * pow(absf(sin(a)), 0.6) * 1.3)
+				if fora.z > -1.15:
+					_torrao(p, o + fora * p.sorte.randf_range(0.97, 1.16), p.sorte.randf_range(0.28, 0.5), terra)
 		var luzes := maxi(int(q["custo"]) / 20, 1)
 		var alto := 1.0 + 0.35 * luzes
-		p.caixa("muro", Transform3D(Basis(Vector3.RIGHT, -0.06), o + Vector3(0, alto / 2.0, -1.4)), Vector3(1.0, alto, 0.22), Color(0.42, 0.43, 0.44))
+		var t := Transform3D(Basis(Vector3.RIGHT, -0.06), o + Vector3(0, alto / 2.0, -1.4))
+		p.caixa("muro", t, Vector3(1.0, alto, 0.22), Color(0.42, 0.43, 0.44))
+		p.caixa("muro", t * Transform3D(Basis.IDENTITY, Vector3(0, alto / 2.0 + 0.07, 0)), Vector3(0.72, 0.16, 0.2), Color(0.4, 0.41, 0.42))
 		if not q["usada"]:
-			for i in luzes:
-				p.caixa("luz", Transform3D(Basis(Vector3.BACK, PI / 4.0), o + Vector3(0, 0.62 + 0.38 * i, -1.24)), Vector3(0.22, 0.22, 0.06), ACESO)
+			for i in luzes:  # talhos na pedra, com lume dentro: um, dois ou três
+				var y := 0.62 + 0.36 * i - alto / 2.0
+				luz.veio(t * Vector3(-0.36, y - 0.06, 0.13), t * Vector3(0.36, y + 0.06, 0.13), 0.12, t.basis.z, ACESO)
 	p.entregar(pai)
+	if luz.malha():
+		pai.add_child(luz.entregar())
+
+
+static func _torrao(p: Pedreiro, onde: Vector3, tam: float, cor: Color) -> void:
+	var s := p.sorte
+	p.caixa("terra", Transform3D(Basis.from_euler(Vector3(s.randf_range(-0.5, 0.5), s.randf() * TAU, s.randf_range(-0.5, 0.5))), onde + Vector3(0, tam * 0.12, 0)), Vector3(tam, tam * 0.5, tam * 0.75), p.variar(cor, 0.22))
 
 
 func _process(_delta: float) -> void:

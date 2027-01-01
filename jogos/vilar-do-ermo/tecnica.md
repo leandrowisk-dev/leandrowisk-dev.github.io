@@ -456,6 +456,9 @@ abertura, tudo é desenhado uma vez por baixo do pano, na câmera e na luz do jo
 - **Entra à mão:** efeito novo em `Efeitos.ensaiar()`, pela função que o jogo usa; tela nova em `Hud.telas()` e `Hud.ensaiar()`; malha de personagem com várias em `regras.json` (as do lacaio já entram); malha solta nova em `Aquecimento.lista()` (objetos de `soltos`, como a flecha, já entram sozinhos).
 - **Se alguém esquecer:** todo roteiro do robô falha com "fora do aquecimento: ..." (`principal.sem_aquecer()`), e `teste_aquecimento.gd` confere as listas.
 - O relógio quase para no ensaio (`DEVAGAR`): com um quadro demorado, efeito curto sumiria sem ter sido desenhado.
+- **Sinal de luz no mundo:** uma forma de `Claridade` (`arte/claridade.gd`), nunca `Pedreiro` com o material "luz". As formas dividem um sombreador, já no ensaio: forma nova não custa programa. `Claridade.tinta()` é de todos; quem muda `abre`, `tinta` ou `corpo` pede `tinta_nova()`.
+- **Luz colada a uma casa** leva o número dela em UV2.y (`porta["quem"]`): encolhe e apaga-se quando a câmera corta a casa. Porta de costas para a câmera só dá o clarão do chão.
+- **Avisos de golpe:** a malha diz em UV2 quantos metros mede (`aviso_no_chao.gd`); sem isso a borda estica com o alcance.
 - `Shader.new()` por objeto monta um programa por objeto. Divida um só, como `aviso_no_chao.gd`.
 - O robô pula a espera (`Aquecimento.depressa`); o passo `{"carregando": true}` no roteiro a mostra no ritmo de verdade.
 

@@ -5,9 +5,7 @@ extends Node3D
 ## Os lugares ficam a 60 m um do outro: só um é desenhado por vez, com as mesmas malhas.
 
 const LONGE := 30.0
-const LADOS := 28
-
-static var _material: StandardMaterial3D
+const OURO := Color(1.0, 0.72, 0.32)
 
 var atividades: Atividades
 var frade: Node3D
@@ -21,7 +19,6 @@ var _porta: Node3D
 var _marca_da_mo: Node3D
 var _chamas := Node3D.new()
 var _acesas: Array[int] = [-1]
-var _t := 0.0
 
 
 func _init(as_atividades: Atividades) -> void:
@@ -30,7 +27,7 @@ func _init(as_atividades: Atividades) -> void:
 
 
 func _ready() -> void:
-	_marcas.material_override = tinta()
+	_marcas.material_override = Claridade.tinta()
 	for no: MeshInstance3D in [_marcas, _sombra, _olhar]:
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(no)
@@ -45,25 +42,13 @@ func _ready() -> void:
 	_esconder(null)
 
 
-## Luz lisa com a força na cor do ponto. Uma só para todos.
-static func tinta() -> StandardMaterial3D:
-	if _material == null or not is_instance_valid(_material):
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.vertex_color_use_as_albedo = true
-		_material = m
-	return _material
-
-
 ## Um de cada, para a tela de carregamento.
 static func amostra(onde: Vector3) -> Node3D:
 	var pai := Node3D.new()
 	pai.position = onde
 	var luz := MeshInstance3D.new()
 	luz.mesh = malha([{"c": Vector3.ZERO, "raio": 0.6, "cor": Color.WHITE, "alto": 1.0}])
-	luz.material_override = tinta()
+	luz.material_override = Claridade.tinta()
 	luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(luz)
 	var aviso := MeshInstance3D.new()
@@ -93,9 +78,18 @@ static func porta() -> Node3D:
 	var p := Pedreiro.new(21)
 	p.caixa("muro", Transform3D(Basis(Vector3.RIGHT, 0.05), Vector3(0, 0.85, 0)), Vector3(1.75, 1.7, 0.34), Color(0.34, 0.335, 0.31))
 	p.caixa("muro", Transform3D(Basis(Vector3.BACK, 0.06), Vector3(0, 1.72, 0)), Vector3(1.4, 0.16, 0.3), Color(0.4, 0.39, 0.36))
-	for i in 2:  # espiral gravada: um risco claro, para se notar que não é uma pedra qualquer
-		p.caixa("luz", Transform3D(Basis(Vector3.BACK, PI / 4.0 * (1 + 2 * i)), Vector3(0, 1.0, 0.19)), Vector3(0.62, 0.07, 0.02), Color(0.98, 0.78, 0.42))
 	p.entregar(no)
+	# espiral gravada, com lume no sulco, para se notar que não é uma pedra qualquer
+	var c := Claridade.new()
+	var t := Transform3D(Basis(Vector3.RIGHT, 0.05), Vector3(0, 0.95, 0))
+	var antes := Vector3.INF
+	for i in 27:
+		var a := i * 0.52
+		var aqui := t * Vector3(cos(a) * (0.05 + 0.034 * a), sin(a) * (0.05 + 0.034 * a), 0.19)
+		if antes != Vector3.INF:
+			c.veio(antes, aqui, 0.06, t.basis.z, OURO, false)
+		antes = aqui
+	no.add_child(c.entregar())
 	return no
 
 
@@ -105,61 +99,49 @@ static func marca_da_mo() -> Node3D:
 	var roda := Node3D.new()
 	roda.name = "Roda"
 	no.add_child(roda)
+	var c := Claridade.new()
+	c.veio(Vector3(0, 0.765, 0.12), Vector3(0, 0.765, 1.13), 0.17, Vector3.UP, OURO)
+	c.veio(Vector3(0, 0.79, 1.125), Vector3(0, 0.44, 1.125), 0.15, Vector3.BACK, OURO)
+	roda.add_child(c.entregar())
+	# o batente: duas cunhas de pau, com o topo queimado
 	var p := Pedreiro.new(5)
-	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0, 0.78, 0.6)), Vector3(0.2, 0.06, 0.96), Color(1.0, 0.8, 0.36))
-	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0, 0.62, 1.1)), Vector3(0.24, 0.3, 0.06), Color(1.0, 0.8, 0.36))
-	p.entregar(roda)
-	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(0.36, 0.72, 1.24)), Vector3(0.09, 0.09, 0.4), Estilo.MELHOR)
-	p.caixa("luz", Transform3D(Basis.IDENTITY, Vector3(-0.36, 0.72, 1.24)), Vector3(0.09, 0.09, 0.4), Estilo.MELHOR)
+	c = Claridade.new()
+	for x: float in [-0.36, 0.36]:
+		p.caixa("madeira", Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(x, 0.62, 1.3)), Vector3(0.13, 0.2, 0.44), Color(0.3, 0.22, 0.15))
+		var t := Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(x, 0.735, 1.3))
+		c.veio(t * Vector3(0, 0, -0.22), t * Vector3(0, 0, 0.22), 0.1, Vector3.UP, Estilo.MELHOR)
 	p.entregar(no)
+	no.add_child(c.entregar())
 	return no
 
 
 static func chamas(onde: Array) -> Node3D:
 	var no := Node3D.new()
-	var p := Pedreiro.new(2)
+	var luz := Claridade.new()
 	for c: Vector3 in onde:
-		for v: Array in [[Vector3(0, 0.96, 0), 1.0], [Vector3(-0.11, 0.84, -0.06), 0.8], [Vector3(0.1, 0.88, -0.09), 0.9]]:
-			var o: Vector3 = c + v[0]
-			var u := Vector3(0.7, 0, -0.7) * 0.07 * float(v[1])
-			var cima := o + Vector3(0, 0.3 * float(v[1]), 0)
-			p.quadro("luz", [o - u, o + u, cima, cima], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], Vector3(0.7, 0, 0.7), [Color(1.0, 0.8, 0.4)])
-	p.entregar(no)
+		luz.clarao(c + Vector3(0, 1.05, 0), 0.62, Color(OURO, 0.5))
+		for v: Array in [[Vector3(0, 0.94, 0), 1.0], [Vector3(-0.11, 0.82, -0.06), 0.8], [Vector3(0.1, 0.86, -0.09), 0.9]]:
+			luz.chama(c + v[0], 0.34 * float(v[1]), Color(1.0, 0.66, 0.26))
+	no.add_child(luz.entregar())
 	return no
 
 
-## Cada marca: disco fraco, borda forte e, se tem `alto`, um feixe virado para a câmera (que nunca gira).
+## Cada marca: um círculo riscado no chão, com brasa no sulco, e, se tem `alto`, um feixe de luz em pó.
 static func malha(marcas: Array) -> Mesh:
-	var s := SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lado := Vector3(1, 0, 0).rotated(Vector3.UP, deg_to_rad(float(Dados.tabela("regras")["camera"]["volta"])))
+	var luz := Claridade.new()
 	for m: Dictionary in marcas:
 		var c: Vector3 = m["c"]
 		c.y = m.get("y", 0.05)
 		var r: float = m["raio"]
-		var cor: Color = m["cor"]
-		var faixas := [[0.0, 0.3], [0.8, 0.22], [0.88, 1.0], [0.96, 1.0], [1.08, 0.0]]
-		for i in LADOS:
-			for f in 4:
-				for par: Array in [[i, f], [i + 1, f], [i + 1, f + 1], [i, f], [i + 1, f + 1], [i, f + 1]]:
-					var a: float = TAU * par[0] / LADOS
-					s.set_color(Color(cor, cor.a * float(faixas[par[1]][1])))
-					s.add_vertex(c + Vector3(sin(a), 0, cos(a)) * r * float(faixas[par[1]][0]))
-		var alto: float = m["alto"]
-		if alto <= 0.0:
-			continue
-		for k in 2:
-			var fora := lado * r * (0.62 if k == 0 else -0.62)
-			for v: Array in [[Vector3.ZERO, 0.62], [fora, 0.0], [fora * 0.8 + Vector3(0, alto, 0), 0.0], [Vector3.ZERO, 0.62], [fora * 0.8 + Vector3(0, alto, 0), 0.0], [Vector3(0, alto, 0), 0.0]]:
-				s.set_color(Color(cor, cor.a * float(v[1])))
-				s.add_vertex(c + (v[0] as Vector3))
-	return s.commit()
+		luz.risco(c, r, m["cor"])
+		if float(m["alto"]) > 0.0:
+			luz.feixe(c, r * 0.66, m["alto"], m["cor"])
+	return luz.malha()
 
 
 # --- a cada quadro ---
 
 func _process(delta: float) -> void:
-	_t += delta
 	var a: Atividade = null
 	if frade != null:
 		for q in atividades.todas:
@@ -175,7 +157,6 @@ func _process(delta: float) -> void:
 		if a.id == o.local["id"]:
 			marcas.append_array(o.marcas())
 	_por_marcas(marcas)
-	tinta().albedo_color = Color(1, 1, 1, 0.82 + 0.18 * sin(_t * 3.4))
 	if a is AtividadeAnta:
 		var p: Dictionary = a.local["passagens"][0]
 		_porta.position = Regiao.em3(p["c"]) + Vector3(0, move_toward(_porta.position.y, -1.72 if (a as AtividadeAnta).aberta else 0.0, delta * 1.9), 0)

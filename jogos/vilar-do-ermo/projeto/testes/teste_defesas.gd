@@ -671,3 +671,28 @@ func teste_refugiado_nao_vai_ao_quarto_quarteirao_antes_da_segunda_conquista() -
 	_tomadas(2)
 	confere(de_casa.call() > antes, "com 2 conquistas os refugiados chegam também ali")
 	await _fechar()
+
+
+## Defeito visto nas fotos: a luz da porta era uma chapa que ficava a flutuar quando a câmera cortava a casa.
+func teste_luz_da_porta_sabe_de_que_casa_e() -> void:
+	var formas := func(giro: float) -> Dictionary:
+		var no := SinaisDaDefesa.luzes([{"c": Vector2.ZERO, "giro": giro, "quem": 7}], true)
+		var saida := {}
+		for v: Vector2 in no.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]:
+			saida[int(v.x)] = v.y
+		no.free()
+		return saida
+	igual(formas.call(PI / 4.0), {Claridade.PORTA: 7.0, Claridade.OMBREIRA: 7.0, Claridade.SOALHO: 7.0}, "porta de frente")
+	igual(formas.call(PI * 1.25), {Claridade.SOALHO: 7.0}, "porta de costas: só o clarão na rua")
+	await _abrir()
+	for e in (_conquista(FEIRA).defesa as DefesaDaFeira).trechos:
+		for p: Dictionary in e["t"]["portas"]:
+			confere(int(p["quem"]) in e["t"]["casas"], "porta sem casa")
+	await _fechar()
+
+
+## Defeito visto nas fotos: a pedra que cai mostrava uma fatia cheia, os dois lados de uma roda que não tem lados.
+func teste_aviso_em_roda_nao_tem_lados() -> void:
+	for par: Array in [[PI, 0.0], [1.0, -2.0]]:
+		var uv2: PackedVector2Array = AvisoNoChao._fatia(2.0, par[0]).surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+		igual(uv2[0], Vector2(2.0, par[1]), "metros da fatia")

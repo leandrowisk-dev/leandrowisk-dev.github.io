@@ -9,7 +9,44 @@ const LADOS := 24
 ## O aviso chega-se um palmo à câmara, sem mudar de lugar na tela: passa por cima de cova, seixo e erva baixa, e não de gente.
 ## Um sombreador só para todos os avisos: cada `Shader` novo é montado de novo pela placa, e isso trava o quadro.
 static var _sombreador: WeakRef
-static var _codigo := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled; uniform vec4 cor : source_color; uniform float cheio = 0.0; uniform float forca = 1.0; varying vec2 p; void vertex() { p = UV; vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - 0.24 / length(v)), 1.0); } void fragment() { float borda = max(smoothstep(0.90, 0.96, p.x), smoothstep(0.86, 0.95, abs(p.y))); float dentro = p.x < cheio ? 0.5 : 0.16; ALBEDO = cor.rgb; ALPHA = max(dentro, borda * 0.95) * forca * smoothstep(0.0, 0.12, p.x); }"
+## É brasa por baixo da pedra: a beira arde num fio certo, na linha exata da regra; dentro, as frinchas acendem à medida que enche.
+## UV2 = quantos metros mede o desenho do centro à borda e do meio ao lado (negativo numa fatia; 0 = roda inteira, sem lados).
+static var _codigo := """shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 cor : source_color;
+uniform float cheio = 0.0;
+uniform float forca = 1.0;
+uniform sampler2D misturas : filter_linear_mipmap, repeat_enable;
+varying vec2 p;
+varying vec2 metros;
+varying vec2 onde;
+void vertex() {
+	p = UV;
+	metros = UV2 * vec2(length(MODEL_MATRIX[2].xyz), length(MODEL_MATRIX[0].xyz));
+	onde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - 0.24 / length(v)), 1.0);
+}
+void fragment() {
+	vec3 larga = texture(misturas, onde * 0.13).rgb;
+	vec3 miuda = texture(misturas, onde * 0.41).rgb;
+	float d = (1.0 - p.x) * metros.x;
+	if (metros.y > 0.0) d = min(d, (1.0 - abs(p.y)) * metros.y);
+	else if (metros.y < 0.0) d = min(d, (1.0 - abs(p.y) - (1.0 - p.x) / 24.0) * -metros.y);  // fatia de `LADOS` bicos
+	float linha = smoothstep(0.085, 0.05, d - 0.035 * miuda.g);
+	float brilho = exp(-d * 4.5);
+	float racha = 1.0 - smoothstep(0.0, 0.17, abs(miuda.g * 0.65 + larga.b * 0.35 - 0.5) * 1.5);
+	float ate = p.x + (larga.r - 0.5) * 0.05;
+	float ardeu = step(ate, cheio) + step(0.999, cheio);
+	ardeu = min(ardeu, 1.0);
+	float frente = cheio < 0.999 ? smoothstep(0.22, 0.0, abs(ate - cheio) * metros.x) * step(0.001, cheio) : 0.0;
+	vec3 quente = mix(cor.rgb, vec3(1.0, 0.8, 0.42), 0.6);
+	float a = mix(0.13 + 0.1 * miuda.r, 0.4 + 0.2 * miuda.r, ardeu);
+	a += racha * mix(0.1, 0.36, ardeu) + brilho * 0.3;
+	a = max(a, max(linha * 0.97, frente * 0.8));
+	ALBEDO = mix(cor.rgb * mix(0.62, 1.0, max(miuda.r, linha)), quente, clamp(racha * ardeu * 0.6 + linha * 0.22 + frente * 0.75, 0.0, 1.0));
+	ALPHA = min(a, 1.0) * forca * smoothstep(0.0, 0.12, p.x);
+}"""
 
 var _dono: Lutador
 var _t := 0.0
@@ -35,6 +72,7 @@ static func tinta() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = s
 	m.set_shader_parameter("cor", COR)
+	m.set_shader_parameter("misturas", load(Relevo.PASTA + "misturas.png"))
 	m.render_priority = 4  # o aviso manda: pinta-se por cima do fogo, da névoa e da geada dele
 	return m
 
@@ -84,6 +122,7 @@ static func _tira(de: float, ate: float, meia: float) -> Mesh:
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for v: Vector2 in [Vector2(0, -1), Vector2(1, -1), Vector2(1, 1), Vector2(0, -1), Vector2(1, 1), Vector2(0, 1)]:
 		s.set_uv(Vector2(0.1 + 0.9 * v.x, v.y))
+		s.set_uv2(Vector2((ate - de) / 0.9, meia))
 		s.add_vertex(Vector3(meia * v.y, 0, lerpf(de, ate, v.x)))
 	return s.commit()
 
@@ -97,5 +136,6 @@ static func _fatia(raio: float, meia: float) -> Mesh:
 		# o meio tem o lado zero, senão as beiradas virariam um leque de riscos
 		for v: Array in [[0.0, (a + b) / 2.0], [1.0, a], [1.0, b]]:
 			s.set_uv(Vector2(v[0], v[1]))
+			s.set_uv2(Vector2(raio, -raio * meia if meia < PI * 0.98 else 0.0))
 			s.add_vertex(Vector3(sin(meia * v[1]), 0, cos(meia * v[1])) * raio * v[0])
 	return s.commit()

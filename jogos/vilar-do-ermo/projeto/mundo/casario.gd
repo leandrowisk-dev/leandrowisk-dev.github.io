@@ -137,9 +137,17 @@ func _janela(p: PedreiroMundo, t: Transform3D, tam: float, acesa: bool, tipo: St
 	if not acesa:
 		_placa(p, "madeira", t, -h, h, 0.02, MADEIRA * 0.7)
 		return
-	_placa(p, "luz", t, -h, h, 0.02, JANELA * p.sorte.randf_range(0.6, 0.95))
+	_vidro(p, t, h, 0.02, JANELA * p.sorte.randf_range(0.6, 0.95))
 	_placa(p, "madeira", t, Vector2(-0.03, -h.y), Vector2(0.03, h.y), 0.04, MADEIRA * 0.8)
 	_placa(p, "madeira", t, Vector2(-h.x, -0.03), Vector2(h.x, 0.03), 0.04, MADEIRA * 0.8)
+
+
+## Vidro com candeia por trás: o desigual da luz é do sombreador `casario`.
+func _vidro(p: PedreiroMundo, t: Transform3D, h: Vector2, z: float, cor: Color) -> void:
+	for i in 2:  # os dois sorteios que `face` gastava: sem eles a vila inteira mudava de cara
+		p.sorte.randf()
+	p.quadro("vidro", [t * Vector3(-h.x, -h.y, z), t * Vector3(h.x, -h.y, z), t * Vector3(h.x, h.y, z), t * Vector3(-h.x, h.y, z)],
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], t.basis.z.normalized(), [cor])
 
 
 func _varanda(p: PedreiroMundo, t: Transform3D, meia: Vector2, y: float) -> void:
@@ -267,8 +275,8 @@ func _oculo(p: PedreiroMundo, t: Transform3D, r: float) -> void:
 			var a := Vector2.from_angle(i * TAU / 8.0) * raio
 			var b := Vector2.from_angle((i + 1) * TAU / 8.0) * raio
 			var o := t * Vector3(0, 0, 0.03 * k)
-			p.quadro("cantaria" if k == 0 else "luz", [o, t * Vector3(a.x, a.y, 0.03 * k), t * Vector3(b.x, b.y, 0.03 * k), o],
-				[Vector2.ZERO, Vector2(0.2, 0), Vector2(0.2, 0.2), Vector2.ZERO], t.basis.z, [GRANITO if k == 0 else JANELA * (0.8 if i % 2 else 0.55)])
+			p.quadro("cantaria" if k == 0 else "rosacea", [o, t * Vector3(a.x, a.y, 0.03 * k), t * Vector3(b.x, b.y, 0.03 * k), o],
+				[Vector2.ZERO, a / raio, b / raio, Vector2.ZERO], t.basis.z, [GRANITO if k == 0 else JANELA * 0.8])
 
 
 func _sino(p: PedreiroMundo, t: Transform3D, r: float) -> void:
@@ -384,7 +392,10 @@ func _ferro_da_eira(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 ## Lanterna no chão, ao pé de quem guarda a ponte.
 func _lanterna(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	p.caixa("madeira", _em(t, 0, 0.05, 0), Vector3(0.3, 0.1, 0.3), MADEIRA)
-	p.caixa("luz", _em(t, 0, 0.26, 0), Vector3(0.2, 0.3, 0.2), JANELA * 1.05)
+	for g in 4:
+		_vidro(p, _em(t, 0, 0.26, 0, g * PI / 2.0), Vector2(0.1, 0.15), 0.1, JANELA * 1.05)
+	for i in 2:
+		p.sorte.randf()
 	p.caixa("madeira", _em(t, 0, 0.46, 0), Vector3(0.32, 0.09, 0.32), MADEIRA * 0.8)
 
 

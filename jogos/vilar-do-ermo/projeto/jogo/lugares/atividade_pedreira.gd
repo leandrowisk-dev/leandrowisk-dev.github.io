@@ -93,5 +93,5 @@ func marcas() -> Array[Dictionary]:
 		return saida
 	for i in restam.size():
 		if restam[i] > 0:
-			saida.append({"c": ponto("veio", i), "raio": 1.7, "cor": CONVITE if restam[i] > 1 else Color(1.0, 0.5, 0.2), "alto": 7.0 if estado == Estado.LIVRE else 3.0})
+			saida.append({"c": ponto("veio", i), "raio": 1.7, "cor": CONVITE if restam[i] > 1 else Color(1.0, 0.93, 0.72), "alto": 7.0 if estado == Estado.LIVRE else 3.0})
 	return saida
