@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled;
 // Cristais de gelo e lascas de osso: pedras de verdade, com faces, tapadas pelo que está à frente. Não são transparentes: não pesam
-// umas sobre as outras. INSTANCE_CUSTOM = (0 gelo / 1 osso, semente, brilho, quanto está a partir).
+// umas sobre as outras. INSTANCE_CUSTOM = (0 gelo / 1 osso / 2 pedra do chão, semente, brilho, quanto está a partir).
 varying flat vec4 qual;
 varying vec3 dentro;
 varying vec3 n_mundo;
@@ -27,5 +27,6 @@ void fragment() {
 	gelo += vec3(0.35, 0.6, 0.8) * beira * 0.8 + vec3(1.0) * brilho * 1.2;
 	gelo = mix(gelo, vec3(0.8, 0.93, 1.0), qual.w * smoothstep(0.35, 0.1, veio));
 	vec3 osso = mix(vec3(0.16, 0.11, 0.07), vec3(0.74, 0.63, 0.44), 0.15 + sol * 0.85) * (0.85 + 0.15 * veio) + vec3(0.3, 0.25, 0.16) * (brilho + beira * 0.25);
-	ALBEDO = mix(gelo, osso, qual.x) * qual.z;
+	vec3 pedra = dot(osso, vec3(0.34)) * vec3(0.98, 0.95, 0.9);
+	ALBEDO = mix(mix(gelo, osso, min(qual.x, 1.0)), pedra, clamp(qual.x - 1.0, 0.0, 1.0)) * qual.z;
 }

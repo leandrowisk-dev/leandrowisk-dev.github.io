@@ -45,6 +45,8 @@ signal recusou(acao: String)
 ## Porque o botão não valeu, em duas palavras.
 signal recusou_porque(acao: String, diz: String)
 signal golpe_no_ar(quem: Node3D)
+## A lâmina de um golpe que varre (`a_vista`) começou a correr: é agora que o ar se ouve, e não quando ele arma o golpe.
+signal golpe_varreu(quem: Node3D)
 signal lacaio_golpeou(quem: Node3D)
 signal habilidade_saiu(nome: String, onde: Vector3)
 signal tocou_campainha(onde: Vector3)

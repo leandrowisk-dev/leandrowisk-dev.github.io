@@ -259,7 +259,7 @@ func _da_arma(altas: Array[Array], agora: float) -> void:
 		lumes.por(ponta, 3.2 if e == "fogo" else 2.4, PancadasAVista.LUZ[cor], (0.75 * treme(agora, 0.0) if e == "fogo" else 0.4) + 0.5 * junta)
 	for m: Node3D in get_tree().get_nodes_in_group(VOAM):
 		_do_que_voa(altas, m)
-	if junta > 0.0:  # antecipação: a luz fecha-se na ponta
+	if junta > 0.0 and not (f.ator.acao == "attack" and ArcoDoGolpe.pede(f.golpe_de_agora)):  # antecipação: a luz fecha-se na ponta
 		altas.append([ponta - Vector3(0, 0.45, 0), Vector2.ONE * lerpf(1.5, 0.8, junta), CLARAO, 1.0, 0.55 * junta, cor])
 		for i in 5:
 			var a := i * 1.257 + agora * 2.0

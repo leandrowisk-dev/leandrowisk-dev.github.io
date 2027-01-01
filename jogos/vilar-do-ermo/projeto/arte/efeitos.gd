@@ -15,7 +15,7 @@ const BRONZE := Color(0.95, 0.74, 0.36)
 
 ## Cada nome de `_soltar`, em `PancadasAVista`: o que é, e com quê. Os que faltam são ainda nuvens (`_nuvem`).
 const QUE_SALTA := {
-	"faisca": ["golpe", {}], "dor": ["dor", {"cor": 1.0}], "ossos": ["ossos", {}], "lascas": ["estilhaco", {}], "clarao": ["clarao", {}], "terra": ["poeira", {}],
+	"faisca": ["golpe", {}], "corte": ["corte", {}], "dor": ["dor", {"cor": 1.0}], "ossos": ["ossos", {}], "lascas": ["estilhaco", {}], "clarao": ["clarao", {}], "terra": ["poeira", {}],
 	"cova": ["cova", {"raio": 0.9}], "alma": ["alma", {}], "pira": ["rebenta", {"cor": 0.0, "raio": 2.0}], "tiro": ["golpe", {}]}
 
 var camera: CameraJogo
@@ -45,6 +45,8 @@ var _das_elites := ElitesAVista.new()
 var _frasco := Frasco.new(Classe.atual())
 ## Um para o Venâncio e os outros em rodízio para os lacaios: cada um à mostra é um desenho a mais.
 var _rastros: Array[Rastro] = []
+## Os golpes que varrem (`a_vista` em armas.json). Dois: a marca de um ainda está no chão quando o outro começa.
+var _arcos: Array[ArcoDoGolpe] = []
 ## Seta por cima de quem corre para chamar os outros: aparece até atrás de casa.
 var _marca := MeshInstance3D.new()
 var _marcada: WeakRef
@@ -78,10 +80,22 @@ func _ready() -> void:
 		var r := Rastro.new()
 		_rastros.append(r)
 		add_child(r)
+	for i in 2:
+		var a := ArcoDoGolpe.new()
+		_arcos.append(a)
+		add_child(a)
+		a.bateu.connect(_varrer_o_chao)
+		a.comecou.connect(func(quem: Lutador) -> void: Eventos.golpe_varreu.emit(quem))
 	add_child(_elementos)
 	add_child(_frasco)
 	Eventos.golpe_no_ar.connect(func(quem: Node3D) -> void:
 		var h := (quem as Frade).comando.heroi
+		if ArcoDoGolpe.varre(quem):
+			_rastros[0].parar()
+			var arco: ArcoDoGolpe = _arcos.pop_front()
+			_arcos.append(arco)
+			arco.seguir(quem as Lutador, (quem as Frade).golpe_de_agora, h.elemento_da_arma())
+			return
 		if not (quem as Frade).golpe_de_agora.has("rastro"):  # atira: a luz é a da bola
 			_rastros[0].parar()
 			return
@@ -219,6 +233,8 @@ func ensaiar(quem: Campones) -> void:
 	marcar(quem)
 	for r in _rastros:
 		r.ensaiar(onde + Vector3(0, 0.8, 0))
+	for a in _arcos:
+		a.ensaiar(onde)
 	for g in _gritos.size():
 		_gritar(quem, 1.5, 1.0, Color.WHITE, quem.estado)
 	_abrir_onda(onde, 1.5, 1.0)
@@ -253,6 +269,8 @@ func descansar() -> void:
 	_tweens.clear()
 	for r in _rastros:
 		r.parar()
+	for a in _arcos:
+		a.parar()
 	_elementos.descansar()
 	_das_elites.descansar()
 	for no: Node3D in get_children():
@@ -286,7 +304,11 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 		com["cor"] = {"fogo": PancadasAVista.FOGO, "frio": PancadasAVista.FRIO}.get((frade as Frade).comando.heroi.elemento_da_arma() if frade is Frade else "", PancadasAVista.OSSO)
 	elif not no_jogador:
 		com["que"] = "bate"
-	_soltar_depois("dor" if no_jogador else "faisca", alvo.global_position + Vector3(0, 1.15, 0), com)
+	var varrido := dele and ArcoDoGolpe.varre(quem) and (alvo as Lutador).distancia(quem as Lutador) <= float((quem as Frade).golpe_de_agora["alcance"]) + 0.5
+	if varrido:
+		com["corre"] = com["rumo"].rotated(Vector3.UP, PI / 2.0) * _arcos[-1].sentido
+		com["cor"] = float(_arcos[-1].tinta["de_que"])
+	_soltar_depois("dor" if no_jogador else ("corte" if varrido else "faisca"), alvo.global_position + Vector3(0, 1.05, 0), com)
 	if not no_jogador and not dele:
 		return
 	var ferido := alvo as Lutador
@@ -301,9 +323,21 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
 	if ferido.ator is AtorDeLote:
-		(ferido.ator as AtorDeLote).clarear(_clarao.albedo_color.a, 0.09)
+		var quanto: Array = _arcos[-1].forma["no_alvo"] if varrido else [_clarao.albedo_color.a, 0.09]
+		(ferido.ator as AtorDeLote).clarear(float(quanto[0]), float(quanto[1]))
 	elif ferido.ator.malhas.size() == 1:
 		_clarear(ferido)
+
+
+## O dano entrou: no mesmo quadro o chão salta ao longo do arco.
+func _varrer_o_chao(arco: ArcoDoGolpe) -> void:
+	var lugares: Array[Array] = []
+	for i in 9:
+		var parte := (i + 0.5) / 9.0
+		var em := arco.no_chao(parte, 0.84)
+		lugares.append([em, arco.corrida(parte), (em - arco.global_position).normalized()])
+	_elementos.pancadas.soltar("varre", arco.global_position, {"lugares": lugares, "luz": Color(String(arco.tinta["luz"])),
+		"clarao": arco.forma["clarao"], "lascas": arco.forma["lascas"], "po": arco.forma["po"]})
 
 
 ## Cinco num golpe só pesam como um: o tremor é o do maior, e a pausa conta do primeiro acerto, por mais que os outros demorem a chegar.

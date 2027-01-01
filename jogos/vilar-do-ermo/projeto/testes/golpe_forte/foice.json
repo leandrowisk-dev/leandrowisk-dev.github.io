@@ -1,0 +1,14 @@
+{
+  "_leia": "A Foice de prova: os números são os do livro (livro/dados/necromante/armas.json, gadanha), e o golpe só se vê nas fotos. Não está no jogo: quando a leva dela entrar, `tipo` passa para armas.json e `familia` para familias.json. Ver preparar.py.",
+  "tipo": {"gadanha": {
+    "nome": "Foice", "mana": 10, "familia": "Foice", "maos": 2, "elemento": "", "combo": [1.1],
+    "diz": "Gira quase toda a volta e apanha até cinco",
+    "mao_fria": {},
+    "ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.95]},
+    "golpe": {"ritmo": 0.7174, "alcance": 2.6, "cone": -0.342, "alvos": 5, "alcance_mira": 3.2, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 5.0, "livre_anim_s": 0.6815, "anda_anim_s": 0.45, "empurra_m": 0.45, "empurra_na_queda_m": 0.75,
+      "gestos": {"anims": ["scythe_spin"], "emenda_ate_s": 1.0, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.1, "mistura_s": 0.1, "depois": 1.0},
+      "a_vista": {"forma": "ceifa", "tinta": "osso", "lamina": {"osso": "mixamorig_RightHand", "em": [-0.845, -0.083, 1.07]}, "sentidos": {"scythe_spin": 1}},
+      "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.95]}, "ate_alcance": true, "largura_m": 0.6, "antes_s": 0.13, "depois_s": 0.1, "some_s": 0.16, "cor": "#e8dcb8"}}
+  }},
+  "familia": {"gadanha_de_feno": {"nome": "Foice de Guerra", "tipo": "gadanha", "modelo": "gadanha", "linha": {"dano_pct": 12}, "cai": false}}
+}

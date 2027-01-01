@@ -72,12 +72,13 @@ vec3 brasa(float t) {  // do vermelho fundo ao quase branco
 	return mix(c, vec3(1.0, 0.82, 0.42), smoothstep(0.64, 0.95, t));
 }
 
-vec3 paleta(float w, float t) {  // 0 brasa, 1 frio, 2 alma, 3 osso, 4 terra
+vec3 paleta(float w, float t) {  // 0 brasa, 1 frio, 2 alma, 3 osso, 4 terra, 5 aço
 	if (w < 0.5) return brasa(t);
 	if (w < 1.5) return mix(vec3(0.05, 0.22, 0.62), vec3(0.72, 0.92, 1.0), t);
 	if (w < 2.5) return mix(vec3(0.0, 0.24, 0.17), vec3(0.45, 1.0, 0.74), t);
 	if (w < 3.5) return mix(vec3(0.30, 0.22, 0.13), vec3(1.0, 0.90, 0.66), t);
-	return mix(vec3(0.055, 0.042, 0.032), vec3(0.24, 0.19, 0.14), t);
+	if (w < 4.5) return mix(vec3(0.055, 0.042, 0.032), vec3(0.24, 0.19, 0.14), t);
+	return mix(vec3(0.42, 0.39, 0.35), vec3(1.0, 0.97, 0.92), t);
 }
 
 void fragment() {
