@@ -6,6 +6,7 @@ Uso:
     python3 estudio-jogos/testar.py <jogo> --so testes     # só os testes automáticos
     python3 estudio-jogos/testar.py <jogo> --so robo       # só o robô jogando
     python3 estudio-jogos/testar.py <jogo> --roteiros vitoria,toque   # só estes roteiros
+    python3 estudio-jogos/testar.py <jogo> --roteiros hordas --telas monitor,tablet
 
 1. Importa os arquivos e falha se a Godot reclamar de qualquer coisa.
 2. Roda projeto/testes/teste_*.gd.
@@ -31,6 +32,8 @@ from comum import SAIDA, erros_de, projeto, rodar_godot
 from importar_personagem import sincronizar
 
 TELAS = {"celular": (1280, 592), "em-pe": (592, 1280), "computador": (1280, 720)}
+# Só com --telas: o painel por cima do jogo tem de ficar bem nestas também.
+OUTRAS = {"monitor": (2560, 1440), "largo": (3440, 1440), "tablet": (1024, 768), "dobravel": (1100, 950)}
 # Teto por quadro para celular comum. Passou, vira aviso para o Testador julgar.
 TETO = {"desenhos": 150, "triangulos": 250_000}
 # Foto com mais do que isto de uma cor só é tela vazia: o robô passava por ela sem a ver. Numa foto boa a cor mais comum não chega a 20%.
@@ -70,7 +73,7 @@ def robo(jogo: str, roteiro: str, tela: str) -> tuple[str, list[str], str]:
     pasta = SAIDA / jogo / "fotos" / tela / roteiro
     shutil.rmtree(pasta, ignore_errors=True)
     pasta.mkdir(parents=True)
-    w, h = TELAS[tela]
+    w, h = (TELAS | OUTRAS)[tela]
     codigo, texto = rodar_godot(
         ["--path", projeto(jogo), "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{w}x{h}",
          "--fixed-fps", 20, "--", f"--robo={roteiro}", f"--saida={pasta}"],
@@ -91,7 +94,11 @@ def main() -> int:
     p.add_argument("jogo")
     p.add_argument("--so", choices=["testes", "robo"])
     p.add_argument("--roteiros", default="", help="nomes separados por vírgula; só o robô, só estes")
+    p.add_argument("--telas", default=",".join(TELAS), help=f"entre {', '.join(TELAS | OUTRAS)}")
     a = p.parse_args()
+    telas = a.telas.split(",")
+    if estranhas := set(telas) - set(TELAS | OUTRAS):
+        p.error(f"tela não existe: {', '.join(sorted(estranhas))}")
     raiz = projeto(a.jogo)
     problemas = importar(a.jogo)
     if problemas:
@@ -107,7 +114,7 @@ def main() -> int:
                 if faltam := set(pedidos) - set(roteiros):
                     p.error(f"roteiro não existe: {', '.join(sorted(faltam))}")
                 roteiros = pedidos
-            tarefas += [fila.submit(robo, a.jogo, r, t) for r in roteiros for t in TELAS]
+            tarefas += [fila.submit(robo, a.jogo, r, t) for r in roteiros for t in telas]
         for t in tarefas:
             nome, falhas, resumo = t.result()
             ruim |= bool(falhas)

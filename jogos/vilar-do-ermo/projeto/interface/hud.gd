@@ -11,6 +11,8 @@ const DESENHO := Vector2(1280, 720)
 const LUGAR := {"atacar": [1152.0, 610.0, 136.0], "esquivar": [1004.7, 672.5, 84.0], "beber": [900.0, 672.5, 84.0], "corpo": [900.0, 568.0, 84.0]}
 const DAS_HABILIDADES := [[995.9, 575.1], [1045.4, 490.7], [1134.7, 450.9], [1230.5, 470.6]]
 const HABILIDADE := 84.0
+## Um tablet grande tem esta altura, em pontos: até aqui os botões são do tamanho do dedo.
+const TOQUE_ATE := 1000.0
 const DA_ULTIMATE := [1200.0, 368.0, 98.0]
 ## Numa tela mais baixa do que isto a câmera sobe um pouco, para quem vem de baixo não entrar atrás dos globos.
 const BAIXA := 640.0
@@ -248,6 +250,7 @@ func _ligar_o_ferro(barra: Array) -> void:
 ## Mostra ou esconde o que só serve jogando.
 func jogando(sim: bool) -> void:
 	_jogo.visible = sim
+	_arrumar()
 	if sim:
 		Folhas.para_jogar()
 
@@ -549,12 +552,31 @@ func _dizer_os_quadros() -> void:
 		_quadros.text = texto
 
 
+## Quanto cresce o que se desenha por cima do mundo. A Godot já estica tudo com a janela: num celular tem de ser assim, por causa
+## do dedo, mas num monitor grande a luta ficava tapada. Passado o tamanho do desenho, os botões crescem menos do que a tela.
+## As páginas cheias continuam a encher a tela: só encolhe o que está à mostra a jogar.
+static func escala_da_tela(janela: Vector2, densidade: float, de_toque: bool, a_jogar: bool) -> float:
+	if janela.y > janela.x:
+		return 1.75
+	var alto := maxf(janela.y, 1.0) / maxf(densidade, 1.0)  # em pontos, não em pontinhos do ecrã denso
+	if de_toque or alto < DESENHO.y:
+		var comprida := clampf(janela.aspect() / DESENHO.aspect(), 1.0, 1.28)
+		return comprida * (_menos(alto, TOQUE_ATE) if a_jogar else 1.0)
+	return _menos(alto, DESENHO.y) if a_jogar else 1.0
+
+
+static func _menos(alto: float, ate: float) -> float:
+	return pow(minf(ate / alto, 1.0), 0.75)
+
+
 func _arrumar() -> void:
 	# em pé a tela é estreita: aumenta tudo, senão o botão fica menor que o dedo
 	var janela := get_window()
 	var em_pe := _em_pe()
 	# deitada e comprida (celular), a tela tem sempre 1280 de largura: senão botão e letra encolhiam com a altura
-	janela.content_scale_factor = 1.75 if em_pe else clampf(janela.size.x / maxf(janela.size.y, 1.0) / DESENHO.aspect(), 1.0, 1.28)
+	var vezes := escala_da_tela(Vector2(janela.size), DisplayServer.screen_get_scale(janela.current_screen), DisplayServer.is_touchscreen_available(), _jogo.visible)
+	if not is_equal_approx(janela.content_scale_factor, vezes):
+		janela.content_scale_factor = vezes
 	var tela := get_viewport().get_visible_rect().size
 	var util := area()
 	for nome: String in _botoes:

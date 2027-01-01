@@ -320,6 +320,7 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
 - **Letra maior:** `Estilo.letra`. Rótulo sai de `Estilo.rotulo`; botão, de `FichaDoHeroi.botao` ou `Estilo.por_letra`; texto desenhado usa `Estilo.corpo(n)`. `Estilo.crescer(no)` refaz o que já está montado; meta `letra_teto` limita onde não há espaço (cartões das builds). `teste_opcoes.gd` percorre as telas em quatro tamanhos e acusa texto cortado.
 - Raridade sem cor: pontos na cela e, no chão, uma pedra pequena por ponto em cima do losango (`Despojos._forma`), numa malha só.
 
+- **Tamanho do que fica por cima do mundo:** `Hud.escala_da_tela()`. Até 720 pontos de altura, e em ecrã de toque até 1000, os botões são os do desenho; num monitor maior crescem muito menos do que a tela. As páginas cheias continuam a enchê-la: `Hud.jogando()` troca entre os dois. Ver em outras telas: `testar.py <jogo> --roteiros hordas,bolsa --telas monitor,largo,tablet,dobravel`.
 - **Nitidez do cenário:** `get_viewport().scaling_3d_scale`; telas e letras não entram. Automática = primeiro degrau do `RitmoDaHorda` (`horda.json` → `ritmo_automatico.escalas`, 100, 85 e 70%): desce logo, a meio da luta; só no último degrau é que saem inimigos. A subir voltam primeiro os inimigos. Escolhida à mão, só os inimigos mudam.
 - **Quadros por segundo:** um rótulo no canto de cima (`Hud.mostrar_quadros`).
 - A tela deitada tem quatro filas de botões de 74: não cabe outra. Opção nova pede separadores.
