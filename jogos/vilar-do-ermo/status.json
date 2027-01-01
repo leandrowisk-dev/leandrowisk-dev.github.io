@@ -6,10 +6,9 @@
       "nota": "Estúdio reaberto: primeiro a leveza e a árvore, depois o visual novo no vale"
     },
     "designer": {
-      "inicio": "2026-12-31T06:36:19+00:00",
-      "estado": "concluido",
-      "nota": "Regras do jogo sem fim prontas: ondas, Tormento 1 a 3 e nível 30.",
-      "fim": "2026-12-31T06:45:05+00:00"
+      "inicio": "2027-01-01T12:55:33+00:00",
+      "estado": "em_andamento",
+      "nota": "Primeira masmorra: desenho"
     },
     "programador": {
       "inicio": "2027-01-01T04:51:50+00:00",
@@ -18,10 +17,9 @@
       "fim": "2027-01-01T06:08:31+00:00"
     },
     "combate": {
-      "inicio": "2026-12-31T11:52:52+00:00",
-      "estado": "concluido",
-      "nota": "Varinha equilibrada, e a Besta ruge e atrai os inimigos.",
-      "fim": "2026-12-31T15:37:50+00:00"
+      "inicio": "2027-01-01T12:55:33+00:00",
+      "estado": "em_andamento",
+      "nota": "Ritmo dos prêmios nas Ondas"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -54,5 +52,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-01T12:37:32+00:00"
+  "atualizado": "2027-01-01T12:55:33+00:00"
 }
