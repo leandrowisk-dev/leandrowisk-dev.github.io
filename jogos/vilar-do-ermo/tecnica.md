@@ -34,6 +34,9 @@ Quem depende de quem em `jogo/`:
 | `arte/sinais_do_evento.gd` | As covas do Transbordo e as luzes no chão |
 | `interface/medidor_do_evento.gd`, `ponta_do_evento.gd` | Nome, relógio, nomes e Espanto no alto; a seta para quem está fora da zona |
 | `interface/mesa.gd` | A mesa comum do Mapa, das Missões e das Ondas: onde cai a pintura e cada folha; em pé estica as folhas e continua a madeira até ao fim |
+| `interface/metas.gd` (`dados/metas.json`) | As três metas de Missões, tiradas do estado da partida: `Metas.do_vale(jornada)` devolve sempre três, `Metas.cumprida(jornada, meta)` diz se já está feita. Nada vai no save |
+| `interface/tela_das_missoes.gd` | A página: três folhas com o que fazer, o que dá e a barra; `quer_ir` leva um lugar, as Ondas, `Metas.TORMENTO` ou `Metas.ARVORE` |
+| `interface/aviso_das_metas.gd` | O aviso da meta cumprida e da que entrou. Guarda-o até haver sossego: nunca em luta, nas Ondas ou com prêmio por escolher |
 | `interface/tela_das_ondas.gd` | Entrada com a escolha do degrau, ofertas, baús e Tormentos, na mesa de `missoes.jpg` e `baus.jpg` |
 | `interface/medidor_das_ondas.gd`, `faixa_da_onda.gd` | Onda, tempo e Almas no alto da tela; a frase grande que cala as outras |
 | `textos_do_dobre.gd` | O que a barra da praça diz de quem a segura |

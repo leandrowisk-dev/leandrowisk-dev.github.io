@@ -291,6 +291,7 @@ static func frases() -> Array[String]:
 	saida.append_array(TextosDoDobre.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
+	saida.append_array(AvisoDasMetas.frases())
 	saida.append("Correu a notícia: Quem manda em é")
 	return saida
 

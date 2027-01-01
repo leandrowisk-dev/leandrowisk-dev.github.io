@@ -958,6 +958,8 @@ func _lugar_feito(a: Atividade) -> void:
 	var premio := despojos.dar(a.regra()["premio"], not a.ja_deu)
 	if a.id not in usados:
 		usados.append(a.id)
+	if destino == a.id:
+		destino = ""
 	Eventos.lugar_usado.emit(a.local["nome"], premio)
 
 
