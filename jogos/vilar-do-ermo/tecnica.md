@@ -284,6 +284,14 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `Balde` faz o sorteio do crítico: sai na conta certa, sem série longa de azar.
 - **Efeitos: dois desenhos para tudo.** `arte/elementos_a_vista.gd` (quadros transparentes, 420 no máximo, `elementos.gdshader`) e `arte/cristais_a_vista.gd` (cristais e ossos opacos, 360, `cristal.gdshader`). A forma vai em `INSTANCE_CUSTOM.x`; a lista está nas constantes de `ElementosAVista` e `HabilidadesAVista`. Forma nova: um ramo no sombreador e uma linha em `ensaiar`, que a aquece.
 - `arte/pancadas_a_vista.gd`: o que nasce e se apaga sozinho. `soltar(que, onde, com)`; os sinais entram por `efeitos.gd` (`QUE_SALTA`).
+- **Golpe que varre, em camadas** (`arte/arco_do_golpe.gd`, `dados/golpes_a_vista.json`): corpo escuro, fio de luz na beira, riscos soltos e marca no chão, num desenho de 256 triângulos.
+  - **Dar a uma arma:** no `golpe` dela em `armas.json`, `"a_vista": {"forma", "tinta", "lamina": {osso, em}, "sentidos": {gesto: 1 ou -1}}`. Sem isto fica a fita (`Rastro`). Nada no código sabe de classe nem de arma.
+  - `formas` traz o peso (forças, tempos, lascas, pó, clarão); `tintas`, a cor. Com elemento, a cor é a do elemento; sem ele, a `tinta` da arma (`osso`, `ferro`). Elemento novo precisa de uma tinta: o teste acusa.
+  - O alcance e a abertura são os do golpe. A cabeça do arco é a ponta da lâmina; onde ela para antes, o arco acaba de varrer sozinho em `depois_s`. No quadro do dano acende-se a beira toda, e o arco fica onde feriu.
+  - **Ao mesmo tempo que o dano:** o arco lê `falta_para_o_impacto()` depois da física, e solta `bateu` (chão: `varre` em `pancadas_a_vista.gd`). Em quem apanha, `corte` no lugar da estrela e clarão fraco (`no_alvo`). O som do ar sai com `golpe_varreu`, quando a lâmina corre.
+  - Os avisos deles pintam-se por cima (prioridade 4). Dois arcos em rodízio; os dois no ensaio.
+  - **A Foice ainda não está no jogo** (nem modelo, nem `scythe_spin`, nem linha em `armas.json`). O golpe dela está em `testes/golpe_forte/foice.json`, com os números do livro. Para a ver: clone à parte, `preparar.py`, e `filmar.tscn` (quadro a quadro; `antes=1` tira o arco). Fotos: `interface/construido/golpe-foice-antes.jpg` e `-depois.jpg`.
+  - Provas: `teste_golpe_a_vista.gd`; primeira vez na web: `medir_primeiro_uso.py --so varre --uma-vez` (só mede armas com `a_vista`).
 - `arte/lumes_no_mundo.gd`: luz falsa, as quatro mais fortes, somadas nos sombreadores do mundo e da gente (`lume`, `lume_cor`). Não são luzes da Godot.
 - Estado na pele da gente: `AtorDeLote.estado` (1 arde, 2 gelado, 3 com frio) vai na transparência da cor da instância, `2 x estado + clarão`.
 - O que voa (`efeitos_que_voam`) é um `Node3D` vazio com `que` e `cor`: quem o desenha é a malha única.

@@ -1,0 +1,13 @@
+{
+  "_leia": "Como se vê um golpe forte. Nada daqui muda a luta. A arma pede uma forma em armas.json, golpe: a_vista = {forma, lamina, sentidos, tinta}. lamina = a ponta da lâmina, presa a um osso. sentidos = para que lado varre cada gesto (1 = da direita dele para a esquerda). tinta = a cor sem elemento; com elemento, é a do elemento. O alcance e a abertura são sempre os do golpe. formas: antes_s = quanto antes do acerto começa; depois_s = em quanto tempo acaba de varrer depois dele; some_s = quanto cada pedaço dura; dentro = onde começa o corpo (parte do alcance); altura_m = [na beira, por dentro]; corpo, fio, riscos, mancha = forças de 0 a 1; mancha_s = quanto fica a marca no chão; lascas, po = quantos pedaços saltam do chão; clarao = a luz no acerto; no_alvo = quanto clareia quem apanha, e por quanto tempo. tintas: corpo = o escuro do rastro; fio = a beira; risco = os fios soltos; brasa = quanto o corpo acende por dentro; de_que = a cor em PancadasAVista (0 fogo, 1 frio, 2 alma, 3 osso, 4 terra, 5 aço); luz = o que deita no chão.",
+  "formas": {
+    "ceifa": {"antes_s": 0.15, "depois_s": 0.13, "some_s": 0.42, "dentro": 0.42, "altura_m": [0.72, 0.95], "corpo": 0.68, "fio": 1.0, "riscos": 0.9, "mancha": 0.8, "mancha_s": 0.9, "lascas": 22, "po": 8, "clarao": 0.7, "no_alvo": [0.14, 0.05]}
+  },
+  "tintas": {
+    "osso": {"corpo": "#15110c", "fio": "#fff3dc", "risco": "#c9b48c", "brasa": 0.0, "de_que": 5, "luz": "#ffdcae"},
+    "ferro": {"corpo": "#0f1114", "fio": "#f4f8ff", "risco": "#9aa6b2", "brasa": 0.0, "de_que": 5, "luz": "#dfe8f2"},
+    "fogo": {"corpo": "#1a0804", "fio": "#ffe0a8", "risco": "#ff6d1e", "brasa": 1.0, "de_que": 0, "luz": "#ff7a2e"},
+    "frio": {"corpo": "#0a131f", "fio": "#eef8ff", "risco": "#86b8e6", "brasa": 0.35, "de_que": 1, "luz": "#7fb6f0"},
+    "raio": {"corpo": "#0c0e16", "fio": "#f6f8ff", "risco": "#9fb2e0", "brasa": 0.35, "de_que": 1, "luz": "#b9c8f5"}
+  }
+}

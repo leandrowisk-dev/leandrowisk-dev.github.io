@@ -10,13 +10,14 @@ const FRIO := 1.0
 const ALMA := 2.0
 const OSSO := 3.0
 const TERRA := 4.0
+const ACO := 5.0
 
-const LUZ := {0.0: Color(1.0, 0.40, 0.09), 1.0: Color(0.30, 0.62, 1.0), 2.0: Color(0.08, 0.55, 0.34), 3.0: Color(1.0, 0.80, 0.52), 4.0: Color.BLACK}
+const LUZ := {0.0: Color(1.0, 0.40, 0.09), 1.0: Color(0.30, 0.62, 1.0), 2.0: Color(0.08, 0.55, 0.34), 3.0: Color(1.0, 0.80, 0.52), 4.0: Color.BLACK, 5.0: Color(0.9, 0.86, 0.78)}
 
 ## Quanto dura cada uma, em segundos.
-const DURA := {"golpe": 0.3, "bate": 0.24, "dor": 0.26, "rebenta": 2.4, "estilhaco": 0.42, "ossos": 0.62, "poeira": 0.75, "cova": 1.9, "alma": 0.8, "cortejo": 1.3, "clarao": 0.14, "puxa": 0.5}
+const DURA := {"golpe": 0.3, "bate": 0.24, "dor": 0.26, "rebenta": 2.4, "estilhaco": 0.42, "ossos": 0.62, "poeira": 0.75, "cova": 1.9, "alma": 0.8, "cortejo": 1.3, "clarao": 0.14, "puxa": 0.5, "corte": 0.3, "varre": 0.6}
 ## De uma vez, para vinte acertos no mesmo quadro não encherem a tela.
-const NO_MAXIMO := {"golpe": 6, "bate": 6, "poeira": 7, "ossos": 5, "alma": 6, "rebenta": 5, "estilhaco": 4}
+const NO_MAXIMO := {"golpe": 6, "bate": 6, "poeira": 7, "ossos": 5, "alma": 6, "rebenta": 5, "estilhaco": 4, "corte": 8}
 
 var _vivas: Array[Dictionary] = []
 var _sorte := RandomNumberGenerator.new()
@@ -63,6 +64,8 @@ func pecas(chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lume
 			"golpe": _golpe(v, t, onde, cor, 1.0, 6, altas, lumes)
 			"bate": _golpe(v, t, onde, cor, 0.62, 3, altas, lumes)
 			"dor": _golpe(v, t, onde, cor, 0.85, 6, altas, lumes)
+			"corte": _corte(v, t, onde, cor, altas, pedras)
+			"varre": _varre(v, t, altas, pedras, lumes)
 			"clarao":
 				altas.append([onde - Vector3(0, 0.8, 0), Vector2.ONE * 1.6, ElementosAVista.CLARAO, v["s"], 1.0 - t / v["dura"], cor])
 				lumes.por(onde, 2.6, LUZ[cor], 1.0 - t / v["dura"])
@@ -102,6 +105,47 @@ func _golpe(v: Dictionary, t: float, onde: Vector3, cor: float, tamanho: float, 
 		var sai := (rumo * 1.1 + Vector3(sin(a), 0.25 + 0.9 * _acaso(s, i + 20), cos(a)) * 0.75).normalized()
 		var longe := tamanho * (0.8 + 0.9 * _acaso(s, i + 40))
 		_risca(altas, onde + sai * longe * correu - Vector3(0, 1.6, 0) * t * t * 3.0, sai, 0.62 * tamanho * (1.0 - correu * 0.75), 0.085, 1.0 - t / dura, cor)
+
+
+## Onde a lâmina passou por alguém: um risco no sentido dela, lascas que vão atrás, e pó. Sem estrela: quem apanha continua a ver-se.
+func _corte(v: Dictionary, t: float, onde: Vector3, cor: float, altas: Array[Array], pedras: CristaisAVista) -> void:
+	var f: float = t / v["dura"]
+	var s: float = v["s"]
+	var corre: Vector3 = v.get("corre", Vector3.RIGHT)
+	var fora: Vector3 = v.get("rumo", Vector3.FORWARD)
+	if t < 0.12:
+		var g := t / 0.12
+		_risca(altas, onde + corre * lerpf(-0.1, 0.35, g), corre + Vector3(0, 0.25 - 0.5 * _acaso(s, 1), 0), 1.6, 0.2 * (1.0 - 0.6 * g), 1.0 - g * g, cor)
+	for i in 4:
+		var sai := (corre * (0.8 + 0.5 * _acaso(s, i + 2)) + fora * (0.5 * _acaso(s, i + 8)) + Vector3(0, 0.5 * _acaso(s, i + 14), 0))
+		var em := onde + sai * (1.0 - exp(-t * 7.0)) * 0.95 + Vector3(0, -3.2 * t * t, 0)
+		_risca(altas, em, sai - Vector3(0, 6.0 * t, 0), 0.34 * (1.0 - f), 0.045, 0.9 * (1.0 - f), cor)
+		if i < 3:
+			pedras.atirar(em + fora * 0.1, Vector3(s + t * 17.0, i * 2.0, t * 13.0), 0.05, (0.13 + 0.09 * _acaso(s, i + 20)) * (1.0 - f * f), 1.0 if cor > 2.5 else 2.0, 0.75)
+	altas.append([onde + corre * 0.45 * f - Vector3(0, 0.45, 0), Vector2.ONE * (0.5 + 0.55 * f), ElementosAVista.NEVOA, s, 0.5 * (1.0 - f), TERRA])
+
+
+## O chão debaixo do golpe que varre: lascas e pó levantados ao longo do arco, no sentido da lâmina. `arco` diz onde.
+func _varre(v: Dictionary, t: float, altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var f: float = t / v["dura"]
+	var s: float = v["s"]
+	var lugares: Array = v["lugares"]  # [onde, para onde corria a lâmina, para fora]
+	var luz: Color = v["luz"]
+	var apaga := maxf(1.0 - t / 0.1, 0.0)
+	for i: int in [1, 3]:  # dois lumes curtos e baixos, e não um clarão por pessoa
+		lumes.por((lugares[i * (lugares.size() - 1) / 4][0] as Vector3) + Vector3(0, 0.5, 0), 2.4, luz, float(v["clarao"]) * apaga)
+	for i in int(v["lascas"]):
+		var l: Array = lugares[i % lugares.size()]
+		var sai: Vector3 = (l[1] as Vector3) * (0.5 + 0.9 * _acaso(s, i)) + (l[2] as Vector3) * (0.35 * _acaso(s, i + 31))
+		var em := (l[0] as Vector3) + (l[2] as Vector3) * (_acaso(s, i + 50) - 0.7) * 0.5 + sai * (1.0 - exp(-t * 4.5))
+		em.y = maxf(0.05 + (2.0 + 2.4 * _acaso(s, i + 12)) * t - 8.5 * t * t, 0.04)
+		var parou := em.y <= 0.041 and t > 0.1
+		pedras.atirar(em, Vector3(1.5 if parou else i + t * 14.0, i * 2.1, 0.3 if parou else t * 11.0), 0.085, (0.14 + 0.16 * _acaso(s, i + 22)) * minf((1.0 - f) * 4.0, 1.0), 2.0, 0.8)
+	var po := int(v["po"])
+	for i in po:
+		var l: Array = lugares[roundi((i + 0.5) / po * (lugares.size() - 1))]
+		var abre := 1.0 - pow(1.0 - f, 2.5)
+		altas.append([(l[0] as Vector3) + (l[1] as Vector3) * 0.75 * abre + Vector3(0, -0.3 + 0.28 * abre, 0), Vector2.ONE * (0.8 + 1.0 * abre), ElementosAVista.NEVOA, s + i, 0.75 * pow(1.0 - f, 1.5), TERRA])
 
 
 func _poeira(v: Dictionary, t: float, onde: Vector3, altas: Array[Array]) -> void:

@@ -59,7 +59,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _ondas, _avisos, _sons, _elites, _memoria, _placa, _covas, _vale, _retratos]:
+	for parte: Callable in [_golpe_no_ar, _varre, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _ondas, _avisos, _sons, _elites, _memoria, _placa, _covas, _vale, _retratos]:
 		if _so == "" and parte not in [_memoria, _placa, _covas, _vale, _retratos] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -86,6 +86,24 @@ func _jogando() -> void:
 
 func _golpe_no_ar() -> void:
 	await _duas("Venâncio: golpe no ar", func() -> void: _f.pedir("atacar"), 1.0)
+
+
+## As armas que varrem (`a_vista`), em gente, com cada elemento.
+func _varre() -> void:
+	for id: String in Dados.tabela("familias")["arma"]:
+		var familia: Variant = Dados.tabela("familias")["arma"][id]
+		if not familia is Dictionary or not (Dados.tabela("armas")[familia["tipo"]]["golpe"] as Dictionary).has("a_vista"):
+			continue
+		for e: String in ["", "fogo", "frio"]:
+			for vez in [1, 2]:
+				_jogo.call("dar_familia", "arma", id, 20)
+				_p.heroi.equipado["arma"]["elemento"] = e
+				_p.heroi.mudou.emit()
+				for i in 4:
+					_por("cepo", 1.7).parado = true
+				await _esperar(0.5)
+				await _passo("Varre: %s %s" % [id, e], vez, func() -> void: _f.pedir("atacar"), 1.6)
+				await _limpar()
 
 
 func _vila() -> void:

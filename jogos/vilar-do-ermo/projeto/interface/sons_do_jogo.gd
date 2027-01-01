@@ -31,7 +31,10 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	add_child(MusicaDoJogo.new())
-	Eventos.golpe_no_ar.connect(func(_q: Node3D) -> void: _de_quem_joga("golpe_no_ar", "golpe_ar", -6.0))
+	Eventos.golpe_no_ar.connect(func(q: Node3D) -> void:
+		if not ArcoDoGolpe.varre(q):  # o ar do que varre soa com a lâmina, logo antes do acerto
+			_de_quem_joga("golpe_no_ar", "golpe_ar", -6.0))
+	Eventos.golpe_varreu.connect(func(_q: Node3D) -> void: _de_quem_joga("golpe_no_ar", "golpe_ar", -6.0))
 	Eventos.golpe_acertou.connect(_acerto)
 	Eventos.golpe_na_lamina_presa.connect(func(_o: Vector3) -> void: Som.tocar("golpe_grave", 1.0))
 	Eventos.golpe_na_guarda.connect(func(_o: Vector3) -> void: _espacado("machado_preso", -3.0, 0.2))
