@@ -105,16 +105,51 @@ func forca() -> int:
 
 ## Quantos cabem de pé, sem contar com o teto do aparelho.
 func em_cena() -> int:
-	return int(_r["em_cena"]["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"])
+	return int(da_faixa(_r["em_cena"]))
 
 
 ## Quantas elites traz a sala deste lugar.
 func elites_em(n: int) -> int:
-	return int(_r["elites_por_lugar"][n])
+	return int(_r["elites_por_lugar"][n]) + int(soma("elites"))
+
+
+## O que vale na dificuldade de agora, de uma tabela {normal, tormento_2}.
+func da_faixa(d: Dictionary) -> Variant:
+	return d["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"]
 
 
 func gente(no_normal: int) -> int:
 	return roundi(no_normal * float(luta.medida().get("gente_no_campo", 1.0)))
+
+
+# --- a regra da vez ---
+
+## Os ids das que valem nesta partida ou, por começar, na próxima.
+func regras() -> Array:
+	return partida()["regras"] if andando() or (not partida().is_empty() and not partida().get("bau", false)) \
+		else SorteDaMasmorra.regras_da_vez(qual, _heroi().masmorras, mundo.regiao.semente, int(da_faixa(_r["regras_da_vez"])))
+
+
+func da_regra(id_dela: String) -> Dictionary:
+	return Dados.tabela("masmorras")["regras"][id_dela]
+
+
+func soma(campo: String) -> float:
+	return regras().reduce(func(t: float, r: String) -> float: return t + float(da_regra(r).get(campo, 0.0)), 0.0) if andando() else 0.0
+
+
+func vezes(campo: String) -> float:
+	return regras().reduce(func(t: float, r: String) -> float: return t * float(da_regra(r).get(campo, 1.0)), 1.0) if andando() else 1.0
+
+
+## Caiu muitas vezes na mesma sala: pode seguir sem a regra da vez. Pergunta-se uma vez por partida.
+func oferece() -> bool:
+	return andando() and not regras().is_empty() and not partida().get("ofereceu", false) and int(partida().get("quedas_aqui", 0)) >= int(_r["oferece_com_quedas"])
+
+
+func largar_a_regra() -> void:
+	partida()["regras"] = []
+	preparar_sala()
 
 
 # --- uma partida ---
@@ -145,8 +180,8 @@ func comecar_em(onde: Galeria) -> void:
 ## O terreno para esta partida; a semente é a da que ficou por acabar, se há uma.
 func cavar() -> Galeria:
 	if partida().is_empty() or partida().get("bau", false):
-		_heroi().masmorras["partida"] = {"qual": qual, "semente": luta.sorte.randi() & 0xffffff, "regras": [], "sala": 0, "quedas": 0, "bau": false, "pagos": []}
-	return Galeria.cavar(qual, mundo.regiao.tamanho, int(partida()["semente"]))
+		_heroi().masmorras["partida"] = SorteDaMasmorra.nova(qual, _heroi().masmorras, regras(), luta.sorte)
+	return Galeria.cavar(qual, mundo.regiao.tamanho, int(partida()["semente"]), partida())
 
 
 func _escrever() -> void:
@@ -224,6 +259,7 @@ func _venceu_a_sala() -> void:
 	abrir_porta("sul_%d" % (sala + 1))
 	Eventos.masmorra_sala_vencida.emit(sala + 1, quantas(), onde)
 	sala += 1
+	partida()["quedas_aqui"] = 0
 	if sala + 1 == quantas():  # a última passagem: o que aí vem pede tudo
 		(luta.heroi_perto(centro) as Frade).ficar_inteiro()
 	_escrever()
@@ -253,9 +289,11 @@ func fechar_porta(qual_porta: String) -> void:
 ## A última sala está limpa e ele já respirou: acabou a partida.
 func _acabou() -> void:
 	var f := forca()
+	var usou := regras()
 	largar()
 	var h := _heroi()
 	h.masmorras["vitorias"][qual] = vitorias() + 1
+	h.masmorras["ultima_regra"] = "+".join(PackedStringArray(usou))
 	h.masmorras["partida"] = {"qual": qual, "semente": semente, "regras": [], "sala": 0, "quedas": quedas, "bau": true, "pagos": [], "pontos": int(premio()["firmar"].get(luta.dificuldade, 10))}
 	luta.despojos_da_masmorra(premio(), f, (vitorias() - 1) % int(premio()["lendaria"]["a_cada"]) == 0)
 	Eventos.masmorra_acabou.emit("venceu")
@@ -307,6 +345,7 @@ func firmar(id: String) -> String:
 func caiu() -> void:
 	quedas += 1
 	quedas_por_sala[sala] += 1
+	partida()["quedas_aqui"] = int(partida().get("quedas_aqui", 0)) + 1
 	_escrever()
 
 
@@ -380,10 +419,10 @@ func marcas() -> Array[Dictionary]:
 
 ## A pedra que vem, com o raio e o aviso dela: {c, t, raio, aviso}. Vazio = nenhuma.
 func pedra() -> Dictionary:
-	var s := agora as SalaDaForja
-	if s == null or s.pedra.is_empty():
+	if agora == null or agora.pedra.is_empty():
 		return {}
-	return {"c": s.pedra["c"], "t": s.pedra["t"], "raio": s.regra["pedra"]["raio_m"], "aviso": s.regra["pedra"]["aviso_s"]}
+	var r := agora.da_pedra()
+	return {"c": agora.pedra["c"], "t": agora.pedra["t"], "raio": r["raio_m"], "aviso": r["aviso_s"]}
 
 
 func coisas() -> Array[Dictionary]:

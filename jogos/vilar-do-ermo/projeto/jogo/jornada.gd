@@ -368,7 +368,7 @@ func teto_de_vivos() -> int:
 
 
 func pocao_volta_vezes() -> float:
-	return atividades.ondas.pocao_volta_vezes() if atividades.ondas.andando() else 1.0
+	return atividades.ondas.pocao_volta_vezes() if atividades.ondas.andando() else atividades.masmorra.vezes("pocao_volta_vezes")
 
 
 func atacam_a_mais() -> int:
@@ -1313,6 +1313,9 @@ func _voltar_a_sala() -> void:
 	repor_o_exercito(m.lacaios_ao_entrar, m.elites_ao_entrar)
 	m.preparar_sala()
 	Eventos.voltou.emit()
+	if m.oferece():
+		m.partida()["ofereceu"] = true
+		Eventos.masmorra_oferece.emit()
 
 
 # --- morte ---

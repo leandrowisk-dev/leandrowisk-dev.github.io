@@ -3,10 +3,7 @@ extends SalaDaMasmorra
 ## O chefe na sua forja. Ele chama gente pelas bocas quando está ferido, e a rocha larga uma pedra onde o jogador está: se ela apanhar o
 ## chefe, ele fica descoberto e leva mais, uma vez de tempos a tempos. Qualquer classe o consegue só com os pés.
 
-## A pedra que vem: {c, t}. Vazio = nenhuma.
-var pedra: Dictionary = {}
 var acertos := 0
-var _falta := 0.0
 var _descanso := 0.0
 var _levas := 0
 var _chefe := 0
@@ -26,7 +23,6 @@ func preparar() -> void:
 	_chefe = b.membros.size() - 1
 	b.membros[_chefe]["vida_vezes"] = float(r["vida_vezes"])
 	grupos.append(b)
-	_falta = float(regra["pedra"]["a_cada_s"])
 	_por_a_dormir()
 
 
@@ -37,55 +33,31 @@ func chefe() -> Campones:
 	return null
 
 
-func passo(delta: float, sem_luta: float) -> void:
-	super(delta, sem_luta)
-	_descanso = maxf(_descanso - delta, 0.0)
-	if m.fase != Masmorra.Fase.SALA:
-		return
+func da_pedra() -> Dictionary:
 	var r: Dictionary = regra["pedra"]
-	if not pedra.is_empty():
-		pedra["t"] = float(pedra["t"]) + delta
-		if float(pedra["t"]) >= float(r["aviso_s"]):
-			_cair()
-		return
+	return r.merged({"a_cada_s": m.da_regra("pedra_solta")["na_forja_a_cada_s"]}, true) if "pedra_solta" in m.regras() else r
+
+
+func _cai_pedra() -> bool:
 	var c := chefe()
-	if c == null or not c.na_luta():
-		return
-	_falta -= delta
-	if _falta <= 0.0:
-		_falta = float(r["a_cada_s"]) - float(r["aviso_s"])
-		var onde := luta.heroi_perto(planta["centro"]).position
-		pedra = {"c": Vector3(onde.x, 0, onde.z), "t": 0.0}
-		luta.perigo = {"c": pedra["c"], "raio": float(r["raio_m"])}
-		Eventos.no_lugar.emit("pedra_avisa", pedra["c"])
+	return c != null and c.na_luta()
 
 
-func _cair() -> void:
-	var r: Dictionary = regra["pedra"]
-	var onde: Vector3 = pedra["c"]
-	var ate := float(r["raio_m"])
-	pedra = {}
-	luta.perigo = {}
-	Eventos.no_lugar.emit("pedra_cai", onde)
-	var forte := 1.0 + float(Dados.tabela("mundo")["dificuldade"]["dano_por_forca"]) * (m.forca() - 1)
-	for c: Campones in luta.camponeses.duplicate():
-		if not c.vivo() or c.position.distance_to(onde) > ate + float(c.ficha.get("raio", 0.0)):
-			continue
-		if c.tipo == regra["chefe"]["quem"]:
-			if _descanso > 0.0:
-				continue
-			_descanso = float(r["outra_vez_s"])
-			acertos += 1
-			c.expor(float(r["expoe_s"]), float(r["expoe_vezes"]))
-			Eventos.no_lugar.emit("veio_racha", c.position)
-		c.apanhar(roundi(float(r["dano_em_inimigo"]) * forte), null)
-	for l: Lacaio in luta.lacaios.duplicate():
-		if l.pronto and l.position.distance_to(onde) <= ate:
-			l.apanhar(roundi(float(r["dano_em_lacaio"])), null)
-	var f := luta.heroi_perto(planta["centro"]) as Frade
-	if f.vivo() and f.position.distance_to(onde) <= ate:
-		f.ultimo_agressor = "a pedra"
-		f.apanhar(roundi(float(r["dano"]) * forte), null)
+func passo(delta: float, sem_luta: float) -> void:
+	_descanso = maxf(_descanso - delta, 0.0)
+	super(delta, sem_luta)
+
+
+func _apanha_com_a_pedra(c: Campones) -> bool:
+	if c.tipo != regra["chefe"]["quem"]:
+		return true
+	if _descanso > 0.0:
+		return false
+	_descanso = float(regra["pedra"]["outra_vez_s"])
+	acertos += 1
+	c.expor(float(regra["pedra"]["expoe_s"]), float(regra["pedra"]["expoe_vezes"]))
+	Eventos.no_lugar.emit("veio_racha", c.position)
+	return true
 
 
 ## Ele chamou: quatro pelas bocas, e só enquanto está de pé.
@@ -123,9 +95,3 @@ func marcas() -> Array[Dictionary]:
 	if c and c.exposto():
 		saida.append({"c": (c.position * 10.0).round() / 10.0, "raio": 1.3, "cor": Atividade.CERTO, "alto": 0.0})
 	return saida
-
-
-func largar() -> void:
-	super()
-	pedra = {}
-	luta.perigo = {}

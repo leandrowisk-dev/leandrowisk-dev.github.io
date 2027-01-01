@@ -610,10 +610,32 @@ func na_sala(n: int) -> void:
 	if m.andando():
 		j._sair_da_masmorra()
 	m.cavar()  # começa uma partida, se não havia
+	if _como.is_empty():  # sem outra ordem pedida, as salas pela ordem da planta
+		m.partida().merge({"ordem": 0, "espelho": false, "listas": 0}, true)
 	m.partida()["sala"] = int(n) - 1
 	m.partida()["pagos"] = []
 	j._entrar_na_masmorra()
 	j.atividades.masmorra.partida()["sala"] = int(n) - 1
+
+
+var _como := {}
+
+
+## Uma partida com esta ordem (0 a 5), este lado, estas listas (um bit por sala) e estas regras ("a,b"). Entra-se com `na_sala` ou pela boca.
+func galeria_como(ordem: int, espelho: bool, listas: int, regras := "") -> void:
+	var m := j.atividades.masmorra
+	if m.andando():
+		j._sair_da_masmorra()
+	j.heroi.masmorras["partida"] = {}
+	m.cavar()
+	_como = {"ordem": int(ordem), "espelho": espelho, "listas": int(listas), "regras": Array(regras.split(",", false))}
+	m.partida().merge(_como, true)
+
+
+## Três quedas aqui: o jogo pergunta se quer seguir sem a regra da vez.
+func tres_quedas() -> void:
+	j.atividades.masmorra.partida()["quedas_aqui"] = 2
+	j._voltar_a_sala()
 
 
 ## No meio da sala, a tantos metros do meio da parede sul.

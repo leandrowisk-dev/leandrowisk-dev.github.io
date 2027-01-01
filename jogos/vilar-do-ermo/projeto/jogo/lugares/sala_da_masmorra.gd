@@ -14,6 +14,9 @@ var sorte := RandomNumberGenerator.new()
 ## As vagas que ainda hão de entrar: [receita, quantos]. Cada uma vem quando sobram poucos da anterior.
 var fila: Array = []
 var _vagas := 0
+## A pedra que vem: {c, t}. Vazio = nenhuma.
+var pedra: Dictionary = {}
+var _falta_pedra := 0.0
 var _grupos_feitos := 0
 var _faltam_elites := 0
 
@@ -76,6 +79,7 @@ func novo_bando(chave: String, onde: Vector2) -> Bando:
 	var b := Bando.novo(luta, "%s_%d_%s" % [m.qual, n, chave], onde, m.forca())
 	b.chama_vizinhos = false
 	b.so_por = planta["bocas"]
+	b.andam_vezes = m.vezes("andam_vezes")
 	b.intervalo_das_bocas = float(m.regra()["intervalo_s"])
 	b.acorda_a = float(m.regra()["acorda_a_m"])
 	return b
@@ -90,7 +94,7 @@ func trazer_elite(b: Bando) -> bool:
 	if not b.aceita_elite():
 		return false
 	var poderes := Elites.sortear(sorte, 99)
-	b.trazer_elite(poderes.slice(0, int(m.regra()["poderes_da_elite"]["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"])))
+	b.trazer_elite(poderes.slice(0, int(m.da_faixa(m.regra()["poderes_da_elite"]))))
 	return b.membros.any(func(q: Dictionary) -> bool: return q.has("elite"))
 
 
@@ -114,6 +118,7 @@ func passo(delta: float, sem_luta: float) -> void:
 	if Engine.get_physics_frames() % 15 == 0:
 		_por_a_dormir()
 	_chamar_os_ultimos()
+	_passo_da_pedra(delta)
 
 
 ## Dorme quem cabe, se ainda ninguém o vê. Quem não coube entra pelas bocas, acordado, quando houver lugar para todo o grupo.
@@ -224,7 +229,68 @@ func ferir(_qual: String, _quanto: int) -> void:
 	pass
 
 
+# --- a pedra que cai do teto ---
+
+## A regra da pedra nesta sala; vazia = aqui não cai nenhuma.
+func da_pedra() -> Dictionary:
+	return m.da_regra("pedra_solta")["pedra"] if "pedra_solta" in m.regras() else {}
+
+
+## Há luta que a faça cair? Na calma não cai nada.
+func _cai_pedra() -> bool:
+	return luta.camponeses.any(func(c: Campones) -> bool: return c.na_luta())
+
+
+## Onde ele está, com o aviso antes: quem anda sai dela.
+func _passo_da_pedra(delta: float) -> void:
+	var r := da_pedra()
+	if r.is_empty() or m.fase != Masmorra.Fase.SALA:
+		return
+	if not pedra.is_empty():
+		pedra["t"] = float(pedra["t"]) + delta
+		if float(pedra["t"]) >= float(r["aviso_s"]):
+			_cair_a_pedra(r)
+		return
+	if not _cai_pedra():
+		return
+	_falta_pedra += delta
+	if _falta_pedra >= float(r["a_cada_s"]) - float(r["aviso_s"]):
+		_falta_pedra = 0.0
+		var onde := luta.heroi_perto(planta["centro"]).position
+		pedra = {"c": Vector3(onde.x, 0, onde.z), "t": 0.0}
+		luta.perigo = {"c": pedra["c"], "raio": float(r["raio_m"])}
+		Eventos.no_lugar.emit("pedra_avisa", pedra["c"])
+
+
+## Fere todos os que lá estiverem: ele, os dele e os outros.
+func _cair_a_pedra(r: Dictionary) -> void:
+	var onde: Vector3 = pedra["c"]
+	var ate := float(r["raio_m"])
+	pedra = {}
+	luta.perigo = {}
+	Eventos.no_lugar.emit("pedra_cai", onde)
+	var forte := 1.0 + float(Dados.tabela("mundo")["dificuldade"]["dano_por_forca"]) * (m.forca() - 1)
+	for c: Campones in luta.camponeses.duplicate():
+		if c.vivo() and c.position.distance_to(onde) <= ate + float(c.ficha.get("raio", 0.0)) and _apanha_com_a_pedra(c):
+			c.apanhar(roundi(float(r["dano_em_inimigo"]) * forte), null)
+	for l: Lacaio in luta.lacaios.duplicate():
+		if l.pronto and l.position.distance_to(onde) <= ate:
+			l.apanhar(roundi(float(r["dano_em_lacaio"])), null)
+	var f := luta.heroi_perto(planta["centro"]) as Frade
+	if f.vivo() and f.position.distance_to(onde) <= ate:
+		f.ultimo_agressor = "a pedra"
+		f.apanhar(roundi(float(r["dano"]) * forte), null)
+
+
+## Chamada antes de a pedra o ferir. false = desta vez não lhe faz nada.
+func _apanha_com_a_pedra(_c: Campones) -> bool:
+	return true
+
+
 func largar() -> void:
+	if not pedra.is_empty():
+		luta.perigo = {}
+	pedra = {}
 	for b in grupos:
 		b.dormir_de_novo()
 	grupos.clear()

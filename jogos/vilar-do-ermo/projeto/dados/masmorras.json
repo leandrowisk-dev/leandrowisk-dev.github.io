@@ -18,6 +18,52 @@
   "chefe": "o Cravo, ferreiro",
   "da": "armas, cabeça e braços",
   "planta": {
+   "lugares": [
+    {
+     "avanco": [
+      4,
+      20
+     ],
+     "sul": 0,
+     "norte": 6,
+     "lado": 1
+    },
+    {
+     "avanco": [
+      26,
+      44
+     ],
+     "sul": 6,
+     "norte": -6,
+     "lado": -1
+    },
+    {
+     "avanco": [
+      50,
+      68
+     ],
+     "sul": -6,
+     "norte": 6,
+     "lado": 1
+    },
+    {
+     "avanco": [
+      74,
+      92
+     ],
+     "sul": 6,
+     "norte": -6,
+     "lado": -1
+    },
+    {
+     "avanco": [
+      98,
+      120
+     ],
+     "sul": -6,
+     "lado": 1
+    }
+   ],
    "longe_m": 220,
    "fora_m": 8,
    "largura": 32,
@@ -34,13 +80,8 @@
    {
     "id": "boca",
     "nome": "Boca da Galeria",
-    "avanco": [
-     4,
-     20
-    ],
     "largura": 24,
-    "sul": 0,
-    "norte": 6,
+    "lado": 1,
     "bocas": false,
     "piso": "cascalho",
     "objetivo": "limpar",
@@ -83,6 +124,46 @@
       12
      ]
     ],
+    "lista_b": {
+     "grupos": [
+      [
+       "ceifa",
+       11,
+       -6.5,
+       7.5
+      ],
+      [
+       "feira",
+       12,
+       6.5,
+       6.5
+      ],
+      [
+       "ceifa",
+       11,
+       -1.5,
+       12.5
+      ]
+     ],
+     "vagas": [
+      [
+       "romaria",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ],
+      [
+       "carroca",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ]
+     ]
+    },
     "pecas": [
      [
       "cabrea",
@@ -199,13 +280,8 @@
    {
     "id": "paiol",
     "nome": "Paiol",
-    "avanco": [
-     26,
-     44
-    ],
     "largura": 24,
-    "sul": 6,
-    "norte": -6,
+    "lado": -1,
     "bocas": true,
     "piso": "cascalho",
     "objetivo": "quebrar",
@@ -277,6 +353,50 @@
      "chama": 4,
      "ao_todo": 24,
      "receita": "corrida"
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "romaria",
+       12,
+       0.5,
+       11
+      ],
+      [
+       "milicia",
+       12,
+       -7,
+       9
+      ],
+      [
+       "feira",
+       10,
+       6.5,
+       14.8
+      ]
+     ],
+     "vagas": [
+      [
+       "milicia",
+       12
+      ],
+      [
+       "carroca",
+       12
+      ],
+      [
+       "romaria",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ],
+      [
+       "carroca",
+       12
+      ]
+     ]
     },
     "pecas": [
      [
@@ -393,13 +513,8 @@
    {
     "id": "velas",
     "nome": "Três Velas",
-    "avanco": [
-     50,
-     68
-    ],
     "largura": 24,
-    "sul": -6,
-    "norte": 6,
+    "lado": 1,
     "bocas": true,
     "piso": "laje",
     "objetivo": "levar",
@@ -473,6 +588,46 @@
        12
       ]
      ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "feira",
+       12,
+       1,
+       10
+      ]
+     ],
+     "velas": {
+      "acordam": [
+       [
+        "milicia",
+        11
+       ],
+       [
+        "matilha",
+        9
+       ],
+       [
+        "romaria",
+        12
+       ]
+      ],
+      "seguem": [
+       [
+        "romaria",
+        12
+       ],
+       [
+        "milicia",
+        12
+       ],
+       [
+        "carroca",
+        12
+       ]
+      ]
+     }
     },
     "pecas": [
      [
@@ -561,13 +716,8 @@
    {
     "id": "poco",
     "nome": "Poço",
-    "avanco": [
-     74,
-     92
-    ],
     "largura": 24,
-    "sul": 6,
-    "norte": -6,
+    "lado": -1,
     "bocas": true,
     "piso": "cascalho",
     "objetivo": "aguentar",
@@ -584,6 +734,14 @@
      ],
      "foge_s": 2.2,
      "elite_a_s": 20
+    },
+    "lista_b": {
+     "poco": {
+      "receitas": [
+       "feira",
+       "romaria"
+      ]
+     }
     },
     "pecas": [
      [
@@ -700,12 +858,8 @@
    {
     "id": "forja",
     "nome": "Forja do Cravo",
-    "avanco": [
-     98,
-     120
-    ],
     "largura": 24,
-    "sul": -6,
+    "lado": 1,
     "bocas": true,
     "piso": "laje",
     "objetivo": "chefe",
@@ -717,7 +871,7 @@
       0,
       13.5
      ],
-     "vida_vezes": 6,
+     "vida_vezes": 6.5,
      "ajudantes": [
       "milicia",
       12
@@ -737,6 +891,14 @@
      "expoe_s": 3,
      "expoe_vezes": 2,
      "outra_vez_s": 10
+    },
+    "lista_b": {
+     "chefe": {
+      "ajudantes": [
+       "carroca",
+       10
+      ]
+     }
     },
     "pecas": [
      [
@@ -881,6 +1043,35 @@
    }
   ]
  },
+ "regras": {
+  "pedra_solta": {
+   "nome": "Pedra solta",
+   "aperta": "cai pedra onde você está",
+   "ajuda": "e ela fere também os outros",
+   "pedra": {
+    "a_cada_s": 5,
+    "aviso_s": 1.2,
+    "raio_m": 1.8,
+    "dano": 26,
+    "dano_em_lacaio": 30,
+    "dano_em_inimigo": 40
+   },
+   "na_forja_a_cada_s": 4
+  },
+  "gente_de_mando": {
+   "nome": "Gente de mando",
+   "aperta": "mais uma elite em cada sala",
+   "ajuda": "e cada uma dá peça e poção",
+   "elites": 1
+  },
+  "pressa": {
+   "nome": "Pressa",
+   "aperta": "eles andam 15% mais depressa",
+   "ajuda": "e as poções voltam em metade do tempo",
+   "andam_vezes": 1.15,
+   "pocao_volta_vezes": 0.5
+  }
+ },
  "premio": {
   "firmar": {
    "facil": 10,
@@ -932,6 +1123,11 @@
    "normal": 1,
    "tormento_2": 2
   },
+  "regras_da_vez": {
+   "normal": 1,
+   "tormento_2": 2
+  },
+  "oferece_com_quedas": 3,
   "escurece_s": 0.5,
   "vitoria_s": 2.6
  }

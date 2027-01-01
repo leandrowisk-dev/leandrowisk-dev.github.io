@@ -32,6 +32,8 @@ var espalha := Vector2.ZERO
 var xp_vezes := 1.0
 ## A regra do lugar por cima da dificuldade (`Campones.ser_do_lugar`).
 var do_lugar := {}
+## A que passo anda a gente deste bando, em vezes o de sempre.
+var andam_vezes := 1.0
 var voz: Campones
 ## O que o bando ainda deve pelos que já caíram; `fim` = caiu o último. Quem paga são os `Despojos`.
 var conta := {"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}
@@ -500,6 +502,8 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 		c.engrossar(float(m["vida_vezes"]))
 	if not do_lugar.is_empty():
 		c.ser_do_lugar(do_lugar)
+	if andam_vezes != 1.0:
+		c.apressar(andam_vezes)
 	c.sequito_de.assign(m.get("sequito", []))
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)

@@ -486,6 +486,12 @@ func sair_de_costas(segundos: float, dano_vezes: float, olhando: Vector3) -> voi
 	olhar_para(olhando)
 
 
+## Anda sempre mais depressa, tantas vezes. À entrada.
+func apressar(vezes: float) -> void:
+	ficha["velocidade"] = float(ficha["velocidade"]) * vezes
+	velocidade *= vezes
+
+
 ## Uma pedra apanhou-o: por uns segundos leva mais de tudo, faça ele o que fizer.
 func expor(segundos: float, vezes: float) -> void:
 	_exposto_s = segundos

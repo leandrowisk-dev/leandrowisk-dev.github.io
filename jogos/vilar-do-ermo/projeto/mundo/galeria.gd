@@ -16,7 +16,8 @@ var _fora := 0
 
 
 ## `do_vale` = o tamanho do vale: a galeria fica a leste dele, no primeiro múltiplo de um bloco.
-static func cavar(qual: String, do_vale: Vector2, uma_semente := 1) -> Galeria:
+## `como` = {ordem, espelho, listas} da partida (`SorteDaMasmorra`); vazio = como na planta.
+static func cavar(qual: String, do_vale: Vector2, uma_semente := 1, como := {}) -> Galeria:
 	var g := Galeria.new()
 	g.regra = Dados.tabela("masmorras")[qual]
 	g.id = qual
@@ -28,7 +29,7 @@ static func cavar(qual: String, do_vale: Vector2, uma_semente := 1) -> Galeria:
 	g.origem = Vector2(ceilf((do_vale.x + float(p["longe_m"])) / BLOCO) * BLOCO, 0.0)
 	g.tamanho = Vector2(float(p["largura"]), float(p["fundo"])) + Vector2.ONE * g._fora * 2.0
 	g.dados = {"travessias": []}
-	g._cavar(p)
+	g._cavar(p, SorteDaMasmorra.arrumar(g.regra, como))
 	g._erguer(p)
 	return g
 
@@ -61,11 +62,11 @@ func sala_em(c: Vector2) -> int:
 
 # --- a planta ---
 
-func _cavar(p: Dictionary) -> void:
+func _cavar(p: Dictionary, arrumadas: Array[Dictionary]) -> void:
 	var meio := float(p["largura"]) / 2.0
 	var vao := float(p["passagem_larg"])
 	var antes := 0.0
-	for r: Dictionary in regra["salas"]:
+	for r in arrumadas:
 		var n := salas.size()
 		var de := float(r["avanco"][0])
 		var ate := float(r["avanco"][1])
@@ -86,10 +87,9 @@ func _cavar(p: Dictionary) -> void:
 		if r["bocas"]:
 			for lado: float in [-1.0, 1.0]:
 				_boca(s, meio + lado * larg / 2.0, de + float(p["boca_a_m"]), lado, p)
-		if r.has("norte") and salas.size() == (regra["salas"] as Array).size():  # por cavar: a passagem acaba na rocha
-			_abrir(meio + float(r["norte"]) - vao / 2.0, ate, vao, float(p["passagem_fundo"]), Piso.PASSAGEM)
 		if not r["bocas"] and r.has("norte"):  # sem bocas suas: quem falta vem de uma na passagem, e entra pela porta norte
-			_boca(s, meio + float(r["norte"]) - vao / 2.0, ate + 3.5, -1.0, p)
+			var lado := -signf(float(r["norte"]))
+			_boca(s, meio + float(r["norte"]) + lado * vao / 2.0, ate + 3.5, lado, p)
 
 
 func _boca(s: Dictionary, x: float, avanco: float, lado: float, p: Dictionary) -> void:

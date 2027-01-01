@@ -7,7 +7,7 @@ const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -40,6 +40,14 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 		for l in j.lacaios.duplicate():
 			j.lacaios.erase(l)
 			l.queue_free()
+	m.cavar()
+	for campo: String in ["ordem", "listas"]:
+		if op[campo] != "":
+			m.partida()[campo] = int(op[campo])
+	if op["espelho"] != "":
+		m.partida()["espelho"] = op["espelho"] == "1"
+	m.partida()["regras"] = Array((op["regras"] as String).split(",", false))
+	conta.merge({"como_e": [m.partida()["ordem"], m.partida()["espelho"], m.partida()["listas"]], "regras": m.partida()["regras"], "na_parede": 0})
 	j._entrar_na_masmorra()
 	var t := 0.0
 	var parados := {}
@@ -55,6 +63,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 			conta["pior"][m.sala] = mini(conta["pior"][m.sala], roundi(100.0 * maxi(j.frade.vida, 0) / j.frade.vida_maxima))
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
 		for c in j.camponeses:
+			if c.vivo() and not j.terreno.livre(c.position, 0.1):
+				conta["na_parede"] += 1
 			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < 13.0 or c.golpeando() or c.estados.parado():
 				parados.erase(c)
 				continue

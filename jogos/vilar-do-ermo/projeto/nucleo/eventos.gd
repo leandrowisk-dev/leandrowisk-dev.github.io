@@ -219,6 +219,8 @@ signal masmorra_sala_vencida(n: int, de: int, onde: Vector3)
 signal masmorra_venceu(onde: Vector3)
 ## Já fora das salas. `como`: "venceu" ou "saiu".
 signal masmorra_acabou(como: String)
+## Caiu muitas vezes na mesma sala: pode seguir sem a regra da vez.
+signal masmorra_oferece
 ## O chão debaixo dele é outro: uma galeria, ou o vale outra vez.
 signal terreno_mudou(regiao: Regiao)
 

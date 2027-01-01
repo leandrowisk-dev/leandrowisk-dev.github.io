@@ -83,8 +83,14 @@ func teste_terreno_longe_da_origem_e_o_mesmo() -> void:
 	confere(la._tapadas.size() > 0, "a paliçada tapa células lá")
 
 
+## As seis ordens, os dois lados e as duas listas: cabe-se, liga-se e ninguém nasce na parede.
 func teste_planta_cabe_e_liga() -> void:
-	var g := Galeria.cavar("galeria", Vector2(380, 240), 7)
+	for ordem in SorteDaMasmorra.ORDENS.size():
+		for espelho: bool in [false, true]:
+			_ver_a_planta(Galeria.cavar("galeria", Vector2(380, 240), 7 + ordem, {"ordem": ordem, "espelho": espelho, "listas": 31 if espelho else 0}))
+
+
+func _ver_a_planta(g: Galeria) -> void:
 	confere(g.origem.x >= 600.0 and is_zero_approx(fmod(g.origem.x, Regiao.BLOCO)), "longe do vale e a bater com os blocos: %s" % g.origem)
 	for p in g.portas:
 		if p["id"] != "sul_0":
@@ -278,7 +284,7 @@ func _na_sala(n: int, com := {}) -> void:
 	m = j.atividades.masmorra
 	(j.frade as Frade).protegido = true
 	m.cavar()
-	m.partida()["sala"] = n
+	m.partida().merge({"sala": n, "ordem": 0, "espelho": false, "listas": 0}.merged(com.get("partida", {}), true), true)
 	j._entrar_na_masmorra()
 	await _passos(2)
 
@@ -409,6 +415,138 @@ func teste_no_maximo_duas_a_atirar() -> void:
 		for b in m.bandos():
 			atiram += b.membros.filter(func(q: Dictionary) -> bool: return q["tipo"] == "garca").size()
 		confere(atiram <= 2, "semente %d: %d arqueiras" % [semente, atiram])
+		await _fechar()
+
+
+# --- a ordem, o lado, as listas e a regra da vez ---
+
+func teste_ordem_lado_e_listas() -> void:
+	var dela: Dictionary = Dados.tabela("masmorras")["galeria"]
+	var antes := var_to_str(dela)
+	var natural := SorteDaMasmorra.arrumar(dela, {})
+	confere(natural.map(func(r: Dictionary) -> String: return r["id"]) == ["boca", "paiol", "velas", "poco", "forja"], "sem nada dito, a ordem da planta")
+	var outra := SorteDaMasmorra.arrumar(dela, {"ordem": 5, "espelho": true, "listas": 2})
+	confere(outra.map(func(r: Dictionary) -> String: return r["id"]) == ["boca", "poco", "velas", "paiol", "forja"], "a sexta: %s" % [outra.map(func(r: Dictionary) -> String: return r["id"])])
+	for n in 4:
+		confere(outra[n]["norte"] == outra[n + 1]["sul"], "a porta norte da sala %d dá na sul da seguinte" % n)
+	confere(outra[0]["norte"] == -6.0 and outra[0]["grupos"][0][2] == 6.5, "ao espelho, a porta e a gente da Boca trocam de lado")
+	confere(outra[3]["grupos"][0][0] == "romaria" and outra[2]["grupos"][0][0] == "romaria" and outra[1]["poco"]["receitas"] == ["milicia", "carroca"], "só o Paiol traz a lista B")
+	confere(outra[3]["montes"]["ao_todo"] == natural[1]["montes"]["ao_todo"], "e o que a lista não diz fica igual")
+	confere(var_to_str(dela) == antes, "a tabela não muda")
+
+
+func teste_nunca_a_mesma_ordem_nem_a_mesma_regra() -> void:
+	var s := RandomNumberGenerator.new()
+	s.seed = 4
+	for quantas: int in [1, 2]:
+		var dele := Heroi.masmorras_de_novo()
+		confere(SorteDaMasmorra.regras_da_vez("galeria", dele, 5, quantas).is_empty(), "na primeira visita não há regra")
+		var ordens := {}
+		var saiu := {}
+		for v in range(1, 80):
+			dele["vitorias"]["galeria"] = v
+			var antes: int = dele["ultima_ordem"]
+			var regras := SorteDaMasmorra.regras_da_vez("galeria", dele, 5, quantas)
+			confere(regras == SorteDaMasmorra.regras_da_vez("galeria", dele, 5, quantas), "a entrada diz a que vai sair")
+			confere(regras.size() == quantas and regras[0] != regras[-1] or quantas == 1, "%d, diferentes: %s" % [quantas, regras])
+			if quantas == 1:
+				confere(regras[0] != dele["ultima_regra"], "não repete a regra")
+			else:
+				confere(regras[0] not in (dele["ultima_regra"] as String).split("+"), "uma é sempre nova")
+			var p := SorteDaMasmorra.nova("galeria", dele, regras, s)
+			confere(int(p["ordem"]) != antes, "não repete a ordem")
+			ordens[p["ordem"]] = true
+			saiu[regras[0]] = true
+			dele["ultima_regra"] = "+".join(PackedStringArray(regras))
+		confere(ordens.size() == 6 and saiu.size() == 3, "saem as seis ordens e as três regras")
+
+
+func teste_pedra_solta() -> void:
+	await _na_sala(0, {"partida": {"regras": ["pedra_solta"]}})
+	await _passos(3)
+	confere(m.pedra().is_empty(), "sem luta não cai nada")
+	_acordar_a_sala()
+	await _ate(func() -> bool: return not m.pedra().is_empty(), 6.0)
+	confere(not m.pedra().is_empty() and m.pedra()["c"].distance_to(j.frade.position * Vector3(1, 0, 1)) < 1.0, "em luta cai onde ele está")
+	confere(not j.perigo.is_empty(), "e avisa no chão")
+	var c: Campones = j.camponeses.filter(func(q: Campones) -> bool: return q.vivo())[0]
+	var vida := c.vida
+	m.agora.pedra = {"c": c.position, "t": 1.19}
+	await _passos(2)
+	confere(not is_instance_valid(c) or c.vida < vida, "fere também os outros")
+	await _fechar()
+	await _na_sala(4, {"partida": {"regras": ["pedra_solta"]}})
+	confere(float(m.agora.da_pedra()["a_cada_s"]) == 4.0 and float(m.agora.da_pedra()["dano"]) == float(m.agora.regra["pedra"]["dano"]), "na Forja é a mesma pedra, a cada 4 s")
+	await _fechar()
+
+
+func _acordar_a_sala() -> void:
+	m.fase = Masmorra.Fase.SALA
+	for b in m.bandos():
+		b.perceber(true)
+
+
+func teste_gente_de_mando_e_pressa() -> void:
+	await _na_sala(0, {"partida": {"regras": []}})
+	var sem := m.elites_em(0)
+	var passo := j.camponeses.map(func(c: Campones) -> float: return c.velocidade)
+	var volta := (j.frade as Frade).volta_da_pocao()
+	confere(sem == 0 and _elites_na_sala() == 0, "a Boca não tem elite")
+	await _fechar()
+	await _na_sala(0, {"partida": {"regras": ["gente_de_mando", "pressa"]}})
+	confere(m.elites_em(0) == 1 and _elites_na_sala() == 1, "com gente de mando tem uma: %d" % _elites_na_sala())
+	var agora := j.camponeses.map(func(c: Campones) -> float: return c.velocidade)
+	confere(passo.size() == agora.size() and range(passo.size()).all(func(i: int) -> bool: return is_equal_approx(agora[i], passo[i] * 1.15)), "com pressa andam 15% mais")
+	confere(is_equal_approx((j.frade as Frade).volta_da_pocao(), volta * 0.5), "e a poção volta em metade do tempo")
+	j._sair_da_masmorra()
+	confere(is_equal_approx((j.frade as Frade).volta_da_pocao(), volta), "cá fora, como sempre")
+	await _fechar()
+
+
+func _elites_na_sala() -> int:
+	return m.bandos().reduce(func(t: int, b: Bando) -> int: return t + b.membros.filter(func(q: Dictionary) -> bool: return q.has("elite")).size(), 0)
+
+
+func teste_tres_quedas_oferecem_uma_vez() -> void:
+	await _na_sala(1, {"partida": {"regras": ["pressa"]}})
+	var ofertas := [0]
+	var conta := func() -> void: ofertas[0] += 1
+	Eventos.masmorra_oferece.connect(conta)
+	for i in 2:
+		j._voltar_a_sala()
+	confere(ofertas[0] == 0, "às duas ainda não")
+	j._voltar_a_sala()
+	confere(ofertas[0] == 1, "à terceira pergunta")
+	m.largar_a_regra()
+	confere(m.regras().is_empty() and m.vezes("andam_vezes") == 1.0 and m.sala == 1, "segue na mesma sala, sem a regra")
+	for i in 4:
+		j._voltar_a_sala()
+	confere(ofertas[0] == 1, "e não volta a perguntar")
+	Eventos.masmorra_oferece.disconnect(conta)
+	await _fechar()
+
+
+func teste_reabrir_em_cada_sala_da_a_mesma_partida() -> void:
+	for n in 5:
+		await _na_sala(n, {"partida": {"ordem": 4, "espelho": true, "listas": 21, "regras": ["pressa", "pedra_solta"]}})
+		await _passos(3)
+		var era := m.galeria.salas.map(func(s: Dictionary) -> Array: return [s["id"], s["sul"], s["regra"]["grupos"]])
+		await _matar(j.camponeses.slice(0, 2))
+		var pagos := m.pagos.size()
+		var xp := j.heroi.xp
+		var nivel := j.heroi.nivel
+		var salvo: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+		await _fechar()
+		await _abrir({"salvo": salvo})
+		m = j.atividades.masmorra
+		confere(j.frade.position.distance_to(m.frente()) < 2.0 and j.terreno == j.regiao.terreno, "sala %d: abre no vale, à boca" % n)
+		confere(j.heroi.xp == xp and j.heroi.nivel == nivel, "sala %d: com a mesma experiência" % n)
+		(j.frade as Frade).protegido = true
+		j._entrar_na_masmorra()
+		await _passos(2)
+		confere(m.sala == n and m.pagos.size() == pagos, "sala %d: continua nela, com %d pagos: sala %d, %d" % [n, pagos, m.sala, m.pagos.size()])
+		confere(m.galeria.salas.map(func(s: Dictionary) -> Array: return [s["id"], s["sul"], s["regra"]["grupos"]]) == era, "sala %d: a mesma ordem, o mesmo lado e a mesma gente" % n)
+		confere(m.regras() == ["pressa", "pedra_solta"], "sala %d: as mesmas regras" % n)
 		await _fechar()
 
 

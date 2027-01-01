@@ -912,7 +912,7 @@ static func _ondas_de(d: Variant) -> Dictionary:
 
 
 static func masmorras_de_novo() -> Dictionary:
-	return {"vitorias": {}, "firmeza": 0, "ultima_regra": "", "partida": {}}
+	return {"vitorias": {}, "firmeza": 0, "ultima_regra": "", "ultima_ordem": -1, "partida": {}}
 
 
 ## Save de antes não o tem; torto, uma partida a mais não abre nem paga nada.
@@ -926,13 +926,15 @@ static func _masmorras_de(d: Variant) -> Dictionary:
 		if k is String:
 			saida["vitorias"][k] = _inteiro_de(d["vitorias"][k])
 	saida["firmeza"] = _inteiro_de(d.get("firmeza"))
+	saida["ultima_ordem"] = clampi(int(d["ultima_ordem"]), -1, SorteDaMasmorra.ORDENS.size() - 1) if d.get("ultima_ordem") is float or d.get("ultima_ordem") is int else -1
 	saida["ultima_regra"] = d["ultima_regra"] if d.get("ultima_regra") is String else ""
 	var p: Dictionary = d["partida"] if d.get("partida") is Dictionary else {}
 	saida["partida"] = {}
 	if p.get("qual") is String and Dados.tabela("masmorras").get(p["qual"]) is Dictionary:
 		var salas: Array = Dados.tabela("masmorras")[p["qual"]].get("salas", [])
 		if not salas.is_empty():
-			saida["partida"] = {"qual": p["qual"], "semente": _inteiro_de(p.get("semente")), "regras": p["regras"] if p.get("regras") is Array else [], "sala": mini(_inteiro_de(p.get("sala")), salas.size() - 1),
+			saida["partida"] = {"qual": p["qual"], "semente": _inteiro_de(p.get("semente")), "regras": (p["regras"] as Array).filter(func(r: Variant) -> bool: return r is String and Dados.tabela("masmorras")["regras"].has(r)) if p.get("regras") is Array else [], "sala": mini(_inteiro_de(p.get("sala")), salas.size() - 1),
+				"ordem": mini(_inteiro_de(p.get("ordem")), SorteDaMasmorra.ORDENS.size() - 1), "espelho": p.get("espelho") is bool and p["espelho"], "listas": _inteiro_de(p.get("listas")), "quedas_aqui": _inteiro_de(p.get("quedas_aqui")), "ofereceu": p.get("ofereceu") is bool and p["ofereceu"],
 				"quedas": _inteiro_de(p.get("quedas")), "bau": p.get("bau") is bool and p["bau"], "pontos": mini(_inteiro_de(p.get("pontos")), 100), "pagos": (p["pagos"] as Array).filter(func(k: Variant) -> bool: return k is String) if p.get("pagos") is Array else []}
 	return saida
 

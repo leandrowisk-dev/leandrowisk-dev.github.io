@@ -16,6 +16,8 @@ const VER_A_ARVORE := "Ver a árvore"
 const SAIR_DA_MASMORRA := "Sair da galeria"
 const JOGAR_A_MASMORRA := "Jogar"
 const CONTINUAR_A_MASMORRA := "Continuar na galeria"
+const SEM_A_REGRA := "Seguir sem ela"
+const COM_A_REGRA := "Ficar como está"
 const IR_AS_ONDAS := "Ir às Ondas"
 const VER_TORMENTOS := "Ver Tormentos"
 const VER_METAS := "Ver Missões"
@@ -163,7 +165,8 @@ func _escutar() -> void:
 	Eventos.masmorra_sala.connect(func(n: int, de: int) -> void:
 		hud.anunciar(partida.atividades.masmorra.nome_da_sala(), Estilo.TEXTO)
 		if n == 1:
-			Eventos.aviso.emit("São %d salas" % de, 3.0)
+			var regras := partida.atividades.masmorra.regras()
+			Eventos.aviso.emit("São %d salas" % de if regras.is_empty() else " e ".join(regras.map(func(r: String) -> String: return partida.atividades.masmorra.da_regra(r)["nome"])), 3.0)
 		_guardar())
 	Eventos.masmorra_sala_vencida.connect(func(_n: int, _de: int, _o: Vector3) -> void:
 		hud.anunciar("A porta abriu", Estilo.DESTAQUE)
@@ -174,6 +177,7 @@ func _escutar() -> void:
 	Eventos.masmorra_acabou.connect(func(_c: String) -> void:
 		_espera_escolha = maxf(_espera_escolha, 1.2)
 		_guardar.call_deferred())
+	Eventos.masmorra_oferece.connect(_oferecer_sem_a_regra)
 	Eventos.trincos_bateram.connect(_mostrar_trecho)
 	for s: Signal in [Eventos.evento_comecou, Eventos.evento_acabou, Eventos.evento_pedido]:
 		s.connect(func(_a: Variant = null, _b: Variant = null) -> void: _guardar.call_deferred())  # depois de a regra acabar o que estava a fazer
@@ -354,7 +358,7 @@ func _pausar() -> void:
 		outros.push_front(SAIR_DA_MASMORRA)
 	_parar(Fase.PAUSA)
 	hud.painel.abrir("Pausa", Estilo.TEXTO, ["%s, nível %d.\n%s de jogo, %d mortes." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, _relogio(partida.tempo), partida.mortes],
-		"O jogo se salva sozinho." if not la_dentro else "Se sair, pode voltar a esta sala depois."] as Array[String], ["Continuar"] as Array[String], outros)
+		"O jogo se salva sozinho." if not la_dentro else "Se sair, pode voltar a esta sala depois."] as Array[String] + (TextosDaMasmorra.das_regras(partida.atividades.masmorra) if la_dentro else [] as Array[String]), ["Continuar"] as Array[String], outros)
 
 
 func _escolher(o_que: String) -> void:
@@ -374,6 +378,12 @@ func _escolher(o_que: String) -> void:
 		"Começar", "Continuar", "Voltar":
 			if fase == Fase.DERROTA:  # ficou como estava: não se pergunta outra vez neste lugar
 				_oferta = []
+			_comecar()
+		SEM_A_REGRA:
+			_comecar()
+			partida.atividades.masmorra.largar_a_regra()
+			_guardar()
+		COM_A_REGRA:
 			_comecar()
 		SAIR_DA_MASMORRA:
 			_comecar()
@@ -870,6 +880,14 @@ func _abrir_a_masmorra() -> void:
 		botoes.append(menores.pop_back())
 	_parar(Fase.PAUSA)
 	hud.painel.abrir(m.dela()["nome"], Estilo.DESTAQUE, TextosDaMasmorra.da_entrada(m, falta), botoes, menores)
+
+
+## Três quedas na mesma sala: uma pergunta, uma vez.
+func _oferecer_sem_a_regra() -> void:
+	if fase != Fase.JOGANDO:
+		return
+	_parar(Fase.PAUSA)
+	hud.painel.abrir("Está difícil?", Estilo.TEXTO, TextosDaMasmorra.das_regras(partida.atividades.masmorra) + (["Pode seguir sem isto. O prêmio é o mesmo."] as Array[String]), [SEM_A_REGRA] as Array[String], [COM_A_REGRA] as Array[String])
 
 
 ## O que é certo no baú já foi pago; falta dizer que poder fica mais forte. Com todos cheios, ou sem nenhum, fecha-se sozinho.
