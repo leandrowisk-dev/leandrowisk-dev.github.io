@@ -72,7 +72,7 @@ void fragment() {
 				chumbo *= s > 0.5 ? mix(0.42, 1.0, smoothstep(0.02, 0.1, abs(v.x - 1.0) - 0.22 - 0.06 * r.g)) : 1.0;
 			}
 			float arde = 0.93 + 0.07 * sin(TIME * 7.0 + s * 50.0) * sin(TIME * 4.3 + s * 23.0);
-			brilho = (0.2 + 1.0 * calor) * (0.75 + 0.5 * r.g) * chumbo * arde;
+			brilho = (0.34 + 1.05 * calor) * (0.75 + 0.5 * r.g) * chumbo * arde;
 			miolo = vec3(0.34, 0.27, 0.15) * smoothstep(0.45, 1.0, calor) * chumbo;
 			// o céu no vidro, numa faixa de través
 			reflexo = vec3(0.05, 0.066, 0.09) * smoothstep(0.16, 0.0, abs(fract(v.x * 0.6 + v.y * 0.75 + s) - 0.5)) * chumbo;
