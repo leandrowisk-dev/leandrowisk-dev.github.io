@@ -50,6 +50,8 @@ func saltar() -> void:
 	if alvo:
 		_foco = alvo.global_position
 		_desviado = desvio
+	if is_inside_tree():
+		_tomar_o_lugar(0.0)  # já: as marcas da tela podem ser desenhadas antes do primeiro passo dela
 
 
 ## Mostra outro ponto junto com o alvo, por `segundos`. `parte` = 0,5 põe os dois à mesma distância do centro; `recua` = quanto a câmera se afasta.
@@ -83,6 +85,14 @@ func _process(delta: float) -> void:
 			aonde += (_tambem - aonde).limit_length(14.0) * _parte
 		_foco = _foco.lerp(aonde, 1.0 - exp(-suavidade * delta))
 	_tremor = move_toward(_tremor, 0.0, delta * 0.4)
+	var abre := _tomar_o_lugar(delta)
+	_desviado = _desviado.lerp(desvio, 1.0 - exp(-suavidade * 0.7 * delta))
+	h_offset = _desviado.x + randf_range(-_tremor, _tremor)
+	v_offset = -_desviado.y - abre * float(_horda.get("ele_sobe_m", 0.0)) + randf_range(-_tremor, _tremor)
+
+
+## Põe a câmera olhando para `_foco`. Devolve quanto o quadro está aberto pela horda, de 0 a 1.
+func _tomar_o_lugar(delta: float) -> float:
 	var centro := _foco + Vector3.UP * 0.9
 	var abre := 0.0
 	if not _horda.is_empty():
@@ -95,6 +105,4 @@ func _process(delta: float) -> void:
 	_recuado = lerpf(_recuado, _recua if _tambem_s > 0.0 else 1.0, 1.0 - exp(-suavidade * 0.7 * delta))
 	recuo *= _recuado * lerpf(1.0, float(_horda.get("afasta_vezes", 1.0)), abre)
 	global_transform = Transform3D(giro, centro + giro.z * recuo)
-	_desviado = _desviado.lerp(desvio, 1.0 - exp(-suavidade * 0.7 * delta))
-	h_offset = _desviado.x + randf_range(-_tremor, _tremor)
-	v_offset = -_desviado.y - abre * float(_horda.get("ele_sobe_m", 0.0)) + randf_range(-_tremor, _tremor)
+	return abre
