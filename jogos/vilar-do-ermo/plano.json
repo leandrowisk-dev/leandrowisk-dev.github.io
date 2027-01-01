@@ -22,7 +22,7 @@
   },
   {
    "nome": "O que fazer agora",
-   "ok": false
+   "ok": true
   }
  ],
  "muda": [
@@ -78,7 +78,7 @@
    "nome": "Telas",
    "diablo": "A luta fica limpa; o resto mora em abas",
    "hoje": "Peças soltas, cada uma de um jeito",
-   "vai": "Tudo refeito no estilo Relicário, de osso, prata e luz verde, com minimapa"
+   "vai": "Tudo refeito em madeira, pergaminho e bronze, igual para as seis classes, com minimapa"
   }
  ],
  "ordem": [
@@ -119,8 +119,8 @@
   },
   {
    "nome": "Jogo sem fim",
-   "estado": "em_andamento",
-   "texto": "Já no jogo: Ondas com degraus que não acabam, nível 30, Tormento 1 a 3 e Minhas builds. Falta: três metas sempre à vista em Missões."
+   "estado": "concluido",
+   "texto": "Ondas com degraus que não acabam, nível 30, Tormento 1 a 3, Minhas builds e sempre três metas em Missões."
   },
   {
    "nome": "Sempre o que fazer",
@@ -183,6 +183,10 @@
    {
     "arquivo": "../construido/no-jogo/5-mapa.jpg",
     "nome": "Mapa"
+   },
+   {
+    "arquivo": "../construido/no-jogo/7-missoes.jpg",
+    "nome": "Missões: sempre três metas"
    },
    {
     "arquivo": "../construido/no-jogo/6-tormentos.jpg",
