@@ -6,6 +6,8 @@ extends Pedreiro
 ## UV2 = (camada da textura, de `marca_de`; número da peça alta). O número deixa o sombreador baixar a casa que tapa a câmera.
 
 const LUZ := 10
+const VIDRO := 12
+const ROSACEA := 14
 ## Os nomes de material das peças de sempre: a camada de `Relevo` que usam e quanto a cor delas baixa. "r_rocha" vai direto à camada
 ## "rocha", e é a peça que traz o escuro do pé.
 const DE_SEMPRE := {"terra": ["rocha", 0.72], "calcada": ["calcada", 0.8], "muro": ["alvenaria", 0.8], "madeira": ["madeira", 0.92], "palha": ["colmo", 0.86],
@@ -62,6 +64,10 @@ static func marca_de(mat: String) -> Vector2:
 	if not _marcas.has(mat):
 		if mat == "luz":
 			_marcas[mat] = Vector2(LUZ, 1.0)
+		elif mat == "vidro":  # UV de 0 a 1 na janela inteira
+			_marcas[mat] = Vector2(VIDRO, 1.0)
+		elif mat == "rosacea":  # UV de -1 a 1
+			_marcas[mat] = Vector2(ROSACEA, 1.0)
 		elif mat == "recorte":
 			_marcas[mat] = Vector2(0, 1.0)
 		elif mat.begins_with("r_"):
