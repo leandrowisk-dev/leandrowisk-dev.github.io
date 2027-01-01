@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2027-01-01T04:51:50+00:00",
-      "estado": "em_andamento",
-      "nota": "Atualização automática do app e as três metas em Missões"
+      "estado": "concluido",
+      "nota": "Três metas em Missões e atualização automática do app (falta o endereço da Oracle)",
+      "fim": "2027-01-01T06:08:31+00:00"
     },
     "combate": {
       "inicio": "2026-12-31T11:52:52+00:00",
@@ -29,10 +30,9 @@
       "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
-      "inicio": "2027-01-01T00:06:08+00:00",
-      "estado": "aprovado",
-      "nota": "772 regras sem falha; círculo no chão e andar nítido",
-      "fim": "2027-01-01T03:08:47+00:00"
+      "inicio": "2027-01-01T06:08:31+00:00",
+      "estado": "em_andamento",
+      "nota": "Bateria inteira da versão com as metas"
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -53,5 +53,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-01T04:51:50+00:00"
+  "atualizado": "2027-01-01T06:08:31+00:00"
 }
