@@ -65,9 +65,23 @@
       12.5
      ]
     ],
-    "pela_porta": [
-     "milicia",
-     12
+    "vagas": [
+     [
+      "milicia",
+      12
+     ],
+     [
+      "carroca",
+      12
+     ],
+     [
+      "romaria",
+      12
+     ],
+     [
+      "milicia",
+      12
+     ]
     ],
     "pecas": [
      [
@@ -214,6 +228,28 @@
       12,
       6.5,
       14.8
+     ]
+    ],
+    "vagas": [
+     [
+      "romaria",
+      12
+     ],
+     [
+      "milicia",
+      12
+     ],
+     [
+      "carroca",
+      12
+     ],
+     [
+      "romaria",
+      12
+     ],
+     [
+      "milicia",
+      12
      ]
     ],
     "montes": {
@@ -376,7 +412,6 @@
       10
      ]
     ],
-    "elite_no_grupo": 3,
     "velas": {
      "estao": [
       [
@@ -422,6 +457,20 @@
       [
        "ceifa",
        11
+      ]
+     ],
+     "seguem": [
+      [
+       "milicia",
+       12
+      ],
+      [
+       "carroca",
+       12
+      ],
+      [
+       "milicia",
+       12
       ]
      ]
     },
@@ -525,15 +574,16 @@
     "diz": "Aguente",
     "grupos": [],
     "poco": {
-     "dura_s": 60,
+     "dura_s": 100,
      "a_cada_s": 2,
-     "de_cada_vez": 6,
-     "pagam": 80,
+     "de_cada_vez": 8,
+     "pagam": 130,
      "receitas": [
       "milicia",
-      "matilha"
+      "carroca"
      ],
-     "foge_s": 2.2
+     "foge_s": 2.2,
+     "elite_a_s": 20
     },
     "pecas": [
      [
@@ -667,21 +717,21 @@
       0,
       13.5
      ],
-     "vida_vezes": 2.4,
+     "vida_vezes": 6,
      "ajudantes": [
       "milicia",
       12
      ],
      "chama": [
       "corrida",
-      4
+      6
      ]
     },
     "pedra": {
      "a_cada_s": 6,
      "aviso_s": 1.2,
      "raio_m": 1.8,
-     "dano": 15,
+     "dano": 26,
      "dano_em_lacaio": 30,
      "dano_em_inimigo": 40,
      "expoe_s": 3,
@@ -865,9 +915,18 @@
   "da_lugar_a": "ajudante",
   "acorda_a_m": 9,
   "montam_longe_m": 12,
+  "atacam_a_mais": 6,
   "ultimos": 5,
+  "elites_por_lugar": [
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  "vaga_com": 15,
   "intervalo_s": 0.45,
-  "xp_dos_comuns": 0.5,
+  "xp_dos_comuns": 0.25,
   "pocoes_por_sala": 1,
   "poderes_da_elite": {
    "normal": 1,

@@ -120,6 +120,11 @@ func pocao_volta_vezes() -> float:
 	return 1.0
 
 
+## Quantos atacam o herói ao mesmo tempo, além da regra: numa sala fechada apertam mais do que no campo.
+func atacam_a_mais() -> int:
+	return 0
+
+
 ## Quantos miram de longe ao mesmo tempo, além da regra.
 func miram_a_mais() -> int:
 	return 0

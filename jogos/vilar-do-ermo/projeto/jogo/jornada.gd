@@ -371,6 +371,10 @@ func pocao_volta_vezes() -> float:
 	return atividades.ondas.pocao_volta_vezes() if atividades.ondas.andando() else 1.0
 
 
+func atacam_a_mais() -> int:
+	return int(atividades.masmorra.regra()["atacam_a_mais"]) if atividades != null and atividades.masmorra.andando() else 0
+
+
 func miram_a_mais() -> int:
 	return int(atividades.ondas.soma("miram")) if atividades.ondas.andando() else 0
 

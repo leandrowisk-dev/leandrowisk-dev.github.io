@@ -94,6 +94,8 @@ func reforcar(quem: Lutador) -> bool:
 		return false
 	_levas += 1
 	var b := novo_grupo("chama%d" % _levas, regra["chefe"]["chama"][0], int(regra["chefe"]["chama"][1]), Vector2(planta["centro"].x, planta["centro"].z), false)
+	if _faltam_elites > 0 and trazer_elite(b):
+		_faltam_elites -= 1
 	grupos.append(b)
 	b.despertar(true)
 	return true

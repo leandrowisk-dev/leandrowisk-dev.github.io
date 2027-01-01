@@ -108,6 +108,11 @@ func em_cena() -> int:
 	return int(_r["em_cena"]["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"])
 
 
+## Quantas elites traz a sala deste lugar.
+func elites_em(n: int) -> int:
+	return int(_r["elites_por_lugar"][n])
+
+
 func gente(no_normal: int) -> int:
 	return roundi(no_normal * float(luta.medida().get("gente_no_campo", 1.0)))
 
@@ -175,7 +180,8 @@ func passo(delta: float, sem_luta: float) -> void:
 	match fase:
 		Fase.PASSAGEM:
 			agora.passo(delta, sem_luta)
-			if h.position.z <= Regiao.em3(galeria.salas[sala]["sul"]).z - 1.2:
+			# quem lhes atira da porta já os tem em cima: a sala começa, com tudo o que ela faz
+			if h.position.z <= Regiao.em3(galeria.salas[sala]["sul"]).z - 1.2 or agora.grupos.any(func(b: Bando) -> bool: return b.fase == Bando.Fase.ACORDADO):
 				_entrou()
 		Fase.SALA:
 			_t += delta

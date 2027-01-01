@@ -1,7 +1,7 @@
 class_name SalaDaMasmorra
 extends RefCounted
-## O que se faz numa sala de masmorra. A base é Limpar: grupos que dormem nos seus postos e, quando sobram poucos, um último que entra pela
-## porta. Os outros objetivos herdam daqui. Ninguém nasce no meio do chão: quem falta vem sempre das bocas.
+## O que se faz numa sala de masmorra. A base é Limpar: grupos que dormem nos seus postos e, quando sobram poucos, mais vagas que entram
+## pelas bocas, uma de cada vez. Os outros objetivos herdam daqui. Ninguém nasce no meio do chão: quem falta vem sempre das bocas.
 
 var m: Masmorra
 var luta: Luta
@@ -11,8 +11,11 @@ var planta: Dictionary = {}
 var regra: Dictionary = {}
 var grupos: Array[Bando] = []
 var sorte := RandomNumberGenerator.new()
-var _porta_veio := false
+## As vagas que ainda hão de entrar: [receita, quantos]. Cada uma vem quando sobram poucos da anterior.
+var fila: Array = []
+var _vagas := 0
 var _grupos_feitos := 0
+var _faltam_elites := 0
 
 
 static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
@@ -35,6 +38,7 @@ static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 	s.planta = da_masmorra.galeria.salas[qual]
 	s.regra = r
 	s.sorte.seed = hash([da_masmorra.semente, qual])
+	s._faltam_elites = da_masmorra.elites_em(qual)
 	return s
 
 
@@ -43,6 +47,7 @@ func preparar() -> void:
 	for g: Array in regra["grupos"]:
 		var c := m.galeria.na_sala(n, float(g[2]), float(g[3]))
 		grupos.append(novo_grupo(str(grupos.size()), g[0], int(g[1]), c))
+	fila = (regra.get("vagas", []) as Array).duplicate()
 	_por_a_dormir()
 
 
@@ -61,8 +66,8 @@ func novo_grupo(chave: String, receita: String, quantos: int, onde: Vector2, pod
 	_so_metade(b)
 	if pode_ser_a_dela:
 		_grupos_feitos += 1
-		if _grupos_feitos == int(regra.get("elite_no_grupo", 0)):
-			trazer_elite(b)
+		if _faltam_elites > 0 and _grupos_feitos >= 2 and trazer_elite(b):  # do segundo grupo em diante, uma em cada
+			_faltam_elites -= 1
 	return b
 
 
@@ -122,32 +127,43 @@ func _por_a_dormir() -> void:
 		if luta.heroi_perto(b.posto).position.distance_to(b.posto) >= float(m.regra()["montam_longe_m"]) and cabem >= b.restam():
 			b.montar()
 		else:
-			if regra.has("pela_porta"):  # a boca desta sala fica para lá da porta do fundo
-				m.abrir_porta("norte_%d" % n)
+			_abrir_a_boca()
 			b.despertar(true)
 
 
-## Com poucos de pé e ninguém por entrar, os que restam vêm ter com ele.
+## Sem bocas suas, a desta sala fica para lá da porta do fundo.
+func _abrir_a_boca() -> void:
+	if not regra["bocas"]:
+		m.abrir_porta("norte_%d" % n)
+
+
+## Com poucos de pé entra a vaga seguinte; sem mais nenhuma por entrar, os que restam vêm ter com ele.
 func _chamar_os_ultimos() -> void:
-	if m.fase != Masmorra.Fase.SALA or restam() > int(m.regra()["ultimos"]):
+	if m.fase != Masmorra.Fase.SALA:
 		return
-	if regra.has("pela_porta") and not _porta_veio:
-		_porta_veio = true
-		_vir_pela_porta()
+	if not fila.is_empty():
+		if restam() <= mini(int(m.regra()["vaga_com"]), luta.teto_de_vivos() / 2):
+			_entra_a_vaga(fila.pop_front())
+		return
+	if restam() > int(m.regra()["ultimos"]):
 		return
 	for b in grupos:
 		if b.fase == Bando.Fase.DORMINDO:
 			b.perceber(true)
 
 
-## O último grupo rebenta a porta do fundo e entra por ela.
-func _vir_pela_porta() -> void:
-	m.abrir_porta("norte_%d" % n)
-	var q: Array = regra["pela_porta"]
-	var b := novo_grupo("porta", q[0], int(q[1]), Vector2(planta["centro"].x, planta["centro"].z))
+func _entra_a_vaga(q: Array) -> void:
+	_abrir_a_boca()
+	_vagas += 1
+	var b := novo_grupo("vaga%d" % _vagas, q[0], int(q[1]), Vector2(planta["centro"].x, planta["centro"].z))
 	grupos.append(b)
 	b.despertar(true)
-	Eventos.no_lugar.emit("vem_gente", Regiao.em3(planta["norte"]))
+	Eventos.no_lugar.emit("vem_gente", (planta["bocas"] as Array[Vector3])[0])
+
+
+## Os das vagas que ainda não entraram.
+func por_vir() -> int:
+	return fila.reduce(func(t: int, q: Array) -> int: return t + m.gente(int(q[1])), 0)
 
 
 func restam() -> int:
@@ -159,11 +175,11 @@ func restam() -> int:
 
 
 func feita() -> bool:
-	return restam() == 0 and (_porta_veio or not regra.has("pela_porta"))
+	return restam() == 0 and fila.is_empty()
 
 
 func frase() -> String:
-	return "%s: faltam %d" % [regra["diz"], restam() + (m.gente(int(regra["pela_porta"][1])) if regra.has("pela_porta") and not _porta_veio else 0)]
+	return "%s: faltam %d" % [regra["diz"], restam() + por_vir()]
 
 
 func alvo() -> Vector3:
@@ -212,3 +228,4 @@ func largar() -> void:
 	for b in grupos:
 		b.dormir_de_novo()
 	grupos.clear()
+	fila.clear()

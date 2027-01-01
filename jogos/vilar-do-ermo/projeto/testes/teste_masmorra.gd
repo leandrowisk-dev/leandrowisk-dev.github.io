@@ -33,7 +33,7 @@ func _pisar_a_sala() -> void:
 
 
 ## Limpa a sala em que está, matando só quem chega ao pé dele: quem fica preso atrás de uma parede nota-se.
-func _limpar_a_sala(limite := 90.0) -> bool:
+func _limpar_a_sala(limite := 140.0) -> bool:
 	var qual := m.sala
 	for i in roundi(limite * 60.0):
 		if not m.andando() or m.sala != qual or m.fase == Masmorra.Fase.VITORIA:
@@ -325,6 +325,47 @@ func teste_montes_partem_se_e_cortam_a_fila() -> void:
 	await _fechar()
 
 
+func teste_vagas_entram_uma_a_uma_e_a_sala_espera_por_todas() -> void:
+	await _na_sala(0)
+	var s := m.agora
+	m.fase = Masmorra.Fase.SALA
+	var por_vir := s.por_vir()
+	confere(s.fila.size() == 4 and por_vir == 48, "quatro vagas, 48 pessoas: %d" % por_vir)
+	confere(s.frase().ends_with(str(s.restam() + por_vir)), "e a frase conta-as: %s" % s.frase())
+	for b in s.grupos.duplicate():
+		b.dar_por_vencido()
+	confere(not s.feita(), "os do começo caíram, mas falta quem venha")
+	s.passo(0.016, 0.0)
+	confere(s.fila.size() == 3 and s.restam() == 12, "entra a primeira")
+	for i in 3:
+		s.passo(0.016, 0.0)
+	confere(s.fila.size() == 2 and s.restam() == 24, "a segunda vem atrás; a terceira espera que sobrem 15: %d" % s.restam())
+	confere(not j.terreno.fechadas.has("norte_0"), "vêm pela porta do fundo")
+	await _fechar()
+
+
+func teste_atirar_da_porta_comeca_a_sala() -> void:
+	await _na_sala(4)
+	j.frade.position = m.entra() + Vector3(0, 0, 4.0)  # ainda na passagem
+	m.fase = Masmorra.Fase.PASSAGEM
+	await _passos(2)
+	confere(m.fase == Masmorra.Fase.PASSAGEM, "na passagem ainda não começou")
+	(m.agora as SalaDaForja).chefe().apanhar(5, j.frade)
+	await _passos(3)
+	confere(m.fase == Masmorra.Fase.SALA, "ferido o chefe, a luta conta e a pedra cai")
+	await _fechar()
+
+
+func teste_la_dentro_atacam_mais() -> void:
+	await _abrir()
+	await vale_todo()
+	confere(j.atacam_a_mais() == 0, "no vale, a regra de sempre")
+	j._entrar_na_masmorra()
+	await _passos(2)
+	confere(j.atacam_a_mais() == int(j.atividades.masmorra.regra()["atacam_a_mais"]) and j.frade.max_atacantes >= j.atacam_a_mais(), "lá dentro, mais: %d" % j.frade.max_atacantes)
+	await _fechar()
+
+
 func teste_velas_uma_de_cada_vez() -> void:
 	await _na_sala(2)
 	var s := m.agora as SalaDasVelas
@@ -354,7 +395,7 @@ func teste_poco_fecha_aguenta_e_abre() -> void:
 		await _passos(1)
 		pico = maxi(pico, j.camponeses.size())
 	confere(pico > 10 and pico <= 24, "entra gente, até 24: %d" % pico)
-	confere(s.ainda_paga(79) and not s.ainda_paga(80), "só 80 pagam")
+	confere(s.ainda_paga(129) and not s.ainda_paga(130), "só 130 pagam")
 	s.resta = 0.02
 	await _passos(4)
 	confere(m.fase != Masmorra.Fase.SALA and j.camponeses.all(func(c: Campones) -> bool: return not c.na_luta()), "no fim param e fogem")
@@ -378,7 +419,7 @@ func teste_pedra_abre_o_chefe() -> void:
 	var s := m.agora as SalaDaForja
 	await _passos(3)
 	var c := s.chefe()
-	confere(c != null and c.vida_maxima > 330 * 2.3, "o Cravo tem 2,4 vezes a vida: %d" % (c.vida_maxima if c else 0))
+	confere(c != null and c.vida_maxima > 330 * 5.9, "o Cravo tem 6 vezes a vida: %d" % (c.vida_maxima if c else 0))
 	j.frade.position = m.galeria.salas[4]["centro"]
 	s.pedra = {"c": c.position, "t": 1.19}
 	await _passos(2)

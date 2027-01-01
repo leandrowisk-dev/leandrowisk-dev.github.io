@@ -1,6 +1,6 @@
 class_name SalaDasVelas
 extends SalaDaMasmorra
-## Levar cada vela à sua base. Pega-se e pousa-se ao passar por cima, uma de cada vez; pegar numa acorda um grupo. Não cai nem se apaga.
+## Levar cada vela à sua base. Pega-se e pousa-se ao passar por cima, uma de cada vez; pegar numa acorda um grupo, e outro segue-o. Não cai nem se apaga.
 
 enum Vela { NO_CHAO, NA_MAO, NA_BASE }
 
@@ -52,6 +52,7 @@ static func _no_chao(p: Vector3) -> Vector3:
 func _pegar(v: Dictionary) -> void:
 	v["como"] = Vela.NA_MAO
 	var q: Array = regra["velas"]["acordam"][pegas]
+	fila.append(regra["velas"]["seguem"][pegas])
 	pegas += 1
 	Eventos.no_lugar.emit("vela_acende", v["onde"])
 	var b := novo_grupo("vela%d" % pegas, q[0], int(q[1]), Vector2(planta["centro"].x, planta["centro"].z))
@@ -65,12 +66,12 @@ func postas() -> int:
 
 
 func feita() -> bool:
-	return postas() == bases.size() and restam() == 0
+	return postas() == bases.size() and super()
 
 
 func frase() -> String:
 	if postas() == bases.size():
-		return "Acabe com os que ficaram: %d" % restam()
+		return "Acabe com os que ficaram: %d" % (restam() + por_vir())
 	if velas.any(func(v: Dictionary) -> bool: return v["como"] == Vela.NA_MAO):
 		return "Ponha a vela numa base: %d de %d" % [postas(), bases.size()]
 	return "%s: %d de %d" % [regra["diz"], postas(), bases.size()]

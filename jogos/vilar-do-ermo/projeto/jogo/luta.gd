@@ -181,7 +181,7 @@ func passo_da_luta(delta: float) -> void:
 		_passo_da_ordem(c)
 		c.quem.max_atacantes = maxi(int(_exercito["sem_lacaio"]["atacantes_no_venancio"]), Vez.no_heroi(na_luta_agora)) if sem_exercito() \
 			else Vez.no_heroi(na_luta_agora)
-		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
+		c.quem.max_atacantes += int(medida()["atacantes_a_mais"]) + atacam_a_mais()
 	_passo_do_que_vem(delta)
 	_passo_das_correntes(delta)
 	elites.passo(delta)

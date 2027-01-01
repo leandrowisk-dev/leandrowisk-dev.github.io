@@ -5,8 +5,8 @@ extends SalaDaMasmorra
 var resta := 0.0
 var _falta := 0.0
 var _levas := 0
-var _veio_a_elite := false
 var _boca := 0
+var _elites := 0
 
 
 func comecar() -> void:
@@ -35,10 +35,11 @@ func passo(delta: float, sem_luta: float) -> void:
 func _entra_uma_leva() -> void:
 	grupos.assign(grupos.filter(func(b: Bando) -> bool: return b.fase != Bando.Fase.VENCIDO))
 	var receitas: Array = regra["poco"]["receitas"]
-	var elite: bool = regra.has("elite") and not _veio_a_elite and float(regra["poco"]["dura_s"]) - resta >= float(regra["elite"])
+	var elite := _faltam_elites > 0 and float(regra["poco"]["dura_s"]) - resta >= float(regra["poco"]["elite_a_s"]) * (_elites + 1)
 	var b := novo_grupo("leva%d" % _levas, receitas[0 if elite else _levas % receitas.size()], int(regra["poco"]["de_cada_vez"]), Vector2(planta["centro"].x, planta["centro"].z), false)
-	if elite:
-		_veio_a_elite = trazer_elite(b)
+	if elite and trazer_elite(b):
+		_faltam_elites -= 1
+		_elites += 1
 	_levas += 1
 	_boca = 1 - _boca
 	var bocas: Array[Vector3] = planta["bocas"]

@@ -47,11 +47,11 @@ func de_pe() -> int:
 
 
 func feita() -> bool:
-	return de_pe() == 0 and restam() == 0
+	return de_pe() == 0 and super()
 
 
 func frase() -> String:
-	return "%s: %d de %d" % [regra["diz"], montes.size() - de_pe(), montes.size()] if de_pe() > 0 else "Acabe com os que ficaram: %d" % restam()
+	return "%s: %d de %d" % [regra["diz"], montes.size() - de_pe(), montes.size()] if de_pe() > 0 else "Acabe com os que ficaram: %d" % (restam() + por_vir())
 
 
 ## O monte mais perto; partidos todos, quem falta.

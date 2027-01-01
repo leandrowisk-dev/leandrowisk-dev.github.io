@@ -23,6 +23,7 @@ func _ready() -> void:
 func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	await _abrir({"semente": s})
 	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]), int(op["com_poder"]))
+	j.heroi.ondas["degrau_aberto"] = Dificuldade.pede(op["dificuldade"]) + 1  # sem isto o Tormento não se liga, e media-se o Normal
 	j.trocar_dificuldade(op["dificuldade"])
 	j.horda.ritmo.por_teto(int(op["teto"]))
 	var piloto := PILOTO.new()
@@ -30,7 +31,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	add_child(piloto)
 	var m := j.atividades.masmorra
 	m.forca_de_prova = int(op["conquistas"]) + 1
-	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": ""}
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "pior": [100, 100, 100, 100, 100]}
 	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
 	var acabou := func(como: String) -> void: conta["como"] = como
 	Eventos.xp_ganha.connect(ganhou)
@@ -48,6 +49,10 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 		if op["so_golpe"] != "":
 			for c in j.corpos.duplicate():
 				c.afundar(0.05)
+		if m.agora is SalaDaForja and m.fase == Masmorra.Fase.SALA and (m.agora as SalaDaForja).chefe():
+			conta["chefe_s"] += 1.0 / 60.0
+		if m.andando():
+			conta["pior"][m.sala] = mini(conta["pior"][m.sala], roundi(100.0 * maxi(j.frade.vida, 0) / j.frade.vida_maxima))
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
 		for c in j.camponeses:
 			if not c.na_luta() or c.estado in [Campones.Estado.CERCA, Campones.Estado.GUARDA] and c.distancia(j.frade) < 13.0 or c.golpeando() or c.estados.parado():
@@ -61,7 +66,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 				conta["onde"] = [c.tipo, Campones.Estado.keys()[c.estado], m.sala + 1, snappedf(c.position.x - m.centro.x, 0.1), snappedf(c.position.z - m.centro.z, 0.1)]
 	Eventos.xp_ganha.disconnect(ganhou)
 	Eventos.masmorra_acabou.disconnect(acabou)
-	conta.merge({"arvore": a, "s": s, "t": roundi(t), "salas_s": m.tempos.map(func(x: float) -> int: return roundi(x)), "quedas": m.quedas_por_sala, "sala": m.sala + 1, "frase": m.frase(), "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
+	conta.merge({"arvore": a, "s": s, "t": roundi(t), "dif": j.dificuldade, "salas_s": m.tempos.map(func(x: float) -> int: return roundi(x)), "quedas": m.quedas_por_sala, "sala": m.sala + 1, "frase": m.frase(), "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
 	piloto.queue_free()
 	await _fechar()
 	return conta
