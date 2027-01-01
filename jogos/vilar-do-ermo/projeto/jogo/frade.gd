@@ -694,6 +694,11 @@ func lanca() -> bool:
 	return not _mao_fria.is_empty()
 
 
+## O golpe de agora é o que apaga as velas da arma.
+func sopra() -> bool:
+	return _sopra
+
+
 ## Quanto vale o golpe de agora, sobre a base: o passo do combo.
 func _passo_do_combo() -> float:
 	var combo: Array = _arma["combo"]

@@ -159,7 +159,7 @@ func teste_grito_de_quem_saiu_de_cena() -> void:
 	palco.add_child(c)
 	c.estado = Campones.Estado.ORDENA
 	e.call("_gritar", c, 3.0, 0.4, Color.WHITE, Campones.Estado.ORDENA)
-	e.call("_clarear", c)
+	e.call("_clarear", c, [0.14, 0.05])
 	c.free()
 	await esperar(0.6)
 	confere((e.get("_gritos") as Array).all(func(g: Node3D) -> bool: return not g.visible), "o anel do grito ficou na tela")

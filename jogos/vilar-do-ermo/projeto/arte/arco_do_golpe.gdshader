@@ -16,10 +16,18 @@ uniform float semente = 0.0;
 uniform float cabeca = 0.0;
 uniform float clarao = 0.0;
 uniform float no_chao = -1.0;
+uniform float cai = 0.0;  // 1 = vem de cima e acaba no chão
 uniform float idades[33];
 varying vec2 p;
 varying float idade;
 varying flat float chao;
+
+vec3 queda(float n) {
+	float sobe = mix(1.75, -0.5, n);
+	float lado = -0.3 * (1.0 - n) * sentido;
+	float r = mix(0.6, 0.86, n) * medidas.x;
+	return vec3(sin(lado) * cos(sobe) * r, 1.1 + sin(sobe) * r, cos(lado) * cos(sobe) * r);
+}
 
 void vertex() {
 	p = VERTEX.xy;
@@ -33,6 +41,16 @@ void vertex() {
 	float r = mix(chao > 0.5 ? 0.45 : dentro, 1.0, p.y) * medidas.x;
 	float y = chao > 0.5 ? 0.05 : mix(medidas.w, medidas.z, p.y);
 	VERTEX = vec3(sin(ang) * r, y, cos(ang) * r);
+	if (cai > 0.5 && chao < 0.5) {  // uma fita que segue a ponta, de cima do ombro até ao chão à frente, sempre de face para a câmara
+		vec3 aqui = queda(p.x);
+		vec3 a_vista = (MODELVIEW_MATRIX * vec4(aqui, 1.0)).xyz;
+		vec2 vai = (MODELVIEW_MATRIX * vec4(queda(p.x + 0.02) - aqui, 0.0)).xy;
+		vec2 de_lado = normalize(vec2(-vai.y, vai.x) + vec2(0.0001));
+		vec2 ombro = (MODELVIEW_MATRIX * vec4(0.0, 1.1, 0.0, 1.0)).xy - a_vista.xy;
+		de_lado *= dot(de_lado, ombro) < 0.0 ? -1.0 : 1.0;
+		vec2 passa = a_vista.xy + de_lado * (1.0 - p.y) * (1.0 - dentro) * medidas.x;
+		VERTEX = (inverse(MODELVIEW_MATRIX) * vec4(passa, a_vista.z, 1.0)).xyz;
+	}
 	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	v.z += chao > 0.5 ? 0.13 : 0.0;
 	POSITION = PROJECTION_MATRIX * v;
@@ -62,6 +80,10 @@ void fragment() {
 		luz = vec3(0.02, 0.016, 0.012) * tapa;
 		float quente = sulco * max(0.0, 1.0 - no_chao * (brasa > 0.5 ? 2.2 : 7.0)) * pontas;
 		luz += cor_risco.rgb * quente * (0.35 + 0.25 * brasa) * n2;
+		// a pancada diz no chão até onde feriu: no ar não há beira que o diga
+		float beira = smoothstep(0.93, 0.975, p.y) * smoothstep(1.0, 0.985, p.y) * clarao * cai * pontas * 0.6;
+		luz += cor_fio.rgb * beira;
+		tapa = max(tapa, beira * 0.7);
 	} else {
 		float passou = smoothstep(cabeca + 0.004, cabeca - 0.012, p.x);
 		float a = clamp(idade, 0.0, 1.0);
@@ -88,7 +110,7 @@ void fragment() {
 		float grosso = mix(0.06, 0.016, smoothstep(0.0, 0.6, a)) * mix(0.35, 1.0, smoothstep(0.0, 0.08, cabeca - p.x));
 		float d = 0.985 - p.y;
 		float vivo = 0.45 + 0.75 * smoothstep(0.3, 0.75, n);  // a luz da beira não é um anel: falha e engrossa
-		grosso *= vivo;
+		grosso *= vivo * (1.0 + 1.6 * cai);  // a fita da pancada é estreita
 		float fio = smoothstep(-0.012, 0.0, d) * smoothstep(grosso, 0.0, d) * passou * pow(max(0.0, 1.0 - a * 1.25), 1.3) * pontas;
 		float halo = smoothstep(0.22, 0.0, d) * step(0.0, d) * passou * pow(max(0.0, 1.0 - a * 1.8), 2.0) * 0.16 * pontas;
 		// no quadro do dano acende-se a beira toda, mesmo onde a lâmina ainda não chegou: é até ali que fere

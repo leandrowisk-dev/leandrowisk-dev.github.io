@@ -16,7 +16,7 @@ static func atirar(palco: Palco, quem: Frade, golpe: Dictionary, vezes: float, c
 	b._preparar(palco, quem, golpe["tiro"].merged({"alvos": golpe["alvos"], "empurra_m": golpe["empurra_m"], "empurra_na_queda_m": golpe["empurra_na_queda_m"]}), vezes, critico)
 	b._elemento = quem.comando.heroi.elemento_da_arma()
 	b.cor = Color(String(golpe["tiro"]["cor"])) if b._elemento == "" else Color(String(Dados.tabela("elementos")["elementos"][b._elemento]["borda"]))
-	b._desenho = desenho("bola", {"fogo": 0.0, "frio": 1.0}.get(b._elemento, 2.0))
+	b._desenho = desenho("bola", float(ArcoDoGolpe.tinta_de(golpe, b._elemento)["de_que"]))
 	b.add_child(b._desenho)
 	return b
 

@@ -260,14 +260,14 @@ void fragment() {
 		float ang = atan(v.y, v.x);
 		float raios = pow(abs(sin(ang * 3.0 + qual.y) * sin(ang * 5.0 + qual.y * 2.0)), 3.0) * pow(max(0.0, 1.0 - r), 1.3);
 		cor = paleta(qual.w, clamp(0.45 + halo * 1.2, 0.0, 1.0));
-		soma = clamp(halo * 1.3 + raios * 0.8, 0.0, 1.0) * qual.z;
+		soma = clamp(halo * 1.3 + raios * 0.2, 0.0, 1.0) * qual.z;
 		tapa = halo * halo * 0.5 * qual.z;
 	} else {  // risca: faísca comprida ao longo do que corre. w = cor
 		float q = 1.0 - abs(v.x) / max(1.0 - pow(abs(v.y), 1.5), 0.001);
 		float cabeca = smoothstep(1.0, -0.6, v.y);
 		cor = paleta(qual.w, clamp(q * 0.8 + cabeca * 0.3, 0.0, 1.0));
-		soma = clamp(q, 0.0, 1.0) * qual.z * cabeca;
-		tapa = soma * (qual.w > 2.5 ? 0.9 : 0.35);
+		soma = clamp(q * 1.7, 0.0, 1.0) * qual.z * cabeca;
+		tapa = soma * (qual.w > 2.5 ? 0.9 : (qual.w < 0.5 ? 0.5 : 0.75));  // no chão claro a luz só somada não se vê
 	}
 	// No modo Compatibility a mistura faz-se depois de a cor passar a sRGB, e `PREMUL_ALPHA_FACTOR` não compila na 4.7.2: a parte que se
 	// soma entra aqui já elevada, que dá o mesmo.

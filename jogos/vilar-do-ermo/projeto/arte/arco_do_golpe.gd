@@ -2,6 +2,7 @@ class_name ArcoDoGolpe
 extends MeshInstance3D
 ## O golpe que varre, em camadas e num desenho só: corpo escuro, fio de luz na beira de fora, riscos soltos e a marca no chão.
 ## A malha é uma fatia de coroa feita uma vez; o sombreador põe-na no alcance e na abertura do golpe. A lâmina só diz até onde já passou.
+## Com `cai` na forma, em vez de dar a volta deitado, vem de cima e acaba no chão à frente: é a pancada.
 ## Forma, cor e peso vêm de `golpes_a_vista.json`: aqui não se sabe de que classe é.
 
 ## O dano entrou neste quadro: é agora que o chão salta.
@@ -16,6 +17,10 @@ const NOS := 33
 const GOMOS := 64
 const AINDA_NAO := -1.0
 const CLARAO_S := 0.085
+## A pancada roda à volta do ombro. De onde se começa a ver e onde a ponta está no acerto, em rad acima do horizonte.
+const OMBRO_M := 1.1
+const DE_CIMA := 1.6
+const NO_ACERTO := -0.12
 
 static var _malha: ArrayMesh
 
@@ -52,21 +57,31 @@ func _init() -> void:
 
 ## Este golpe pede um arco?
 static func pede(golpe: Dictionary) -> bool:
-	return golpe.has("a_vista")
+	return golpe.get("a_vista", {}).has("lamina")
 
 
 ## O golpe que ele está a dar varre, e não foi trocado por outra coisa (lâmina fria, as sete velas).
 static func varre(quem: Node3D) -> bool:
-	return quem is Frade and pede((quem as Frade).golpe_de_agora) and not (quem as Frade).lanca() and (quem as Frade).velas_acesas == 0
+	return quem is Frade and pede((quem as Frade).golpe_de_agora) and not (quem as Frade).lanca() and not (quem as Frade).sopra()
 
 
 static func forma_de(golpe: Dictionary) -> Dictionary:
 	return Dados.tabela(TABELA)["formas"][golpe["a_vista"]["forma"]]
 
 
+## O que o golpe desta arma faz ver em quem apanha: o da forma ou o do tiro dela; sem nada dito, o de todos.
+static func no_alvo(golpe: Dictionary) -> Dictionary:
+	var t := Dados.tabela(TABELA)
+	var v: Dictionary = golpe.get("a_vista", {})
+	var base: Dictionary = t["em_quem_apanha"]
+	if v.is_empty():
+		return base
+	return base.merged((t["formas"] if pede(golpe) else t["tiros"])[v["forma"]].get("em_quem_apanha", {}), true)
+
+
 static func tinta_de(golpe: Dictionary, elemento: String) -> Dictionary:
 	var todas: Dictionary = Dados.tabela(TABELA)["tintas"]
-	return todas.get(elemento, todas[golpe["a_vista"]["tinta"]])
+	return todas.get(elemento, todas[golpe.get("a_vista", {}).get("tinta", "osso")])
 
 
 ## O golpe acabou de sair.
@@ -92,6 +107,7 @@ func _preparar(f: Dictionary, t: Dictionary, ate: float, meia_abertura: float) -
 	_tinta.set_shader_parameter("forcas", Vector4(f["corpo"], f["fio"], f["riscos"], f["mancha"]))
 	_tinta.set_shader_parameter("medidas", Vector4(alcance, meia, f["altura_m"][0], f["altura_m"][1]))
 	_tinta.set_shader_parameter("dentro", float(f["dentro"]))
+	_tinta.set_shader_parameter("cai", 1.0 if f.has("cai") else 0.0)
 	_tinta.set_shader_parameter("semente", randf())
 	hide()
 
@@ -153,6 +169,8 @@ func _armar() -> bool:
 	_passar(_onde_vai())
 	if falta <= 0.0:  # a partir daqui fica onde feriu, ande ele para onde andar
 		_desde = 0.0
+		if forma.has("cai"):
+			_passar(1.0)
 		bateu.emit(self)
 	return true
 
@@ -163,6 +181,8 @@ func _onde_vai() -> float:
 	if quem == null or not quem.is_inside_tree() or quem.ator.acao != "attack":
 		return _cabeca
 	var p := to_local(quem.ator.ponto(_lamina))
+	if forma.has("cai"):
+		return clampf((DE_CIMA - atan2(p.y - OMBRO_M, p.z)) / (DE_CIMA - NO_ACERTO), 0.0, 1.0)
 	return clampf(0.5 + 0.5 * atan2(p.x, p.z) * sentido / meia, 0.0, 1.0)
 
 

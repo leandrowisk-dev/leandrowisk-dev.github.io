@@ -36,6 +36,7 @@ func _ready() -> void:
 			_de_quem_joga("golpe_no_ar", "golpe_ar", -6.0))
 	Eventos.golpe_varreu.connect(func(_q: Node3D) -> void: _de_quem_joga("golpe_no_ar", "golpe_ar", -6.0))
 	Eventos.golpe_acertou.connect(_acerto)
+	Eventos.golpe_no_chao.connect(func(_o: Vector3) -> void: _espacado("pa", -9.0, 0.1))
 	Eventos.golpe_na_lamina_presa.connect(func(_o: Vector3) -> void: Som.tocar("golpe_grave", 1.0))
 	Eventos.golpe_na_guarda.connect(func(_o: Vector3) -> void: _espacado("machado_preso", -3.0, 0.2))
 	Eventos.lamina_presa.connect(func(_o: Vector3) -> void: Som.tocar("machado_preso", -4.0))

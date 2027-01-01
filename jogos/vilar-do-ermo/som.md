@@ -33,6 +33,7 @@ O tema é do vale em guerra: tambores, viola de arco e o sino da vila, em ré d�
 - `golpe` tem três gravações, e a mesma não sai duas vezes seguidas. Cada uma: pancada de 250 a 50 Hz em menos de 0,1 s, couro no meio, estalo curto.
 - Tudo em que um golpe dele acertou no mesmo quadro é uma pancada só: em mais gente, até 3 dB mais forte e 15% mais grave.
 - Golpe que varre (`a_vista`): o ar (`golpe_ar`) sai quando a lâmina começa a correr, 0,15 s antes do acerto, e não ao armar. Os outros, como sempre.
+- Pancada no chão (`golpe_no_chao`, só a forma com `no_chao`): `pa` a -9 dB no quadro do dano, acerte ou não em alguém.
 - Quem bate sem parar ouve cada golpe até 4 dB mais baixo; parado uns segundos, volta o peso.
 - Lacaios e ajudantes: 12 dB abaixo, no máximo um a cada 0,18 s.
 - No máximo 4 cópias do mesmo som (`Som.IGUAIS`), menos os avisos de perigo, que nunca se cortam.

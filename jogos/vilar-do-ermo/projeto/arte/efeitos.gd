@@ -15,8 +15,8 @@ const BRONZE := Color(0.95, 0.74, 0.36)
 
 ## Cada nome de `_soltar`, em `PancadasAVista`: o que é, e com quê. Os que faltam são ainda nuvens (`_nuvem`).
 const QUE_SALTA := {
-	"faisca": ["golpe", {}], "corte": ["corte", {}], "dor": ["dor", {"cor": 1.0}], "ossos": ["ossos", {}], "lascas": ["estilhaco", {}], "clarao": ["clarao", {}], "terra": ["poeira", {}],
-	"cova": ["cova", {"raio": 0.9}], "alma": ["alma", {}], "pira": ["rebenta", {"cor": 0.0, "raio": 2.0}], "tiro": ["golpe", {}]}
+	"marca": ["marca", {}], "dor": ["dor", {"cor": 1.0}], "ossos": ["ossos", {}], "lascas": ["estilhaco", {}], "clarao": ["clarao", {}], "terra": ["poeira", {}],
+	"cova": ["cova", {"raio": 0.9}], "alma": ["alma", {}], "pira": ["rebenta", {"cor": 0.0, "raio": 2.0}], "saida": ["saida", {}]}
 
 var camera: CameraJogo
 var frade: Lutador:
@@ -186,7 +186,7 @@ func _ready() -> void:
 	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void:
 		_elementos.pancadas.soltar("cortejo", onde, {"raio": raio})
 		_abrir_onda(onde, raio, 0.7))
-	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("faisca", alvo.global_position + Vector3(0, 1.0, 0)))
+	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("marca", alvo.global_position + Vector3(0, 1.0, 0)))
 	Eventos.roubou_vida.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, VIDA))
 	Eventos.abate_deu_mana.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, MANA))
 	Eventos.bebeu.connect(func(quem: Node3D, _c: int) -> void:
@@ -194,18 +194,17 @@ func _ready() -> void:
 		_abrir_onda(quem.global_position, 1.7, 0.45, VIDA))
 	Eventos.esquivou.connect(func(quem: Node3D) -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.1, 0)))
-	Eventos.tiro_saiu.connect(func(onde: Vector3, forte: bool, cor: Color) -> void: _soltar("tiro", onde, cor, {} if forte else {"pequeno": true}))
+	Eventos.tiro_saiu.connect(func(onde: Vector3, forte: bool, cor: Color) -> void: _soltar("saida", onde, cor, {"rumo": frade.global_basis.z, "vezes": 1.0 if forte else 0.6}))
 	Eventos.tiro_pegou.connect(func(onde: Vector3, rumo: Vector3, forte: bool, cor: Color) -> void:
-		_soltar("tiro", onde, cor, {"rumo": rumo} if forte else {"rumo": rumo, "pequeno": true})
-		if forte:
+		if forte:  # a marca em quem apanhou já saiu com o golpe; o forte acrescenta o que leva consigo
 			_soltar("lascas", onde, cor, {"rumo": rumo}))
-	Eventos.bola_saiu.connect(func(onde: Vector3, cor: Color) -> void: _soltar("tiro", onde, cor))
+	Eventos.bola_saiu.connect(func(onde: Vector3, cor: Color) -> void: _soltar("saida", onde, cor, {"rumo": frade.global_basis.z, "vezes": 1.5}))
 	Eventos.bola_rebentou.connect(func(onde: Vector3, raio: float, cor: Color) -> void:
 		if raio > 0.0:
-			_elementos.pancadas.soltar("rebenta", onde - Vector3(0, 0.25, 0), {"raio": raio, "cor": _de_que(cor), "pequeno": true})
-			_abrir_onda(onde, raio, 0.3, cor)
+			_elementos.pancadas.soltar("estoura", onde, {"raio": raio, "cor": _de_que(cor)})
+			_abrir_onda(onde, raio, 0.22, Color(cor, 0.6))
 		else:
-			_soltar("tiro", onde, cor))
+			_soltar("saida", onde, cor))
 	Eventos.estilhaco_pegou.connect(func(onde: Vector3, rumo: Vector3) -> void: _soltar("lascas", onde, Color.TRANSPARENT, {"rumo": rumo}))
 	Eventos.golpe_acertou.connect(_golpe)
 	Eventos.lamina_presa.connect(func(onde: Vector3) -> void:
@@ -299,16 +298,19 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	var dele := quem == frade
 	var rumo := alvo.global_position - quem.global_position if is_instance_valid(quem) else Vector3.ZERO
 	rumo.y = 0.0
-	var com := {"rumo": rumo.normalized()}
-	if dele:
-		com["cor"] = {"fogo": PancadasAVista.FOGO, "frio": PancadasAVista.FRIO}.get((frade as Frade).comando.heroi.elemento_da_arma() if frade is Frade else "", PancadasAVista.OSSO)
-	elif not no_jogador:
-		com["que"] = "bate"
-	var varrido := dele and ArcoDoGolpe.varre(quem) and (alvo as Lutador).distancia(quem as Lutador) <= float((quem as Frade).golpe_de_agora["alcance"]) + 0.5
-	if varrido:
-		com["corre"] = com["rumo"].rotated(Vector3.UP, PI / 2.0) * _arcos[-1].sentido
-		com["cor"] = float(_arcos[-1].tinta["de_que"])
-	_soltar_depois("dor" if no_jogador else ("corte" if varrido else "faisca"), alvo.global_position + Vector3(0, 1.05, 0), com)
+	rumo = rumo.normalized()
+	var com := {"rumo": rumo}
+	var base: Dictionary = Dados.tabela(ArcoDoGolpe.TABELA)["em_quem_apanha"]
+	if dele and frade is Frade:
+		var f := frade as Frade
+		var golpe := f.golpe_de_agora
+		base = ArcoDoGolpe.no_alvo(golpe)
+		com["cor"] = float(ArcoDoGolpe.tinta_de(golpe, f.elemento_do_tiro() if f.atira() or f.lanca() else f.comando.heroi.elemento_da_arma())["de_que"])
+		if ArcoDoGolpe.varre(quem):
+			com["corre"] = rumo.rotated(Vector3.UP, PI / 2.0) * _arcos[-1].sentido
+	com["jeito"] = base["jeito"]
+	com["vezes"] = base.get("vezes", 1.0)
+	_soltar_depois("dor" if no_jogador else "marca", alvo.global_position + Vector3(0, 1.05, 0), com)
 	if not no_jogador and not dele:
 		return
 	var ferido := alvo as Lutador
@@ -322,11 +324,11 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 		_sentir_o_golpe(gelo, float(_r["tremor_queda" if caiu else "tremor_golpe"]), frade.distancia(ferido) < 3.0)
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
+	var quanto: Array = base["clarao"]
 	if ferido.ator is AtorDeLote:
-		var quanto: Array = _arcos[-1].forma["no_alvo"] if varrido else [_clarao.albedo_color.a, 0.09]
 		(ferido.ator as AtorDeLote).clarear(float(quanto[0]), float(quanto[1]))
 	elif ferido.ator.malhas.size() == 1:
-		_clarear(ferido)
+		_clarear(ferido, quanto)
 
 
 ## O dano entrou: no mesmo quadro o chão salta ao longo do arco.
@@ -338,6 +340,19 @@ func _varrer_o_chao(arco: ArcoDoGolpe) -> void:
 		lugares.append([em, arco.corrida(parte), (em - arco.global_position).normalized()])
 	_elementos.pancadas.soltar("varre", arco.global_position, {"lugares": lugares, "luz": Color(String(arco.tinta["luz"])),
 		"clarao": arco.forma["clarao"], "lascas": arco.forma["lascas"], "po": arco.forma["po"]})
+	if arco.forma.has("no_chao"):
+		var bate: Dictionary = arco.forma["no_chao"]
+		var em := arco.no_chao(0.5, bate["longe"])
+		_elementos.pancadas.soltar("pancada", em, {"raio": bate["raio"], "cor": float(arco.tinta["de_que"]), "luz": Color(String(arco.tinta["luz"])), "clarao": arco.forma["clarao"]})
+		camera.tremer(float(bate["tremor"]))
+		Eventos.golpe_no_chao.emit(em)
+	var quantas := int(arco.forma.get("chamas", 0))
+	if quantas > 0:
+		var velas: Array[Array] = []
+		for i in quantas:
+			var parte := (i + 0.5) / quantas
+			velas.append([arco.no_chao(parte, 0.93) + Vector3(0, float(arco.forma["altura_m"][0]), 0), arco.corrida(parte)])
+		_elementos.pancadas.soltar("velas", arco.global_position, {"lugares": velas, "cor": float(arco.tinta["de_que"])})
 
 
 ## Cinco num golpe só pesam como um: o tremor é o do maior, e a pausa conta do primeiro acerto, por mais que os outros demorem a chegar.
@@ -358,11 +373,12 @@ func _sentir_o_golpe(pausa: float, tremor: float, perto: bool) -> void:
 			frade.ator.congelar(falta)
 
 
-func _clarear(ferido: Lutador) -> void:
+func _clarear(ferido: Lutador, quanto: Array) -> void:
+	_clarao.albedo_color.a = float(quanto[0])
 	var malha := ferido.ator.malhas[0]
 	malha.material_overlay = _clarao
 	var quem: WeakRef = weakref(malha)  # pode sair de cena antes: a função não segura quem já foi solto
-	get_tree().create_timer(0.09).timeout.connect(func() -> void:
+	get_tree().create_timer(float(quanto[1])).timeout.connect(func() -> void:
 		if quem.get_ref():
 			(quem.get_ref() as MeshInstance3D).material_overlay = null)
 
@@ -456,7 +472,7 @@ func _no_lugar(que: String, onde: Vector3) -> void:
 		"vela_apaga":
 			_soltar("alma", onde)
 		"cova_errada", "compasso_errado":
-			_soltar("faisca", onde + Vector3(0, 0.8, 0))
+			_soltar("marca", onde + Vector3(0, 0.8, 0))
 			camera.tremer(float(_r["tremor_golpe"]))
 		"porta_abre", "porta_fecha", "comporta":
 			_soltar("terra", onde + Vector3(0, 0.2, 0))

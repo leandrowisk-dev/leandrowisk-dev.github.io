@@ -88,22 +88,31 @@ func _golpe_no_ar() -> void:
 	await _duas("Venâncio: golpe no ar", func() -> void: _f.pedir("atacar"), 1.0)
 
 
-## As armas que varrem (`a_vista`), em gente, com cada elemento.
+## O golpe de cada tipo de arma (`a_vista`), em gente, com cada elemento: o que varre, de perto; o que atira, de longe; e o cabo.
 func _varre() -> void:
+	var ja: Array[String] = []
 	for id: String in Dados.tabela("familias")["arma"]:
 		var familia: Variant = Dados.tabela("familias")["arma"][id]
-		if not familia is Dictionary or not (Dados.tabela("armas")[familia["tipo"]]["golpe"] as Dictionary).has("a_vista"):
+		if not familia is Dictionary or familia["tipo"] in ja:
 			continue
-		for e: String in ["", "fogo", "frio"]:
-			for vez in [1, 2]:
-				_jogo.call("dar_familia", "arma", id, 20)
-				_p.heroi.equipado["arma"]["elemento"] = e
-				_p.heroi.mudou.emit()
-				for i in 4:
-					_por("cepo", 1.7).parado = true
-				await _esperar(0.5)
-				await _passo("Varre: %s %s" % [id, e], vez, func() -> void: _f.pedir("atacar"), 1.6)
-				await _limpar()
+		ja.append(familia["tipo"])
+		var golpe: Dictionary = Dados.tabela("armas")[familia["tipo"]]["golpe"]
+		var a_que: Array[float] = [1.7]
+		if golpe.has("tiro"):
+			a_que.assign([4.0])
+		if golpe.has("cabo"):
+			a_que.append(1.2)
+		for longe in a_que:
+			for e: String in ["", "fogo", "frio"]:
+				for vez in [1, 2]:
+					_jogo.call("dar_familia", "arma", id, 20)
+					_p.heroi.equipado["arma"]["elemento"] = e
+					_p.heroi.mudou.emit()
+					for i in 4:
+						_por("cepo", longe).parado = true
+					await _esperar(0.5)
+					await _passo("Varre: %s %s a %.0f m" % [id, e, longe], vez, func() -> void: _f.pedir("atacar"), 1.2)
+					await _limpar()
 
 
 func _vila() -> void:

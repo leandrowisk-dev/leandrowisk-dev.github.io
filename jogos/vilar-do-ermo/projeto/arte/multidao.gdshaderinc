@@ -47,7 +47,7 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(cor, UV);
 	ALBEDO = c.rgb * mix(vec3(1.0), v_tom.rgb, smoothstep(0.2, 0.9, c.a)) * (1.0 - v_tom.a); // a transparência diz o que é roupa: só ela leva a tinta
-	EMISSION = ALBEDO * v_lume * 0.8 + vec3(1.0, 0.787, 0.522) * v_tom.a * (v_estado > 0.5 ? 0.55 : 1.0); // o clarão do golpe, na cor de `Efeitos`
+	EMISSION = ALBEDO * v_lume * 0.8 + vec3(1.0, 0.94, 0.84) * v_tom.a * (v_estado > 0.5 ? 0.55 : 1.0); // o clarão do golpe, na cor de `Efeitos`
 	if (v_estado > 0.5) {
 		float beira = 1.0 - max(dot(normalize(NORMAL), normalize(VIEW)), 0.0);
 		float claro = dot(ALBEDO, vec3(0.3, 0.59, 0.11));

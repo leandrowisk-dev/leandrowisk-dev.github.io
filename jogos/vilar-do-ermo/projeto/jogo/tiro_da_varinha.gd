@@ -15,7 +15,7 @@ static func novo(palco: Palco, quem: Frade, golpe: Dictionary, vezes: float, cri
 	t.forte = e_o_forte
 	t._elemento = quem.elemento_do_tiro()
 	t.cor = Color(String(regra["cor"])) if t._elemento == "" else Color(String(Dados.tabela("elementos")["elementos"][t._elemento]["borda"]))
-	t._desenho = desenho("tiro_forte" if e_o_forte else "tiro", {"fogo": 0.0, "frio": 1.0}.get(t._elemento, 2.0))
+	t._desenho = desenho("tiro_forte" if e_o_forte else "tiro", float(ArcoDoGolpe.tinta_de(golpe, t._elemento)["de_que"]))
 	t.add_child(t._desenho)
 	return t
 

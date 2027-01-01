@@ -1,11 +1,13 @@
 extends Node
 ## Filma um golpe quadro a quadro no jogo inteiro, sempre com a mesma gente, o mesmo lugar e a mesma câmera (para antes e depois):
 ##   xvfb-run godot --path projeto --rendering-driver opengl3 --fixed-fps 60 res://testes/golpe_forte/filmar.tscn -- pasta=/tmp/a familia=gadanha_de_feno
-## `antes=1` tira o `a_vista` da arma: fica a fita de sempre. `elemento=fogo`, `cheia=40` (quantos em volta), `em=casa|campo|x,avanco`,
-## `quadros=50`, `perto=9` (metros da câmera), `avisos=1` (um golpe deles a avisar no chão). No fim diz onde o dano entrou e o peso do pior quadro.
+## `lugar=longe` = gente a 4 a 7 m, para as armas que atiram; `lugar=encostado` = uma a 1,25 m, para o cabo; `golpes=4` = bate quatro vezes seguidas; `de=lacaio` ou `de=estilhaco`, `estalar`… = em vez
+## da arma dele, três lacaios ou a habilidade. `antes=1` tira o `a_vista` da arma: fica a fita de sempre. `elemento=fogo`, `cheia=40` (quantos em volta), `em=casa|campo|x,avanco`,
+## `quadros=50`, `salta=12` (não fotografa os primeiros), `pula=27-70` (nem estes), `ponta=1` (sem fotos: por
+## onde anda a ponta da arma, para escolher os `sentidos`; corre com --headless), `perto=9` (metros da câmera), `avisos=1` (um golpe deles a avisar no chão). No fim diz onde o dano entrou e o peso do pior quadro.
 
 const FAMILIA := "gadanha_de_feno"
-var _com := {"familia": FAMILIA, "elemento": "", "cheia": "0", "quadros": "54", "em": "", "golpes": "1"}
+var _com := {"familia": FAMILIA, "elemento": "", "cheia": "0", "quadros": "54", "em": "", "golpes": "1", "lugar": "perto", "de": "dele", "salta": "0", "pula": "0-0"}
 var _jogo: Node
 var _passo := Callable()
 
@@ -58,9 +60,27 @@ func _ready() -> void:
 	Eventos.golpe_acertou.connect(func(quem: Node3D, _a: Node3D, _d: int) -> void:
 		if quem == f and dano[0] < 0:
 			dano[0] = q[0])
-	f.pedir("atacar")
+	if _com["de"] == "lacaio":
+		_jogo.call("dar_exercito", 3)
+		await _esperar(100)
+	elif _com["de"] != "dele":
+		_jogo.call("levar", [_com["de"]], [])
+		f.pedir(_com["de"])
+	else:
+		f.pedir("atacar")
 	process_priority = 1000  # a foto é depois de todos terem posto o que é deste quadro
 	_passo = func() -> void:
+		if int(_com["golpes"]) > 1 and q[0] % 6 == 0 and q[0] < int(_com["quadros"]) - 40:
+			f.pedir("atacar")
+		if _com.has("ponta"):
+			var em := f.to_local(f.ponto("cajado"))
+			if f.ator.acao == "attack":
+				print("PONTA %s %d falta %.3f: %4.0f graus, a %.2f m, alto %.2f" % [f.ator.gesto, q[0], f.ator.falta_para_o_impacto(), rad_to_deg(atan2(em.x, em.z)), Vector2(em.x, em.z).length(), em.y])
+			q[0] += 1
+			return
+		if q[0] < int(_com["salta"]) or q[0] >= int(_com["pula"].get_slice("-", 0)) and q[0] < int(_com["pula"].get_slice("-", 1)):
+			q[0] += 1
+			return
 		RenderingServer.force_draw()
 		pico[0] = maxi(pico[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		pico[1] = maxi(pico[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
@@ -82,6 +102,10 @@ func _process(_d: float) -> void:
 ## Seis ao alcance, dois logo fora dele, e o resto em volta, mais longe. Ninguém se mexe.
 func _por_gente(p: Jornada, f: Frade) -> void:
 	var lugares: Array[Vector2] = [Vector2(-88, 1.9), Vector2(-48, 2.3), Vector2(-12, 1.6), Vector2(22, 2.35), Vector2(58, 1.7), Vector2(96, 2.2), Vector2(-28, 3.3), Vector2(40, 3.5)]
+	if _com["lugar"] == "encostado":
+		lugares[2].y = 1.25
+	if _com["lugar"] == "longe":
+		lugares = [Vector2(0, 4.0), Vector2(-16, 4.9), Vector2(17, 4.7), Vector2(3, 5.6), Vector2(-34, 4.4), Vector2(38, 5.4), Vector2(-20, 6.6), Vector2(20, 6.9)]
 	for i in maxi(int(_com["cheia"]) - lugares.size(), 0):
 		lugares.append(Vector2(-170.0 + 340.0 * fposmod(i * 0.618, 1.0), 3.1 + 3.4 * fposmod(i * 0.37, 1.0)))
 	for i in lugares.size():

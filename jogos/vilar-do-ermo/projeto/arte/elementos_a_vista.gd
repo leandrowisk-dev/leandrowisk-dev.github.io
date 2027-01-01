@@ -244,9 +244,12 @@ func _da_arma(altas: Array[Array], agora: float) -> void:
 	var falta := f.ator.falta_para_o_impacto()
 	var junta := clampf(1.0 - falta / 0.32, 0.0, 1.0) if falta > 0.0 and falta < 0.32 else 0.0
 	var cor := 0.0 if e == "fogo" else (1.0 if e == "frio" or f.ator.acao == "breath" else 2.0)
+	var varre := f.ator.acao == "attack" and ArcoDoGolpe.varre(f)  # o arco diz tudo: a chama da ponta não cresce para cima de quem vai apanhar
+	if varre:
+		junta = 0.0
 	if e != "" and f.velas_acesas == 0:
 		if e == "fogo":
-			altas.append([ponta - Vector3(0, 0.14, 0), Vector2(0.4, 0.62) * (1.0 + 0.45 * junta), FOGO, 0.0, 1.0])
+			altas.append([ponta - Vector3(0, 0.14, 0), Vector2(0.4, 0.62) * (0.6 if varre else 1.0 + 0.45 * junta), FOGO, 0.0, 1.0])
 			for i in 3:
 				var g := fposmod(agora * 0.9 + i * 0.33, 1.0)
 				altas.append([ponta + Vector3(sin(i * 2.0 + g * 4.0) * 0.14, 0.15 + 0.8 * g, cos(i * 3.0) * 0.1), Vector2.ONE * 0.09, TrevasAVista.FAGULHA, 0.0, 1.0 - g, 0.0])
@@ -256,9 +259,11 @@ func _da_arma(altas: Array[Array], agora: float) -> void:
 				pedras.espetar(ponta + Vector3(0, -0.08, 0), a, 0.62 if i > 0 else 0.0, 0.075, (0.3 if i > 0 else 0.44) * (1.0 + 0.3 * junta))
 			altas.append([ponta - Vector3(0, 0.35, 0), Vector2.ONE * 0.75, FRIO_LUZ, 0.0, 0.8])
 			altas.append([ponta - Vector3(0, 0.55, 0), Vector2.ONE * 0.8, NEVOA, agora * 0.5, 0.35, 1.0])
-		lumes.por(ponta, 3.2 if e == "fogo" else 2.4, PancadasAVista.LUZ[cor], (0.75 * treme(agora, 0.0) if e == "fogo" else 0.4) + 0.5 * junta)
+		lumes.por(ponta, (3.2 if e == "fogo" else 2.4) * (0.7 if varre else 1.0), PancadasAVista.LUZ[cor], (0.75 * treme(agora, 0.0) if e == "fogo" else 0.4) + 0.5 * junta)
 	for m: Node3D in get_tree().get_nodes_in_group(VOAM):
 		_do_que_voa(altas, m)
+	if f.ator.acao == "attack":
+		cor = float(ArcoDoGolpe.tinta_de(f.golpe_de_agora, e)["de_que"])
 	if junta > 0.0 and not (f.ator.acao == "attack" and ArcoDoGolpe.pede(f.golpe_de_agora)):  # antecipação: a luz fecha-se na ponta
 		altas.append([ponta - Vector3(0, 0.45, 0), Vector2.ONE * lerpf(1.5, 0.8, junta), CLARAO, 1.0, 0.55 * junta, cor])
 		for i in 5:
@@ -273,24 +278,29 @@ func _do_que_voa(altas: Array[Array], m: Node3D) -> void:
 	var frente := m.global_basis.z.normalized()
 	var cor: float = m.get_meta("cor")
 	var comprido := clampf(m.global_basis.z.length(), 0.15, 1.0)
-	lumes.por(onde, 2.8, PancadasAVista.LUZ[cor], 0.95)
+	lumes.por(onde, 2.3 if m.get_meta("que") == "bola" else 1.5, PancadasAVista.LUZ[cor], 0.42)
 	match String(m.get_meta("que")):
-		"bola":
-			for i in 4:  # o rasto: farrapos que ficam para trás e encolhem
-				pancadas._risca(altas, onde - frente * (0.35 + 0.42 * i) * comprido + Vector3(0, 0.07 * sin(i * 2.4 + onde.x * 3.0), 0), frente, 1.1 * comprido, 0.34 - 0.06 * i, 0.9 - 0.2 * i, cor)
-			altas.append([onde - Vector3(0, 0.62, 0), Vector2.ONE * 1.25, CLARAO, onde.x * 2.0, 0.95, cor])
-			altas.append([onde - Vector3(0, 0.27, 0), Vector2.ONE * 0.54, REBENTA, onde.z, 0.86, cor])
+		"bola":  # pesada: um núcleo que arde, lascas a girar à volta dele e um rasto escuro, esfarrapado, com fios de luz por cima
+			for i in 4:
+				var atras := onde - frente * (0.45 + 0.5 * i) * comprido
+				altas.append([atras - Vector3(0, 0.34 - 0.03 * i, 0), Vector2.ONE * (0.72 - 0.1 * i), NEVOA, onde.x + i * 1.9, (0.85 - 0.18 * i) * comprido, PancadasAVista.TERRA])
+				pancadas._risca(altas, atras + Vector3(0, 0.09 * sin(i * 2.4 + onde.x * 3.0), 0), frente, (1.15 - 0.15 * i) * comprido, 0.17 - 0.03 * i, 0.9 - 0.2 * i, cor)
+			altas.append([onde - Vector3(0, 0.42, 0), Vector2.ONE * 0.84, CLARAO, onde.x * 2.0, 0.9, cor])
+			altas.append([onde - Vector3(0, 0.22, 0), Vector2.ONE * 0.44, REBENTA, onde.z, 0.86, cor])
+			for i in 4:
+				var volta := m.global_basis.orthonormalized() * Vector3.RIGHT.rotated(Vector3.BACK, i * TAU / 4.0 + (onde.x + onde.z) * 2.2) * 0.25
+				pedras.atirar(onde + volta - frente * 0.12 * i, Vector3(i + onde.x * 4.0, i * 2.0, onde.z * 3.0), 0.085, 0.24, PancadasAVista._pedra_de(cor), 1.2)
 		"tiro", "tiro_forte":  # a lasca da Varinha: um osso fino a girar, e um fio de luz. O quarto é maior e leva farpas
 			var vezes := 1.7 if String(m.get_meta("que")) == "tiro_forte" else 1.0
 			var gira := Basis(Vector3.BACK, onde.x * 5.0 + onde.z * 5.0)
-			pedras.por(Transform3D(m.global_basis.orthonormalized() * gira * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.1, 0.62, 0.09) * vezes), onde - frente * 0.1), 1.0 if cor == 2.0 else 0.0, 1.0, 1.25)
-			for i in 2:
-				pancadas._risca(altas, onde - frente * (0.35 + 0.5 * i) * comprido * vezes, frente, 1.0 * comprido * vezes, (0.17 - 0.06 * i) * vezes, 0.9 - 0.35 * i, cor)
-			altas.append([onde - Vector3(0, 0.3, 0) * vezes, Vector2.ONE * 0.6 * vezes, CLARAO, onde.x * 2.0, 0.85, cor])
+			pedras.por(Transform3D(m.global_basis.orthonormalized() * gira * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.1, 0.62, 0.09) * vezes), onde - frente * 0.1), PancadasAVista._pedra_de(cor), 1.0, 1.25)
+			for i in 3:
+				pancadas._risca(altas, onde - frente * (0.35 + 0.55 * i) * comprido * vezes, frente, (1.25 - 0.2 * i) * comprido * vezes, (0.17 - 0.045 * i) * sqrt(vezes), 0.95 - 0.25 * i, cor)
+			altas.append([onde - Vector3(0, 0.3, 0) * vezes, Vector2.ONE * 0.42 * vezes, CLARAO, onde.x * 2.0, 0.75, cor])
 			if vezes > 1.0:
 				for i in 3:
 					var volta := m.global_basis.orthonormalized() * Vector3.RIGHT.rotated(Vector3.BACK, i * TAU / 3.0 + onde.x * 3.0 + onde.z * 3.0) * 0.28
-					pedras.por(Transform3D(m.global_basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.07, 0.4, 0.07)), onde + volta - frente * 0.45), 1.0 if cor == 2.0 else 0.0, 2.0, 1.1)
+					pedras.por(Transform3D(m.global_basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.07, 0.4, 0.07)), onde + volta - frente * 0.45), PancadasAVista._pedra_de(cor), 2.0, 1.1)
 					pancadas._risca(altas, onde + volta - frente * 0.9 * comprido, frente, 1.0 * comprido, 0.1, 0.7, cor)
 		"lamina":
 			for i in 3:
