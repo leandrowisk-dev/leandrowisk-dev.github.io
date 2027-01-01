@@ -39,6 +39,14 @@ func _init(da_regiao: Regiao, o_ceu: Ceu, os_blocos: Blocos, a_mancha: Corrupcao
 		_paletas[nome] = p
 
 
+## Outro terreno. Com a tela escura: a luz já é a de lá.
+func mudar_de_regiao(outra: Regiao, a_mancha: Corrupcao) -> void:
+	regiao = outra
+	corrupcao = a_mancha
+	_lugar_perto = {}
+	_falta = 1.0
+
+
 ## Já como deve estar: foto, viagem, jogo aberto.
 func saltar() -> void:
 	_passo(1000.0)

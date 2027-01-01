@@ -59,6 +59,8 @@ var fome := 0
 var recordes: Dictionary = {}
 ## As Ondas, por herói: o degrau que pode jogar, a partida que ainda lhe deve prêmio ({} = nenhuma) e o último chefe.
 var ondas: Dictionary = ondas_de_novo()
+## Vitórias em cada masmorra, os pontos de Firmar por gastar e a partida que ficou por acabar.
+var masmorras: Dictionary = masmorras_de_novo()
 ## Quantos Tormentos o jogo já lhe disse que se abriram. Quais estão abertos diz o degrau: isto só serve para avisar uma vez.
 var tormento_aberto := 0
 ## As builds que ele guardou (`Builds`), a última que usou (-1 = nenhuma) e a marca mais alta que já se deu a uma peça.
@@ -877,7 +879,7 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate(), "ondas": ondas.duplicate(true), "tormento_aberto": tormento_aberto,
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "arvore_nova": arvore_nova, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate(), "ondas": ondas.duplicate(true), "masmorras": masmorras.duplicate(true), "tormento_aberto": tormento_aberto,
 		"builds": builds.duplicate(true), "build_de_agora": build_de_agora, "marca_mais_alta": marca_mais_alta}
 
 
@@ -909,6 +911,32 @@ static func _ondas_de(d: Variant) -> Dictionary:
 	return saida
 
 
+static func masmorras_de_novo() -> Dictionary:
+	return {"vitorias": {}, "firmeza": 0, "ultima_regra": "", "partida": {}}
+
+
+## Save de antes não o tem; torto, uma partida a mais não abre nem paga nada.
+static func _masmorras_de(d: Variant) -> Dictionary:
+	var saida := masmorras_de_novo()
+	if not d is Dictionary:
+		return saida
+	saida.merge(d, true)
+	saida["vitorias"] = {}
+	for k: Variant in d["vitorias"] if d.get("vitorias") is Dictionary else {}:
+		if k is String:
+			saida["vitorias"][k] = _inteiro_de(d["vitorias"][k])
+	saida["firmeza"] = _inteiro_de(d.get("firmeza"))
+	saida["ultima_regra"] = d["ultima_regra"] if d.get("ultima_regra") is String else ""
+	var p: Dictionary = d["partida"] if d.get("partida") is Dictionary else {}
+	saida["partida"] = {}
+	if p.get("qual") is String and Dados.tabela("masmorras").get(p["qual"]) is Dictionary:
+		var salas: Array = Dados.tabela("masmorras")[p["qual"]].get("salas", [])
+		if not salas.is_empty():
+			saida["partida"] = {"qual": p["qual"], "semente": _inteiro_de(p.get("semente")), "regras": p["regras"] if p.get("regras") is Array else [], "sala": mini(_inteiro_de(p.get("sala")), salas.size() - 1),
+				"quedas": _inteiro_de(p.get("quedas")), "bau": p.get("bau") is bool and p["bau"], "pagos": (p["pagos"] as Array).filter(func(k: Variant) -> bool: return k is String) if p.get("pagos") is Array else []}
+	return saida
+
+
 static func _inteiro_de(v: Variant) -> int:
 	return maxi(int(v), 0) if v is float or v is int else 0
 
@@ -930,6 +958,7 @@ func from_dict(d: Dictionary) -> void:
 	fome = clampi(int(d.get("fome", 0)), 0, int(Dados.tabela("eventos")["fome"]["cheia"]))
 	recordes = (d.get("recordes", {}) as Dictionary).duplicate()
 	ondas = _ondas_de(d.get("ondas"))
+	masmorras = _masmorras_de(d.get("masmorras"))
 	tormento_aberto = maxi(int(d.get("tormento_aberto", 0)), 0)
 	builds = Builds.do_save(d.get("builds"))
 	build_de_agora = clampi(int(d.get("build_de_agora", -1)), -1, builds.size() - 1)

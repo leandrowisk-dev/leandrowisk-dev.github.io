@@ -19,6 +19,8 @@ var _foto := SubViewport.new()
 var _mesa := Node2D.new()
 var _escala := 1.0
 var _franja := 24.0
+## O que a foto mostra: o vale, ou a masmorra em que ele está.
+var _regiao: Regiao
 
 
 func _init() -> void:
@@ -35,12 +37,18 @@ func _ready() -> void:
 	add_child(_foto)
 	_foto.add_child(_mesa)
 	_mesa.draw.connect(_desenhar_o_vale)
+	Eventos.terreno_mudou.connect(_fotografar)
 
 
 ## Outra jornada: a foto do vale tira-se uma vez, e daí em diante só se anda por cima dela.
 func seguir(qual: Jornada) -> void:
 	jornada = qual
-	var t := jornada.regiao.tamanho + Vector2.ONE * _franja * 2.0
+	_fotografar(jornada.regiao)
+
+
+func _fotografar(de: Regiao) -> void:
+	_regiao = de
+	var t := _regiao.tamanho + Vector2.ONE * _franja * 2.0
 	_escala = minf(POR_METRO, LADO_MAXIMO / maxf(t.x, t.y))
 	_foto.size = Vector2i(t * _escala)
 	_mesa.queue_redraw()
@@ -48,18 +56,21 @@ func seguir(qual: Jornada) -> void:
 
 
 func _na_foto(c: Vector2) -> Vector2:
-	return (c + Vector2(0, jornada.regiao.tamanho.y) + Vector2.ONE * _franja) * _escala
+	return (c - _regiao.origem + Vector2(0, _regiao.tamanho.y) + Vector2.ONE * _franja) * _escala
 
 
 ## Tudo num desenho só: rua a rua e casa a casa, este quadro pedia mais de 250.
 func _desenhar_o_vale() -> void:
 	if not is_instance_valid(jornada):
 		return
-	var r := jornada.regiao
+	var r := _regiao
 	var v := {"pontos": PackedVector2Array(), "cores": PackedColorArray(), "ordem": PackedInt32Array()}
 	var tudo := Vector2(_foto.size)
 	_quadrado(v, tudo / 2.0, tudo / 2.0, 0.0, CHAO)
 	_risco(v, r.rio, r.rio_largura * 1.3, AGUA)
+	if r is Galeria:
+		for caixa in (r as Galeria).aberturas:
+			_quadrado(v, _na_foto(caixa.get_center()), caixa.size / 2.0 * _escala + Vector2.ONE * 0.5, 0.0, RUA)
 	for e: Dictionary in r.estradas:
 		_risco(v, e["pontos"], maxf(float(e["larg"]), 3.0), RUA)
 	for l in r.lugares:
@@ -121,7 +132,7 @@ func _draw() -> void:
 			v = v.limit_length(r - 7.0)
 		Folhas.no_meio(self, "luta", peca, c + v, tamanho + 6.0, TRACO)
 		Folhas.no_meio(self, "luta", peca, c + v, tamanho, cor)
-	for a in jornada.atividades.todas:
+	for a in jornada.atividades.todas if not _regiao is Galeria else []:
 		if a.id not in jornada.usados:
 			por.call(a.ponto("usar"), "conta", 15.0, Color("e4d6b0"), false)
 	for camp: Campones in jornada.camponeses:
@@ -130,10 +141,14 @@ func _draw() -> void:
 	for n in jornada.despojos.no_chao:  # a Lendária espera por ele, e vê-se de longe
 		if n["item"]["raridade"] == "lendario":
 			por.call(n["onde"], "s_losango", 17.0, Estilo.RARIDADES["lendario"], true)
-	var ev := jornada.regente.agora
+	var ev := jornada.regente.agora if not _regiao is Galeria else null
 	if ev:
 		por.call(ev.centro(), "s_suprema", 20.0, Estilo.DESTAQUE, true)
-	var id := jornada.o_que_importa()
+	if _regiao is Galeria:
+		var falta := jornada.proximo_destino()
+		if falta != Vector3.INF:
+			por.call(falta, "s_losango", 17.0, Estilo.OURO, true)
+	var id := jornada.o_que_importa() if not _regiao is Galeria else ""
 	if id != "":
 		var onde := jornada.onde_fica(id)
 		if onde != Vector3.INF:

@@ -1,0 +1,178 @@
+class_name SalaDaMasmorra
+extends RefCounted
+## O que se faz numa sala de masmorra. A base é Limpar: grupos que dormem nos seus postos e, quando sobram poucos, um último que entra pela
+## porta. Os outros objetivos herdam daqui. Ninguém nasce no meio do chão: quem falta vem sempre das bocas.
+
+var m: Masmorra
+var luta: Luta
+var n := 0
+## {meio_sul, caixa, centro, bocas...}: o que a `Galeria` cavou.
+var planta: Dictionary = {}
+var regra: Dictionary = {}
+var grupos: Array[Bando] = []
+var sorte := RandomNumberGenerator.new()
+var _porta_veio := false
+
+
+static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
+	var r: Dictionary = da_masmorra.galeria.salas[qual]["regra"]
+	var s: SalaDaMasmorra
+	match r["objetivo"]:
+		_:
+			s = SalaDaMasmorra.new()
+	s.m = da_masmorra
+	s.luta = da_masmorra.luta
+	s.n = qual
+	s.planta = da_masmorra.galeria.salas[qual]
+	s.regra = r
+	s.sorte.seed = hash([da_masmorra.semente, qual])
+	return s
+
+
+## Ainda ninguém entrou: os que dormem tomam os seus postos.
+func preparar() -> void:
+	for g: Array in regra["grupos"]:
+		var c := m.galeria.na_sala(n, float(g[2]), float(g[3]))
+		grupos.append(novo_grupo(str(grupos.size()), g[0], int(g[1]), c))
+	_por_a_dormir()
+
+
+func comecar() -> void:
+	pass
+
+
+## Um bando de uma receita de horda.json, com o tamanho da dificuldade e o prêmio do tamanho do Normal.
+func novo_grupo(chave: String, receita: String, quantos: int, onde: Vector2) -> Bando:
+	var h: Dictionary = Dados.tabela("horda")
+	var gente := Bando.de_receita(h["receitas"].get(receita, h["mato"].get(receita, {})), sorte, m.forca(), m.gente(quantos))
+	_poucas_a_atirar(gente)
+	var b := Bando.novo(luta, "%s_%d_%s" % [m.qual, n, chave], onde, m.forca())
+	b.chama_vizinhos = false
+	b.so_por = planta["bocas"]
+	b.intervalo_das_bocas = float(m.regra()["intervalo_s"])
+	b.acorda_a = float(m.regra()["acorda_a_m"])
+	b.formar(gente, sorte)
+	b.repartir_o_premio(float(quantos))
+	for q in b.membros:
+		q["xp_vezes"] = float(m.regra()["xp_dos_comuns"])
+	return b
+
+
+## Quem atira fica atrás e é quem sobra: nunca mais de duas na sala.
+func _poucas_a_atirar(gente: Array[Dictionary]) -> void:
+	var r := m.regra()
+	var ha := 0
+	for b in grupos:
+		ha += b.de_pe().count(r["atira_tipo"])
+	for g in gente:
+		if g["tipo"] == r["atira_tipo"]:
+			ha += 1
+			if ha > int(r["atiram_no_maximo"]):
+				g.merge({"tipo": r["da_lugar_a"], "papel": "fraco"}, true)
+
+
+func passo(delta: float, sem_luta: float) -> void:
+	for b in grupos:
+		if b.fase != Bando.Fase.VENCIDO:
+			b.passo(delta, sem_luta)
+	if Engine.get_physics_frames() % 15 == 0:
+		_por_a_dormir()
+	_chamar_os_ultimos()
+
+
+## Dorme quem cabe, se ainda ninguém o vê. Quem não coube entra pelas bocas, acordado, quando houver lugar para todo o grupo.
+func _por_a_dormir() -> void:
+	for b in grupos:
+		if b.fase != Bando.Fase.LONGE:
+			continue
+		var cabem := luta.teto_de_vivos() - luta.camponeses.size() - luta.vagas_reservadas
+		if cabem < mini(b.restam(), luta.teto_de_vivos() / 2):
+			return
+		if luta.heroi_perto(b.posto).position.distance_to(b.posto) >= float(m.regra()["montam_longe_m"]) and cabem >= b.restam():
+			b.montar()
+		else:
+			if regra.has("pela_porta"):  # a boca desta sala fica para lá da porta do fundo
+				m.abrir_porta("norte_%d" % n)
+			b.despertar(true)
+
+
+## Com poucos de pé e ninguém por entrar, os que restam vêm ter com ele.
+func _chamar_os_ultimos() -> void:
+	if m.fase != Masmorra.Fase.SALA or restam() > int(m.regra()["ultimos"]):
+		return
+	if regra.has("pela_porta") and not _porta_veio:
+		_porta_veio = true
+		_vir_pela_porta()
+		return
+	for b in grupos:
+		if b.fase == Bando.Fase.DORMINDO:
+			b.perceber(true)
+
+
+## O último grupo rebenta a porta do fundo e entra por ela.
+func _vir_pela_porta() -> void:
+	m.abrir_porta("norte_%d" % n)
+	var q: Array = regra["pela_porta"]
+	var b := novo_grupo("porta", q[0], int(q[1]), Vector2(planta["centro"].x, planta["centro"].z))
+	grupos.append(b)
+	b.despertar(true)
+	Eventos.no_lugar.emit("vem_gente", Regiao.em3(planta["norte"]))
+
+
+func restam() -> int:
+	var total := 0
+	for b in grupos:
+		if b.fase != Bando.Fase.VENCIDO:
+			total += b.restam()
+	return total
+
+
+func feita() -> bool:
+	return restam() == 0 and (_porta_veio or not regra.has("pela_porta"))
+
+
+func frase() -> String:
+	return "%s: faltam %d" % [regra["diz"], restam() + (m.gente(int(regra["pela_porta"][1])) if regra.has("pela_porta") and not _porta_veio else 0)]
+
+
+func alvo() -> Vector3:
+	var melhor := Vector3.INF
+	var de := luta.heroi_perto(planta["centro"]).position
+	for b in grupos:
+		if b.fase == Bando.Fase.VENCIDO:
+			continue
+		for c: Vector3 in b.vivos.map(func(q: Campones) -> Vector3: return q.position) if not b.vivos.is_empty() else [b.posto]:
+			if melhor == Vector3.INF or c.distance_to(de) < melhor.distance_to(de):
+				melhor = c
+	return melhor
+
+
+## Com `quantos` já pagos, o próximo ainda paga?
+func ainda_paga(_quantos: int) -> bool:
+	return true
+
+
+func queda(_c: Campones) -> void:
+	pass
+
+
+func reforcar(_quem: Lutador) -> bool:
+	return false
+
+
+func marcas() -> Array[Dictionary]:
+	return []
+
+
+func tranqueira(_de: Vector3, _ate: float) -> Dictionary:
+	return {}
+
+
+func ferir(_qual: String, _quanto: int) -> void:
+	pass
+
+
+func largar() -> void:
+	for b in grupos:
+		b.dormir_de_novo()
+	grupos.clear()

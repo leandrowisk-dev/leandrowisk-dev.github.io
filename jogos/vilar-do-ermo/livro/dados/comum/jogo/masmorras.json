@@ -1,0 +1,30 @@
+{
+ "_leia": "As masmorras (masmorras.md). Nasce aqui e copia-se para projeto/dados por projeto/testes/copiar_do_livro.py. Metros e segundos. Nas salas, (x, avanço) conta do meio da parede sul; x para leste. grupos = [receita de horda.json, quantos no Normal].",
+ "ligado": true,
+ "galeria": {
+  "nome": "Galeria da Pedreira",
+  "botao": "Galeria",
+  "lugar": "pedreira_da_ponte",
+  "nivel": 6,
+  "boca": {"c": [5.0, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
+  "chefe": "Domingos, o ferreiro",
+  "planta": {"longe_m": 220, "fora_m": 8, "largura": 32, "fundo": 124, "passagem_larg": 4, "passagem_fundo": 6, "boca_larg": 3, "boca_fundo": 4, "boca_a_m": 9.5, "parede_alta": 2.4, "parede_baixa": 0.6},
+  "salas": [
+   {"id": "boca", "nome": "Boca da Galeria", "avanco": [4, 20], "largura": 24, "sul": 0, "norte": 6, "bocas": false, "piso": "cascalho",
+    "objetivo": "limpar", "diz": "Limpe a sala",
+    "grupos": [["feira", 12, -6.5, 7.5], ["ceifa", 10, 6.5, 6.5], ["feira", 12, -1.5, 12.5]],
+    "pela_porta": ["milicia", 12],
+    "pecas": [["cabrea", -8, 11.5, 0.9, 0.9, 0.5, 4.4], ["bloco", -3, 5.2, 0.75, 0.5, 0.2, 0.7], ["bloco", 5, 10.2, 0.75, 0.5, 0.9, 0.7], ["barril", 9.3, 3.6, 0.32, 0.32, 0, 0.8], ["caixote", 10.2, 4.4, 0.4, 0.4, 0.5, 1.0],
+     ["esteio", 3.3, 15.3, 0.45, 0.3, 0.1, 2.2], ["esteio", 8.7, 15.3, 0.45, 0.3, -0.1, 2.2], ["degrau", -11, 14.6, 1.5, 0.8, 0.5, 1.5], ["degrau", -5.5, 15.4, 1.6, 0.6, 0, 1.1], ["lasca", 0.5, 15, 0.4, 0.4, 0, 0.3, 0], ["lasca", -10.6, 5, 0.4, 0.4, 0, 0.3, 0], ["degrau", -11.3, 2, 1.1, 0.7, 1.5, 0.9]]}
+  ]
+ },
+ "regra": {
+  "forca": {"mais": 1, "de": 1, "ate": 3},
+  "em_cena": {"normal": 24, "tormento_2": 32},
+  "atiram_no_maximo": 2, "atira_tipo": "garca", "da_lugar_a": "ajudante",
+  "acorda_a_m": 9, "montam_longe_m": 12, "ultimos": 5, "intervalo_s": 0.45,
+  "xp_dos_comuns": 0.5,
+  "pocoes_por_sala": 1,
+  "escurece_s": 0.5, "vitoria_s": 2.6
+ }
+}

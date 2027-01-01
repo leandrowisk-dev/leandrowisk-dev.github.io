@@ -304,7 +304,7 @@ func _e_a_hora_grande(delta: float) -> bool:
 
 
 func _nas_ondas() -> bool:
-	return jornada.atividades != null and jornada.atividades.ondas != null and jornada.atividades.ondas.andando()
+	return jornada.atividades != null and jornada.atividades.ondas != null and (jornada.atividades.ondas.andando() or jornada.atividades.masmorra.andando())
 
 
 ## Tira o que estava na tela. Se mal se leu, volta à fila.

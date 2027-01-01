@@ -7,6 +7,8 @@ signal feita(qual: Atividade)
 var todas: Array[Atividade] = []
 ## As Ondas não são um lugar por fazer: não contam em `todas`, e enquanto se jogam o resto espera.
 var ondas: Ondas
+## Como as Ondas: fora de `todas`. Lá dentro o vale inteiro espera.
+var masmorra: Masmorra
 var _fazendo: Atividade
 
 
@@ -20,6 +22,8 @@ func _init(luta: Luta, mundo: EstadoDoMundo) -> void:
 			todas.append(a)
 		if l["id"] == Dados.tabela("ondas")["lugar"]:
 			ondas = Ondas.new(luta, mundo, l)
+		if l["id"] == Dados.tabela("masmorras")["galeria"]["lugar"]:
+			masmorra = Masmorra.new(luta, mundo, l)
 
 
 func _acabou(qual: Atividade) -> void:
@@ -27,6 +31,9 @@ func _acabou(qual: Atividade) -> void:
 
 
 func passo(delta: float, sem_luta: float) -> void:
+	if masmorra.andando():
+		masmorra.passo(delta, sem_luta)
+		return
 	ondas.passo(delta, sem_luta)
 	if ondas.andando():
 		return
@@ -43,6 +50,8 @@ func de(id: String) -> Atividade:
 
 ## A do lugar em que ele está ou a que está chegando.
 func aqui() -> Atividade:
+	if masmorra.andando():
+		return masmorra
 	if ondas.perto():
 		return ondas
 	for a in todas:
@@ -62,13 +71,15 @@ func convidando(ate: float) -> Atividade:
 
 
 func rotulo() -> String:
+	if masmorra.na_boca():
+		return masmorra.rotulo()
 	var a := aqui()
 	return a.rotulo() if a else ""
 
 
 ## Aperta o botão. Devolve o gesto a fazer; vazio = já valeu.
 func usar() -> Dictionary:
-	_fazendo = aqui()
+	_fazendo = masmorra if masmorra.na_boca() else aqui()
 	if _fazendo == null:
 		return {}
 	var g := _fazendo.gesto()
@@ -89,6 +100,8 @@ func cerca() -> Dictionary:
 
 
 func tranqueira_perto(onde: Vector3, ate: float) -> Dictionary:
+	if masmorra.andando():
+		return masmorra.tranqueira(onde, ate)
 	for a in todas:
 		var t := a.tranqueira(onde, ate)
 		if not t.is_empty():
@@ -97,12 +110,14 @@ func tranqueira_perto(onde: Vector3, ate: float) -> Dictionary:
 
 
 func ferir(id: String, quanto: int) -> void:
+	masmorra.ferir(id, quanto)
 	for a in todas:
 		a.ferir(id, quanto)
 
 
 func bandos() -> Array[Bando]:
 	var saida: Array[Bando] = ondas.bandos().duplicate()
+	saida.append_array(masmorra.bandos())
 	for a in todas:
 		saida.append_array(a.bandos())
 	return saida

@@ -29,7 +29,7 @@ var destino := ""
 var sem_luta := 99.0
 var tempo := 0.0
 var mortes := 0
-## Pedida a meio de um chefe: entra quando a luta acabar. "" = nenhuma.
+## Pedida a meio de um chefe ou de uma masmorra: entra quando acabar. "" = nenhuma.
 var dificuldade_pedida := ""
 ## Quantas vezes ele caiu em cada lugar, nesta dificuldade, e onde já se ofereceu outra. Só servem para a oferta: a gente é a mesma.
 var quedas_em: Dictionary = {}
@@ -46,6 +46,9 @@ var no_chao_frio := false
 var _na_estrada := 1.0
 var _nasce := 0.0
 var _apos_morte := false
+## Pediu para sair da masmorra: troca de chão quando a tela estiver preta.
+var _saindo := false
+var _sair_s := 0.0
 var destino_da_viagem := ""
 var _gesto := ""
 var _escudo_salvo := 0
@@ -144,6 +147,8 @@ func _ready() -> void:
 		ritmo = RitmoDeAnimacao.new()
 		add_child(ritmo)
 	var onde := lugar_do_marco(ultimo_marco) if comecou else Regiao.em3(regiao.inicio)
+	if comecou and not heroi.masmorras["partida"].is_empty():  # fechou o jogo lá dentro: à boca dela, para continuar
+		onde = atividades.masmorra.frente()
 	frade = Frade.novo(self, onde)
 	add_child(frade)
 	frade.olhar_para(onde + Vector3(-0.6, 0, 1))  # de frente para quem abre o jogo
@@ -287,6 +292,9 @@ func _physics_process(delta: float) -> void:
 		sem_luta = 0.0
 	else:
 		sem_luta += delta
+	if atividades.masmorra.andando():
+		_passo_na_masmorra(delta)
+		return
 	if heroi.provando != "" and marco_perto(frade.position, float(_rpg["exercito"]["ossario"]["alcance"])) == "":
 		heroi.provar("")  # longe do marco a prova acaba
 	horda.passo(frade, delta, sem_luta, _todos_os_bandos, _pode_vir_do_mato())
@@ -310,11 +318,7 @@ func _physics_process(delta: float) -> void:
 	passo_da_luta(delta)
 	_marcos(delta)
 	mosteiro.passo(delta)
-	if gume_s > 0.0:
-		gume_s -= delta
-		if gume_s <= 0.0:
-			gume_pct = 0.0
-			_por_o_fio()
+	_passo_do_fio(delta)
 	if Engine.get_physics_frames() % 6 == 0:
 		_sentir_o_chao(c)
 	if Engine.get_physics_frames() % 30 == 0 and sem_luta > 2.0 and comecou:
@@ -330,6 +334,19 @@ func _physics_process(delta: float) -> void:
 			l.curar(delta * float(_m["corrupcao"]["chao_frio"]["lacaio_cura_por_s"]))
 
 
+func _passo_do_fio(delta: float) -> void:
+	if gume_s > 0.0:
+		gume_s -= delta
+		if gume_s <= 0.0:
+			gume_pct = 0.0
+			_por_o_fio()
+
+
+func _exit_tree() -> void:
+	if atividades:
+		atividades.masmorra.soltar()
+
+
 ## Só o tempo do relógio entre desenhos diz se o aparelho aguenta.
 func _process(_delta: float) -> void:
 	var agora := Time.get_ticks_usec()
@@ -341,8 +358,10 @@ func _process(_delta: float) -> void:
 	_ultimo_quadro = agora
 
 
-## Nas Ondas, o teto do aparelho e o da onda: o que for menor.
+## Nas Ondas e na masmorra, o teto do aparelho e o delas: o que for menor.
 func teto_de_vivos() -> int:
+	if atividades.masmorra.andando():
+		return mini(horda.teto(false), atividades.masmorra.em_cena())
 	if atividades.ondas.andando():
 		return mini(horda.teto(false), atividades.ondas.em_cena())
 	return horda.teto(em_atividade())
@@ -358,7 +377,7 @@ func miram_a_mais() -> int:
 
 ## Num evento ou numa atividade a andar cabe o pico. Nas Ondas, não.
 func em_atividade() -> bool:
-	if em_paz or atividades.ondas.andando():
+	if em_paz or atividades.ondas.andando() or atividades.masmorra.andando():
 		return false
 	var a := atividades.aqui()
 	return regente.agora != null and regente.agora.dentro(frade.position) or a != null and a.estado == Atividade.Estado.ANDANDO
@@ -429,13 +448,16 @@ func queda_na_vila(c: Lutador) -> void:
 		if ondas.paga_xp():
 			despojos.pagar_so_xp(c as Campones)
 		return
+	if atividades.masmorra.andando():
+		_queda_na_masmorra(c as Campones)
+		return
 	despojos.queda(c as Campones)
 	if not (c as Campones).sem_premio and not em_paz and comecou:
 		regente.queda(c.position, mundo.quarteirao_e_dele(Vector2(c.position.x, c.position.z)), (c as Campones).premio_vezes)
 
 
 func chamar_reforco(quem: Lutador) -> void:
-	if atividades.ondas.reforcar(quem):
+	if atividades.masmorra.reforcar(quem) or atividades.ondas.reforcar(quem):
 		return
 	for id: String in conquistas:
 		if (conquistas[id] as Conquista).reforcar(quem):
@@ -816,6 +838,8 @@ func proximo_destino() -> Vector3:
 		return _primeiro.posto
 	if not comecou:
 		return Vector3.INF
+	if atividades.masmorra.andando():
+		return atividades.masmorra.alvo()
 	if atividades.ondas.andando():  # a seta só serve para quem se afastou do adro
 		return atividades.ondas.centro if atividades.ondas.distancia() > atividades.ondas.raio else Vector3.INF
 	var aqui := conquista_aqui()
@@ -885,6 +909,8 @@ func inimigo_perto(raio_m: float) -> bool:
 
 ## O que há para fazer aqui: "Dobre", o que o lugar do campo pede ("Tocar", "Apagar"...) ou nada.
 func uso_aqui() -> String:
+	if atividades.masmorra.andando():
+		return ""
 	var c := conquista_aqui()
 	if c and c.pode_dobrar(frade.position) and sem_luta > 1.0:
 		return "Dobre"
@@ -967,6 +993,8 @@ func _lugar_feito(a: Atividade) -> void:
 
 ## Por que não dá para viajar agora ("" = dá).
 func sem_viagem() -> String:
+	if atividades.masmorra.andando():
+		return "Dentro da galeria, não."
 	if atividades.ondas.andando():
 		return "Durante as Ondas, não."
 	for id: String in conquistas:
@@ -988,6 +1016,9 @@ func viajar(id: String) -> bool:
 func _chegar(id: String) -> void:
 	if id == Ondas.ID:
 		_comecar_ondas()
+		return
+	if id == Masmorra.ID:
+		_entrar_na_masmorra()
 		return
 	levar_para(mundo.destino_de_viagem(id))
 	ultimo_marco = MOSTEIRO if id == MOSTEIRO else "%s/0" % id
@@ -1098,11 +1129,10 @@ func _voltar_das_ondas() -> void:
 
 
 ## Os lacaios com que entrou, nem mais nem menos dos que ele já tem de pé.
-func repor_o_exercito() -> void:
-	var o := atividades.ondas
-	for i in range(lacaios.size(), mini(o.lacaios_ao_entrar, contas_maximas)):
+func repor_o_exercito(quantos := atividades.ondas.lacaios_ao_entrar, elites_dele := atividades.ondas.elites_ao_entrar) -> void:
+	for i in range(lacaios.size(), mini(quantos, contas_maximas)):
 		var de_elite := lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size()
-		nascer_do_marco(terreno.limitar(frade.position, cortejo.lugar(i), 0.3), de_elite < o.elites_ao_entrar)
+		nascer_do_marco(terreno.limitar(frade.position, cortejo.lugar(i), 0.3), de_elite < elites_dele)
 
 
 ## Abre um baú e entrega o que ele dá. O que pede escolha fica pendente, para a tela.
@@ -1124,6 +1154,146 @@ func fechar_ondas(outra_vez := false) -> void:
 		_ao_adro()
 		repor_o_exercito()
 		atividades.ondas.comecar()
+
+
+# --- as masmorras ---
+
+## Por que não dá para entrar agora ("" = dá).
+func sem_masmorra() -> String:
+	var m := atividades.masmorra
+	if not m.aberta():
+		return "A partir do nível %d." % int(m.dela()["nivel"])
+	if atividades.ondas.deve():
+		return "Abra primeiro os baús das Ondas."
+	if regente.agora != null and regente.agora.dentro(m.frente()):
+		return "Espere o evento acabar."
+	return sem_viagem()
+
+
+func jogar_masmorra() -> bool:
+	if sem_masmorra() != "" or em_paz or frade.preso() or acabou():
+		return false
+	_gesto = "viagem"
+	destino_da_viagem = Masmorra.ID
+	(frade as Frade).gesto("summon", float(_m["viagem"]["ritmo"]), float(_m["viagem"]["sai_anim_s"]))
+	Eventos.escureceu.emit(float(_m["viagem"]["escurece_s"]), float(_m["viagem"]["sai_anim_s"]) / float(_m["viagem"]["ritmo"]))
+	return true
+
+
+## Lá dentro o vale não anda: nem eventos, nem mato, nem cidades. Só a sala, o exército e a luta.
+func _passo_na_masmorra(delta: float) -> void:
+	_sair_s -= delta
+	if _saindo and _sair_s <= 0.0:
+		_sair_da_masmorra()
+		return
+	horda.passo(frade, delta, sem_luta, atividades.masmorra.bandos, false)
+	cortejo.andar(frade.position)
+	atividades.passo(delta, sem_luta)
+	if not atividades.masmorra.andando():  # venceu, e já respirou
+		_ao_vale()
+		return
+	passo_da_luta(delta)
+	_passo_do_fio(delta)
+	if Engine.get_physics_frames() % 6 == 0:
+		no_chao_frio = false
+		_na_estrada = 1.0
+		if _uso != "":
+			_uso = ""
+			Eventos.uso_mudou.emit("")
+
+
+func _entrar_na_masmorra() -> void:
+	var m := atividades.masmorra
+	atividades.largar()
+	_calar_o_vale()
+	var g := m.cavar()
+	_mudar_de_terreno(g)
+	(frade as Frade).ficar_inteiro()
+	levar_para(g.salas[int(m.partida()["sala"])]["entra"])
+	frade.olhar_para(frade.position + Vector3.FORWARD)
+	m.comecar_em(g)
+	m.contar_o_exercito()
+	Eventos.viajou.emit(Masmorra.ID)
+
+
+## Ninguém do vale fica em cena, nem corpos no chão dele. Quem já caiu continua caído.
+func _calar_o_vale() -> void:
+	for c in corpos.duplicate():
+		c.afundar(0.05)
+	for b in _todos_os_bandos():
+		if b.fase in [Bando.Fase.DORMINDO, Bando.Fase.ACORDADO]:
+			b.dormir_de_novo()
+
+
+## Pedida na pausa. Escurece primeiro: troca-se de chão com a tela preta.
+func sair_da_masmorra() -> void:
+	if not atividades.masmorra.andando() or _saindo or acabou():
+		return
+	_saindo = true
+	_sair_s = float(atividades.masmorra.regra()["escurece_s"])
+	Eventos.escureceu.emit(_sair_s, 0.0)
+
+
+func _sair_da_masmorra() -> void:
+	atividades.masmorra.largar()
+	_ao_vale()
+	Eventos.masmorra_acabou.emit("saiu")
+
+
+## Do chão da galeria para a boca dela, no vale, que ficou como estava. O que ele deixou caído lá dentro vai para o baú.
+func _ao_vale() -> void:
+	_saindo = false
+	for c in corpos.duplicate():
+		c.afundar(0.05)
+	for c in camponeses.duplicate():  # quem fugia
+		c.queue_free()
+	camponeses.clear()
+	vez = Vez.new()
+	despojos.recolher_tudo_a_leste(regiao.tamanho.x + Regiao.FRANJA)
+	_mudar_de_terreno(regiao)
+	levar_para(atividades.masmorra.frente())
+	Eventos.viajou.emit(Masmorra.ID)
+
+
+## O único sítio onde o chão debaixo de todos muda. `regiao` continua a ser o vale: dele são as cidades, os lugares e o save.
+func _mudar_de_terreno(para: Regiao) -> void:
+	terreno = para.terreno
+	cortejo.terreno = para.terreno
+	frade.terreno = terreno
+	for l in lacaios:
+		l.terreno = terreno
+	for filho in get_children():  # os que ainda se erguem, e a Besta
+		if filho is Lutador and not filho is Campones:
+			(filho as Lutador).terreno = terreno
+	var mancha := corrupcao if para == regiao else Corrupcao.new(para)
+	if blocos:
+		blocos.mudar_de_regiao(para, mancha)
+		luz_do_lugar.mudar_de_regiao(para, mancha)
+	Eventos.terreno_mudou.emit(para)
+
+
+## Comuns ensinam metade e não largam nada; elite e chefe pagam como em todo o lado. Cada um uma vez, mesmo que ele repita a sala.
+func _queda_na_masmorra(c: Campones) -> void:
+	var m := atividades.masmorra
+	if m.paga(c):
+		if c.de_elite():
+			despojos.queda(c)
+		else:
+			despojos.pagar_so_xp(c)
+	m.queda(c)
+
+
+## Caiu lá dentro: à porta da sala, inteiro, com os que trazia ao entrar nela. Não perde nada, e não conta para a dificuldade.
+func _voltar_a_sala() -> void:
+	var m := atividades.masmorra
+	m.caiu()
+	_limpar_a_luta()
+	(frade as Frade).reviver()
+	levar_para(m.entra())
+	frade.olhar_para(frade.position + Vector3.FORWARD)
+	repor_o_exercito(m.lacaios_ao_entrar, m.elites_ao_entrar)
+	m.preparar_sala()
+	Eventos.voltou.emit()
 
 
 # --- morte ---
@@ -1171,6 +1341,9 @@ func _limpar_a_luta() -> void:
 
 
 func _voltar() -> void:
+	if atividades.masmorra.andando():
+		_voltar_a_sala()
+		return
 	if atividades.ondas.andando():
 		_voltar_das_ondas()
 		return
@@ -1201,7 +1374,7 @@ func _voltar() -> void:
 func trocar_dificuldade(id: String) -> void:
 	if not Dificuldade.aberta(id, heroi.degrau_aberto()):
 		return
-	dificuldade_pedida = id if em_luta_de_chefe() and id != dificuldade else ""
+	dificuldade_pedida = id if (em_luta_de_chefe() or atividades.masmorra.andando()) and id != dificuldade else ""
 	if dificuldade_pedida != "" or id == dificuldade:
 		return
 	dificuldade = id

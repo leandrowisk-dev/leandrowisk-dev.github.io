@@ -1,0 +1,330 @@
+class_name Masmorra
+extends Atividade
+## Uma partida de masmorra (`dados/masmorras.json`): salas em fila, cada uma com o seu objetivo, portas que abrem quando ele se cumpre, e
+## o que fica ganho ao cair. Só a regra. O terreno, a queda dele e o exército são da `Jornada`; o que se faz em cada sala é da
+## `SalaDaMasmorra`; o que se vê é do HUD. O que fica escrito no herói (`Heroi.masmorras`) basta para continuar na mesma sala.
+
+enum Fase { FORA, SALA, PASSAGEM, VITORIA }
+
+const ID := "masmorra"
+
+var fase := Fase.FORA
+## Qual delas: a chave em masmorras.json.
+var qual := "galeria"
+var galeria: Galeria
+## A sala em que se luta, ou a que vem a seguir a esta passagem (a primeira é 0).
+var sala := 0
+var agora: SalaDaMasmorra
+var semente := 0
+var quedas := 0
+var quedas_por_sala: Array[int] = []
+## Quanto tempo se levou em cada sala, para medir.
+var tempos: Array[float] = []
+var lacaios_ao_entrar := 0
+var elites_ao_entrar := 0
+## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
+var pagos: Dictionary = {}
+var _t := 0.0
+var _respiro := 0.0
+
+
+func _init(da_luta: Luta, o_mundo: EstadoDoMundo, o_local: Dictionary) -> void:
+	super(da_luta, o_mundo, o_local)
+	id = ID
+	_r = Dados.tabela("masmorras")["regra"]
+
+
+func dela() -> Dictionary:
+	return Dados.tabela("masmorras")[qual]
+
+
+func regra() -> Dictionary:
+	return _r
+
+
+func quantas() -> int:
+	return (dela()["salas"] as Array).size()
+
+
+func _heroi() -> Heroi:
+	return luta.comando_de(luta.heroi_perto(centro)).heroi
+
+
+func partida() -> Dictionary:
+	return _heroi().masmorras["partida"]
+
+
+# --- a boca, no vale ---
+
+func aberta() -> bool:
+	return Dados.tabela("masmorras")["ligado"] and (_heroi().nivel >= int(dela()["nivel"]) or not partida().is_empty())
+
+
+func boca() -> Vector3:
+	var c: Array = dela()["boca"]["c"]
+	return Regiao.em3(Planta.para_fora(local, Vector2(float(c[0]), float(c[1]))))
+
+
+func giro_da_boca() -> float:
+	return float(dela()["boca"]["giro"]) + float(local["giro"])
+
+
+## Onde ele fica ao sair: diante da boca.
+func frente() -> Vector3:
+	return boca() + Vector3.BACK.rotated(Vector3.UP, giro_da_boca()) * float(dela()["boca"]["frente_m"])
+
+
+func na_boca() -> bool:
+	return not andando() and aberta() and luta.heroi_perto(frente()).position.distance_to(frente()) <= float(dela()["boca"]["alcance_m"])
+
+
+func rotulo() -> String:
+	return dela()["botao"] if na_boca() else ""
+
+
+func valer() -> void:
+	Eventos.masmorra_abriu.emit()
+
+
+func perto() -> bool:
+	return andando()
+
+
+func convite_da_boca() -> Array[Dictionary]:
+	return [{"c": frente(), "raio": 1.2, "cor": CERTO, "alto": 7.0}] if aberta() and not andando() else ([] as Array[Dictionary])
+
+
+# --- a força ---
+
+func forca() -> int:
+	var f: Dictionary = _r["forca"]
+	return clampi(mundo.conquistas() + int(f["mais"]), int(f["de"]), int(f["ate"]))
+
+
+## Quantos cabem de pé, sem contar com o teto do aparelho.
+func em_cena() -> int:
+	return int(_r["em_cena"]["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"])
+
+
+func gente(no_normal: int) -> int:
+	return roundi(no_normal * float(luta.medida().get("gente_no_campo", 1.0)))
+
+
+# --- uma partida ---
+
+## Começa, ou continua onde ficou. `onde` = o terreno já cavado, com ele já lá dentro.
+func comecar_em(onde: Galeria) -> void:
+	largar()
+	galeria = onde
+	estado = Estado.ANDANDO
+	sala = clampi(int(partida().get("sala", 0)), 0, quantas() - 1)
+	quedas = int(partida().get("quedas", 0))
+	semente = int(partida().get("semente", 0))
+	pagos.clear()
+	for k: String in partida().get("pagos", []):
+		pagos[k] = true
+	quedas_por_sala.clear()
+	tempos.clear()
+	for i in quantas():
+		quedas_por_sala.append(0)
+		tempos.append(0.0)
+	for i in range(1, sala + 1):  # as vencidas ficam abertas
+		luta.abrir_passagem("norte_%d" % (i - 1))
+		luta.abrir_passagem("sul_%d" % i)
+	_escrever()
+	preparar_sala()
+
+
+## O terreno para esta partida; a semente é a da que ficou por acabar, se há uma.
+func cavar() -> Galeria:
+	if partida().is_empty():
+		_heroi().masmorras["partida"] = {"qual": qual, "semente": luta.sorte.randi() & 0xffffff, "regras": [], "sala": 0, "quedas": 0, "bau": false, "pagos": []}
+	return Galeria.cavar(qual, mundo.regiao.tamanho, int(partida()["semente"]))
+
+
+func _escrever() -> void:
+	partida().merge({"sala": sala, "quedas": quedas, "pagos": pagos.keys()}, true)
+
+
+## Onde ele recomeça: a porta sul desta sala.
+func entra() -> Vector3:
+	return galeria.salas[sala]["entra"]
+
+
+func centro_da_sala() -> Vector3:
+	return galeria.salas[sala]["centro"]
+
+
+## A gente desta sala toma os seus lugares. Chamada com ele à porta, ou ainda longe, na anterior.
+func preparar_sala() -> void:
+	if agora:
+		agora.largar()
+	agora = SalaDaMasmorra.de(self, sala)
+	centro = centro_da_sala()
+	fase = Fase.PASSAGEM
+	_t = 0.0
+	agora.preparar()
+
+
+func passo(delta: float, sem_luta: float) -> void:
+	if not andando():
+		return
+	var h := luta.heroi_perto(centro)
+	match fase:
+		Fase.PASSAGEM:
+			agora.passo(delta, sem_luta)
+			if h.position.z <= Regiao.em3(galeria.salas[sala]["sul"]).z + 0.5:
+				_entrou()
+		Fase.SALA:
+			_t += delta
+			tempos[sala] += delta
+			agora.passo(delta, sem_luta)
+			if agora.feita() and h.vivo():
+				_venceu_a_sala()
+		Fase.VITORIA:
+			_respiro -= delta
+			if _respiro <= 0.0:
+				_acabou()
+
+
+func _entrou() -> void:
+	fase = Fase.SALA
+	contar_o_exercito()
+	agora.comecar()
+	_escrever()
+	Eventos.masmorra_sala.emit(sala + 1, quantas())
+
+
+func contar_o_exercito() -> void:
+	lacaios_ao_entrar = luta.lacaios.size()
+	elites_ao_entrar = luta.lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size()
+
+
+func _venceu_a_sala() -> void:
+	var onde := luta.heroi_perto(centro).global_position
+	agora.largar()
+	luta.elites.limpar()
+	(luta.heroi_perto(centro) as Frade).ganhar_pocoes(int(_r["pocoes_por_sala"]))
+	pagos.clear()
+	if sala + 1 >= quantas():
+		fase = Fase.VITORIA
+		_respiro = float(_r["vitoria_s"])
+		_escrever()
+		Eventos.masmorra_venceu.emit(onde)
+		return
+	abrir_porta("norte_%d" % sala)
+	abrir_porta("sul_%d" % (sala + 1))
+	Eventos.masmorra_sala_vencida.emit(sala + 1, quantas(), onde)
+	sala += 1
+	if sala + 1 == quantas():  # a última passagem: o que aí vem pede tudo
+		(luta.heroi_perto(centro) as Frade).ficar_inteiro()
+	_escrever()
+	preparar_sala()
+
+
+func abrir_porta(qual_porta: String) -> void:
+	if luta.terreno.fechadas.has(qual_porta):
+		luta.abrir_passagem(qual_porta)
+		for p in galeria.portas:
+			if p["id"] == qual_porta:
+				Eventos.no_lugar.emit("porta_abre", Regiao.em3(p["c"]))
+
+
+## A última sala está limpa e ele já respirou: acabou a partida.
+func _acabou() -> void:
+	largar()
+	_heroi().masmorras["partida"] = {}
+	Eventos.masmorra_acabou.emit("venceu")
+
+
+## Caiu: a sala volta ao começo, as vencidas ficam vencidas.
+func caiu() -> void:
+	quedas += 1
+	quedas_por_sala[sala] += 1
+	_escrever()
+
+
+# --- quem cai ---
+
+## Esta queda ainda paga? Cada pessoa de uma sala paga uma vez, mesmo que ele a repita.
+func paga(c: Campones) -> bool:
+	var chave := "%s:%d" % [c.get_meta("do_bando", ""), int(c.get_meta("lugar_no_bando", 0))]
+	if agora == null or pagos.has(chave) or not agora.ainda_paga(pagos.size()):
+		return false
+	pagos[chave] = true
+	partida().get_or_add("pagos", []).append(chave)
+	return true
+
+
+func queda(c: Campones) -> void:
+	if agora:
+		agora.queda(c)
+
+
+func reforcar(quem: Lutador) -> bool:
+	return agora != null and agora.reforcar(quem)
+
+
+func tranqueira(de: Vector3, ate: float) -> Dictionary:
+	return agora.tranqueira(de, ate) if agora and fase == Fase.SALA else {}
+
+
+func ferir(qual_coisa: String, quanto: int) -> void:
+	if agora and fase == Fase.SALA:
+		agora.ferir(qual_coisa, quanto)
+
+
+# --- o que se lê e se vê ---
+
+func nome_da_sala() -> String:
+	return galeria.salas[sala]["nome"]
+
+
+func frase() -> String:
+	if not andando():
+		return ""
+	match fase:
+		Fase.PASSAGEM:
+			return "Siga para a sala %d" % (sala + 1)
+		Fase.SALA:
+			return agora.frase()
+	return "A galeria é sua"
+
+
+## Para onde a seta aponta: a porta aberta ou, na sala, o que falta.
+func alvo() -> Vector3:
+	match fase:
+		Fase.PASSAGEM:
+			var s: Vector2 = galeria.salas[sala]["sul"]
+			return Regiao.em3(s + Vector2(0, -1.0))
+		Fase.SALA:
+			return agora.alvo()
+	return Vector3.INF
+
+
+func marcas() -> Array[Dictionary]:
+	return agora.marcas() if andando() and agora and fase == Fase.SALA else ([] as Array[Dictionary])
+
+
+func bandos() -> Array[Bando]:
+	return agora.grupos if agora else chamados
+
+
+## A jornada acabou: a sala e isto apontam um para o outro, e ficariam na memória.
+func soltar() -> void:
+	if agora:
+		agora.grupos.clear()
+	agora = null
+
+
+## Ninguém fica. A partida escrita no herói não se toca.
+func largar() -> void:
+	if agora:
+		agora.largar()
+	agora = null
+	luta.elites.limpar()
+	luta.perigo = {}
+	galeria = null
+	estado = Estado.LIVRE
+	fase = Fase.FORA
+	centro = Regiao.em3(local["c"])

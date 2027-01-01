@@ -159,6 +159,16 @@ func recolher_o_chao() -> void:
 			sair_do_chao(i)
 
 
+## O que ficou caído numa masmorra, qualquer que seja: lá não se volta.
+func recolher_tudo_a_leste(x: float) -> void:
+	for i in range(no_chao.size() - 1, -1, -1):
+		if (no_chao[i]["onde"] as Vector3).x > x:
+			var item: Dictionary = no_chao[i]["item"]
+			_tirar(i)
+			luta.heroi.receber_no_bau(item, Precos.desmancha(item))
+			contar_no_bau(1)
+
+
 ## As que iriam para o baú se o jogo fechasse agora.
 func a_salvar() -> Array:
 	return no_chao.map(func(n: Dictionary) -> Dictionary: return n["item"]).filter(func(i: Dictionary) -> bool: return i["raridade"] in _r["para_o_bau"])

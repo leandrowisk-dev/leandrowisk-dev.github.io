@@ -52,15 +52,8 @@ func _init(da_regiao: Regiao, a_mancha: Corrupcao) -> void:
 	name = "Blocos"
 	regiao = da_regiao
 	corrupcao = a_mancha
-	_casario = CasarioNovo.new(regiao)
-	_chao = Chao.new(regiao)
-	_chao.pele = _pele
 	_foto_baixas = ImageTexture.create_from_image(_baixas)
-	for p in regiao.altas:
-		var b := Regiao.bloco_de(p["c"])
-		if not _altas_por_bloco.has(b):
-			_altas_por_bloco[b] = [] as Array[Dictionary]
-		(_altas_por_bloco[b] as Array[Dictionary]).append(p)
+	_ler_regiao()
 	var relevo := Relevo.camadas()
 	for nome: String in ["casario", "chao", "folhagem", "vau", "ar"]:
 		var m := ShaderMaterial.new()
@@ -84,6 +77,47 @@ func _init(da_regiao: Regiao, a_mancha: Corrupcao) -> void:
 	_tinta["agua"] = agua
 	for nome: String in ["agua", "vau"]:
 		(_tinta[nome] as ShaderMaterial).set_shader_parameter("onda", load("res://arte/texturas/terra.png"))
+
+
+func _ler_regiao() -> void:
+	_casario = CasarioNovo.new(regiao)
+	_chao = Chao.new(regiao)
+	_chao.pele = _pele
+	_altas_por_bloco.clear()
+	for p in regiao.altas:
+		var b := Regiao.bloco_de(p["c"])
+		if not _altas_por_bloco.has(b):
+			_altas_por_bloco[b] = [] as Array[Dictionary]
+		(_altas_por_bloco[b] as Array[Dictionary]).append(p)
+
+
+## Outro terreno no lugar deste (entrar numa masmorra, sair dela). O que estava montado sai antes de o outro entrar: nunca há os dois na
+## placa. Com a tela escura.
+func mudar_de_regiao(outra: Regiao, a_mancha: Corrupcao) -> void:
+	if _obra.has("no"):
+		(_obra["no"] as Node3D).free()
+	if not _obra.is_empty() and _obra["fase"] != Fase.PECAS and _chao.camada_da_pele >= 0 and not _peles.has(_obra["bloco"]):
+		_pele.largar(_chao.camada_da_pele)
+	_obra = {}
+	_fila.clear()
+	for b: Vector2i in _prontos:
+		(_prontos[b] as Node3D).free()
+	_prontos.clear()
+	for b: Vector2i in _peles:
+		_pele.largar(_peles[b])
+	_peles.clear()
+	_tranqueiras.clear()
+	_cobrindo.clear()
+	_quanto.clear()
+	_baixas.fill(Color(0, 0, 0))
+	_foto_baixas.update(_baixas)
+	regiao = outra
+	corrupcao = a_mancha
+	_ler_regiao()
+	for nome: String in _tinta:
+		if nome != "agua":
+			(_tinta[nome] as ShaderMaterial).set_shader_parameter("mancha", corrupcao.textura)
+			(_tinta[nome] as ShaderMaterial).set_shader_parameter("mundo", corrupcao.janela())
 
 
 # --- montar e largar ---
@@ -160,11 +194,12 @@ func _perto(onde: Vector3, raio: float) -> Array[Vector2i]:
 	var c := Vector2(onde.x, onde.z)
 	var saida: Array[Vector2i] = []
 	var meio := Regiao.bloco_de(c)
+	var de := Regiao.bloco_de(regiao.origem)
 	var n := ceili(raio / Regiao.BLOCO)
 	for y in range(-n, n + 1):
 		for x in range(-n, n + 1):
 			var b := meio + Vector2i(x, y)
-			if _distancia(b, c) <= raio and b.x >= -2 and b.y >= -2 and b.x * Regiao.BLOCO < regiao.tamanho.x + Regiao.FRANJA + 8.0 and b.y * Regiao.BLOCO < regiao.tamanho.y + Regiao.FRANJA + 8.0:
+			if _distancia(b, c) <= raio and b.x >= de.x - 2 and b.y >= de.y - 2 and b.x * Regiao.BLOCO < regiao.origem.x + regiao.tamanho.x + Regiao.FRANJA + 8.0 and b.y * Regiao.BLOCO < -regiao.origem.y + regiao.tamanho.y + Regiao.FRANJA + 8.0:
 				saida.append(b)
 	saida.sort_custom(func(a: Vector2i, d: Vector2i) -> bool: return _distancia(a, c) < _distancia(d, c))
 	return saida
@@ -245,6 +280,9 @@ func _entregar(p: PedreiroMundo) -> bool:
 		for t in l.tranqueiras:
 			if Regiao.bloco_de(t["c"]) == b and regiao.terreno.fechadas.has(t["id"]):
 				no.add_child(_tranqueira(t))
+	for t in regiao.portas:
+		if Regiao.bloco_de(t["c"]) == b and regiao.terreno.fechadas.has(t["id"]):
+			no.add_child(_tranqueira(t))
 	add_child(no)
 	_prontos[b] = no
 	return true

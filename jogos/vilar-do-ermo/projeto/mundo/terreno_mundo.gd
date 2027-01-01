@@ -22,6 +22,8 @@ const LEMBRANCAS := 3000
 const JUNTO_DA_ESTACA := 0.38
 
 var margem := 2.0
+## Canto de onde a grade parte, em (x, z): um terreno à parte fica longe do vale. Múltiplo de 4 m, para baldes e células baterem.
+var origem := Vector2.ZERO
 var tamanho := Vector2.ZERO
 var largura := 0
 var altura := 0
@@ -45,9 +47,10 @@ var estacas: Dictionary = {}
 var _tapadas: Dictionary = {}
 
 
-## `tam` = largura (x) e profundidade (avanço) em metros; o mundo vai de (0, 0) a (tam.x, -tam.y).
-func _init(tam := Vector2(40, 40)) -> void:
+## `tam` = largura (x) e profundidade (avanço) em metros; o mundo vai de `de` a (de.x + tam.x, de.y - tam.y).
+func _init(tam := Vector2(40, 40), de := Vector2.ZERO) -> void:
 	super()
+	origem = de
 	tamanho = tam
 	largura = ceili(tam.x / CELULA)
 	altura = ceili(tam.y / CELULA)
@@ -74,7 +77,7 @@ func _por(centro: Vector2, meia: Vector2, giro: float, raio: float) -> int:
 	_meias.append(meia)
 	_eixos.append(Vector2(cos(giro), sin(giro)))
 	_raios.append(raio)
-	var fora := _caixa_em_volta(i).grow(1.0)
+	var fora := _na_grade(_caixa_em_volta(i).grow(1.0))
 	for by in range(maxi(floori(-fora.end.y / BALDE), 0), mini(floori(-fora.position.y / BALDE), _baldes.size() / _baldes_x - 1) + 1):
 		for bx in range(maxi(floori(fora.position.x / BALDE), 0), mini(floori(fora.end.x / BALDE), _baldes_x - 1) + 1):
 			_baldes[by * _baldes_x + bx].append(i)
@@ -103,7 +106,7 @@ func pronto() -> void:
 			_marcar(i)
 	_grade.region = Rect2i(0, 0, largura, altura)
 	_grade.cell_size = Vector2(CELULA, CELULA)
-	_grade.offset = Vector2(CELULA, CELULA) / 2.0
+	_grade.offset = Vector2(CELULA, CELULA) / 2.0 + Vector2(origem.x, -origem.y)
 	_grade.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grade.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grade.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
@@ -139,23 +142,23 @@ func fechar_bolsoes(de: Vector3) -> int:
 
 
 func _marcar(i: int) -> void:
-	var fora := _caixa_em_volta(i).grow(FOLGA_MAXIMA)
+	var fora := _na_grade(_caixa_em_volta(i).grow(FOLGA_MAXIMA))
 	for y in range(maxi(floori(-fora.end.y / CELULA), 0), mini(floori(-fora.position.y / CELULA), altura - 1) + 1):
 		var linha := y * largura
-		var z := -(y + 0.5) * CELULA
+		var z := origem.y - (y + 0.5) * CELULA
 		for x in range(maxi(floori(fora.position.x / CELULA), 0), mini(floori(fora.end.x / CELULA), largura - 1) + 1):
-			var d := _distancia(i, Vector2((x + 0.5) * CELULA, z))
+			var d := _distancia(i, Vector2(origem.x + (x + 0.5) * CELULA, z))
 			if d < folgas[linha + x]:
 				folgas[linha + x] = d
 
 
 func _pesar_tranqueira(id: String, peso: float) -> void:
 	var i: int = _tranqueiras[id]
-	var fora := _caixa_em_volta(i).grow(FOLGA_ANDAR)
+	var fora := _na_grade(_caixa_em_volta(i).grow(FOLGA_ANDAR))
 	for y in range(floori(-fora.end.y / CELULA), floori(-fora.position.y / CELULA) + 1):
 		for x in range(floori(fora.position.x / CELULA), floori(fora.end.x / CELULA) + 1):
 			var c := Vector2i(x, y)
-			if _grade.is_in_boundsv(c) and _distancia(i, Vector2((x + 0.5) * CELULA, -(y + 0.5) * CELULA)) < FOLGA_ANDAR:
+			if _grade.is_in_boundsv(c) and _distancia(i, _meio(x, y)) < FOLGA_ANDAR:
 				_grade.set_point_weight_scale(c, peso)
 
 
@@ -185,7 +188,8 @@ func fechar(id: String) -> void:
 ## Sobe uma paliçada: o caminho passa a contorná-la. Sem isto, quem vinha de frente empurrava até ela cair.
 func fincar(n: int, pontos: Array[Vector3], raio: float) -> void:
 	var celulas := PackedInt32Array()
-	for q in pontos:
+	for ponto in pontos:
+		var q := ponto - _em_volta()
 		var perto := raio + JUNTO_DA_ESTACA
 		for y in range(maxi(floori((-q.z - perto) / CELULA), 0), mini(floori((-q.z + perto) / CELULA), altura - 1) + 1):
 			for x in range(maxi(floori((q.x - perto) / CELULA), 0), mini(floori((q.x + perto) / CELULA), largura - 1) + 1):
@@ -213,8 +217,8 @@ func arrancar(n: int) -> void:
 
 ## Metros livres em volta deste ponto (até 3), sem contar tranqueira.
 func folga(onde: Vector3) -> float:
-	var x := floori(onde.x / CELULA)
-	var y := floori(-onde.z / CELULA)
+	var x := floori((onde.x - origem.x) / CELULA)
+	var y := floori((origem.y - onde.z) / CELULA)
 	return folgas[y * largura + x] if x >= 0 and y >= 0 and x < largura and y < altura else 0.0
 
 
@@ -264,10 +268,12 @@ func em_reta(de: Vector3, ate: Vector3, conta_estacas := false) -> bool:
 	if longe < 0.01:
 		return true
 	d /= longe
+	var x0 := de.x - origem.x
+	var z0 := de.z - origem.y
 	var t := minf(0.6, longe)
 	while t < longe:
-		var x := floori((de.x + d.x * t) / CELULA)
-		var y := floori(-(de.z + d.y * t) / CELULA)
+		var x := floori((x0 + d.x * t) / CELULA)
+		var y := floori(-(z0 + d.y * t) / CELULA)
 		if x < 0 or y < 0 or x >= largura or y >= altura or folgas[y * largura + x] < FOLGA_ANDAR or conta_estacas and _tapadas.has(y * largura + x):
 			return false
 		t += 0.4
@@ -310,7 +316,7 @@ func alcance(de: Vector3, portas_fechadas := false) -> PackedByteArray:
 			var i: int = _tranqueiras[id]
 			for y in altura:
 				for x in largura:
-					if _distancia(i, Vector2((x + 0.5) * CELULA, -(y + 0.5) * CELULA)) < FOLGA_ANDAR:
+					if _distancia(i, _meio(x, y)) < FOLGA_ANDAR:
 						parede[y * largura + x] = 1
 	var c := _solta(_grade, _celula(de))
 	var fila := PackedInt32Array([c.y * largura + c.x])
@@ -354,7 +360,7 @@ func chega(de: Vector3, ate: Vector3, com_fechadas: Array, caixa: Rect2) -> bool
 			var n: Vector2i = c + v
 			if visto.has(n) or not _grade.is_in_boundsv(n) or _grade.is_point_solid(n):
 				continue
-			var p := Vector2((n.x + 0.5) * CELULA, -(n.y + 0.5) * CELULA)
+			var p := _meio(n.x, n.y)
 			if caixa.has_point(p) and com_fechadas.all(func(id: String) -> bool: return _distancia(_tranqueiras[id], p) >= FOLGA_ANDAR):
 				visto[n] = true
 				fila.append(n)
@@ -364,11 +370,25 @@ func chega(de: Vector3, ate: Vector3, com_fechadas: Array, caixa: Rect2) -> bool
 # --- por dentro ---
 
 func _celula(p: Vector3) -> Vector2i:
-	return Vector2i(clampi(floori(p.x / CELULA), 0, largura - 1), clampi(floori(-p.z / CELULA), 0, altura - 1))
+	return Vector2i(clampi(floori((p.x - origem.x) / CELULA), 0, largura - 1), clampi(floori((origem.y - p.z) / CELULA), 0, altura - 1))
+
+
+## O meio desta célula, em (x, z).
+func _meio(x: int, y: int) -> Vector2:
+	return origem + Vector2((x + 0.5) * CELULA, -(y + 0.5) * CELULA)
+
+
+func _em_volta() -> Vector3:
+	return Vector3(origem.x, 0.0, origem.y)
+
+
+## Uma caixa do mundo nas contas da grade, que começa em zero.
+func _na_grade(r: Rect2) -> Rect2:
+	return Rect2(r.position - origem, r.size)
 
 
 func _dentro_da_borda(p: Vector2) -> Vector2:
-	return Vector2(clampf(p.x, margem, tamanho.x - margem), clampf(p.y, margem - tamanho.y, -margem))
+	return Vector2(clampf(p.x, origem.x + margem, origem.x + tamanho.x - margem), clampf(p.y, origem.y + margem - tamanho.y, origem.y - margem))
 
 
 func _distancia(i: int, p: Vector2) -> float:
@@ -385,7 +405,7 @@ func _distancia(i: int, p: Vector2) -> float:
 
 ## O obstáculo em que o círculo entrou mais fundo, ou -1.
 func _mais_fundo(p: Vector2, raio: float) -> int:
-	var b := clampi(floori(-p.y / BALDE), 0, _baldes.size() / _baldes_x - 1) * _baldes_x + clampi(floori(p.x / BALDE), 0, _baldes_x - 1)
+	var b := clampi(floori((origem.y - p.y) / BALDE), 0, _baldes.size() / _baldes_x - 1) * _baldes_x + clampi(floori((p.x - origem.x) / BALDE), 0, _baldes_x - 1)
 	var pior := -1
 	var menor := raio
 	for i in _baldes[b]:
@@ -463,7 +483,7 @@ func _de_dentro_da_parede(de: Vector3, a: Vector2i, b: Vector2i) -> PackedVector
 ## Há uma estaca entre ele e a célula?
 func _do_outro_lado(de: Vector3, c: Vector2i) -> bool:
 	var a := Vector2(de.x, de.z)
-	var b := Vector2((c.x + 0.5) * CELULA, -(c.y + 0.5) * CELULA)
+	var b := _meio(c.x, c.y)
 	for m: Dictionary in estacas.values():
 		for q: Vector3 in m["pontos"]:
 			var onde := Vector2(q.x, q.z)
@@ -499,7 +519,7 @@ func _montar_grossa() -> void:
 	_grossa = AStarGrid2D.new()
 	_grossa.region = Rect2i(0, 0, ceili(largura / 2.0), ceili(altura / 2.0))
 	_grossa.cell_size = Vector2(CELULA, CELULA) * 2.0
-	_grossa.offset = Vector2(CELULA, CELULA)
+	_grossa.offset = Vector2(CELULA, CELULA) + Vector2(origem.x, -origem.y)
 	_grossa.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grossa.update()
 	for y in _grossa.region.size.y:

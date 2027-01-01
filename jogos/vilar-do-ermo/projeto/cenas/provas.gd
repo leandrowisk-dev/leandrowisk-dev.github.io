@@ -581,3 +581,46 @@ func volta_do_mundo() -> void:
 		pior = maxf(pior, float(antes.compute_image_metrics(depois, false)["mean"]) / 255.0)
 		firmes.append(roundi(desenha.call()))
 	print("GRUPO VOLTA primeiro quadro %s ms, seguinte %s ms, diferença %.4f" % [primeiros, firmes, pior])
+
+
+# --- a masmorra ---
+
+func na_boca() -> void:
+	j.levar_para(j.atividades.masmorra.frente())
+	Eventos.viajou.emit(Masmorra.ID)
+
+
+func na_galeria() -> void:
+	j._entrar_na_masmorra()
+
+
+func sai_da_galeria() -> void:
+	j._sair_da_masmorra()
+
+
+## À porta desta sala (a primeira é 1), com as de trás vencidas.
+func na_sala(n: int) -> void:
+	var m := j.atividades.masmorra
+	if m.andando():
+		j._sair_da_masmorra()
+	m.partida()["sala"] = int(n) - 1
+	m.partida()["pagos"] = []
+	j._entrar_na_masmorra()
+	j.atividades.masmorra.partida()["sala"] = int(n) - 1
+
+
+## No meio da sala, a tantos metros do meio da parede sul.
+func na_sala_em(x: float, avanco: float) -> void:
+	var m := j.atividades.masmorra
+	j.levar_para(Regiao.em3(m.galeria.na_sala(m.sala, x, avanco)))
+	Eventos.viajou.emit(Masmorra.ID)
+
+
+## Os de pé caem pelas mãos dele, e quem dorme percebe.
+func sala_cai() -> void:
+	for b in j.atividades.masmorra.bandos():
+		if b.fase == Bando.Fase.DORMINDO:
+			b.perceber(true)
+	for c: Campones in j.camponeses.duplicate():
+		if c.na_luta():
+			c.apanhar(9999999, j.frade)
