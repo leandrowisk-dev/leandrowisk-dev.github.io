@@ -9,24 +9,29 @@ Sai em estudio-jogos/saida/<jogo>/<jogo>.apk. O jogo precisa de um modelo de exp
 
 A chave é o que deixa atualizar por cima sem desinstalar. Perdida, quem já instalou perde o progresso. Ela e a senha
 NUNCA entram no git (o repositório é público): ficam com o dono do jogo.
+
+Para o APK se atualizar sozinho (`atualizacao.py`), junte:
+    --endereco https://o.servidor/pasta --chave-da-atualizacao <arquivo>    # a privada ou só a pública; dentro vai a pública
+Sem endereço o recurso fica desligado e o APK não pede acesso à internet.
 """
 
 from __future__ import annotations
 
 import argparse
-import datetime
 import io
+import json
 import os
 import pathlib
 import re
 import secrets
 import subprocess
+import urllib.parse
 import urllib.request
 import zipfile
 
-from comum import SAIDA, erros_de, projeto, rodar_godot
-from setup import BASE, PASTA_MODELOS, VENDOR, VERSAO, ArquivoRemoto, instalar, instalar_basisu
-from testar import importar
+import atualizacao
+from comum import SAIDA, erros_de, rodar_godot
+from setup import BASE, PASTA_MODELOS, VENDOR, VERSAO, ArquivoRemoto, instalar
 
 SDK = VENDOR / "android"
 FERRAMENTAS = SDK / "build-tools/36.0.0"
@@ -82,41 +87,54 @@ def nova_chave(jogo: str, pasta: pathlib.Path) -> tuple[pathlib.Path, pathlib.Pa
     return chave, senha
 
 
-def gerar(jogo: str, chave: pathlib.Path, senha: pathlib.Path) -> pathlib.Path:
-    raiz, saida = projeto(jogo), SAIDA / jogo
-    if (problemas := importar(jogo)):
-        raise SystemExit("IMPORTAÇÃO FALHOU\n  " + "\n  ".join(problemas))
-    if (raiz / "addons/pagina_leve").exists():
-        os.environ["BASISU"] = str(instalar_basisu())
-        os.environ["APERTADAS"] = str(SAIDA / "apertadas")
-        (SAIDA / "apertadas").mkdir(parents=True, exist_ok=True)
+def ajustes(jogo: str, versao: int, endereco: str, chave: pathlib.Path | None) -> dict:
+    """O que vai dentro do APK para ele saber quem é e onde procurar."""
+    d = {"jogo": jogo, "versao": versao, "motor": atualizacao.motor(jogo), "endereco": "", "chave": ""}
+    if not endereco:
+        return d
+    u = urllib.parse.urlsplit(endereco)
+    if not u.hostname or u.query or u.fragment or not (u.scheme == "https" or u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost")):
+        raise SystemExit("o endereço da atualização tem de ser https://... , sem ? nem #")
+    if not chave:
+        raise SystemExit("com --endereco é precisa também --chave-da-atualizacao")
+    return d | {"endereco": endereco.rstrip("/"), "chave": atualizacao.publica(chave)}
+
+
+def gerar(jogo: str, chave: pathlib.Path, senha: pathlib.Path, endereco: str = "", chave_da_atualizacao: pathlib.Path | None = None) -> pathlib.Path:
+    versao, saida = atualizacao.versao_de_agora(), SAIDA / jogo
+    dentro = ajustes(jogo, versao, endereco, chave_da_atualizacao)
+    raiz = atualizacao.preparar(jogo)
     os.environ |= {"GODOT_ANDROID_KEYSTORE_RELEASE_PATH": str(chave.resolve()), "GODOT_ANDROID_KEYSTORE_RELEASE_USER": "jogo",
                    "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD": senha.read_text().strip()}
     apk = saida / f"{jogo}.apk"
     apk.unlink(missing_ok=True)
-    # o número da versão tem de subir sempre: ano, mês, dia e hora
-    agora = datetime.datetime.now(datetime.timezone.utc)
     modelos = raiz / "export_presets.cfg"
     antes = modelos.read_text(encoding="utf-8")
     try:
-        t = re.sub(r"version/code=\d+", f"version/code={agora:%y%m%d%H}", antes)
-        modelos.write_text(re.sub(r'version/name="[^"]*"', f'version/name="{agora:%Y.%m.%d}"', t), encoding="utf-8")
+        v = str(versao)
+        t = re.sub(r"version/code=\d+", f"version/code={v}", antes)
+        t = re.sub(r"permissions/internet=\w+", f"permissions/internet={'true' if endereco else 'false'}", t)
+        modelos.write_text(re.sub(r'version/name="[^"]*"', f'version/name="20{v[:2]}.{v[2:4]}.{v[4:6]}"', t), encoding="utf-8")
+        (raiz / atualizacao.AJUSTES).write_text(json.dumps(dentro), encoding="utf-8")
         codigo, texto = rodar_godot(["--headless", "--path", raiz, "--export-release", "Android", apk], saida / "apk.log", 1500)
     finally:
         modelos.write_text(antes, encoding="utf-8")
+        (raiz / atualizacao.AJUSTES).unlink(missing_ok=True)
     problemas = erros_de(texto) + ([f"exportação saiu com código {codigo}"] if codigo or not apk.exists() else [])
     if problemas:
         raise SystemExit("APK FALHOU\n  " + "\n  ".join(problemas))
     return apk
 
 
-def conferir(apk: pathlib.Path) -> None:
+def conferir(apk: pathlib.Path, com_internet: bool) -> None:
     subprocess.run([FERRAMENTAS / "apksigner", "verify", "--min-sdk-version", "24", apk], check=True)
     subprocess.run([FERRAMENTAS / "zipalign", "-c", "-P", "16", "4", apk], check=True, stdout=subprocess.DEVNULL)
     ficha = subprocess.run([FERRAMENTAS / "aapt2", "dump", "badging", apk], check=True, capture_output=True, text=True).stdout
     for linha in ficha.splitlines():
         if re.match(r"package|minSdk|sdkVersion|targetSdk|application-label:|native-code|uses-permission", linha):
             print("  " + linha)
+    if ("android.permission.INTERNET" in ficha) != com_internet:
+        raise SystemExit(f"APK FALHOU\n  devia {'' if com_internet else 'não '}pedir acesso à internet")
     print(f"[apk] {apk} ({apk.stat().st_size / 1e6:.1f} MB), assinado e alinhado")
 
 
@@ -126,10 +144,12 @@ if __name__ == "__main__":
     a.add_argument("--chave", type=pathlib.Path)
     a.add_argument("--senha-em", type=pathlib.Path)
     a.add_argument("--nova-chave", type=pathlib.Path)
+    a.add_argument("--endereco", default="", help="pasta https de onde o APK se atualiza; sem isto, não se atualiza")
+    a.add_argument("--chave-da-atualizacao", type=pathlib.Path)
     o = a.parse_args()
     instalar_android()
     if o.nova_chave:
         o.chave, o.senha_em = nova_chave(o.jogo, o.nova_chave)
     if not (o.chave and o.senha_em):
         a.error("falta a chave: --chave e --senha-em, ou --nova-chave na primeira vez")
-    conferir(gerar(o.jogo, o.chave, o.senha_em))
+    conferir(gerar(o.jogo, o.chave, o.senha_em, o.endereco, o.chave_da_atualizacao), bool(o.endereco))

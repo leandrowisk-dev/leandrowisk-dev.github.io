@@ -17,6 +17,8 @@ driver/output_latency.web=340
 
 [autoload]
 
+; primeiro de todos: pode pôr por cima um pacote baixado, e só vale para o que for lido depois dele
+Arranque="*res://nucleo/arranque.gd"
 Eventos="*res://nucleo/eventos.gd"
 Dados="*res://nucleo/dados.gd"
 Som="*res://nucleo/som.gd"
