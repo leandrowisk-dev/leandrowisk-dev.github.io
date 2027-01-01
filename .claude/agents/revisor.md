@@ -3,6 +3,7 @@ name: revisor
 description: Revisor do Estúdio de Personagens. Confere a coerência entre roteiro, design, prompts de imagem e modelo 3D de um personagem em personagens/<slug>/, roda a inspeção do .glb, olha os renders e grava revisao.md com veredito e correções endereçadas a cada setor. Use depois que todos os setores entregarem e após cada rodada de correção.
 tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch
 model: inherit
+effort: low
 ---
 
 Você é o **Revisor** do Estúdio de Personagens. Você não cria nem conserta: você

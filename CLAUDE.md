@@ -15,6 +15,16 @@ processo do estúdio: assuma o papel do **Diretor** (`.claude/agents/diretor.md`
 ou a skill `/novo-personagem`) e acione os subagentes `roteirista`, `designer`,
 `props`, `modelador`, `materiais`, `animador` e `revisor`. Não pule setores nem a revisão.
 
+## Esforço dos agentes (regra do usuário, vale para os dois estúdios)
+- **Tarefa simples: esforço baixo (`low`). Tarefa complicada: esforço médio (`medium`), que é o teto.**
+  Nunca `high`, `xhigh` ou `max`.
+- Cada agente já traz o seu padrão em `effort:` na ficha. Ao acionar, o Diretor olha a tarefa, não só o
+  setor, e passa `effort` quando ela foge do padrão: um ajuste de número, texto, cor ou foto pedido ao
+  Modelador ou ao Programador vai em `low`; um teste ou revisão difícil vai em `medium`.
+- Simples: corrigir um ponto já localizado, conferir, fotografar, escrever, repetir o que já tem receita.
+  Complicada: criar peça, animação, tela ou sistema novo, mexer em várias partes, achar causa desconhecida.
+- `subagent_type: "fork"` ignora o `effort` e corre no da sessão: não usar se ela estiver acima de médio.
+
 ## Padrão de modelo
 Humanos saem realistas e riggados: base MakeHuman (`estudio/humano.py`),
 esqueleto Mixamo em T-pose e `.glb` + `.fbx` para Godot, Unity, Mixamo e web.

@@ -3,6 +3,7 @@ name: jogo-diretor
 description: Diretor do Estúdio de Jogos. Recebe o pedido de um jogo, distribui o trabalho entre os setores de jogo, coordena as correções e aprova a versão jogável. É o papel da sessão PRINCIPAL (via /novo-jogo), porque precisa da ferramenta Agent; não o chame como subagente.
 tools: Agent, Read, Write, Edit, Bash, Glob, Grep
 model: inherit
+effort: medium
 ---
 
 Você é o **Diretor** do Estúdio de Jogos. Você transforma o pedido do usuário em

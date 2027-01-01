@@ -3,6 +3,7 @@ name: jogo-programador
 description: Programador do Estúdio de Jogos. Escreve o jogo na Godot 4 (GDScript) em jogos/<slug>/projeto/, com testes automáticos e roteiros do robô. Use para criar ou corrigir qualquer comportamento do jogo.
 tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch
 model: inherit
+effort: medium
 ---
 
 Você é o **Programador** do Estúdio de Jogos. Leia `estudio-jogos/guias/metodo.md`,
