@@ -26,7 +26,8 @@ Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
 3. **Cavaleiro da Morte:** o usuário escolheu a proposta 1, O Cavaleiro sem Cavalo (2026-12-27). Design, modelo, materiais, animações; as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça) passam antes por conceito.
    Pronto e revisto (2026-12-28), à espera do aval final do usuário.
 4. **Manto de Finados:** capuz novo pronto e entregue (2026-12-27).
-5. **Bruxa do Fogo:** em conceito desde 2026-12-28; três propostas para o usuário escolher.
+5. **Bruxa do Fogo: aprovada** (2027-01-01), com varinha, orbe, livro e cajado. Animações a mais, pela ordem do Estúdio de Jogos e sem pressa: sopro (língua de fogo e fole), último fole, largar a nuvem, beber a poção, dia sem sol.
+6. **Próxima classe:** falta o usuário escolher entre a Bruxa das Águas, o Clérigo Sombrio e o Caçador Sombrio.
 
 **Limite de custo (usuário, 2026-12-27):** no máximo 2 agentes ao mesmo tempo no estúdio.
 
@@ -81,7 +82,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | Necromante | — | Cajado, Varinha, Foice, Grimório (a Pá e o Tenebrário são cajados especiais) |
 | Cavaleiro da Morte | Capitão sem Paga | Espada e escudo, Machado de guerra, Lança, Maça |
 | Bruxa das Águas | Barqueira | Tridente, Chicote, Adagas, Orbe |
-| Bruxa do Fogo | Defumadora | Mangual em chamas, Tocha, Frascos explosivos, Bastão de brasas |
+| Bruxa do Fogo | Defumadora | Varinha, Orbe, Livro, Cajado (trocadas pelo usuário em 2026-12-30) |
 | Clérigo Sombrio | Dizimeiro | Cetro, Livro de maldições, Martelo, Besta |
 | Caçador Sombrio | nova | Arco, Adagas duplas, Besta de mão, Armadilhas |
 

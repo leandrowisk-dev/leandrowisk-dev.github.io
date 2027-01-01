@@ -26,8 +26,9 @@
     },
     "aprovacao": {
       "inicio": "2027-01-01T04:55:15+00:00",
-      "estado": "em_andamento",
-      "nota": "Tudo aprovado por você; falta a revisão final"
+      "estado": "aprovado",
+      "nota": "Aprovada por você em 1 de janeiro",
+      "fim": "2027-01-01T04:57:59+00:00"
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
@@ -37,9 +38,9 @@
     },
     "animador": {
       "inicio": "2026-12-31T00:02:34+00:00",
-      "estado": "concluido",
-      "nota": "Magia forte pronta com as quatro armas",
-      "fim": "2026-12-31T00:55:23+00:00"
+      "estado": "aprovado",
+      "nota": "29 animações aprovadas",
+      "fim": "2027-01-01T04:57:58+00:00"
     },
     "props": {
       "inicio": "2026-12-30T14:32:26+00:00",
@@ -49,10 +50,11 @@
     },
     "revisor": {
       "inicio": "2027-01-01T04:55:15+00:00",
-      "estado": "em_andamento",
-      "nota": "Revisão final da Bruxa do Fogo"
+      "estado": "aprovado",
+      "nota": "Revisão final aprovada",
+      "fim": "2027-01-01T04:57:58+00:00"
     }
   },
-  "atualizado": "2027-01-01T04:55:15+00:00",
+  "atualizado": "2027-01-01T04:57:59+00:00",
   "rodada": 7
 }

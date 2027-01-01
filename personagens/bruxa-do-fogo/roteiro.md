@@ -78,6 +78,6 @@ Quente, rouca de fumo, sem pressa. Nunca grita: sopra.
 5. **Trança grisalha grossa, de ponta chamuscada:** a idade sem fraqueza. Nada grande na cabeça.
 
 ## Notas para o Diretor
-- Recomendo a 1: lê-se de costas, mexe-se sozinha e explica o golpe final.
+- **Decidido pelo usuário:** a 3, sem a cauda e com pés de fogo que deixam o chão em chamas ao andar. O pano do pescoço deu lugar à gola.
 - Risco da 3: se a chama subir, lê como mulher a arder. Se falhar na prova pequena, fica só brasa na orla.
 - Plausível, por confirmar: fole de forja às costas; canga com braseiros.

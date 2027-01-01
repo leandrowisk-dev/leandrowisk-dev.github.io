@@ -71,7 +71,7 @@ Tudo pintado por código, pela posição em descanso; nenhuma imagem de fora (`l
 - **Mapas:** cor (sRGB), normal (tangente, OpenGL), oclusão/aspereza/metal, emissão (sRGB). Multiplicador da emissão: 1,6 (`tinta.FORCA`); com 0 nada brilha e as fendas ficam cinza e carvão.
 - **Emissão** só na mão direita, nas botas abaixo de z 0,35 e em troços da orla da saia (um quarto da beira; `TROCOS`).
 - **`.fbx`:** leva cor, normal, aspereza, metal e emissão. A oclusão não vai ligada; parte dela já está na cor.
-- **Tamanhos:** cheia `.glb` 5,2 MB, leve 1,7 MB.
+- **Tamanhos:** cheia `.glb` 7,0 MB, leve 3,6 MB, já com as 29 ações (`animacao.md`). Armas à parte: `armas.md`.
 
 ## Limites da malha que a pintura não resolve
 - **Leve, olhos:** as pálpebras tapam parte da íris vista de cima; o olho continua pintado na beira da pálpebra.

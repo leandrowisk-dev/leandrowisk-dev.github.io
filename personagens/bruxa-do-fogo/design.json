@@ -79,9 +79,9 @@
     "mapas": ["cor", "normal", "oclusao_rugosidade_metal", "emissao"],
     "tamanho_px": {"cheia": 2048, "leve": 1024}
   },
-  "limite_triangulos": 17600,
+  "limite_triangulos": 17800,
   "versoes": {
-    "cheia": {"limite_triangulos": 17600, "alvo": 17100, "atlas_px": 2048},
+    "cheia": {"limite_triangulos": 17800, "alvo": 17100, "atlas_px": 2048},
     "leve": {"limite_triangulos": 6000, "alvo": 5880, "atlas_px": 1024}
   },
   "medidas_m": {
@@ -159,14 +159,12 @@
     "pegada": {"quando": "o pé pousa, uma por passo", "marca": [0.275, 0.098], "orla_fuligem": 0.04, "altura_chama": 0.20, "chama_ate_s": 1.6, "duracao_s": 2.4, "max_ao_mesmo_tempo": 8, "luz": false}
   },
   "pegas": {
-    "notas": "pontos de papel, em metros, locais do osso no glTF: acertar com a mão fechada. As mãos de cada arma são proposta do Designer, por confirmar",
-    "mao_direita": {"osso": "mixamorig:RightHand", "ponto": [-0.042, 0.072, 0], "eixo": [0, 0, 1], "cabo_diametro": 0.034, "cabo_liso": 0.10, "guarda_ao_meio_min": 0.06},
-    "mao_esquerda": {"osso": "mixamorig:LeftHand", "ponto": [0.042, 0.072, 0], "distancia_a_direita_no_bastao": [0.30, 0.50], "frasco_diametro_max": 0.08},
+    "notas": "os encaixes que valem são os de armas.json",
     "armas": {
-      "mangual_em_chamas": {"mao": "direita", "chama_mao": false},
-      "tocha": {"mao": "direita", "chama_mao": false},
-      "bastao_de_brasas": {"mao": "duas, presa à direita", "chama_mao": false},
-      "frascos_explosivos": {"mao": "esquerda", "chama_mao": true}
+      "varinha": {"mao": "direita", "chama_mao": false},
+      "orbe": {"mao": "direita, a flutuar", "chama_mao": false},
+      "livro": {"mao": "esquerda", "chama_mao": true},
+      "cajado": {"mao": "duas, manda a direita", "chama_mao": false}
     }
   },
   "pose_apresentacao": {

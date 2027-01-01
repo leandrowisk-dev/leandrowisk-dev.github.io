@@ -10,5 +10,7 @@
 | pele e olhos | gerada pelo estúdio (`tinta.py`, `pele`, `olhos`) | CC0 | 2026-12-29 | cabeça, braços, mãos |
 | cabelo | gerada pelo estúdio (`tinta.py`, `cabelo`) | CC0 | 2026-12-29 | casco, madeixas, trança |
 | brasa | gerada pelo estúdio (`tinta.py`, `brasa`) | CC0 | 2026-12-29 | mão direita, botas, orla da saia |
+| armas: cobre e couro | gerada pelo estúdio (`tinta.py`) | CC0 | 2026-12-30 | varinha, orbe, livro, cajado |
+| armas: madeira, carvão, ferro e folha | gerada pelo estúdio (`armas_jogo.py`) | CC0 | 2026-12-30 | varinha, orbe, livro, cajado |
 
 O corpo de base são os dados CC0 do MakeHuman.

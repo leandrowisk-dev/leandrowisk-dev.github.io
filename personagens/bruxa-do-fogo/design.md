@@ -56,7 +56,7 @@ Espessura = o que se vê na beira virada. "Rígida" = todos os vértices com o m
 | **Botas** | cano até z 0,44 atrás e 0,46 à frente, dobras no tornozelo; três correias de 0,024 em z 0,125, 0,171 e 0,351, com fivela de 0,030 do lado de fora | 0,005 | couro_queimado, correia, cobre | `Leg`, `Foot`, `ToeBase` | 1300 | 440 |
 | **Total** | | | | | **17 100** | **5880** |
 
-Tetos: 17 600 e 6000, sem arma. Uma malha, um material opaco, atlas de 2048 (cheia) e 1024 (leve). Mapas: cor, normal, oclusão/aspereza/metal, emissão.
+Tetos: 17 800 e 6000, sem arma. Uma malha, um material opaco, atlas de 2048 (cheia) e 1024 (leve). Mapas: cor, normal, oclusão/aspereza/metal, emissão.
 
 As junções caem sob a gola, os canhões, o cinto e o cano da bota, para se poder cortar em peças trocáveis mais tarde.
 
@@ -140,31 +140,24 @@ Cores das chamas: borda #C93406, corpo #FF861C, miolo #FFB238, pontas claras #FF
 | **Luz** | uma, alcance 1,5 | uma para os dois pés, alcance 0,8 | nenhuma |
 
 - **Pegada:** larga-se no quadro em que o pé pousa, uma por passo, virada com o pé e assente no declive. Máximo 8 ao mesmo tempo; a mais velha sai. Parada, não larga. Na investida, uma ao sair e outra ao chegar.
-- **Só estética:** sem dano, sem colisão, sem pegar fogo a nada. O fogo de golpe tem de se distinguir: 0,40 de alto ou mais e aro no chão.
+- **Só estética:** sem dano, sem colisão, sem pegar fogo a nada. O fogo de golpe tem de se distinguir: 0,40 de alto ou mais e, na magia forte, a onda de fogo no chão (`onda`).
 - A chama da mão fica a 0,25 ou mais da cara e a 0,15 ou mais da manga.
 
 ## 9. Armas e mãos
-**As mãos são proposta minha:** nem `classes.md` nem `propostas.md` as dizem. A lista das armas vem do pedido. Nenhuma se modela antes do conceito.
+Escolhidas pelo usuário em 2026-12-30 e aprovadas em conceito, modelo e golpes. Os encaixes que valem são os de `armas.json`, explicados em `armas.md`.
 
 | Arma | Mão | Chama da mão |
 |---|---|---|
-| Mangual em chamas | direita; esquerda livre | apagada |
-| Tocha | direita; esquerda livre | apagada: o lume passa para a tocha |
-| Bastão de brasas | as duas, manda a direita | apagada |
-| Frascos explosivos | **esquerda**, segura e atira | acesa: a direita acende o pavio |
+| Varinha | direita, punho fechado, polegar por cima; esquerda livre | apagada |
+| Orbe | flutua por cima da direita | apagada |
+| Livro | esquerda, aberto na palma | acesa |
+| Cajado | as duas, manda a direita | apagada |
 | Sem arma | — | acesa |
 
-**Regra:** arma em `RightHand` apaga a chama; as fendas da mão continuam acesas.
-
-| Pega | Osso | Ponto local (glTF) | Espaço livre |
-|---|---|---|---|
-| Direita | `RightHand` | (-0,042; 0,072; 0), haste em +Z | cabo Ø 0,034; 0,10 de cabo liso; guarda e pomo a 0,06 do meio |
-| Esquerda | `LeftHand` | (0,042; 0,072; 0) | o mesmo no bastão, a 0,30 a 0,50 da direita; frasco até Ø 0,08 |
-
-Pontos de papel, tirados do Cavaleiro à escala da mão dela: acertar com a mão fechada. Arma a 0,03 ou mais da roupa; lume da arma a 0,25 ou mais da cara e 0,15 da saia.
+**Regra:** com a chama da mão apagada, as fendas da mão continuam acesas. Lume da arma a 0,25 ou mais da cara.
 
 ## 10. Critérios de aceite
-1. **Ficheiro:** uma malha, um material opaco, 64 ossos com estes nomes, até 4 influências; altura 1,74 ± 0,02; cheia até 17 600 triângulos, leve até 6000. Sem chama nem arma no GLB.
+1. **Ficheiro:** uma malha, um material opaco, 64 ossos com estes nomes, até 4 influências; altura 1,74 ± 0,02; cheia até 17 800 triângulos, leve até 6000. Sem chama nem arma no GLB.
 2. **Botas:** 0,275 ± 0,005 de comprido; a 0,020 da ponta, 0,065 ou mais de largura.
 3. **Fechos:** quatro, separados; aresta nítida num close de 0,30 de largura; nenhum contorno ondulado.
 4. **Saia:** na cor sem luz, 65 a 75% da área é carvão. Racha aberta de z 0,86 à barra.
@@ -187,7 +180,5 @@ Pontos de papel, tirados do Cavaleiro à escala da mão dela: acertar com a mão
 | Pano de defumar no pescoço | **saiu na imagem aprovada**; a gola alta toma o lugar |
 | Trança grisalha de ponta queimada | ao meio das costas |
 
-## 12. Ordem e dúvidas
-Forma em cinzento → critérios 2, 3, 5, 6 e 7 em pose → **parar e mostrar ao Diretor** → pintura → leve, com rosto, mãos e trança refeitos à mão.
-
-Para o Diretor confirmar: (1) as mãos das armas, sobretudo os frascos na esquerda; (2) se esta classe também troca de armadura por peças, como o Cavaleiro: aqui está uma malha única, como pedido.
+## 12. Estado
+Fechado: forma, pintura, armas, golpes e magia forte aprovados pelo usuário (2026-12-28 a 2027-01-01). As peças trocam como as do Cavaleiro (`pecas/`, `pecas_leve/`).
