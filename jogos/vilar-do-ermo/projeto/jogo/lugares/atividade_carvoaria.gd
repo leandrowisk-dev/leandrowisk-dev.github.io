@@ -78,6 +78,6 @@ func marcas() -> Array[Dictionary]:
 	if andando():
 		var saida: Array[Dictionary] = []
 		for p: Vector2 in local["pontos"]["forno"]:
-			saida.append({"c": Regiao.em3(p), "raio": float(regra()["alcance"]) * 0.6, "cor": Color(1.0, 0.45, 0.14, 0.4), "alto": 0.0})
+			saida.append({"c": Regiao.em3(p), "raio": float(regra()["alcance"]) * 0.6, "cor": Color(1.0, 0.84, 0.52, 0.45), "alto": 0.0})
 		return saida
 	return super()

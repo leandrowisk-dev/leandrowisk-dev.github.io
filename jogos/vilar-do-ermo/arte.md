@@ -48,6 +48,22 @@ Fotos: `revisao/imagem/efeitos-antes-depois.jpg` e as sequências em `revisao/im
 - Os avisos vermelhos pintam-se por cima de todos os efeitos do jogador (`render_priority` 4).
 - Sem sangue: o sangramento são lascas e um risco claro.
 
+## Sinais do mundo
+Tudo o que o vale diz com luz fala a mesma língua: pedra riscada, brasa no sulco, pó e luz que morre com a distância. Nada de cor lisa.
+Um sombreador só, `projeto/arte/claridade.gdshader`; as malhas faz-as `claridade.gd`. O grão é o de `misturas.png`: nenhuma imagem nova.
+
+| Sinal | Desenho | Cor |
+|---|---|---|
+| Porta que se abre (Pedralva) | a casa por dentro com lareira, folha encostada, ombreira acesa, clarão no chão até 3 m | lareira `#FFA84D` |
+| Porta armada | luz por baixo da porta e nas frinchas; quem espera passa à frente dela | a mesma |
+| "Vem cá" (lugares, eventos) | dois riscos na pedra e um feixe de pó | ouro; verde-folha quando está certo |
+| Grito, ordem, sino, ferro | frente de pó aceso que corre | bronze `#F2BD5C` |
+| Praça do dobre | risco na pedra | a luz da classe |
+| Golpe que vai cair, chão que fere | fio certo na borda da regra, frinchas de brasa que acendem à medida que enche | **laranja-vermelho, só aqui e no aro das elites** |
+| Janelas | vidro em losangos de chumbo, candeia fora do meio, metade com cortina | âmbar; a luz dele quando tomada |
+
+Provas: `interface/construido/luzes-*.jpg`.
+
 ## Peças (triângulos por peça, contados ao montar o vale inteiro)
 Dentro de um lugar do campo sai a versão cheia; no resto do vale, a leve.
 
