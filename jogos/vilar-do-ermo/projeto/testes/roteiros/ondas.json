@@ -67,7 +67,7 @@
   {"chamar": "prova", "com": ["ondas_caem"]},
   {"espera": 0.6, "foto": "14-caiu"},
   {"quando": "estado", "igual": "ondas", "ate": 8},
-  {"espera": 0.3, "conferir": "almas", "igual": 25},
+  {"espera": 0.3, "conferir": "almas", "igual": 37},
   {"foto": "15-baus-de-quem-caiu"},
   {"tocar": "Folha 4"},
   {"espera": 0.2, "foto": "15b-lendario-trancado"},

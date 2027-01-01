@@ -57,5 +57,5 @@
   "lendario": {"nome": "Lendário", "almas": 60, "um_por_partida": true, "so_vencendo": true}
  },
  "sobra_ouro": 5,
- "caiu_parte": 0.5
+ "caiu_parte": 0.75
 }

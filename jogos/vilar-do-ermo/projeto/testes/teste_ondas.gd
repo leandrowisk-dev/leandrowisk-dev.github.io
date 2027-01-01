@@ -229,8 +229,8 @@ func teste_a_queda_so_ensina() -> void:
 	await _fechar()
 
 
-## Cair: metade das Almas, e nada mais se perde. Outra vez entrega o controle em menos de 2 s, inteiro e com os lacaios.
-func teste_cair_paga_metade_e_outra_vez_e_ja() -> void:
+## Cair: ficam 3/4 das Brasas, e nada mais se perde. Outra vez entrega o controle em menos de 2 s, inteiro e com os lacaios.
+func teste_cair_paga_parte_e_outra_vez_e_ja() -> void:
 	await _nas_ondas()
 	var h := j.heroi
 	h.xp = 40
@@ -242,7 +242,7 @@ func teste_cair_paga_metade_e_outra_vez_e_ja() -> void:
 	(j.frade as Frade).protegido = false
 	j.frade.apanhar(99999, null)
 	await _ate(func() -> bool: return o.deve(), 4.0)
-	igual([o.almas, o.venceu()], [15, false], "metade, para baixo")
+	igual([o.almas, o.venceu()], [23, false], "três quartos, para baixo")
 	igual([h.nivel, h.xp, h.bolsa.size(), h.equipado.size(), h.ouro, j.mundo.conquistas()], antes, "não perde nada")
 	confere(j.frade.vivo() and j.frade.position.distance_to(o.centro) < 3.0, "de pé no adro")
 	igual(o.falta_para_o_bau("lendario"), "Só abre para quem vence o chefe", "o Lendário fica fechado")
@@ -255,7 +255,7 @@ func teste_cair_paga_metade_e_outra_vez_e_ja() -> void:
 	confere(t < 2.0, "controle em %.1f s" % t)
 	igual([o.onda, o.almas, o.ofertas.size()], [1, 0, 0], "partida nova")
 	igual([j.lacaios.size(), j.frade.vida, (j.frade as Frade).pocoes], [lacaios, j.frade.vida_maxima, int((j.frade as Frade)._vida["pocao"]["cargas"])], "exército, vida e poções")
-	igual(h.ouro - int(antes[4]), 15 * int(o.regra()["sobra_ouro"]), "a sobra virou ouro")
+	igual(h.ouro - int(antes[4]), 23 * int(o.regra()["sobra_ouro"]), "a sobra virou ouro")
 	await _fechar()
 
 
@@ -278,7 +278,7 @@ func teste_sair_do_adro_avisa_e_acaba() -> void:
 			break
 		j.frade.position = longe
 		await get_tree().physics_frame
-	confere(o.deve() and o.almas <= 5 + int(o.ganhas / 2.0), "saiu: baús com metade")
+	confere(o.deve() and o.almas <= 7 + ceili(o.ganhas * 0.75), "saiu: baús com três quartos")
 	Eventos.ondas_fora.disconnect(ouve)
 	await _fechar()
 
@@ -295,15 +295,15 @@ func teste_fechar_na_onda_3_paga_uma_vez_so() -> void:
 	await _abrir({"salvo": d})
 	o = j.atividades.ondas
 	confere(o.deve() and not o.venceu(), "abre a dever os baús")
-	igual(o.almas, floori(escritas * 0.5), "metade do que estava escrito")
+	igual(o.almas, floori(escritas * 0.75), "três quartos do que estava escrito")
 	var ouro := j.heroi.ouro
 	d = JSON.parse_string(JSON.stringify(j.to_dict()))  # fechou outra vez, sem abrir nenhum baú
 	await _fechar()
 	await _abrir({"salvo": d})
 	o = j.atividades.ondas
-	igual(o.almas, floori(escritas * 0.5), "não volta a cortar")
+	igual(o.almas, floori(escritas * 0.75), "não volta a cortar")
 	j.fechar_ondas()
-	igual(j.heroi.ouro - ouro, floori(escritas * 0.5) * int(o.regra()["sobra_ouro"]), "a sobra em ouro")
+	igual(j.heroi.ouro - ouro, floori(escritas * 0.75) * int(o.regra()["sobra_ouro"]), "a sobra em ouro")
 	d = JSON.parse_string(JSON.stringify(j.to_dict()))
 	await _fechar()
 	await _abrir({"salvo": d})
@@ -347,6 +347,70 @@ func teste_vencer_sem_riscos_paga_o_bau_lendario() -> void:
 	o.almas = 63
 	igual(o.falta_para_o_bau("lendario"), "", "com 63 abre")
 	confere(j.abrir_bau_das_ondas("lendario") and j.despojos.pendente["itens"].size() == 3, "três para escolher")
+	await _fechar()
+
+
+## O baú Lendário, para quem veste de tudo um pouco e para quem só tem um lugar por melhorar: uma das três melhora sempre a dele, com o
+## Poder das outras, e continuam três Lendárias de lugares e poderes diferentes.
+func teste_o_bau_lendario_traz_sempre_uma_melhor() -> void:
+	await _nas_ondas()
+	var h := j.heroi
+	var poder := Itens.poder_do_premio(h.nivel, "tormento_1")
+	var cidades := h.ja_tomou.size()
+	var refez := 0
+	for fraco: String in Itens.ENCAIXES:
+		for e in Itens.ENCAIXES:
+			h.equipado[e] = Premios._a_mais_forte(h, e, poder + (0 if e == fraco else 20), cidades)
+		h.equipado[fraco] = Itens.feita(fraco, poder - 2, h.equipado[fraco]["familia"], "raro")
+		igual(Premios.por_melhorar(h, poder, cidades), fraco, "o lugar por melhorar")
+		var dele := Itens.tipo(h.equipado[fraco])
+		for i in 12:
+			var tres := Premios.do_bau(j.sorte, h, poder, cidades)
+			var boas := tres.filter(func(p: Dictionary) -> bool: return Premios.melhora_mesmo(h, p))
+			confere(not boas.is_empty(), "%s: uma melhora" % fraco)
+			refez += int(boas.size() == 1 and boas[0]["encaixe"] == fraco and Itens.tipo(boas[0]) == dele)
+			var lugares := {}
+			var poderes := {}
+			for p in tres:
+				lugares[p["encaixe"]] = true
+				poderes[Poderes.da_peca(p)] = true
+				confere(Poderes.cabe(Poderes.da_peca(p), p["encaixe"]), "o poder cabe no lugar")
+				igual([p["raridade"], p["poder"]], ["lendario", poder], "Lendária, e o Poder não sobe")
+			igual([tres.size(), lugares.size(), poderes.size()], [3, 3, 3], "três diferentes")
+	confere(refez >= 60, "refeitas no lugar certo: %d de 72" % refez)
+	await _fechar()
+
+
+## A seta das telas não vê o poder nem a arma: uma peça que lhe tirasse um poder que trabalha, ou lhe trocasse o jeito de bater, não conta.
+func teste_a_garantia_nao_tira_poder_nem_arma() -> void:
+	await _nas_ondas()
+	var h := j.heroi
+	h.equipado["peito"] = Itens.feita("peito", 10, "couro_do_coveiro", "raro")
+	var servem: Array = Poderes.itens().keys().filter(func(id: String) -> bool: return Poderes.cabe(id, "peito") and h.serve_o_poder(id) and id not in h.poderes_vestidos())
+	var forte := Itens.feita("peito", 40, "couro_do_coveiro", "lendario")
+	confere(Premios.melhora_mesmo(h, forte), "mais forte: conta")
+	h.equipado["peito"] = Poderes.por(h.equipado["peito"], servem[0], 0.5)
+	confere(Ficha.melhora(h, forte) and not Premios.melhora_mesmo(h, forte), "a seta diz que sim, mas tira um poder que trabalha")
+	confere(Premios.melhora_mesmo(h, Poderes.por(forte.duplicate(true), servem[0], 0.5)), "com o mesmo poder, conta")
+	h.equipado["arma"] = Itens.feita("arma", 10, "baculo", "raro")
+	confere(Ficha.melhora(h, Itens.feita("arma", 40, "pa_de_cova", "lendario")) and not Premios.melhora_mesmo(h, Itens.feita("arma", 40, "pa_de_cova", "lendario")), "outra arma não conta")
+	confere(Premios.melhora_mesmo(h, Itens.feita("arma", 40, "baculo_do_abade", "lendario")), "outro cajado conta")
+	await _fechar()
+
+
+## Com tudo no máximo não há o que garantir: o sorteio fica como saiu, e a folha não promete.
+func teste_o_bau_lendario_com_tudo_no_maximo() -> void:
+	await _nas_ondas()
+	var h := j.heroi
+	var poder := Itens.poder_do_premio(h.nivel, "tormento_1")
+	var cidades := h.ja_tomou.size()
+	for e in Itens.ENCAIXES:
+		h.equipado[e] = Premios._a_mais_forte(h, e, poder + 20, cidades)
+	igual(Premios.por_melhorar(h, poder, cidades), "", "nada por melhorar")
+	j.sorte.seed = 5
+	var normal := Premios.da_cidade(j.sorte, h, poder, cidades, false)
+	j.sorte.seed = 5
+	igual(Premios.do_bau(j.sorte, h, poder, cidades), normal, "o sorteio de sempre")
 	await _fechar()
 
 

@@ -280,13 +280,8 @@ func atualizar() -> void:
 	_dizer_a_peca()
 
 
-## Sobe mais do que desce nos quatro números do alto?
 static func melhora(h: Heroi, item: Dictionary) -> bool:
-	var saldo := 0.0
-	for m in Ficha.mudancas(h, item):
-		if m["id"] in ["dano", "vida", "resistir", "exercito"]:
-			saldo += (float(m["fica"]) - float(m["era"])) / maxf(float(m["era"]), 1.0)
-	return saldo > 0.001
+	return Ficha.melhora(h, item)
 
 
 ## "Lendário, cajado": o Poder já vai no placar e na casa.

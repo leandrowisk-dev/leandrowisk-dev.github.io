@@ -92,11 +92,13 @@ O alvo era 63 sem riscos e 90 a 110 com ofertas de Almas. O teto do aparelho nã
 | Ouro | 20 | 3 vezes o ouro de um evento (192 no Normal) | Trocar linha e comprar |
 | Ferro | 20 | 12 Ferro | Uma peça de Poder 30 melhorada até o fim pede 21 |
 | Peças | 35 | 2 peças: uma Rara no encaixe que ele escolher e outra Mágica ou melhor | Tapar um buraco certo |
-| Lendário, um por partida, só vencendo | 60 (era 90) | 1 Lendária à escolha entre 3 | Vencer sem riscos chega. A 90 só abriu em 1 de 24 partidas (passo 5). Dá uma a cada 17 min *(conta)* |
+| Lendário, um por partida, só vencendo | 60 (era 90) | 1 Lendária à escolha entre 3; ao menos uma melhora o que ele veste (regra abaixo) | Vencer sem riscos chega. A 90 só abriu em 1 de 24 partidas (passo 5). Dá uma a cada 17 min *(conta)* |
+
+**A garantia do baú Lendário:** sorteia-se como sempre. Se nenhuma das três melhora a vestida no mesmo lugar, refaz-se uma, no lugar da peça de menos Poder onde ainda há o que melhorar. "Melhora" é a conta da seta "Melhor que a sua", e mais duas condições: não tirar um poder que trabalha, nem trocar o tipo de arma e o elemento dele. O Poder das peças não sobe. **Se todos os lugares já estão no máximo daquele degrau, fica o sorteio normal, e a folha não promete nada.** Vale para qualquer classe.
 
 **Prêmio da luta:** nas Ondas, cada queda dá 60% da experiência (o papel dizia 40%) e nada de ouro ou peça no chão. *Porquê:* assim a partida vencida rende uns 1.600 de experiência no Normal, perto do que o vale rende no mesmo tempo *(conta sobre a medida)*. No máximo 60 quedas por onda pagam experiência.
 
-**Cair, sair ou fechar o jogo:** a partida acaba, guarda **metade das Almas** e abre os baús, menos o Lendário. Não perde experiência, peças nem degrau, e não conta para a oferta de baixar a dificuldade. **Outra vez** recomeça em menos de 2 s, com poções cheias e os lacaios que tinha ao entrar.
+**Cair, sair ou fechar o jogo:** a partida acaba, guarda **3/4 das Almas** e abre os baús, menos o Lendário. Não perde experiência, peças nem degrau, e não conta para a oferta de baixar a dificuldade. **Outra vez** recomeça em menos de 2 s, com poções cheias e os lacaios que tinha ao entrar.
 
 **Como sobe sem fim.** Vencer o degrau *d* abre o *d* + 1. Pode jogar qualquer degrau aberto.
 
@@ -262,7 +264,7 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 - As 5 ondas duram 45 s cada e nunca há mais de 40 de pé, nem mais que o teto do aparelho.
 - Nenhum programa é montado durante a luta e a cena não passa de 150 desenhos.
 - Duas ofertas somam-se e valem no chefe; nenhuma se repete na partida.
-- Cair dá metade das Almas, não tira peça nem experiência, e **Outra vez** entrega o controle em menos de 2 s.
+- Cair dá 3/4 das Almas (era metade), não tira peça nem experiência, e **Outra vez** entrega o controle em menos de 2 s.
 - Fechar o jogo na onda 3 e reabrir paga uma vez só.
 - Saves das versões 2 a 12 que estão em `testes/` abrem sem perder nada.
 
@@ -345,9 +347,26 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 - **Porquê:** quem cai sai com 8 a 30 Brasas. A 20 abre às vezes uma Rara, a 10 quase sempre, mas a Rara só melhora em 0 a 48 de cada 100. A 10 seriam umas 10 Raras por hora.
 - **Dar mais Brasas a quem cai também não** *(só conta, sobre as partidas do passo 5)*: a guardar tudo em vez de metade, a maior espera média desce 0 a 2 min.
 - **Onde está a espera:** com Peças a 35, 9 dos 31 baús Lendários abertos não trouxeram peça melhor, e 7 das 11 esperas de mais de 15 min têm um desses baús no meio. Outras 7 têm uma derrota (há esperas com os dois).
-- **Proposta, por decidir:** o baú Lendário garantir que ao menos uma das três melhora uma peça vestida. Não dá mais Lendárias; falta medir, e não cobre a espera de quem só perde.
-- As Lendárias por hora estão no limite de cima (5,0 em oito corridas): não baixar mais o baú Lendário.
-- Repetir: `testes/medir_tormento.tscn -- --carreira=30 --horas=1 [--sementes=0-1] [--pecas=20] [--caiu=1]` e, sem luta, `testes/medir_baus.tscn`.
+- Daqui saiu a garantia do baú Lendário, medida a seguir.
+
+**Com a garantia** *(as mesmas oito corridas; meta nova: espera média até 20 min, pior até 35)*. "Fechada" acaba numa peça melhor. "Final" é o trecho que a hora corta: a espera verdadeira é esse número ou mais.
+
+| Minutos | Sem garantia, metade | Com garantia, metade | **Com garantia, 3/4 (fica)** |
+|---|---|---|---|
+| Maior espera fechada, média das corridas | 15,5 | 17,0 | **16,7** |
+| Maior espera fechada, pior corrida | 23 | 24 | **24** |
+| Trecho final, média | 28 | 20 | **20** |
+| Trecho final, pior | 63 | 46 | **46** |
+| Pela seta das telas: fechada, média e pior | não medida | 14 e 21 | **14 e 21** |
+| Pela seta das telas: final, pior | não medida | 10 | **11** |
+| Lendárias por hora | 5,0 | 5,0 | **5,2** |
+
+- **Nas esperas fechadas a meta cumpre-se, mas já se cumpria sem a garantia.** O que ela corrigiu foi o pior trecho final: a árvore que aguenta passou 63 min sem peça melhor e agora espera 24.
+- **Falta:** dois trechos finais passam de 35 (queima 46, manda 37). São de quem cai duas vezes seguidas no degrau 8, e sem vencer não há baú Lendário. A nota do piloto é mais exigente do que a seta: pede 1% e conta poderes e arma. Pela seta nenhum trecho passa de 21.
+- **3/4 das Brasas a quem cai:** ficam, porque não houve inflação (5,2, teto 5,5). Nas esperas quase não se nota; é gentileza, não remédio.
+- A garantia só pela seta quase não mudava as corridas: a peça "melhor" levava-lhe um poder ou trocava a arma. Por isso as duas condições a mais.
+- As Lendárias por hora estão no limite de cima (5,2 em oito corridas): não baixar mais o baú Lendário.
+- Repetir: `testes/medir_tormento.tscn -- --carreira=30 --horas=1 [--sementes=0-1] [--pecas=20] [--caiu=0.5]` e, sem luta, `testes/medir_baus.tscn`.
 
 **Fora desta etapa:** chave de entrada, masmorra, níveis de mestre, anéis e amuletos, joias, linha maior, 5ª melhoria com material próprio, Tormento 4 a 6, chefes e criaturas novos. Nada aqui espera por encomenda.
 
@@ -362,5 +381,5 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/` (`ondas.json` novo, `to
 | Chefes foram feitos para a praça deles; o pedido de ajuda passa por `conquista.gd` | **Provado:** os quatro chegam-se, acertam, pedem ajuda e acabam a partida | Ficam os quatro |
 | Do nível 12 ao 30 nada estreia | O usuário diz que subir não muda nada | A próxima etapa são os níveis de mestre, não mais pontos |
 | Dois golpes derrubam em todo Tormento: pode cansar | Mortes por elite no piloto (hoje é quem mais mata) | Baixar o teto do golpe para 45 |
-| Uma Lendária a cada 17 min pode encher as 6 peças em 2 h | **Medido** com o baú a 60: 5,0 Lendárias por hora no piloto, uma a cada 12 min | Baú Lendário a 70 |
+| Uma Lendária a cada 17 min pode encher as 6 peças em 2 h | **Medido** com o baú a 60: 5,2 Lendárias por hora no piloto, uma a cada 12 min | Baú Lendário a 70 |
 | Varinha e Besta estão a ser equilibradas noutro ramo | Refazer as contas depois da junção | Só contas; nada aqui depende delas |

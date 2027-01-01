@@ -135,6 +135,7 @@ func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.item_caiu.connect(caiu)
 	# as peças que lhe chegaram à bolsa e melhoram a que ele veste: [minuto, encaixe, quanto]
 	var melhores: Array = []
+	var do_jogo: Array = []
 	var vistas: Array = h.bolsa.duplicate()
 	var limite := 3600.0 * float(op["horas"])
 	var t := {"telas": 0.0}  # num dicionário: a lambda guarda uma cópia dos números
@@ -143,6 +144,8 @@ func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 			if vistas.any(func(v: Dictionary) -> bool: return is_same(v, item)):
 				continue
 			vistas.append(item)
+			if Ficha.melhora(h, item):  # o "Melhor que a sua" das telas
+				do_jogo.append(snappedf((j.tempo + t["telas"]) / 60.0, 0.1))
 			var vale: float = piloto._vale_vestir(item)
 			if vale > NOTA_SE:
 				melhores.append([snappedf((j.tempo + t["telas"]) / 60.0, 0.1), item["encaixe"], snappedf(vale, 0.1)])
@@ -193,7 +196,7 @@ func _carreira(a: String, s: int, op: Dictionary) -> Dictionary:
 	for k: String in conta:
 		var c: Array = conta[k]
 		resumo[k] = {"min": roundi(c[0] / 60.0), "xp_min": roundi(c[1] / maxf(c[0] / 60.0, 0.1)), "mortes": c[2], "lendarias": c[3]}
-	var saida := {"arvore": a, "s": s, "nivel": h.nivel, "degrau": h.degrau_aberto(), "min": roundi((j.tempo + t["telas"]) / 60.0), "telas_min": roundi(t["telas"] / 60.0), "conta": resumo, "niveis": niveis, "partidas": partidas, "melhores": melhores,
+	var saida := {"arvore": a, "s": s, "nivel": h.nivel, "degrau": h.degrau_aberto(), "min": roundi((j.tempo + t["telas"]) / 60.0), "telas_min": roundi(t["telas"] / 60.0), "conta": resumo, "niveis": niveis, "partidas": partidas, "melhores": melhores, "do_jogo": do_jogo,
 		"poder": h.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "lend_vestidas": h.poderes_vestidos().size()}
 	piloto.queue_free()
 	await _fechar()

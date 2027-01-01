@@ -15,6 +15,23 @@ const SEM_SINAL: Array[String] = ["critico_chance_pct", "critico_dano_pct", "arm
 
 ## {id: valor}: os quatro do alto, os primários e as linhas de todas as famílias, já com a precisão que se lê.
 static func numeros(h: Heroi) -> Dictionary:
+	var n := do_alto(h)
+	n.merge({"critico_chance_pct": h.chance_de_critico(), "critico_dano_pct": h.dano_de_critico(), "menos_dano": h.menos_dano(),
+		"guarda": float(Dados.tabela("regras")["vida"]["guarda"]["menos_dano_pct"]) if h.tem_guarda() else 0.0,
+		"mana_maxima": h.mana_maxima(), "mana_por_s": h.da_classe()["recurso"]["volta_por_s"], "mana_do_golpe": h.mana_do_golpe()})
+	for a: String in _f()["primarios"]:
+		n[a] = h.atributo(a)
+	for familia: String in _f()["familias"]:
+		for id: String in _f()["familias"][familia]["linhas"]:
+			if not n.has(id):
+				n[id] = h.soma(id)
+	for id: String in n:
+		n[id] = snappedf(float(n[id]), pow(10.0, -casas(id)))
+	return n
+
+
+## Só os quatro do alto, com a precisão que se lê: a conta toda é cara, e o baú Lendário prova muitas peças.
+static func do_alto(h: Heroi) -> Dictionary:
 	var arma := h.arma()
 	var combo: Array = arma["combo"]
 	var golpe: Dictionary = arma["golpe"]
@@ -24,16 +41,7 @@ static func numeros(h: Heroi) -> Dictionary:
 		"dano": por_golpe * (1.0 + h.chance_no_golpe() / 100.0 * h.dano_de_critico() / 100.0) * h.vezes("velocidade_ataque_pct") / ciclo,
 		"vida": h.vida_maxima(),
 		"resistir": h.vida_maxima() / (1.0 - h.menos_dano() / 100.0),
-		"exercito": h.contas() * Conta.fechar(float(Dados.tabela("regras")["lacaio"]["dano"]), h.fontes("lacaio_dano_pct")),
-		"critico_chance_pct": h.chance_de_critico(), "critico_dano_pct": h.dano_de_critico(), "menos_dano": h.menos_dano(),
-		"guarda": float(Dados.tabela("regras")["vida"]["guarda"]["menos_dano_pct"]) if h.tem_guarda() else 0.0,
-		"mana_maxima": h.mana_maxima(), "mana_por_s": h.da_classe()["recurso"]["volta_por_s"], "mana_do_golpe": h.mana_do_golpe()}
-	for a: String in _f()["primarios"]:
-		n[a] = h.atributo(a)
-	for familia: String in _f()["familias"]:
-		for id: String in _f()["familias"][familia]["linhas"]:
-			if not n.has(id):
-				n[id] = h.soma(id)
+		"exercito": h.contas() * Conta.fechar(float(Dados.tabela("regras")["lacaio"]["dano"]), h.fontes("lacaio_dano_pct"))}
 	for id: String in n:
 		n[id] = snappedf(float(n[id]), pow(10.0, -casas(id)))
 	return n
@@ -95,22 +103,42 @@ static func a_mostra(familia: String, n: Dictionary) -> Array:
 	return (_f()["familias"][familia]["linhas"] as Array).filter(func(id: String) -> bool: return n[id] != 0.0 or id in _f()["sempre_a_vista"])
 
 
-## O que muda na ficha ao vestir `item`: [{id, era, fica}], os do alto primeiro. Vazio = nada muda.
-static func mudancas(h: Heroi, item: Dictionary) -> Array[Dictionary]:
-	var antes := numeros(h)
+## A conta feita como se ele vestisse `item`.
+static func _com(h: Heroi, item: Dictionary, conta: Callable) -> Dictionary:
 	var encaixe: String = item["encaixe"]
 	var tinha: Variant = h.equipado.get(encaixe)
 	h.equipado[encaixe] = item  # sem avisar ninguém: só para fazer a conta
-	var depois := numeros(h)
+	var depois: Dictionary = conta.call(h)
 	if tinha == null:
 		h.equipado.erase(encaixe)
 	else:
 		h.equipado[encaixe] = tinha
+	return depois
+
+
+## O que muda na ficha ao vestir `item`: [{id, era, fica}], os do alto primeiro. Vazio = nada muda.
+static func mudancas(h: Heroi, item: Dictionary) -> Array[Dictionary]:
+	var antes := numeros(h)
+	var depois := _com(h, item, numeros)
 	var saida: Array[Dictionary] = []
 	for id: String in antes:
 		if not is_equal_approx(antes[id], depois[id]):
 			saida.append({"id": id, "era": antes[id], "fica": depois[id]})
 	return saida
+
+
+## Quanto a peça sobe, menos o que desce, nos quatro números do alto. `antes` = os de agora, para quem prova muitas.
+static func saldo(h: Heroi, item: Dictionary, antes := do_alto(h)) -> float:
+	var depois := _com(h, item, do_alto)
+	var s := 0.0
+	for id: String in antes:
+		s += (float(depois[id]) - float(antes[id])) / maxf(float(antes[id]), 1.0)
+	return s
+
+
+## "Melhor que a sua": a mesma conta nas telas e no baú Lendário.
+static func melhora(h: Heroi, item: Dictionary) -> bool:
+	return saldo(h, item) > 0.001
 
 
 ## "Dano 25 (+3)"
