@@ -631,6 +631,7 @@ func teste_quem_corre_fora_da_tela_ganha_uma_ponta() -> void:
 	var frade := Node3D.new()
 	var ela := Node3D.new()
 	var ponta := AlvoDeFora.new()
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # como a do jogo
 	for no: Node in [camera, frade, ela, ponta]:
 		add_child(no)
 	camera.position = Vector3(0, 18, 12)

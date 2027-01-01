@@ -29,6 +29,7 @@ var _horda: Dictionary = {}
 
 func _ready() -> void:
 	fov = 32.0
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # já anda a cada quadro desenhado
 	if alvo:
 		_foco = alvo.global_position
 
