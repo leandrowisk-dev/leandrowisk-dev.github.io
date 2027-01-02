@@ -49,7 +49,7 @@
     "besta_pisou": {"forma": "espinhos", "materia": "osso", "lume": "alma", "coroa": 7}
   },
   "sons": {
-    "_leia": "Os sons só desta classe, por acontecimento (ver `_ligar_a_classe` em interface/sons_do_jogo.gd). som = arquivo em sons/, sem extensão (ou um caminho res://); db = volume; varia = quanto o tom foge à sorte; tom = 1 como gravado, menos é mais grave; a_cada_s = não repete antes disto. 'habilidade:<id>' toca quando essa habilidade sai. golpe_no_ar, golpe_pegou, critico e suprema_pronta trocam o som de todos. O que falta não toca.",
+    "_leia": "Os sons só desta classe, por acontecimento (ver `_ligar_a_classe` em interface/sons_do_jogo.gd). som = arquivo em sons/, sem extensão (ou um caminho res://); db = volume; varia = quanto o tom foge à sorte; tom = 1 como gravado, menos é mais grave; a_cada_s = não repete antes disto; inteiro = nenhum outro som o corta a meio. 'habilidade:<id>' toca quando essa habilidade sai. golpe_no_ar, golpe_pegou, critico e suprema_pronta trocam o som de todos. O que falta não toca.",
     "suprema_pronta": [{"som": "necromante/trevas_prontas", "db": -3, "varia": 0}],
     "tocou_campainha": [{"som": "necromante/campainha", "db": -3, "varia": 0}],
     "lacaio_erguido": [{"som": "necromante/erguer", "db": -2, "a_cada_s": 0.2}, {"som": "espanto", "db": -5, "a_cada_s": 0.2}],
@@ -71,7 +71,7 @@
     "trevas_acenderam": [{"som": "necromante/trevas_acendem", "db": 0, "varia": 0}],
     "vela_apagou": [{"som": "necromante/vela", "db": 1, "varia": 0}],
     "trevas_pararam": [{"som": "sopro", "db": -2}],
-    "trevas_estrondo": [{"som": "necromante/estrondo", "db": 4, "varia": 0}],
+    "trevas_estrondo": [{"som": "necromante/estrondo", "db": 3, "varia": 0, "inteiro": true}],
     "sopro_frio": [{"som": "necromante/sopro_frio", "db": 0}],
     "sopro_quente": [{"som": "necromante/chama_voa", "db": 0}],
     "corrente_saltou": [{"som": "flecha", "db": -3, "a_cada_s": 0.04}],

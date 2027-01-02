@@ -178,6 +178,24 @@ func teste_os_golpes_do_almotace_e_do_cravo() -> void:
 	await _fechar()
 
 
+## A Lentidão da água renova-se quatro vezes por segundo em cada um: não pode tocar de cada vez.
+func teste_gente_na_agua_nao_faz_pedrisco() -> void:
+	var a := await _a_sos("mare")
+	var cheio := 1 if a.vai_para(0, 1) else 0
+	j.frade.position = m.entra()
+	var gente: Array[Campones] = []
+	for i in 6:
+		gente.append(_boneco("restolha", j.frade.position))
+	saiu.clear()
+	for k in 120:
+		for i in gente.size():
+			gente[i].position = Regiao.em3((a.tanques[cheio]["caixa"] as Rect2).get_center() + Vector2(i, 0))
+		await _passos(1)
+	confere(gente.all(func(c: Campones) -> bool: return c.agua_s > 0.0 and c.estados.esta("lentidao")), "estão lentos, na água")
+	igual(_vezes("pedrisco"), 0, "pedrisco")
+	await _fechar()
+
+
 # --- as habilidades que mudaram de figura ---
 
 func teste_muitos_estalos_no_mesmo_instante_sao_um() -> void:

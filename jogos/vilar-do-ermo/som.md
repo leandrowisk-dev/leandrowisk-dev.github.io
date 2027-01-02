@@ -37,11 +37,46 @@ O tema é do vale em guerra: tambores, viola de arco e o sino da vila, em ré d�
 - Quem bate sem parar ouve cada golpe até 4 dB mais baixo; parado uns segundos, volta o peso.
 - Lacaios e ajudantes: 12 dB abaixo, no máximo um a cada 0,18 s.
 - No máximo 4 cópias do mesmo som (`Som.IGUAIS`), menos os avisos de perigo, que nunca se cortam.
+- Sala cheia: cada som comum entra 1 dB mais baixo por cada voz que já soa além de 3, até 7 dB. Os avisos entram inteiros. Vale em todo o jogo.
+  É por volume, e não por limitador: na web os efeitos de barramento não chegam aos sons curtos.
+- `"inteiro": true` na ficha da classe: nenhum outro som o corta a meio. Hoje só o estrondo do Ofício, que morria ao fim de 0,8 s dos seus 2,7.
+
+## Cisterna de Pedralva
+O eco da abóbada está gravado em cada som: na web não há eco ao vivo.
+
+| Momento (`Eventos.no_lugar` ou outro) | Arquivo | Volume | Prioridade |
+|---|---|---|---|
+| A água vem sem ser ele (Maré 3 s antes, Almotacé 1,2 s) | `mare_avisa`: três pancadas nos canos e um cano oco que sobe uma oitava | 0 | Perigo: não se corta |
+| Ele gira a roda | `comporta` | -3 | Ação dele |
+| Um tanque enche, o outro vaza | `agua_sobe`, `agua_desce` | -4 e -7, menos 1 dB por metro, até 9 | Lugar |
+| O fundo abre; a roda para | `pedra_arrasta`, `machado_preso` (já havia) | -4 e -12 | Lugar |
+| Braseiro: acende, a água chega, apaga | `braseiro_acende`, `braseiro_apaga` (agudo e baixo), `braseiro_apaga` | -3, -11, -1 | Lugar |
+| O chão em fogo das elites apaga-se | `braseiro_apaga`, mais agudo | -9 | Lugar |
+| O ferro atola | `atola` | 0 | Prêmio |
+| Passo dele num raso cheio | `passo_na_agua`, três gravações | -10 | Baixa |
+| Almotacé: arma, corre, pega | `balanca` (acaba quando o golpe cai), `ferro_corre` com `alerta`, `golpe_grave` | -1, 0, -6 | Perigo os dois primeiros |
+| Cravo: arma, prende, pega | `tenaz_abre`, `tenaz`, `malho` grave | -3, -2, -9 | Perigo o primeiro |
+| Enquanto lá estiver | `ambiente_cisterna`, laço de 40 s: ar grave, um fio de água, pingos com eco | 0 | Fundo |
+
+- O ambiente obedece ao volume dos **efeitos**: quem cala a música continua a ouvir onde está. Ambiente de outro lugar: nome `ambiente_*`, uma
+  linha em `SonsDoJogo.AMBIENTE` e outra em `Som.LACOS`.
+- Golpe com som próprio de outro inimigo: uma linha em `SonsDoJogo.DE_QUEM`. O Almotacé e o Cravo soam assim também nas Ondas e em Pedralva.
+- Gente na água não faz barulho: a Lentidão dela renova-se quatro vezes por segundo em cada um, e tocava `pedrisco` (um aviso) sem parar.
+
+## Habilidades com figura nova
+| Habilidade | Som | Porquê |
+|---|---|---|
+| Estalar (`lacaio_estourou`) | `caixa_de_ossos`, novo | O chão racha, as costelas rompem em fila, fecham aos 0,3 s e os cacos caem, nos tempos da figura. Muitos no mesmo instante são um |
+| Avançar (`exercito_avancou`) | `mortos_correm`, novo, no lugar de `ordem` | Um báculo e sete mortos a correr 0,45 s. Antes eram só as duas batidas |
+| Ofício de trevas | O silêncio já existia (0,5 s); `estrondo` refeito | Tinha 86% da força abaixo de 150 Hz, onde o celular não toca: agora 72% |
+| Cova (`cova_puxou`) | `erguer` mais grave | A mão que sai da cova não tinha som |
+| Erguer, Cortejo, velas, Apagar, Corrente, Besta | Os de sempre | Acompanham a figura |
 
 ## Quem toca o quê (o que mudou de som)
 | Acontecimento | Arquivo | Volume | Prioridade |
 |---|---|---|---|
 | Ele apanha | `dano` | 1 dB | Perigo: não se corta |
+| A água vem aí | `mare_avisa` | 0 | Perigo: não se corta |
 | Quem manda entra | `chefe` | 0 | Alta |
 | Evento grande avisa | `evento` | 0 | Alta |
 | Golpe dele, crítico | `golpe`, `critico` | -1 e -3 | Ações dele |
@@ -55,6 +90,18 @@ O tema é do vale em guerra: tambores, viola de arco e o sino da vila, em ré d�
 Os efeitos tocam copiados no navegador, sem atraso. A música é lida aos poucos: copiada inteira pediria mais de 100 MB.
 Por isso `project.godot` pede 340 ms de folga na web: um quadro demorado não a corta. O preço é a música (e o volume
 dela) responder 0,4 s depois.
+
+## Medido na mistura
+Sala do Almotacé com 40 de pé e o piloto a lutar (`medir_som.py`; 0 dBFS = o máximo antes de distorcer).
+
+| | Antes de baixar os comuns | Agora |
+|---|---|---|
+| Luta, pico | 2,0 a 6,7 dBFS | -0,9 e -1,7 dBFS |
+| Luta, acima do máximo | 4 a 13 ms em 40 s | 0 |
+| Tudo o que há de forte no mesmo quadro (não acontece a jogar) | 2,5 dBFS, 4,8 ms | até 1,2 dBFS, 0,2 ms |
+| Efeitos por cima da música, na luta | 13 dB | 11 dB |
+
+Com esta medida, música e efeitos desceram 1 dB os dois (`Som.FOLGA_DB`, -6).
 
 ## O que é conta e não ouvido
 Pico, duração, espectro, emenda e volume estão medidos. Se o golpe tem peso, se a viola soa a viola e se a música cansa, só o ouvido do

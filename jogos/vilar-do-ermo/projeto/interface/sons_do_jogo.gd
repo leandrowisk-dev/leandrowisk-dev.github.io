@@ -46,7 +46,10 @@ func _ready() -> void:
 	Eventos.personagem_morreu.connect(_queda)
 	Eventos.critico.connect(func(_a: Node3D) -> void: _de_quem_joga("critico", "critico", -3.0, 0.12))
 	_ligar_a_classe()
-	Eventos.estado_pegou.connect(func(_a: Node3D, e: String) -> void: _espacado(DO_ESTADO[e], -6.0, 0.15))
+	Eventos.estado_pegou.connect(func(a: Node3D, e: String) -> void:
+		if e == "lentidao" and a is Campones and (a as Campones).agua_s > 0.0:
+			return  # a água renova-a quatro vezes por segundo a cada um: era pedrisco sem parar, e o pedrisco é aviso
+		_espacado(DO_ESTADO[e], -6.0, 0.15))
 	Eventos.agarrou.connect(func(_a: Node3D) -> void: Som.tocar("tenaz", -2.0))
 	Eventos.risco_anunciado.connect(func(q: Node3D, _de: float, _ate: float, _m: float, _t: float, _s: float) -> void:
 		if (q as Lutador).ator.ficha.has("soltos"):
@@ -244,6 +247,8 @@ static func nomes_da_classe(classe: Dictionary) -> Array[String]:
 func _da_classe(chave: String, mais_db := 0.0, tom := 1.0) -> bool:
 	var seus: Array = Classe.atual().get("sons", {}).get(chave, [])
 	for s: Dictionary in seus:
+		if s.get("inteiro", false):
+			Som.nao_cortar(s["som"])
 		_espacado(s["som"], float(s.get("db", 0.0)) + mais_db, float(s.get("a_cada_s", 0.0)), float(s.get("varia", 0.08)), float(s.get("tom", 1.0)) * tom, chave + s["som"])
 	return not seus.is_empty()
 
