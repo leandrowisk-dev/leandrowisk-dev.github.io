@@ -330,6 +330,10 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 		var abre := m.agora.fardos.a_abrir()
 		if abre != Vector3.INF:  # já arde: espera fora do círculo, do lado de cá
 			return Vector3.BACK if f.position.z < abre.z + 3.2 and f.position.z > abre.z else Vector3.ZERO
+	if m.agora is SalaDoCarro and not (m.agora as SalaDoCarro).chegou():  # anda com ele; quem o aperta vem ter com ele
+		var s := m.agora as SalaDoCarro
+		if f.position.distance_to(Regiao.em3(s.onde)) > float(s.regra["carro"]["junto_m"]) - 1.0:
+			return _ate(Regiao.em3(s.onde))
 	if m.agora is SalaDosToneis:  # fica junto do tonel; quem o aperta vem ter com ele
 		var s := m.agora as SalaDosToneis
 		var q := s.por_secar(f.position)

@@ -2613,6 +2613,10 @@
        9.9
       ],
       [
+       0,
+       9.9
+      ],
+      [
        -6,
        9.9
       ],
@@ -2964,7 +2968,8 @@
      "velocidade": 2.6,
      "longe_dele_m": 3,
      "dura_s": 4.5,
-     "gestos": 3,
+     "encosta_a_m": 1.15,
+     "logo_com_vida": 0.5,
      "traz": [
       "corrida",
       6

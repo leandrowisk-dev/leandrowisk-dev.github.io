@@ -197,7 +197,7 @@ func _por_os_fardos(s: Dictionary) -> void:
 			trocos.append({"id": id, "c": c, "giro": giro})
 			terreno.por_tranqueira(id, c, Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"])), giro)
 			terreno.baixas[id] = true
-		(s["fardos"] as Array[Dictionary]).append({"trocos": trocos, "candeia": int(f.get("candeia", -1))})
+		(s["fardos"] as Array[Dictionary]).append({"trocos": trocos, "candeia": int(f.get("candeia", -1)), "ponta": int(f.get("ponta", maxi(int(f.get("candeia", 0)), 0)))})
 
 
 ## Cada sala é um lugar do campo para quem desenha: chão, luz e ar.

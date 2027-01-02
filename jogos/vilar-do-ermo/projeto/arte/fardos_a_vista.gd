@@ -205,6 +205,10 @@ func _process(_delta: float) -> void:
 		for f in fardos.faixas:
 			_uma_faixa(f, agora)
 	for fardos in quais:
+		for lume in fardos.lumes:
+			_lumes.append([lume + Vector3(0, 0.4, 0), 3.4, PancadasAVista.LUZ[0.0], 0.8 * ElementosAVista.treme(agora, 7)])
+			for k in 3:
+				_chama(lume + Vector3(0.14 * (k - 1), 0.24, 0.06 * (k % 2)), Vector2(0.42, 0.72 + 0.12 * (k % 2)), k * 2.1)
 		for i in fardos.trocos.size():
 			var q := fardos.trocos[i]
 			if pes >= CABEM:

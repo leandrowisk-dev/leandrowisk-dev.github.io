@@ -690,3 +690,51 @@ func teste_cair_nas_costas_recomeca_o_relogio() -> void:
 	await _pisar_a_sala()
 	confere((m.agora as SalaDoFogoAtras)._t < 1.0 and m.agora.fardos.faixas[0]["como"] == FardosDaMasmorra.Troco.DE_PE, "do princípio")
 	await _fechar()
+
+
+# --- o carro ---
+
+func teste_carro_anda_com_ele_e_abre_as_filas() -> void:
+	await _na_sala(2, {"partida": {"regras": []}})
+	await _pisar_a_sala()
+	var s := m.agora as SalaDoCarro
+	var tudo := s.metros_que_faltam()
+	confere(tudo > 38.0 and tudo < 42.0, "são 40 m: %.1f" % tudo)
+	_longe_do_carro(s)
+	await _passos(120)
+	igual(s.metros_que_faltam(), tudo, "sem ele não anda, nem com um lacaio ao pé")
+	confere(m.frase().begins_with("Volte para o carro"), m.frase())
+	var acesas := [0.0, 0.0]
+	var t := 0.0
+	while not s.chegou() and t < 70.0:
+		j.frade.position = Regiao.em3(s.onde) + Vector3(0, 0, 1.0)
+		for b in m.bandos():
+			for c in b.vivos.duplicate():
+				c.vida = 1
+				if c.na_luta():
+					c.apanhar(9999, j.frade)
+		await _passos(1)
+		t += 1.0 / 60.0
+		for i in 2:
+			if acesas[i] == 0.0 and s.fardos.filas[i]["acesa"]:
+				acesas[i] = t
+				confere(s.onde.distance_to(s.fardos.trocos[s.fardos.filas[i]["ponta"]]["c"]) <= 3.11, "acende a 3,1 m")
+		confere(j.terreno.livre(Regiao.em3(s.onde), 0.3), "nunca passa por cima de um fardo de pé") if Engine.get_physics_frames() % 20 == 0 else null
+	confere(s.chegou() and t > 43.0 and t < 50.0, "perto de 46 s: %.1f" % t)
+	igual(s.fardos.nele, 0, "quem anda com ele não leva fogo")
+	igual(s._vieram.filter(func(q: String) -> bool: return not q.begins_with("ponto") or q == "ponto_3"), ["fila_0", "ponto_3", "fila_1", "fim"] as Array[String], "os quatro grupos, por esta ordem")
+	await _fechar()
+
+
+func _longe_do_carro(s: SalaDoCarro) -> void:
+	j.frade.position = Regiao.em3(s.onde) + Vector3(-6.0, 0, 1.0)
+	j.lacaios[0].position = Regiao.em3(s.onde) + Vector3(0.5, 0, 0.5)
+
+
+func teste_carro_acaba_com_listas_e_lados() -> void:
+	for como: Dictionary in [{}, {"espelho": true, "listas": 31}]:
+		await _na_sala(2, {"partida": como})
+		await _pisar_a_sala()
+		confere(await _limpar_a_sala(260.0), "%s acaba: %s" % [como, m.frase()])
+		confere(m.coisas().any(func(q: Dictionary) -> bool: return q["que"] == "carro"), "o carro fica à vista")
+		await _fechar()

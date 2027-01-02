@@ -29,6 +29,7 @@ var elites_ao_entrar := 0
 ## Quantas pipas soltas já saíram nesta partida: a primeira avisa mais tempo.
 var soltas := 0
 ## O que ficou de fardos na sala que ele acabou de vencer: cinza e troços por acender, à vista até ao fim da passagem.
+var _coisas_de_tras: Array[Dictionary] = []
 var fardos_de_tras: FardosDaMasmorra
 ## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
 var pagos: Dictionary = {}
@@ -357,6 +358,7 @@ func contar_o_exercito() -> void:
 func _venceu_a_sala() -> void:
 	var onde := luta.heroi_perto(centro).global_position
 	fardos_de_tras = agora.fardos
+	_coisas_de_tras = agora.que_fica()
 	agora.largar()
 	luta.elites.limpar()
 	(luta.heroi_perto(centro) as Frade).ganhar_pocoes(int(_r["pocoes_por_sala"]))
@@ -571,7 +573,7 @@ func rotulos() -> Array[Dictionary]:
 
 
 func coisas() -> Array[Dictionary]:
-	return agora.coisas() if andando() and agora else ([] as Array[Dictionary])
+	return agora.coisas() + _coisas_de_tras if andando() and agora else ([] as Array[Dictionary])
 
 
 func bandos() -> Array[Bando]:
@@ -586,6 +588,7 @@ func soltar() -> void:
 			agora.fardos.filas.clear()
 	agora = null
 	fardos_de_tras = null
+	_coisas_de_tras = []
 
 
 ## Ninguém fica. A partida escrita no herói não se toca.
@@ -594,6 +597,7 @@ func largar() -> void:
 		agora.largar()
 	agora = null
 	fardos_de_tras = null
+	_coisas_de_tras = []
 	luta.elites.limpar()
 	luta.perigo = {}
 	galeria = null

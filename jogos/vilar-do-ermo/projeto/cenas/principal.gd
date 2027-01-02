@@ -2012,6 +2012,16 @@ func _alguma_faixa(como: int) -> bool:
 	return s != null and s.fardos != null and s.fardos.faixas.any(func(f: Dictionary) -> bool: return f["como"] == como)
 
 
+## O carro das brasas já chegou ao fim?
+func carro_chegou() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDoCarro
+	return s != null and s.chegou()
+
+
+func carro_longe() -> float:
+	return (partida.atividades.masmorra.agora as SalaDoCarro).metros_que_faltam()
+
+
 func _algum_fardo(como: int) -> bool:
 	var s := partida.atividades.masmorra.agora
 	return s != null and s.fardos != null and s.fardos.trocos.any(func(q: Dictionary) -> bool: return q["como"] == como)

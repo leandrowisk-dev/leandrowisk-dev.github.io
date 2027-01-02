@@ -45,6 +45,8 @@ static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 			s = SalaDasChaves.new()
 		"escolher":
 			s = SalaDosCurrais.new()
+		"acompanhar":
+			s = SalaDoCarro.new()
 		"avancar":
 			s = SalaDoFogoAtras.new()
 		_:
@@ -301,6 +303,11 @@ func marcas() -> Array[Dictionary]:
 ## O que se vê e muda: {que, c, giro, ha, ...}. Quem desenha é `CoisasDaMasmorra`.
 func coisas() -> Array[Dictionary]:
 	return pipas.coisas() if pipas else ([] as Array[Dictionary])
+
+
+## As que continuam à vista depois de a sala estar vencida.
+func que_fica() -> Array[Dictionary]:
+	return []
 
 
 func tranqueira(_de: Vector3, _ate: float) -> Dictionary:

@@ -126,6 +126,60 @@ static func chave() -> Node3D:
 	return no
 
 
+## Um carro de bois baixo, com a palha em monte e o braseiro aceso atrás. Anda para +z; as rodas são um nó à parte, que roda.
+static func carro() -> Node3D:
+	var no := Node3D.new()
+	var p := Pedreiro.new(61)
+	var pau := Color(0.42, 0.31, 0.2)
+	var ferro := Color(0.17, 0.16, 0.17)
+	p.caixa("madeira", Transform3D(Basis.IDENTITY, Vector3(0, 0.56, 0)), Vector3(1.25, 0.12, 2.2), pau * 0.8)
+	for s: float in [-1.0, 1.0]:
+		p.caixa("madeira", Transform3D(Basis(Vector3.BACK, -s * 0.16), Vector3(s * 0.66, 0.8, 0.15)), Vector3(0.07, 0.4, 1.9), p.variar(pau, 0.15))
+		p.tronco("madeira", Vector3(s * 0.4, 0.58, 1.0), Vector3(s * 0.32, 0.42, 2.0), 0.055, 0.045, pau * 1.1, 6)
+		for z: float in [-0.6, 0.15, 0.9]:
+			p.tronco("madeira", Vector3(s * 0.6, 0.55, z), Vector3(s * 0.76, 1.12, z), 0.04, 0.03, pau * 1.15, 5)
+	p.tronco("madeira", Vector3(-0.55, 0.43, 1.95), Vector3(0.55, 0.43, 1.95), 0.05, 0.05, pau * 1.1, 6)
+	for i in 5:  # os molhos, em monte
+		p.caixa("palha", Transform3D(Basis.from_euler(Vector3(p.sorte.randf_range(-0.1, 0.1), p.sorte.randf_range(-0.25, 0.25), p.sorte.randf_range(-0.12, 0.12))), Vector3([-0.3, 0.3, 0.0, -0.26, 0.28][i], 0.84 + 0.3 * (i / 2), [0.7, 0.62, 0.25, 0.12, 0.05][i])), Vector3(0.66, 0.36, 0.85), p.variar(FardosAVista.PALHA, 0.14))
+	p.tronco("muro", Vector3(0, 0.62, -0.78), Vector3(0, 0.76, -0.78), 0.14, 0.24, ferro, 10)
+	p.tronco("muro", Vector3(0, 0.76, -0.78), Vector3(0, 1.0, -0.78), 0.3, 0.38, ferro * 1.2, 10, Color(0.2, 0.07, 0.03))
+	p.entregar(no)
+	var rodas := Node3D.new()
+	rodas.name = "Rodas"
+	rodas.position = Vector3(0, RODA_M, -0.1)
+	var q := Pedreiro.new(62)
+	for s: float in [-1.0, 1.0]:
+		for i in 12:
+			var a := TAU * i / 12.0
+			var b := TAU * (i + 1) / 12.0
+			q.tronco("madeira", Vector3(s * 0.82, sin(a) * 0.46, cos(a) * 0.46), Vector3(s * 0.82, sin(b) * 0.46, cos(b) * 0.46), 0.065, 0.065, pau * 0.7, 5)
+		for i in 4:
+			var u := Vector3(0, sin(PI * i / 4.0), cos(PI * i / 4.0)) * 0.44
+			q.tronco("madeira", Vector3(s * 0.82, 0, 0) - u, Vector3(s * 0.82, 0, 0) + u, 0.035, 0.035, pau, 4)
+		q.tronco("madeira", Vector3(s * 0.7, 0, 0), Vector3(s * 0.92, 0, 0), 0.11, 0.09, ferro, 8)
+	q.tronco("madeira", Vector3(-0.8, 0, 0), Vector3(0.8, 0, 0), 0.05, 0.05, pau * 0.6, 5)
+	q.entregar(rodas)
+	no.add_child(rodas)
+	return no
+
+
+const RODA_M := 0.52
+## A boca do braseiro: a chama é de `FardosAVista`, que a vira para a câmera.
+const BRASEIRO := Vector3(0, 1.0, -0.78)
+
+
+## O caminho do carro riscado no chão, aos traços: brasa fraca, para não se confundir com aviso.
+static func caminho(pontos: PackedVector2Array) -> Node3D:
+	var luz := Claridade.new()
+	for i in pontos.size() - 1:
+		var de := Regiao.em3(pontos[i])
+		var ate := Regiao.em3(pontos[i + 1])
+		var quantos := roundi(de.distance_to(ate) / 1.1)
+		for k in quantos:
+			luz.veio(de.lerp(ate, (k + 0.2) / quantos) + Vector3(0, 0.05, 0), de.lerp(ate, (k + 0.75) / quantos) + Vector3(0, 0.05, 0), 0.22, Vector3.UP, Color(Atividade.CONVITE, 0.5), false)
+	return luz.entregar()
+
+
 ## O que se entornou: uma poça de vinho que alastra e seca.
 static func vinho(raio: float) -> Node3D:
 	var no := MeshInstance3D.new()
@@ -203,6 +257,8 @@ func _process(_delta: float) -> void:
 			no.scale.z = q["resta"]
 		elif que == "tonel":
 			(no.get_node("Vinho") as Node3D).position.y = lerpf(0.12, TONEL_ALTO - 0.15, float(q["cheio"]))
+		elif que == "carro":
+			(no.get_node("Rodas") as Node3D).rotation.x = float(q["andou"]) / RODA_M
 		elif que == "vinho":
 			var m := (no as MeshInstance3D).material_override as ShaderMaterial
 			m.set_shader_parameter("cheio", clampf(0.35 + float(q["ha_s"]) * 2.6, 0.0, 1.0))
@@ -221,8 +277,10 @@ func _no(q: Dictionary, i: int) -> Node3D:
 				no = vinho(q["raio"])
 			"faixa":
 				no = faixa(q["comp"], q["meia"])
+			"caminho":
+				no = caminho(q["pontos"])
 			_:
-				no = (lista[0] as Node3D).duplicate() if i > 0 else {"monte": monte, "vela": vela, "pipa": pipa, "tonel": tonel.bind(1.0), "chave": chave}[q["que"]].call()
+				no = (lista[0] as Node3D).duplicate() if i > 0 else {"monte": monte, "vela": vela, "pipa": pipa, "tonel": tonel.bind(1.0), "chave": chave, "carro": carro}[q["que"]].call()
 		add_child(no)
 		lista.append(no)
 	return lista[i]

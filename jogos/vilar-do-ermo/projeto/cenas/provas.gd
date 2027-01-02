@@ -602,6 +602,12 @@ func acende_fila(qual: int) -> void:
 	fardos.acender(int(qual))
 
 
+## Com ele ao lado, e sem que o larguem: o carro anda sem piloto.
+func com_o_carro() -> void:
+	var s := j.atividades.masmorra.agora as SalaDoCarro
+	j.levar_para(Regiao.em3(s.onde) + Vector3(0, 0, 1.6))
+
+
 ## Gente já de pé e a lutar à volta deste ponto da sala, sem esperar que entre pelas bocas.
 func gente_aqui(quantos: int, x: float, avanco: float) -> void:
 	var m := j.atividades.masmorra

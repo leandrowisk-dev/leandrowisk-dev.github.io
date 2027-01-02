@@ -64,7 +64,7 @@ static func amostra(onde: Vector3) -> Node3D:
 	aviso.material_override = AvisoNoChao.tinta()
 	aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(aviso)
-	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), boca_de_tabua(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela(), CoisasDaMasmorra.pipa(), CoisasDaMasmorra.vinho(2.5), CoisasDaMasmorra.tonel(1.0), CoisasDaMasmorra.chave()]:
+	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), boca_de_tabua(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela(), CoisasDaMasmorra.pipa(), CoisasDaMasmorra.vinho(2.5), CoisasDaMasmorra.tonel(1.0), CoisasDaMasmorra.chave(), CoisasDaMasmorra.carro()]:
 		pai.add_child(no)
 	return pai
 

@@ -15,9 +15,11 @@ var _sala: WeakRef
 var r: Dictionary = {}
 ## {id, c: Vector2, giro, fila, candeia, como, t, vai, encosta}: t = há quanto está assim; vai = quanto falta para o fogo lhe chegar (< 0 = não vem).
 var trocos: Array[Dictionary] = []
-## {trocos: [índices], candeia: índice em `trocos` ou -1, atras: [Bando], aberta, acesa}
+## {trocos: [índices], candeia: índice em `trocos` ou -1, ponta: o troço por onde pega (o da candeia, se a tem), atras: [Bando], aberta, acesa}
 var filas: Array[Dictionary] = []
 ## O chão que arde inteiro: {caixa: Rect2, como, t, aviso_s, dura_s}. Quem diz quando é a sala.
+## Lume que só se vê, não fere: o braseiro do carro.
+var lumes: Array[Vector3] = []
 var faixas: Array[Dictionary] = []
 ## Para medir: filas acesas por ele e sozinhas, toques dados, e quantos caíram pelo fogo.
 var acesas := 0
@@ -41,7 +43,7 @@ func _init(da_sala: SalaDaMasmorra) -> void:
 ## Antes de a gente tomar os postos: todos de pé, e o chão fechado.
 func preparar() -> void:
 	for f: Dictionary in sala.planta["fardos"]:
-		var fila := {"trocos": [] as Array[int], "candeia": -1, "atras": [] as Array[Bando], "aberta": false, "acesa": false}
+		var fila := {"trocos": [] as Array[int], "candeia": -1, "ponta": trocos.size() + int(f["ponta"]), "atras": [] as Array[Bando], "aberta": false, "acesa": false}
 		for i in (f["trocos"] as Array).size():
 			var q: Dictionary = f["trocos"][i]
 			var tem := i == int(f["candeia"])
@@ -151,7 +153,7 @@ func _avisar(i: int) -> void:
 	for k: int in [i - 1, i + 1]:
 		if k in da_fila and trocos[k]["como"] == Troco.DE_PE and float(trocos[k]["vai"]) < 0.0:
 			trocos[k]["vai"] = float(r["corre_s"])
-	Eventos.no_lugar.emit("fardo_acende" if q["candeia"] else "fardo_corre", Regiao.em3(q["c"]))
+	Eventos.no_lugar.emit("fardo_acende" if i == int(filas[q["fila"]]["ponta"]) else "fardo_corre", Regiao.em3(q["c"]))
 
 
 func _virar_cinza(q: Dictionary) -> void:
@@ -197,8 +199,8 @@ func tocar(de: Vector3, ate: Vector3, raio: float) -> void:
 			acender(int(q["fila"]))
 
 
-## Pega fogo a uma fila pela candeia (ou, sem ela, pelo troço `por`).
-func acender(qual: int, sozinha := false, por := -1) -> void:
+## Pega fogo a uma fila, pela ponta dela.
+func acender(qual: int, sozinha := false) -> void:
 	var f := filas[qual]
 	if f["acesa"]:
 		return
@@ -207,7 +209,7 @@ func acender(qual: int, sozinha := false, por := -1) -> void:
 		sozinhas += 1
 	else:
 		acesas += 1
-	_avisar(por if por >= 0 else maxi(int(f["candeia"]), int(f["trocos"][0])))
+	_avisar(f["ponta"])
 
 
 # --- a faixa que arde ---
