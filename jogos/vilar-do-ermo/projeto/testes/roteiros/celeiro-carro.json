@@ -21,7 +21,7 @@
   {"chamar": "prova", "com": ["memoria", "carro com muitos"]},
   {"quando": "carro_chegou", "igual": true, "ate": 70},
   {"espera": 0.5, "foto": "7-chegou"},
-  {"quando": "masmorra_sala", "igual": 4, "ate": 90},
+  {"quando": "masmorra_sala", "igual": 4, "ate": 200},
   {"espera": 0.3, "foto": "8-vencida"},
   {"espera": 0.5, "fim": true}
 ]

@@ -30,8 +30,9 @@
     },
     "testador": {
       "inicio": "2027-01-02T12:22:47+00:00",
-      "estado": "em_andamento",
-      "nota": "Bateria inteira: dificuldade nova e página leve"
+      "estado": "concluido",
+      "nota": "Dificuldade nova e página leve: tudo passou",
+      "fim": "2027-01-02T13:49:15+00:00"
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -52,5 +53,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-02T12:22:47+00:00"
+  "atualizado": "2027-01-02T13:49:15+00:00"
 }
