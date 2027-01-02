@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -45,8 +46,19 @@ def vazia(foto) -> bool:
     return max(n for n, _ in pequena.getcolors(160 * 90)) > VAZIA * 160 * 90
 
 
+def refazer_imagens(raiz) -> None:
+    """A Godot não volta a importar as imagens quando muda em project.godot o modo de as comprimir: faz-se aqui."""
+    modo = "\n".join(re.findall(r"^textures/webp_compression/.*$", (raiz / "project.godot").read_text(encoding="utf-8"), re.M))
+    selo = raiz / ".godot/webp.txt"
+    if selo.parent.exists() and (selo.read_text(encoding="utf-8") if selo.exists() else "") != modo:
+        for velha in (raiz / ".godot/imported").glob("*.ctex"):
+            velha.unlink()
+        selo.write_text(modo, encoding="utf-8")
+
+
 def importar(jogo: str) -> list[str]:
     raiz = projeto(jogo)
+    refazer_imagens(raiz)
     mudou = sincronizar(jogo)
     primeira = not (raiz / ".godot/imported").exists()
     log = SAIDA / jogo / "importar.log"
@@ -95,6 +107,7 @@ def main() -> int:
     p.add_argument("--so", choices=["testes", "robo"])
     p.add_argument("--roteiros", default="", help="nomes separados por vírgula; só o robô, só estes")
     p.add_argument("--telas", default=",".join(TELAS), help=f"entre {', '.join(TELAS | OUTRAS)}")
+    p.add_argument("--de-cada-vez", type=int, default=4, metavar="N", help="quantas Godots ao mesmo tempo (menos, se a máquina é dividida)")
     a = p.parse_args()
     telas = a.telas.split(",")
     if estranhas := set(telas) - set(TELAS | OUTRAS):
@@ -105,7 +118,7 @@ def main() -> int:
         print("IMPORTAÇÃO FALHOU", *problemas, sep="\n  ")
         return 1
     ruim = False
-    with ThreadPoolExecutor(4) as fila:
+    with ThreadPoolExecutor(a.de_cada_vez) as fila:
         tarefas = [] if a.so == "robo" or a.roteiros else [fila.submit(testes, a.jogo)]
         if a.so != "testes":
             roteiros = sorted(r.stem for r in (raiz / "testes/roteiros").glob("*.json"))
