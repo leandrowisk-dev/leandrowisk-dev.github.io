@@ -53,3 +53,19 @@ func teste_classe_sem_ficha_tem_uma_roda_de_ferro() -> void:
 	igual(f.quantos("roda"), 1, "quem fere em volta mostra a roda")
 	f.soltar("coisa_que_nao_ha", Vector3.ZERO)
 	igual(f._vivos.size(), 1, "sem raio não há o que mostrar")
+
+
+## Herói, elite e chefe distinguem-se pela forma do aro, num sombreador só; a luz do herói é a da ficha da classe; fica por baixo dos avisos.
+func teste_cada_aro_tem_a_sua_forma() -> void:
+	var formas := {}
+	var sombreadores := {}
+	for par: Array in [[true, false], [false, false], [false, true]]:
+		var a := AroDeQuem.criar(par[0], par[1])
+		var m := a.material_override as ShaderMaterial
+		formas[m.get_shader_parameter("forma")] = true
+		sombreadores[m.shader] = true
+		confere(m.render_priority < 4, "o aviso pinta-se por cima do aro")
+		if par[0]:
+			igual(m.get_shader_parameter("luz"), Estilo.luz(), "a luz da classe")
+		a.free()
+	igual([formas.size(), sombreadores.size()], [3, 1], "três formas, um programa")

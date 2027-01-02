@@ -1,11 +1,18 @@
 class_name AroDeQuem
 extends MeshInstance3D
-## O aro aos pés de quem importa. No herói é um fio marfim ("você") com o brilho da classe por fora.
+## O aro aos pés de quem importa: uma peça de metal embutida no chão (`aro_de_quem.gdshader`). A forma diz quem é antes da cor.
+## Herói, de qualquer classe: fio fino de metal claro, aberto à frente, com uma seta para onde ele olha; a luz rente ao chão é a da ficha
+## da classe (`cara.luz`). Elite: ferro em brasa com quatro espinhos. Chefe: dois fios e uma coroa de pontas.
 ## Fica no chão: o corpo dele e os dos outros tapam-no. Nunca é um círculo cheio: isso é aviso de golpe.
 ## Laranja em elite e chefe, e em mais ninguém: ver laranja no chão quer dizer sempre isso.
 
-const FIO := Color(0.96, 0.92, 0.82)
-const DE_ELITE := Color(1.0, 0.42, 0.12, 0.85)
+const METAL := Color(0.90, 0.88, 0.82)
+const SOMBRA := Color(0.20, 0.20, 0.23)
+const FERRO := Color(1.0, 0.50, 0.18)
+const FERRO_FRIO := Color(0.30, 0.07, 0.025)
+const BRASA := Color(1.0, 0.36, 0.08)
+## Meio lado da chapa onde cada um se desenha, pela ordem das formas do sombreador.
+const QUAIS := {"heroi": 1.0, "elite": 1.3, "chefe": 1.55}
 
 static var _malhas: Dictionary = {}
 var _dono: Lutador
@@ -24,34 +31,25 @@ static func criar(heroi: bool, chefe := false) -> AroDeQuem:
 	var a := AroDeQuem.new()
 	var qual := "heroi" if heroi else ("chefe" if chefe else "elite")
 	if not _malhas.has(qual):
-		_malhas[qual] = [_do_heroi() if heroi else AnelDoCorpo._malha(1.05 if chefe else 0.85, 0.075), _tinta(heroi)]
+		var chapa := PlaneMesh.new()
+		chapa.size = Vector2.ONE * 2.0 * float(QUAIS[qual])
+		_malhas[qual] = [chapa, _tinta(heroi, QUAIS.keys().find(qual))]
+	if heroi:
+		(_malhas[qual][1] as ShaderMaterial).set_shader_parameter("luz", Estilo.luz())
 	a.mesh = _malhas[qual][0]
 	a.material_override = _malhas[qual][1]
 	return a
 
 
-## De dentro para fora: o fio marfim, um vão escuro e a luz da classe, que se apaga.
-static func _do_heroi() -> Mesh:
-	var luz := Estilo.luz()
-	var faixas: Array[Array] = [[0.60, Color(FIO, 0.0)], [0.625, Color(FIO, 0.95)], [0.655, Color(FIO, 0.95)], [0.675, Color(0, 0, 0, 0.35)], [0.70, Color(luz, 0.75)], [0.78, Color(luz, 0.62)], [0.92, Color(luz, 0.0)]]
-	var s := SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const LADOS := 48
-	for i in LADOS:
-		for f in faixas.size() - 1:
-			for par: Array in [[i, f], [i + 1, f], [i + 1, f + 1], [i, f], [i + 1, f + 1], [i, f + 1]]:
-				var ang: float = TAU * par[0] / LADOS
-				s.set_color(faixas[par[1]][1])
-				s.add_vertex(Vector3(sin(ang), 0, cos(ang)) * float(faixas[par[1]][0]))
-	return s.commit()
-
-
-static func _tinta(heroi: bool) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.vertex_color_use_as_albedo = true
-	m.albedo_color = Color.WHITE if heroi else DE_ELITE
+static func _tinta(heroi: bool, forma: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://arte/aro_de_quem.gdshader")
+	m.set_shader_parameter("forma", float(forma))
+	m.set_shader_parameter("metal", METAL if heroi else FERRO)
+	m.set_shader_parameter("fundo", SOMBRA if heroi else FERRO_FRIO)
+	m.set_shader_parameter("luz", BRASA)
+	m.set_shader_parameter("brilho", 0.30 if heroi else 0.42)
+	m.set_shader_parameter("misturas", load(Relevo.PASTA + "misturas.png"))
 	return m
 
 

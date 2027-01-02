@@ -801,3 +801,44 @@ func sala_cai() -> void:
 	for c: Campones in j.camponeses.duplicate():
 		if c.na_luta():
 			c.apanhar(9999999, j.frade)
+
+
+## Os três sinais do golpe que vai cair, parados a meio, à volta dele: a roda, a fatia e o risco. Para ver se se leem em cada chão.
+func avisos_parados(cheio: float) -> void:
+	apagar_avisos()
+	var o := j.frade.position
+	for q: Array in [[AvisoNoChao._fatia(1.5, PI), Vector3(-2.3, 0.045, -1.3), 0.0], [AvisoNoChao._fatia(2.4, acos(0.6)), Vector3(0, 0.045, -0.9), PI], [AvisoNoChao._tira(0.4, 5.0, 0.55), Vector3(2.0, 0.045, 1.2), PI]]:
+		var a := AvisoNoChao.new()
+		jogo.add_child(a)
+		a.set_process(false)
+		a.add_to_group("avisos_da_prova")
+		a.mesh = q[0]
+		a.position = o + q[1]
+		a.rotation.y = q[2]
+		(a.material_override as ShaderMaterial).set_shader_parameter("cheio", float(cheio))
+		a.show()
+
+
+func apagar_avisos() -> void:
+	for a in jogo.get_tree().get_nodes_in_group("avisos_da_prova"):
+		a.queue_free()
+
+
+## Ele, um de elite e um chefe lado a lado, de aro à vista, e `comuns` atrás.
+func aros(comuns: int) -> void:
+	for velho in jogo.get_tree().get_nodes_in_group("gente_da_prova"):  # só os desta prova: os outros são dos bandos deles
+		j.camponeses.erase(velho)
+		velho.queue_free()
+	j.em_paz = true
+	(j.frade as Frade).protegido = true
+	var o := j.frade.position
+	for q: Array in [["cravo", Vector3(-2.3, 0, -0.9)], ["domingos", Vector3(2.5, 0, -0.9)]]:
+		_de_prova(q[0], o + q[1])
+	for i in int(comuns):
+		_de_prova(["ajudante", "vizinha", "restolha"][i % 3], o + Vector3(-4.4 + 1.1 * (i % 9), 0, -2.9 - 1.2 * floorf(i / 9.0)))
+
+
+func _de_prova(tipo: String, onde: Vector3) -> void:
+	var c: Campones = jogo.call("_boneco", tipo, onde)
+	c.add_to_group("gente_da_prova")
+	c.olhar_para(j.frade.position)

@@ -9,7 +9,41 @@ const LADOS := 24
 ## O aviso chega-se um palmo à câmara, sem mudar de lugar na tela: passa por cima de cova, seixo e erva baixa, e não de gente.
 ## Um sombreador só para todos os avisos: cada `Shader` novo é montado de novo pela placa, e isso trava o quadro.
 static var _sombreador: WeakRef
-## É brasa por baixo da pedra: a beira arde num fio certo, na linha exata da regra; dentro, as frinchas acendem à medida que enche.
+## É brasa por baixo da pedra, com corpo: a zona inteira escurece como carvão (separa-a do chão claro, da água e do lume do Ofício), as
+## frinchas acendem à medida que enche, e a beira é um fio quase branco entre duas linhas vermelhas, na linha exata da regra.
+## `d` = metros até à beira, para dentro; `q` = de 0 (centro) a 1 (beira); `cheio` = até onde encheu; `arde` = 1 no chão que fere.
+## Usam-no todos os avisos: o `AvisoNoChao` e os círculos do Celeiro (`FardosAVista`).
+const TRACO := """
+vec4 traco(sampler2D grao, vec2 lugar, vec3 tinta, float d, float q, float comprido, float enche, float arde) {
+	vec3 larga = texture(grao, lugar * 0.13).rgb;
+	vec3 miuda = texture(grao, lugar * 0.27).rgb;
+	float pulsa = 0.5 + 0.5 * sin(TIME * mix(5.0, 9.0, arde) + larga.r * 14.0);
+	float veio = abs(miuda.g * 0.65 + larga.b * 0.35 - 0.5) * 1.5;
+	float aceso = smoothstep(0.30, 0.68, larga.g * 0.6 + larga.r * 0.4 + 0.10 * pulsa);  // umas manchas ardem, outras já são só carvão
+	float racha = (1.0 - smoothstep(0.0, 0.085, veio)) * (0.3 + 0.7 * aceso);
+	float calor = (1.0 - smoothstep(0.0, 0.36, veio)) * (0.45 + 0.55 * aceso);
+	float ate = q + (larga.r - 0.5) * 0.06;
+	float ardeu = min(step(ate, enche) + step(0.999, enche), 1.0);
+	float chega = enche < 0.999 ? abs(ate - enche) * comprido : 9.0;
+	float frente = smoothstep(0.16, 0.0, chega) * step(0.001, enche);
+	float rasto = ardeu * exp(-max(enche - ate, 0.0) * comprido * 2.2) * step(0.001, enche) * step(enche, 0.998);  // logo atrás da frente está mais quente
+	float fio = smoothstep(0.075, 0.045, d - 0.02 * miuda.g) ;
+	float miolo = smoothstep(0.052, 0.03, abs(d - 0.032) * 2.0);
+	float perto = exp(-d * 3.6);
+	vec3 carvao = vec3(0.045, 0.008, 0.004);
+	vec3 vermelho = tinta * vec3(0.85, 0.42, 0.40);
+	vec3 quente = mix(tinta, vec3(1.0, 0.72, 0.30), 0.55);
+	float t = mix(0.12, 0.27, ardeu) + perto * 0.42 + calor * mix(0.14, 0.34, ardeu) + rasto * 0.30 + arde * 0.12 * pulsa + (miuda.r - 0.5) * 0.22;
+	vec3 c = mix(carvao, vermelho, smoothstep(0.05, 0.55, t));
+	c = mix(c, tinta, smoothstep(0.5, 0.95, t));
+	c = mix(c, quente, racha * ardeu * (0.55 + 0.35 * pulsa));
+	c = mix(c, quente, frente * 0.75);
+	c = mix(c, tinta, fio);
+	c = mix(c, vec3(1.0, 0.80, 0.46), miolo);
+	float a = mix(0.34, 0.54, ardeu) + perto * 0.34 + calor * mix(0.04, 0.16, ardeu) + racha * mix(0.06, 0.3, ardeu);
+	return vec4(c, min(max(a, max(fio * 0.97, frente * 0.85)), 1.0));
+}
+"""
 ## UV2 = quantos metros mede o desenho do centro à borda e do meio ao lado (negativo numa fatia; 0 = roda inteira, sem lados).
 static var _codigo := """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
@@ -20,6 +54,7 @@ uniform sampler2D misturas : filter_linear_mipmap, repeat_enable;
 varying vec2 p;
 varying vec2 metros;
 varying vec2 onde;
+""" + TRACO + """
 void vertex() {
 	p = UV;
 	metros = UV2 * vec2(length(MODEL_MATRIX[2].xyz), length(MODEL_MATRIX[0].xyz));
@@ -28,24 +63,12 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - 0.24 / length(v)), 1.0);
 }
 void fragment() {
-	vec3 larga = texture(misturas, onde * 0.13).rgb;
-	vec3 miuda = texture(misturas, onde * 0.41).rgb;
 	float d = (1.0 - p.x) * metros.x;
 	if (metros.y > 0.0) d = min(d, (1.0 - abs(p.y)) * metros.y);
 	else if (metros.y < 0.0) d = min(d, (1.0 - abs(p.y) - (1.0 - p.x) / 24.0) * -metros.y);  // fatia de `LADOS` bicos
-	float linha = smoothstep(0.085, 0.05, d - 0.035 * miuda.g);
-	float brilho = exp(-d * 4.5);
-	float racha = 1.0 - smoothstep(0.0, 0.17, abs(miuda.g * 0.65 + larga.b * 0.35 - 0.5) * 1.5);
-	float ate = p.x + (larga.r - 0.5) * 0.05;
-	float ardeu = step(ate, cheio) + step(0.999, cheio);
-	ardeu = min(ardeu, 1.0);
-	float frente = cheio < 0.999 ? smoothstep(0.22, 0.0, abs(ate - cheio) * metros.x) * step(0.001, cheio) : 0.0;
-	vec3 quente = mix(cor.rgb, vec3(1.0, 0.8, 0.42), 0.6);
-	float a = mix(0.13 + 0.1 * miuda.r, 0.4 + 0.2 * miuda.r, ardeu);
-	a += racha * mix(0.1, 0.36, ardeu) + brilho * 0.3;
-	a = max(a, max(linha * 0.97, frente * 0.8));
-	ALBEDO = mix(cor.rgb * mix(0.62, 1.0, max(miuda.r, linha)), quente, clamp(racha * ardeu * 0.6 + linha * 0.22 + frente * 0.75, 0.0, 1.0));
-	ALPHA = min(a, 1.0) * forca * smoothstep(0.0, 0.12, p.x);
+	vec4 c = traco(misturas, onde, cor.rgb, d, p.x, metros.x, cheio, 0.0);
+	ALBEDO = c.rgb;
+	ALPHA = c.a * forca * smoothstep(0.0, 0.12, p.x);
 }"""
 
 var _dono: Lutador
