@@ -227,7 +227,7 @@ func teste_a_agua_atrasa_cada_um_a_sua_medida() -> void:
 	var meio := _no_meio(1)
 	var casa := _boneco("ajudante", meio)
 	var ferro := _boneco("miliciano", meio + Vector3(1.0, 0, 0))
-	var fora := _boneco("ajudante", meio + Vector3(0, 0, 3.4))
+	var fora := _boneco("ajudante", meio + Vector3(0, 0, -2.6))
 	_longe()
 	await _passos(20)
 	igual([casa.vagar(), ferro.vagar()], [1.0, 1.0], "raso vazio não atrasa ninguém")
@@ -243,7 +243,7 @@ func teste_a_agua_atrasa_cada_um_a_sua_medida() -> void:
 	for c: Campones in [casa, ferro]:
 		confere(c.vida == c.vida_maxima or c.ultimo_golpe_de is Lacaio, "a água não tira vida a ninguém")
 	# sai da água, e passa
-	casa.position = meio + Vector3(0, 0, 3.4)
+	casa.position = meio + Vector3(0, 0, -2.6)
 	await _passos(40)
 	igual(casa.vagar(), 1.0, "fora dela volta ao passo")
 	# ele e os dele, 20%
@@ -261,6 +261,8 @@ func teste_ele_anda_mesmo_mais_devagar() -> void:
 	await _na_sala(0)
 	await _pisar_a_sala()
 	_ninguem()
+	m.regra()["vaga_com"] = -1
+	j.camponeses.clear()
 	var a := m.agora.agua
 	var andou: Array[float] = []
 	for cheio: bool in [false, true]:
@@ -549,3 +551,263 @@ func teste_ao_espelho_cada_roda_enche_o_tanque_do_seu_lado() -> void:
 		if id == "braseiros":
 			confere((m.agora as SalaDosBraseiros).braseiros.all(func(q: Dictionary) -> bool: return q["tanque"] >= 0), "cada braseiro dentro de um tanque")
 		await _fechar()
+
+
+# --- os elementos na água (passo 4) ---
+
+## A água num raso, sem ninguém na sala: devolve o meio dele.
+func _raso_cheio() -> Vector3:
+	await _na_sala(2)
+	await _pisar_a_sala()
+	_ninguem()
+	_longe()
+	return _no_meio(0)
+
+
+func teste_molhado_fica_quatro_segundos_depois_de_sair() -> void:
+	var meio := await _raso_cheio()
+	var c := _boneco("ajudante", meio)
+	c.engrossar(900.0)
+	await _passos(20)
+	confere(c.estados.molhado > 3.6, "na água está Molhado: %.1f" % c.estados.molhado)
+	c.por_estado("queimadura", 100, j.frade)
+	igual(snappedf(float(c.estados.tem["fere"]["por_s"]), 0.01), 5.0, "e arde metade")
+	c.position = m.centro_da_sala() + Vector3(0, 0, 4.0)
+	for k in 200:
+		c.position = m.centro_da_sala() + Vector3(0, 0, 4.0)
+		await _passos(1)
+	confere(c.estados.molhado > 0.0, "3,3 s depois ainda")
+	await _passos(60)
+	igual(c.estados.molhado, 0.0, "aos 4 passa")
+	await _fechar()
+
+
+func teste_descarga_salta_para_dois_molhados_e_nao_passa_dali() -> void:
+	var meio := await _raso_cheio()
+	var eles: Array[Campones] = []
+	for k in 5:  # quatro em linha na água, a 1,2 m uns dos outros; o último a seco
+		eles.append(_boneco("vizinha", meio + Vector3(0, 0, 1.2 * k) if k < 4 else m.centro_da_sala()))
+		eles[k].engrossar(900.0)
+	for c in eles.slice(0, 4):
+		c.molhar()
+	var d: Dictionary = Dados.tabela("elementos")["descarga"]
+	var tirou := func() -> Array: return eles.map(func(c: Campones) -> int: return c.vida_maxima - c.vida)
+	eles[0].apanhar(1000, j.frade, "raio", "corrente")
+	var t: Array = tirou.call()
+	var vale := roundi(1000 * float(d["parte"]) * Estados.vezes("raio", "vizinha", "descarga"))
+	igual([t[1], t[2], t[3], t[4]], [vale, vale, 0, 0], "30% do golpe nos dois mais perto, e quem recebe não passa")
+	eles[0].apanhar(1000, j.frade, "raio", "corrente")
+	t = tirou.call()
+	igual([t[1], t[2], t[3]], [vale, vale, vale], "no mesmo segundo só salta para quem ainda não levou")
+	eles[4].apanhar(1000, j.frade, "raio", "corrente")
+	igual((tirou.call() as Array).slice(1, 4), [vale, vale, vale], "de quem está seco não salta")
+	for c in eles:
+		c.descarga_s = 0.0
+	eles[0].apanhar(1000, j.frade, "frio", "corrente")
+	igual((tirou.call() as Array).slice(1, 4), [vale, vale, vale], "nem com outro elemento")
+	await _fechar()
+
+
+func teste_a_agua_apaga_o_chao_das_elites() -> void:
+	var meio := await _raso_cheio()
+	var c := _boneco("capataz", m.centro_da_sala())
+	var r: Dictionary = Dados.tabela("elites")["poderes"]["brasa"]
+	var seco := _no_meio(1)
+	j.elites.marcar("brasa", seco, r, c)
+	j.elites.marcar("brasa", m.centro_da_sala(), r, c)
+	j.elites.marcar("brasa", meio, r, c)
+	j.elites.areas.map(func(a: Dictionary) -> void: a["dura"] = 30.0)
+	await _passos(20)
+	igual(j.elites.areas.map(func(a: Dictionary) -> Vector3: return a["onde"]), [seco, m.centro_da_sala()].map(func(v: Vector3) -> Vector3: return Vector3(v.x, 0, v.z)), "dentro de água nem pega")
+	m.agora.agua.girar(0)
+	_longe()
+	await _passos(60 * 3)
+	igual(j.elites.areas.size(), 1, "a água chegou e apagou o dali; o do seco continua")
+	await _fechar()
+
+
+# --- o Almotacé e o Cravo (passo 5) ---
+
+func _com_o_chefe() -> SalaDaCisterna:
+	await _na_sala(4)
+	await _pisar_a_sala()
+	_longe()
+	var s := m.agora as SalaDaCisterna
+	for b in m.bandos():
+		if b.fase == Bando.Fase.DORMINDO:
+			b.perceber(true)
+	for c in j.camponeses.duplicate():
+		if c != s.chefe() and c != s.o_par():
+			await _matar([c])
+	await _ate(func() -> bool: return s.chefe().na_luta() and s.o_par().na_luta(), 4.0)
+	s.chefe().engrossar(50.0)
+	s.o_par().engrossar(50.0)
+	return s
+
+
+func _segurar(quais: Dictionary, quadros: int) -> void:
+	for k in quadros:
+		for c: Campones in quais:
+			c.position = quais[c]
+		_longe()
+		await _passos(1)
+
+
+func teste_o_ferro_atola_uma_vez_de_tempos_a_tempos() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	var a := s.agua
+	var d: Dictionary = a.r["atola"]
+	var cheio := _no_meio(0)
+	var fora := _no_meio(1)
+	await _segurar({s.chefe(): cheio, s.o_par(): fora}, 40)
+	igual([s.chefe().exposto(), a.atolados], [false, 0], "0,7 s ainda não")
+	await _segurar({s.chefe(): cheio, s.o_par(): fora}, 12)
+	igual([s.chefe().exposto(), s.o_par().exposto(), a.atolados], [true, false, 1], "aos 0,8 atola, e só quem lá está")
+	confere(s.frase().contains("Almotacé atolou"), s.frase())
+	var antes := s.chefe().vida
+	s.chefe().apanhar(100, j.frade)
+	igual(antes - s.chefe().vida, roundi(100 * float(d["expoe_vezes"])), "leva o dobro")
+	await _segurar({s.chefe(): cheio, s.o_par(): cheio + Vector3(1.5, 0, 0)}, 60)
+	igual(a.atolados, 2, "o Cravo tem o relógio dele")
+	await _segurar({s.chefe(): cheio, s.o_par(): fora}, 60 * 9)
+	igual([s.chefe().exposto(), a.atolados], [false, 2], "passados os 7 s levanta-se, e ainda não volta a atolar")
+	await _segurar({s.chefe(): cheio, s.o_par(): fora}, 60 * 8)
+	igual(a.atolados, 3, "aos 18 s, outra vez")
+	igual(s.chefe().estados.barra, 0.0, "a barra de atordoar não encheu com a água")
+	await _fechar()
+
+
+func teste_no_seco_a_roda_chama_e_a_agua_vai_ter_com_ele() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	var seco := _no_meio(1)
+	await _segurar({s.chefe(): seco, s.o_par(): m.entra()}, 5)
+	confere(s.convida_a_roda(0) and s.frase() == "Ele está no seco: gire a roda", s.frase())
+	confere(s.agua.rodas.any(func(q: Dictionary) -> bool: return Regiao.em3(q["c"]) == s.alvo()), "a seta aponta a roda mais perto")
+	s.agua.girar(0)
+	await _segurar({s.chefe(): seco, s.o_par(): m.entra()}, 60 * 4)
+	confere(s.chefe().exposto(), "e atola")
+	igual(s.agua.pares.size(), 1, "as duas rodas movem a mesma água")
+	await _fechar()
+
+
+## Acima dos 66% a água é só dele. Abaixo, vem ter com ele de 16 em 16 s; no fim, de 10 em 10.
+func teste_ferido_o_almotace_manda_a_agua_para_onde_ele_esta() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	var c := s.chefe()
+	c.ficha.erase("chama_grupo_com_vida")
+	var ele := _no_meio(1)
+	var quando: Array[float] = []
+	var braco: Array[float] = []
+	for parte: float in [0.8, 0.6, 0.3]:
+		quando.clear()
+		braco.clear()
+		c.vida = roundi(c.vida_maxima * parte)
+		var mandou := s.mandadas
+		for k in 60 * 36:
+			c.position = m.entra() + Vector3(0, 0, -3.0)
+			s.o_par().position = m.entra() + Vector3(6, 0, -3.0)
+			# ele muda sempre para o lado seco
+			j.frade.position = _no_meio(0 if s.agua.vai_para(0, 1) and s.agua.pares[0]["como"] == AguaDaMasmorra.Roda.PARADA else 1) if s._braco < 0.0 else j.frade.position
+			var no_ar := s._braco
+			await _passos(1)
+			if no_ar < 0.0 and s._braco >= 0.0:
+				braco.append(k / 60.0)
+			if s.mandadas > mandou:
+				mandou = s.mandadas
+				quando.append(k / 60.0)
+				confere(s.agua.vai_para(0, s._para_onde()), "para o tanque onde ele está")
+		if parte == 0.8:
+			igual(quando.size(), 0, "a 80% só ele manda na água")
+			continue
+		confere(quando.size() >= (2 if parte == 0.6 else 3), "a %d%%: %s" % [parte * 100, quando])
+		confere(absf(quando[0] - braco[0] - 1.1) < 0.1, "1,1 s de braço no alto: %s %s" % [braco, quando])
+		var passou := quando[-1] - quando[-2]
+		confere(absf(passou - ((16.0 if parte == 0.6 else 10.0) + 1.1)) < 1.2, "a %d%%, de %.1f em %.1f s" % [parte * 100, passou, passou])
+	await _fechar()
+
+
+## Encostado à beira de um tanque cheio, a ordem não podia ficar sem efeito: o piloto punha-se lá e a água nunca mais mexia.
+func teste_de_fora_dos_tanques_a_ordem_muda_a_agua_na_mesma() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	s.chefe().vida = roundi(s.chefe().vida_maxima * 0.5)
+	s.chefe().ficha.erase("chama_grupo_com_vida")
+	var caixa: Rect2 = s.agua.tanques[0]["caixa"]
+	for k in 60 * 8:
+		j.frade.position = Regiao.em3(Vector2(caixa.end.x + 0.6, caixa.end.y + 0.6))
+		s.chefe().position = m.entra() + Vector3(0, 0, -2.0)
+		await _passos(1)
+	igual([s.mandadas, s.agua.vai_para(0, 1)], [1, true], "a água saiu da frente dele")
+	await _fechar()
+
+
+## Critério 11: quem começa a andar com o braço no ar sai antes de encher, de qualquer ponto.
+func teste_quem_olha_para_o_braco_sai_a_tempo() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	var c := s.chefe()
+	c.vida = roundi(c.vida_maxima * 0.5)
+	c.ficha.erase("chama_grupo_com_vida")
+	var caixa: Rect2 = s.agua.tanques[1]["caixa"]
+	for k in 3:
+		for p in s.agua.pares:
+			p.merge({"foi": 0.0, "para": 0, "como": AguaDaMasmorra.Roda.PARADA, "t": 0.0}, true)
+		s.agua._contar_os_niveis()
+		s._falta = 0.0
+		c.position = m.entra() + Vector3(0, 0, -3.0)
+		var de: Vector2 = [caixa.get_center(), caixa.position + Vector2(4.0, 2.0), caixa.end - Vector2(4.0, 1.0)][k]
+		j.frade.position = Regiao.em3(de)
+		confere(await _ate(func() -> bool: return s._braco >= 0.0, 6.0), "ergueu o braço")
+		var molhou := false
+		for q in 60 * 4:
+			j.frade.direcao = Vector3.RIGHT if caixa.has_point(Vector2(j.frade.position.x, j.frade.position.z)) else Vector3.ZERO
+			await _passos(1)
+			molhou = molhou or s.agua.molha(j.frade.position)
+		confere(not molhou, "de %s saiu a tempo" % de)
+	await _fechar()
+
+
+func teste_a_corrida_dele_acaba_na_agua() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	var c := s.chefe()
+	_matar([s.o_par()])
+	await _passos(5)
+	var caixa: Rect2 = s.agua.tanques[0]["caixa"]
+	c.position = Regiao.em3(Vector2(caixa.end.x + 1.2, caixa.get_center().y))
+	var ele := Regiao.em3(Vector2(caixa.end.x - 4.0, caixa.get_center().y))
+	c.investida._so = 99.0
+	var correu := false
+	for k in 60 * 4:
+		j.frade.position = ele
+		await _passos(1)
+		if c.estado == Campones.Estado.INVESTE:
+			correu = true
+		elif correu:
+			break
+	confere(correu, "correu para ele")
+	confere(c.position.x > caixa.end.x - 1.6, "e parou mal entrou na água: %.1f m dentro" % (caixa.end.x - c.position.x))
+	await _fechar()
+
+
+## O golpe da mão dele e o do par: caindo o Almotacé a água já não muda sozinha; caindo o Cravo, o outro fica. Sem usar a água também se vence.
+func teste_caindo_o_almotace_a_agua_fica_quieta_e_falta_o_cravo() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	s.chefe().vida = roundi(s.chefe().vida_maxima * 0.5)
+	await _matar([s.chefe()])
+	await _matar(j.camponeses.filter(func(c: Campones) -> bool: return c != s.o_par()))
+	var ja := s.agua.sozinhas
+	await _segurar({s.o_par(): _no_meio(1)}, 60 * 20)
+	igual(s.agua.sozinhas, ja, "a água só muda pela mão dele")
+	confere(s.frase().contains("Cravo") and s.alvo().distance_to(s.o_par().position) < 12.0, s.frase())
+	confere(not s.feita(), "falta o Cravo")
+	await _matar(j.camponeses.duplicate())
+	confere(await _ate(func() -> bool: return m.agora != s or s.feita(), 4.0), "e acabou")
+	await _fechar()
+
+
+func teste_a_masmorra_inteira_vence_se() -> void:
+	await _na_galeria({"semente": 3})
+	for n in 5:
+		await _pisar_a_sala()
+		confere(await _limpar_a_sala(), "sala %d: %s" % [n + 1, m.frase()])
+	confere(await _ate(func() -> bool: return not m.andando(), 20.0), "venceu")
+	igual(m.vitorias(), 1, "conta a vitória")
+	await _fechar()

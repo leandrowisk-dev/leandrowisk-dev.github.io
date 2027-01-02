@@ -631,6 +631,20 @@ func agua_em(lado: int) -> void:
 	a._contar_os_niveis()
 
 
+## O Almotacé no meio do tanque cheio (ou do seco), sozinho com o Cravo.
+func almotace_em(cheio: bool) -> void:
+	var s := j.atividades.masmorra.agora as SalaDaCisterna
+	var qual := s.agua.tanques.find_custom(func(q: Dictionary) -> bool: return (float(q["nivel"]) >= 0.5) == cheio)
+	s.chefe().position = Regiao.em3((s.agua.tanques[qual]["caixa"] as Rect2).get_center())
+
+
+## Ferido, com o braço a subir já.
+func almotace_manda(parte := 0.6) -> void:
+	var s := j.atividades.masmorra.agora as SalaDaCisterna
+	s.chefe().vida = roundi(s.chefe().vida_maxima * parte)
+	s._falta = 0.0
+
+
 ## Com ele ao lado, e sem que o larguem: o carro anda sem piloto.
 func com_o_carro() -> void:
 	var s := j.atividades.masmorra.agora as SalaDoCarro

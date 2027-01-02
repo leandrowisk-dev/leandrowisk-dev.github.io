@@ -31,7 +31,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 			_correr(c, delta)
 		return true
 	_so = 0.0 if not c.na_luta() or c.distancia(c.partida.heroi_perto(c.position)) < float(_r["perto_m"]) else _so + delta
-	if _so < float(_r["sem_ninguem_s"]) * float(c.medida()["espera_da_investida"]) or not c.pode_investir():
+	if _so < float(_r["sem_ninguem_s"]) * float(c.medida()["espera_da_investida"]) or not c.pode_investir() or c.agua_s > 0.0:
 		return false
 	var alvo := c.partida.heroi_perto(c.position)
 	if not alvo.vivo() or c.distancia(alvo) > float(_r["ate_m"]) or not c.partida.no_quadro(c.position) or not c.terreno.em_reta(c.position, alvo.position):
@@ -83,7 +83,7 @@ func _correr(c: Campones, _delta: float) -> void:
 		bateu = null
 	if bateu:
 		bateu.empurrar(c.global_basis.z * float(_r["empurra_m"]))
-	if bateu or parou or _resta <= 0.0:
+	if bateu or parou or _resta <= 0.0 or c.agua_s > 0.0:  # entrou na água: acaba ali
 		c.acabar_a_investida(float(_r["descansa_s"]))
 		return
 	c.direcao = c.global_basis.z

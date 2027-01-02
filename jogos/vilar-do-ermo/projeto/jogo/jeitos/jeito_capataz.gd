@@ -10,7 +10,9 @@ func pensar(quem: Lutador, delta: float) -> bool:
 	_ordem -= delta
 	var o: Dictionary = c.ficha["ordem"]
 	var gente := _ouvem(c)
-	if _ordem <= 0.0 and gente.size() >= 2 and c.distancia(c.partida.heroi_perto(c.position)) <= float(o["raio"]) + 2.0:
+	if c.ficha.get("ordem_da_sala", false):  # na Cisterna, ferido, quem marca a hora é a sala
+		_ordem = float(o["recarga_s"])
+	elif _ordem <= 0.0 and gente.size() >= 2 and c.distancia(c.partida.heroi_perto(c.position)) <= float(o["raio"]) + 2.0:
 		_ordem = float(o["recarga_s"])
 		c.mandar()
 		return true

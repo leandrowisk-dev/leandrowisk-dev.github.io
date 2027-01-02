@@ -324,6 +324,10 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 		contagem["montes"] = int(contagem.get("montes", 0)) + 1
 		var d := (monte - f.position) * Vector3(1, 0, 1)
 		return d.normalized() if d.length() < 2.6 else _ate(monte)
+	if usa_agua and m.agora is SalaDaCisterna and m.fase == Masmorra.Fase.SALA and f.vida > f.vida_maxima * 0.25:
+		var para_a_agua := _do_almotace(f, m.agora as SalaDaCisterna)
+		if para_a_agua != Vector3.INF:
+			return para_a_agua
 	if _aperto() or f.vida < f.vida_maxima * 0.4:
 		return Vector3.INF
 	var t := m.tranqueira(f.position, 9.0)
@@ -364,7 +368,7 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 		var d := f.distancia(s.corredora)
 		if d > (f.ate_onde_bate() * 0.85 if f.atira() or f.lanca() else 1.5):
 			return _ate(s.corredora.position.lerp(s.destino, 0.7 if d > 3.0 else 0.25))
-	if usa_pipas and m.agora is SalaDaAdega and (m.agora as SalaDaAdega).abre() and (m.agora as SalaDaAdega).chefe():
+	if usa_pipas and m.agora.pipas and m.agora is SalaDaAdega and (m.agora as SalaDaAdega).abre() and (m.agora as SalaDaAdega).chefe():
 		var c := (m.agora as SalaDaAdega).chefe()
 		var pp := m.agora.pipas
 		for q in pp.paradas:  # há uma à mão, e ele está do outro lado dela: empurra-a
@@ -398,6 +402,39 @@ func _da_agua(f: Frade, s: SalaDaMasmorra) -> Vector3:
 		if seco != Vector3.INF:
 			return _ate(seco)
 	return Vector3.INF
+
+
+## Com o Almotacé (ou o Cravo) pronto a atolar: se está no seco de um tanque e há roda à mão, gira-a; senão põe-se do outro lado do tanque
+## cheio, para ele o atravessar. INF = já está bem, ou ele já atolou: bate-se.
+func _do_almotace(f: Frade, s: SalaDaCisterna) -> Vector3:
+	var a := s.agua
+	var c := s.chefe() if s.chefe() else s.o_par()
+	if c == null or not c.na_luta():
+		return Vector3.INF
+	var seco := s.no_seco()
+	if seco and a.pode(0) and s.roda_mais_perto().distance_to(f.position) < 4.5:
+		contagem["rodas"] = int(contagem.get("rodas", 0)) + 1
+		return _para_a_candeia(f, s.roda_mais_perto())
+	if not a.pode_atolar(c) or a.molha(c.position) or a.muda():
+		return Vector3.INF
+	var cheio := a.tanques.find_custom(func(q: Dictionary) -> bool: return float(q["nivel"]) >= 0.5)
+	if cheio < 0 or _atravessa(a, cheio, c.position, f.position) >= 1.6 and not a.molha(f.position):
+		return Vector3.INF
+	var caixa := (a.tanques[cheio]["caixa"] as Rect2).grow(0.8)
+	var melhor := Vector3.INF
+	for x: float in [caixa.position.x, caixa.get_center().x, caixa.end.x]:
+		for y: float in [caixa.position.y, caixa.get_center().y, caixa.end.y]:
+			var p := Vector3(x, 0, y)
+			if partida.terreno.livre(p, 0.35) and not a.molha(p) and _atravessa(a, cheio, c.position, p) >= 1.6 and p.distance_to(c.position) > 2.5 and (melhor == Vector3.INF or p.distance_to(f.position) < melhor.distance_to(f.position)):
+				melhor = p
+	return _ate(melhor) if melhor != Vector3.INF else Vector3.INF
+
+
+## Quantos metros desta linha passam por dentro deste tanque.
+func _atravessa(a: AguaDaMasmorra, qual: int, de: Vector3, ate: Vector3) -> float:
+	var caixa: Rect2 = a.tanques[qual]["caixa"]
+	var n := maxi(ceili(de.distance_to(ate) / 0.25), 1)
+	return range(n + 1).filter(func(k: int) -> bool: return caixa.has_point(Vector2(lerpf(de.x, ate.x, float(k) / n), lerpf(de.z, ate.z, float(k) / n)))).size() * de.distance_to(ate) / n
 
 
 ## As comportas que gira, por esta ordem, a contar de 0 de oeste para leste como na planta. Vazio = à sorte.

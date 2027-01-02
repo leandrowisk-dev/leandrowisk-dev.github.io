@@ -2090,6 +2090,21 @@ func mares() -> int:
 
 
 ## Braseiros já apagados, na sala deles.
+func almotace_atolou() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDaCisterna
+	return s != null and s.chefe() != null and s.chefe().exposto()
+
+
+func almotace_ergue_o_braco() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDaCisterna
+	return s != null and s._braco > 0.5
+
+
+func almotace_mandou() -> int:
+	var s := partida.atividades.masmorra.agora as SalaDaCisterna
+	return s.mandadas if s else 0
+
+
 func braseiros_apagados() -> int:
 	var s := partida.atividades.masmorra.agora as SalaDosBraseiros
 	return s.apagados() if s else 0
