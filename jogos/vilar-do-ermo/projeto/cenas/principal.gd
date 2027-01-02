@@ -359,8 +359,11 @@ func _pausar() -> void:
 	if la_dentro:
 		outros.push_front(SAIR_DA_MASMORRA)
 	_parar(Fase.PAUSA)
-	hud.painel.abrir("Pausa", Estilo.TEXTO, ["%s, nível %d.\n%s de jogo, %d mortes." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, _relogio(partida.tempo), partida.mortes],
-		"O jogo se salva sozinho." if not la_dentro else "Se sair, pode voltar a esta sala depois."] as Array[String] + (TextosDaMasmorra.das_regras(partida.atividades.masmorra) if la_dentro else [] as Array[String]), ["Continuar"] as Array[String], outros)
+	var linhas: Array[String] = ["%s, nível %d.\n%s de jogo, %d mortes." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, _relogio(partida.tempo), partida.mortes]]
+	linhas.append("O jogo se salva sozinho." if not la_dentro else "Se sair, pode voltar a esta sala depois.")
+	if la_dentro:
+		linhas.append_array(TextosDaMasmorra.das_regras(partida.atividades.masmorra))
+	hud.painel.abrir("Pausa", Estilo.TEXTO, linhas, ["Continuar"] as Array[String], outros)
 
 
 func _escolher(o_que: String) -> void:
