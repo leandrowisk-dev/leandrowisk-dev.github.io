@@ -659,6 +659,11 @@ func elemento_do_tiro() -> String:
 	return "frio" if e == "" and not comando.heroi.mao_fria().is_empty() else e
 
 
+## O da habilidade que está a fazer. Vazio = o da classe.
+func elemento_da_habilidade() -> String:
+	return String(comando.heroi.habilidades().get(_habilidade, {}).get("elemento", ""))
+
+
 ## O golpe que atira, do Cajado ou da Varinha. A mão segue quem ele mirou até ao instante de atirar.
 func _atirar(vezes: float) -> void:
 	var critico := comando.critico.sai(comando.heroi.chance_no_golpe())

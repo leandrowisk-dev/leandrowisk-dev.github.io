@@ -1,0 +1,443 @@
+class_name FeitosAVista
+extends Node
+## As habilidades em camadas: vulto escuro com forma própria, beira clara fina, pedaços soltos, e a marca que fica no chão e se apaga.
+## Cada acontecimento (os mesmos nomes dos sons) pede à ficha da classe, em `a_vista`, uma `forma` daqui, com a matéria e as medidas
+## dela. Aqui não se sabe de que classe é: osso, caveira e verde só aparecem porque a ficha do Necromante os pede.
+## Como `PancadasAVista`, não desenha: diz ao `ElementosAVista` o que pôr. O corpo de tudo acaba em 0,6 s; só o chão passa disso.
+
+const MATERIA := {"fogo": 0.0, "frio": 1.0, "alma": 2.0, "osso": 3.0, "terra": 4.0, "aco": 5.0, "raio": 6.0}
+## Sem nada dito na ficha: uma roda de ferro, que serve a qualquer um.
+const DE_TODOS := {"forma": "roda", "materia": "aco"}
+const DURA := {"lanca": 1.5, "raio": 1.25, "cunha": 0.95, "espinhos": 1.9, "levanta": 1.5, "poco": 1.3, "roda": 0.5, "crava": 1.4, "sai": 0.34, "recolhe": 1.3, "voo": 0.34}
+const NO_MAXIMO := 14
+
+var _vivos: Array[Dictionary] = []
+var _sorte := RandomNumberGenerator.new()
+
+
+## O que a ficha de quem joga diz deste acontecimento.
+static func regra(acontecimento: String) -> Dictionary:
+	return (Classe.atual().get("a_vista", {}) as Dictionary).get(acontecimento, {})
+
+
+static func materia(nome: String) -> float:
+	return MATERIA.get(nome, PancadasAVista.ACO)
+
+
+func _ready() -> void:
+	Eventos.estilhaco_saiu.connect(func(l: Node3D) -> void: soltar("estilhaco_saiu", l.global_position, {"quem": weakref(l)}))
+	Eventos.estilhaco_pegou.connect(func(onde: Vector3, rumo: Vector3) -> void: soltar("estilhaco_pegou", onde, {"rumo": rumo}))
+	Eventos.corrente_saltou.connect(func(de: Vector3, em: Vector3) -> void: soltar("corrente_saltou", de, {"em": em}))
+	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void: soltar("lacaio_estourou", onde, {"raio": raio}))
+	Eventos.lacaio_erguido.connect(func(onde: Vector3) -> void: soltar("lacaio_erguido", onde))
+	Eventos.cova_puxou.connect(func(onde: Vector3, raio: float) -> void: soltar("cova_puxou", onde, {"puxa": raio}))
+	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void: soltar("cortejo_erguido", onde, {"raio": raio}))
+	Eventos.besta_pisou.connect(func(centro: Vector3, raio: float, _p: Vector3, _n: int) -> void: soltar("besta_pisou", centro, {"raio": raio}))
+	Eventos.vela_apagou.connect(func(onde: Vector3, _n: int, raio: float) -> void: soltar("vela_apagou", onde, {"raio": raio}))
+	Eventos.vela_cravada.connect(func(v: RefCounted) -> void:
+		if (v as VelaPosta).nas_costas == null:
+			soltar("vela_cravada", (v as VelaPosta).onde(), {"raio": 1.3, "elemento": (v as VelaPosta).regra.get("elemento", "")}))
+	Eventos.vela_atirou.connect(func(de: Vector3, em: Vector3, e: String) -> void:
+		soltar("vela_atirou", de + Vector3(0, 1.3, 0), {"em": em + Vector3(0, 0.9, 0), "elemento": e}))
+	Eventos.chamas_apagadas.connect(func(onde: Array[Vector3], para: Vector3) -> void: soltar("chamas_apagadas", para, {"todos": onde}))
+	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _vivos.clear())
+
+
+## `com` = o que este tem de seu: {raio, em, rumo, quem, puxa}. O resto é da ficha.
+func soltar(acontecimento: String, onde: Vector3, com := {}) -> void:
+	var r := regra(acontecimento)
+	if r.is_empty():
+		r = DE_TODOS
+		if not com.has("raio"):
+			return
+	elif MATERIA.has(com.get("elemento", "")):  # a mesma habilidade com outro elemento
+		r = r.merged({"materia": com["elemento"], "lume": com["elemento"]}, true)
+	if _vivos.size() >= NO_MAXIMO:
+		_vivos.pop_front()
+	_vivos.append({"que": r["forma"], "onde": onde, "t": 0.0, "dura": DURA[r["forma"]], "s": _sorte.randf() * 40.0, "cor": materia(r.get("materia", "aco")),
+		"alma": materia(r.get("lume", r.get("materia", "aco"))), "raio": 1.0}.merged(r, false).merged(com, true))
+
+
+func quantos(forma: String) -> int:
+	return _vivos.filter(func(v: Dictionary) -> bool: return v["que"] == forma).size()
+
+
+func calar() -> void:
+	_vivos.clear()
+
+
+func passo(delta: float) -> void:
+	for v in _vivos:
+		v["t"] += delta
+	_vivos = _vivos.filter(func(v: Dictionary) -> bool: return v["t"] < v["dura"])
+
+
+func pecas(chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	for v in _vivos:
+		match v["que"]:
+			"lanca": _lanca(v, chao)
+			"sai": _sai(v, altas, pedras, lumes)
+			"raio": _raio(v, chao, altas, lumes)
+			"espinhos": _espinhos(v, chao, altas, pedras, lumes)
+			"poco": _poco(v, chao, altas, pedras, lumes)
+			"levanta": _levanta(v, chao, altas, pedras, lumes)
+			"cunha": _cunha(v, chao, altas, pedras, lumes)
+			"roda": _roda(v, chao, lumes)
+			"crava": _crava(v, chao, altas, pedras, lumes)
+			"voo": _voo(v, altas, pedras, lumes)
+			"recolhe": _recolhe(v, chao, altas, lumes)
+
+
+# --- peças de todos ---
+
+static func _acaso(s: float, i: int) -> float:
+	return PancadasAVista._acaso(s, i)
+
+
+static func _rumo(a: float) -> Vector3:
+	return Vector3(sin(a), 0.0, cos(a))
+
+
+static func _no_chao(onde: Vector3, alto := 0.05) -> Vector3:
+	return Vector3(onde.x, alto, onde.z)
+
+
+## Corre depressa e chega devagar.
+static func _sai_de(t: float, em_s: float, forca := 2.4) -> float:
+	return 1.0 - pow(1.0 - clampf(t / em_s, 0.0, 1.0), forca)
+
+
+## Uma fita de `de` a `ate`, de face para a câmara.
+func fita(altas: Array[Array], de: Vector3, ate: Vector3, largo: float, forma: float, fase: float, forca: float, cor: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var d := ate - de
+	if camera == null or d.length() < 0.05 or forca <= 0.02:
+		return
+	var z := camera.global_basis.z
+	altas.append([de, Vector2(largo, d.length()), forma, fase, forca, cor, 0.0, Basis(d.cross(z).normalized() * largo, d, z)])
+
+
+func _risca(altas: Array[Array], em: Vector3, rumo: Vector3, comprido: float, grosso: float, forca: float, cor: float) -> void:
+	(get_parent() as ElementosAVista).pancadas._risca(altas, em, rumo, comprido, grosso, forca, cor)
+
+
+func _anel(chao: Array[Array], onde: Vector3, raio: float, s: float, forca: float, cor: float) -> void:
+	if forca > 0.02 and raio > 0.05:
+		chao.append([_no_chao(onde, 0.06), Vector2.ONE * 2.0 * raio, ElementosAVista.ANEL, s, forca, cor])
+
+
+## Uma lasca comprida que aponta para `rumo` (no mundo), com o pé em `onde`.
+func _ponta(pedras: CristaisAVista, onde: Vector3, rumo: Vector3, largo: float, alto: float, cor: float, brilho := 1.0) -> void:
+	if alto <= 0.03:
+		return
+	var y := rumo.normalized()
+	var x := y.cross(Vector3(0.31, 0.2, 0.93)).normalized()
+	pedras.por(Transform3D(Basis(x * largo, y * alto, x.cross(y) * largo), onde), PancadasAVista._pedra_de(cor), onde.x + rumo.x, brilho)
+
+
+## Um osso curvo de três peças: nasce deitado `de` para `fora` e acaba virado `ate` (para dentro, se for menos de zero).
+func _curva(pedras: CristaisAVista, pe: Vector3, fora: Vector3, de: float, ate: float, largo: float, alto: float, cor: float) -> void:
+	var em := pe
+	for i in 3:
+		var rumo := (fora * lerpf(de, ate, i / 2.0) + Vector3.UP * (1.0 if i < 2 else 0.75)).normalized()
+		_ponta(pedras, em, rumo, largo * (1.0 - 0.24 * i), alto * 1.3, cor, 1.0 + 0.2 * i)
+		em += rumo * alto * 0.85
+
+
+# --- formas ---
+
+## O chão por onde a coisa passou: um sulco que cresce atrás dela e fica. O corpo do que voa é de `ElementosAVista`.
+func _lanca(v: Dictionary, chao: Array[Array]) -> void:
+	var quem: Node3D = (v["quem"] as WeakRef).get_ref() if v.has("quem") else null
+	if quem != null and quem.is_inside_tree():
+		v["em"] = quem.global_position
+		v["t"] = minf(v["t"], 0.5)
+	var de := _no_chao(v["onde"])
+	var d := _no_chao(v.get("em", de)) - de
+	if d.length() < 0.3:
+		return
+	var resta: float = (float(v["dura"]) - float(v["t"])) / (float(v["dura"]) - 0.5)
+	chao.append([de + d * 0.5, Vector2(0.62, d.length()), ElementosAVista.SULCO, v["s"], minf(resta * 1.6, 1.0) + maxf(resta - 0.6, 0.0), v["alma"], atan2(d.x, d.z), null])
+
+
+## Trespassa: pontas que saem pelas costas de quem apanhou, e lascas que seguem viagem.
+func _sai(v: Dictionary, altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var f: float = t / v["dura"]
+	var onde: Vector3 = v["onde"]
+	var rumo: Vector3 = (v.get("rumo", Vector3.FORWARD) as Vector3).normalized()
+	var s: float = v["s"]
+	var sai := minf(t / 0.05, 1.0) * (1.0 - smoothstep(0.55, 1.0, f))
+	for i in 5:
+		var abre := rumo.rotated(Vector3.UP, (i - 2) * 0.3) + Vector3(0, 0.38 * (_acaso(s, i) - 0.3), 0)
+		_ponta(pedras, onde + rumo * 0.12 + Vector3(0, 0.1 * (i % 2), 0), abre, 0.16, (1.25 - 0.22 * absf(i - 2.0)) * sai, v["cor"], 1.25)
+	if t < 0.12:
+		var g := t / 0.12
+		_risca(altas, onde + rumo * lerpf(0.2, 1.3, g), rumo, 2.3, 0.2 * (1.0 - g), 1.0 - g * g, v["alma"])
+		for lado: float in [-1.0, 1.0]:
+			_risca(altas, onde + rumo.rotated(Vector3.UP, lado * 0.55) * lerpf(0.3, 1.2, g), rumo.rotated(Vector3.UP, lado * 0.55), 1.2, 0.13, 1.0 - g, v["cor"])
+		lumes.por(onde, 2.2, PancadasAVista.LUZ[v["alma"]], 0.9 * (1.0 - g))
+	for i in 7:
+		var vai := rumo.rotated(Vector3.UP, (_acaso(s, i + 9) - 0.5) * 1.6) * (3.4 + 3.0 * _acaso(s, i + 3)) + Vector3(0, 2.2 * _acaso(s, i + 5), 0)
+		var em := onde + vai * t + Vector3(0, -7.5 * t * t, 0)
+		if em.y > 0.05:
+			pedras.atirar(em, Vector3(i + t * 17.0, i * 2.0, t * 13.0), 0.1, 0.34 * (1.0 - f * f), PancadasAVista._pedra_de(v["cor"]), 1.1)
+
+
+## De um ponto a outro: a linha salta de desenho três vezes, estala em quem apanha, e o chão por baixo fica riscado.
+func _raio(v: Dictionary, chao: Array[Array], altas: Array[Array], lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var de: Vector3 = v["onde"]
+	var em: Vector3 = v["em"]
+	var s: float = v["s"]
+	var cor: float = v["cor"]
+	var d := _no_chao(em) - _no_chao(de)
+	var fica := 1.0 - smoothstep(0.45, 1.0, t / float(v["dura"]))
+	if d.length() > 0.4:
+		chao.append([_no_chao(de) + d * 0.5, Vector2(0.55, d.length()), ElementosAVista.SULCO, s, fica + 0.9 * maxf(1.0 - t / 0.45, 0.0), cor, atan2(d.x, d.z), null])
+	chao.append([_no_chao(em), Vector2.ONE * 1.9, ElementosAVista.RACHA, 0.9 * fica, maxf(1.0 - t / 0.6, 0.01), cor, s])
+	if t < 0.3:
+		var f := t / 0.3
+		var salto := floorf(t / 0.065)
+		fita(altas, de, em, 1.9, ElementosAVista.RAIO, s + salto * 5.3, 1.0 if f < 0.55 else 1.0 - (f - 0.55) / 0.45, cor)
+		lumes.por((de + em) * 0.5, 3.4, PancadasAVista.LUZ[cor], 1.1 * (1.0 - f))
+	if t < 0.14:
+		var g := t / 0.14
+		for i in 8:
+			var a := TAU * (i + _acaso(s, i)) / 8.0
+			var sai := Vector3(sin(a), 0.9 * _acaso(s, i + 9) - 0.25, cos(a)).normalized()
+			_risca(altas, em + sai * (0.25 + 0.75 * g), sai, 0.95 * (1.0 - 0.5 * g), 0.11, 1.0 - g, cor)
+	if t > 0.05 and t < 0.55:  # ainda lhe corre pelo corpo
+		var salto := floorf(t / 0.07)
+		for i in 2:
+			var a := s + salto * 2.1 + i * 2.6
+			var pe := _no_chao(em, 0.15) + Vector3(sin(a), 0, cos(a)) * 0.42
+			fita(altas, pe, pe + Vector3(-sin(a) * 0.5, 1.5, -cos(a) * 0.5), 0.9, ElementosAVista.RAIO, a, 0.9 * (1.0 - (t - 0.05) / 0.5), cor)
+
+
+## Rebenta de dentro para fora: uma coroa de pontas rompe do chão e tomba para os lados, a onda corre até onde fere, e o que voou fica
+## espalhado. O meio fica livre: quem apanhou está lá de pé. `pontas`, `caveiras` = quantas.
+func _espinhos(v: Dictionary, chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var onde: Vector3 = v["onde"]
+	var raio: float = v["raio"]
+	var s: float = v["s"]
+	var cor: float = v["cor"]
+	var alma: float = v["alma"]
+	var fica := 1.0 - smoothstep(0.6, 1.0, t / float(v["dura"]))
+	chao.append([_no_chao(onde), Vector2.ONE * 2.15 * raio * minf(0.5 + t * 9.0, 1.0), ElementosAVista.RACHA, fica, maxf(pow(maxf(1.0 - t / 0.45, 0.0), 1.5), 0.01), alma, s])
+	if t < 0.42:
+		_anel(chao, onde, raio * lerpf(0.25, 1.0, _sai_de(t, 0.2)), s, 1.0 if t < 0.2 else 1.0 - (t - 0.2) / 0.22, cor)
+	if t < 0.3:
+		lumes.por(onde + Vector3(0, 0.7, 0), raio * 1.5, PancadasAVista.LUZ[alma], 1.5 * (1.0 - t / 0.3))
+	var quantas := int(v.get("pontas", 12))
+	if t < 0.62:  # costelas: curvas de duas peças, que abrem como uma mão
+		var sobe := _sai_de(t, 0.09, 3.0) * (1.0 - smoothstep(0.36, 0.62, t))
+		var abre := lerpf(0.25, 1.0, _sai_de(t, 0.3))
+		for i in quantas:
+			var fora := _rumo(TAU * (i + 0.5 * _acaso(s, i)) / quantas)
+			var alto := raio * (0.27 + 0.1 * _acaso(s, i + 7)) * sobe
+			_curva(pedras, _no_chao(onde, -0.08) + fora * raio * (0.14 + 0.16 * abre), fora, 1.35 * abre, -0.75, 0.3, alto, cor)
+	if t < 0.2:
+		var g := t / 0.2
+		for i in 12:
+			var sai := (_rumo(TAU * (i + 0.7 * _acaso(s, i + 30)) / 12.0) + Vector3(0, 0.7 * _acaso(s, i + 31), 0)).normalized()
+			_risca(altas, onde + sai * raio * lerpf(0.3, 1.05, sqrt(g)) + Vector3(0, 0.3, 0), sai, 1.15 * (1.0 - 0.5 * g), 0.12, 1.0 - g * g, cor if i % 3 else alma)
+	if t < 0.75:
+		var g := t / 0.75
+		for i in 7:
+			var fora := _rumo(TAU * (i + _acaso(s, i + 50)) / 7.0)
+			altas.append([_no_chao(onde, -0.35 + 0.25 * g) + fora * raio * (0.35 + 0.5 * _sai_de(t, 0.5)), Vector2.ONE * (0.8 + 0.7 * g), ElementosAVista.NEVOA, s + i, 0.8 * pow(1.0 - g, 1.3), PancadasAVista.TERRA])
+	(get_parent() as ElementosAVista).pancadas._ossos({"dura": v["dura"], "s": s + 3.0}, t, onde + Vector3(0, 0.5, 0), raio * 0.95, 20, pedras, 1.35)
+	for i in int(v.get("caveiras", 0)):
+		_caveira(altas, _no_chao(onde, 0.7) + _rumo(s + i * 2.1) * 0.35 * i, t - 0.03, 0.55, 1.25, s + i, alma)
+
+
+func _caveira(altas: Array[Array], de: Vector3, t: float, dura: float, lado: float, s: float, cor: float) -> void:
+	if t <= 0.0 or t >= dura:
+		return
+	var f := t / dura
+	var salta := 1.0 + 0.35 * maxf(1.0 - t / 0.1, 0.0)
+	altas.append([de + Vector3(0.12 * sin(s + f * 5.0), 1.1 * _sai_de(t, dura, 1.8), 0), Vector2.ONE * lado * minf(t / 0.06, 1.0) * salta, ElementosAVista.CAVEIRA, s + f * 2.0, 1.0 - smoothstep(0.55, 1.0, f), cor])
+
+
+## O chão abre-se e engole: um poço que roda, fitas que correm para dentro, e dedos que se fecham na beira. `dedos`, `raio` da boca;
+## `puxa` = de quão longe arrasta.
+func _poco(v: Dictionary, chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var f: float = t / v["dura"]
+	var onde: Vector3 = v["onde"]
+	var raio: float = v["raio"]
+	var s: float = v["s"]
+	var alma: float = v["alma"]
+	var abre := _sai_de(t, 0.16, 2.0) * (1.0 - 0.8 * smoothstep(0.72, 1.0, f))
+	var ve := 1.0 - smoothstep(0.78, 1.0, f)
+	chao.append([_no_chao(onde, 0.07), Vector2.ONE * 4.0 * raio * abre, ElementosAVista.POCO, s + t * 0.55, ve, alma])
+	lumes.por(_no_chao(onde, 0.5), 2.6 * raio, PancadasAVista.LUZ[alma], 1.1 * (1.0 - f))
+	var puxa: float = v.get("puxa", 0.0)
+	if puxa > 0.0 and t < 0.5:
+		var g := t / 0.5
+		for i in 9:
+			var a := TAU * (i + 0.5 * _acaso(s, i)) / 9.0
+			var cauda := puxa * (1.0 - pow(maxf(g * 1.25 - 0.25, 0.0), 1.6))
+			var cabeca := maxf(puxa * (1.0 - pow(minf(g * 1.35, 1.0), 1.6)), raio * 0.35)
+			fita(altas, _no_chao(onde, 0.3) + _rumo(a) * cauda, _no_chao(onde, 0.25) + _rumo(a + 0.45 * g) * cabeca, 0.75, ElementosAVista.RASTO, s + i * 2.3, minf(g * 6.0, 1.0) * (1.0 - g * g * g), alma)
+		_anel(chao, onde, puxa * (1.0 - 0.75 * g * g), s, sin(PI * minf(g + 0.15, 1.0)), alma)
+	var dedos := int(v.get("dedos", 0))
+	var sobe := _sai_de(t - 0.06, 0.14, 2.0) * (1.0 - smoothstep(0.74, 0.95, f))
+	var fecha := smoothstep(0.1, 0.6, f)
+	for i in dedos:
+		if sobe <= 0.0:
+			break
+		var fora := _rumo(TAU * (i + 0.35 * _acaso(s, i + 4)) / dedos + s)
+		_curva(pedras, _no_chao(onde, -0.08) + fora * raio * (1.32 if puxa > 0.0 else 1.02), fora, lerpf(0.9, 0.3, fecha), lerpf(-0.5, -1.9, fecha), (0.34 if puxa > 0.0 else 0.2), raio * ((0.64 if puxa > 0.0 else 0.42) + 0.14 * _acaso(s, i + 8)) * sobe, v["cor"])
+	if t < 0.6:
+		for i in 8:
+			var a := TAU * (i + _acaso(s, i + 20)) / 8.0
+			var em := _no_chao(onde, 0.1 + (2.2 + 2.0 * _acaso(s, i + 23)) * t - 8.0 * t * t) + _rumo(a) * raio * (0.8 + 1.1 * t)
+			if em.y > 0.03:
+				pedras.atirar(em, Vector3(a + t * 11.0, i, t * 8.0), 0.16, 0.26, 2.0, 0.45)
+
+
+## Todo o chão em volta dá os mortos: a onda corre até `raio` e, por onde passa, mãos rompem a terra e as caveiras sobem.
+func _levanta(v: Dictionary, chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var onde: Vector3 = v["onde"]
+	var raio: float = v["raio"]
+	var s: float = v["s"]
+	var alma: float = v["alma"]
+	var em_s := 0.5
+	if t < em_s + 0.3:
+		_anel(chao, onde, raio * lerpf(0.1, 1.0, _sai_de(t, em_s, 1.7)), s, 1.0 if t < em_s else 1.0 - (t - em_s) / 0.3, alma)
+	lumes.por(_no_chao(onde, 0.8), raio * 1.1, PancadasAVista.LUZ[alma], 0.6 * maxf(1.0 - t / 0.45, 0.0))
+	var maos := int(v.get("maos", 9))
+	for i in maos:
+		var longe := raio * (0.32 + 0.6 * _acaso(s, i))
+		var em := _no_chao(onde) + _rumo(TAU * (i + 0.5 * _acaso(s, i + 30)) / maos) * longe
+		var ha := t - em_s * (1.0 - pow(maxf(1.0 - longe / raio, 0.0), 1.0 / 1.7))  # desde que a onda ali passou
+		if ha < 0.0 or ha > 0.95:
+			continue
+		var fecha := 1.0 - smoothstep(0.7, 0.95, ha)
+		chao.append([em + Vector3(0, 0.02, 0), Vector2.ONE * 2.3 * _sai_de(ha, 0.12), ElementosAVista.POCO, s + i + ha * 0.5, fecha, alma])
+		var sobe := _sai_de(ha, 0.13, 2.2) * (1.0 - smoothstep(0.55, 0.85, ha))
+		for j in 4:  # os dedos
+			var fora := _rumo(TAU * j / 4.0 + i)
+			_curva(pedras, em + fora * 0.22 - Vector3(0, 0.1, 0), fora, 0.8, -0.9, 0.2, 0.36 * sobe, v["cor"])
+		if i < int(v.get("caveiras", 0)):
+			_caveira(altas, em + Vector3(0, 0.55, 0), ha - 0.08, 0.7, 1.15, s + i * 1.7, alma)
+
+
+## A ordem: pontas de seta correm no chão, de quem manda até ao ponto, e cravam-se em volta dele. `de` = quem manda.
+func _cunha(v: Dictionary, chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var s: float = v["s"]
+	var alma: float = v["alma"]
+	var de := _no_chao(v["onde"])
+	var em := _no_chao(v["em"])
+	var d := em - de
+	if d.length() < 1.0:
+		d = Vector3(0, 0, 1.0)
+	var vira := atan2(d.x, d.z)
+	for i in 3:
+		var g := clampf((t - 0.07 * i) / 0.34, 0.0, 1.0)
+		if g <= 0.0 or g >= 1.0:
+			continue
+		var lado := 2.9 - 0.45 * i
+		chao.append([de + d * _sai_de(g, 1.0, 1.5) * 0.92, Vector2(lado, lado * 0.95), ElementosAVista.CUNHA, s + i, minf(g * 6.0, 1.0) * (1.0 - smoothstep(0.8, 1.0, g)), alma, vira, null])
+	if t < 0.4:
+		chao.append([de + d * 0.5 * _sai_de(t, 0.34, 1.5), Vector2(0.5, d.length() * _sai_de(t, 0.34, 1.5) + 0.1), ElementosAVista.SULCO, s, 1.5 * (1.0 - t / 0.4), alma, vira, null])
+	var ha := t - 0.26
+	if ha < 0.0:
+		return
+	_anel(chao, em, 1.9 * lerpf(1.25, 0.8, _sai_de(ha, 0.2)), s, 1.0 - smoothstep(0.15, 0.5, ha), alma)
+	lumes.por(em + Vector3(0, 0.6, 0), 3.2, PancadasAVista.LUZ[alma], 1.1 * maxf(1.0 - ha / 0.3, 0.0))
+	var sobe := _sai_de(ha, 0.08, 2.0) * (1.0 - smoothstep(0.45, 0.69, ha))
+	for i in 6:  # as presas que fecham o cerco
+		_curva(pedras, em + _rumo(TAU * i / 6.0 + vira) * 1.7 - Vector3(0, 0.1, 0), _rumo(TAU * i / 6.0 + vira), 0.5, -1.5, 0.3, 0.55 * sobe, v["cor"])
+	if ha < 0.13:
+		for i in 8:
+			var fora := _rumo(TAU * (i + 0.5) / 8.0 + vira)
+			_risca(altas, em + fora * lerpf(1.9, 0.9, ha / 0.13) + Vector3(0, 0.15, 0), -fora, 0.9, 0.12, 1.0 - ha / 0.13, alma)
+
+
+## Só a onda: para quem não pede mais nada.
+func _roda(v: Dictionary, chao: Array[Array], lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	_anel(chao, v["onde"], float(v["raio"]) * lerpf(0.2, 1.0, _sai_de(t, 0.24)), v["s"], 1.0 - smoothstep(0.24, 0.5, t), v["cor"])
+	lumes.por(v["onde"] + Vector3(0, 0.6, 0), float(v["raio"]) * 1.3, PancadasAVista.LUZ[v["alma"]], 0.8 * maxf(1.0 - t / 0.2, 0.0))
+
+
+## Uma coisa pesada que se crava: a onda curta, a racha quente, e o que saltou à volta dela.
+func _crava(v: Dictionary, chao: Array[Array], altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var f: float = t / v["dura"]
+	var onde: Vector3 = v["onde"]
+	var raio: float = v["raio"]
+	var s: float = v["s"]
+	var cor: float = v["cor"]
+	chao.append([_no_chao(onde), Vector2.ONE * 2.3 * raio * minf(0.5 + t * 8.0, 1.0), ElementosAVista.RACHA, 1.0 - smoothstep(0.55, 1.0, f), maxf(pow(maxf(1.0 - t / 0.9, 0.0), 1.3), 0.01), cor, s])
+	if t < 0.4:
+		_anel(chao, onde, raio * 1.25 * lerpf(0.2, 1.0, _sai_de(t, 0.2)), s, 1.0 - smoothstep(0.18, 0.4, t), cor)
+		lumes.por(onde + Vector3(0, 0.6, 0), 2.8, PancadasAVista.LUZ[cor], 1.1 * (1.0 - t / 0.4))
+	if t < 0.16:
+		for i in 9:
+			var sai := _rumo(TAU * (i + 0.6 * _acaso(s, i)) / 9.0) + Vector3(0, 0.5 * _acaso(s, i + 9), 0)
+			_risca(altas, _no_chao(onde, 0.2) + sai * raio * lerpf(0.2, 1.1, sqrt(t / 0.16)), sai, 0.9, 0.11, 1.0 - t / 0.16, cor)
+	for i in 9:
+		var y := maxf(0.05 + (2.4 + 2.0 * _acaso(s, i + 20)) * t - 9.0 * t * t, 0.04)
+		var em := _no_chao(onde, y) + _rumo(TAU * (i + _acaso(s, i + 21)) / 9.0) * raio * (0.25 + 0.7 * (1.0 - exp(-t * 5.0)))
+		pedras.atirar(em, Vector3(1.5 if y < 0.05 else i + t * 13.0, i * 2.0, 0.3 if y < 0.05 else t * 9.0), 0.11, 0.24 * minf((1.0 - f) * 4.0, 1.0), PancadasAVista._pedra_de(cor), 0.7)
+
+
+## Uma língua que salta de um sítio a alguém, em arco: cabeça viva, rasto escuro.
+func _voo(v: Dictionary, altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var cor: float = v["cor"]
+	var s: float = v["s"]
+	var de: Vector3 = v["onde"]
+	var em: Vector3 = v["em"]
+	var onde_vai := func(f: float) -> Vector3: return de.lerp(em, f) + Vector3(0, 0.7 * sin(f * PI), 0)
+	var f := minf(t / 0.2, 1.0)
+	var cabeca: Vector3 = onde_vai.call(f)
+	var cauda: Vector3 = onde_vai.call(maxf(f - 0.6, 0.0))
+	var some := 1.0 - clampf((t - 0.2) / 0.14, 0.0, 1.0)
+	fita(altas, cauda, cabeca + (cabeca - cauda).normalized() * 0.2, 0.85, ElementosAVista.RASTO, s, some, cor)
+	lumes.por(cabeca, 2.4, PancadasAVista.LUZ[cor], 0.8 * some)
+	if f < 1.0:
+		if cor == PancadasAVista.FRIO:
+			_ponta(pedras, cabeca, em - de, 0.2, 0.7, cor, 1.3)
+		else:
+			altas.append([cabeca - Vector3(0, 0.3, 0), Vector2(0.5, 0.75), ElementosAVista.FOGO, s, 1.0])
+	else:
+		var g := (t - 0.2) / 0.14
+		for i in 7:
+			var sai := (_rumo(TAU * (i + _acaso(s, i)) / 7.0) + Vector3(0, 0.6 * _acaso(s, i + 5), 0)).normalized()
+			_risca(altas, em + sai * lerpf(0.15, 0.85, g), sai, 0.75, 0.1, 1.0 - g, cor)
+
+
+## Arranca-lhes o que têm: de cada um sai uma fita que corre para a mão de quem chama, a beira fecha-se sobre ele, e fica a fuligem no chão.
+func _recolhe(v: Dictionary, chao: Array[Array], altas: Array[Array], lumes: LumesNoMundo) -> void:
+	var t: float = v["t"]
+	var para: Vector3 = v["onde"] + Vector3(0, 1.2, 0)
+	var s: float = v["s"]
+	var cor: float = v["cor"]
+	var todos: Array = v["todos"]
+	for i in mini(todos.size(), 12):
+		var de: Vector3 = todos[i] + Vector3(0, 1.0, 0)
+		var ha := t - 0.025 * (i % 5)
+		if ha < 0.0:
+			continue
+		chao.append([_no_chao(de), Vector2.ONE * 1.9, TrevasAVista.QUEIMADO, s + i, maxf(0.6 - ha * 2.0, 0.0), 1.0 - smoothstep(0.5, 1.2, ha)])
+		if ha < 0.26:
+			_anel(chao, de, lerpf(1.35, 0.25, _sai_de(ha, 0.26, 1.6)), s + i, 1.0 - 0.4 * ha / 0.26, cor)
+		if ha < 0.5:
+			var f := ha / 0.5
+			var lado := (para - de).cross(Vector3.UP).normalized() * (0.9 if i % 2 else -0.9)
+			var onde_vai := func(g: float) -> Vector3: return de.lerp(para, g) + lado * sin(g * PI) + Vector3(0, 0.9 * sin(g * PI), 0)
+			var cabeca := pow(minf(f * 1.45, 1.0), 1.5)
+			var cauda := pow(maxf(f * 1.45 - 0.45, 0.0), 1.5)
+			fita(altas, onde_vai.call(cauda), onde_vai.call(cabeca), 1.0, ElementosAVista.RASTO, s + i, 1.0 - smoothstep(0.85, 1.0, f), cor)
+	if t > 0.3 and t < 0.62:  # chegou à mão
+		var g := (t - 0.3) / 0.32
+		lumes.por(para, 2.6, PancadasAVista.LUZ[cor], 0.9 * sin(PI * g))
+		_anel(chao, para, lerpf(1.6, 0.5, g), s, 1.0 - g, cor)
