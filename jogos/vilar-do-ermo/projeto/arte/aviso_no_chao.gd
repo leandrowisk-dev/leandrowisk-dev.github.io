@@ -30,8 +30,8 @@ vec4 traco(sampler2D grao, vec2 lugar, vec3 tinta, float d, float q, float compr
 	float fio = smoothstep(0.075, 0.045, d - 0.02 * miuda.g) ;
 	float miolo = smoothstep(0.052, 0.03, abs(d - 0.032) * 2.0);
 	float perto = exp(-d * 3.6);
-	vec3 carvao = vec3(0.045, 0.008, 0.004);
-	vec3 vermelho = tinta * vec3(0.85, 0.42, 0.40);
+	vec3 carvao = tinta * vec3(0.045, 0.030, 0.033);
+	vec3 vermelho = pow(tinta, vec3(1.7)) * 0.9;  // funda na cor pedida: o olhar da vigia é amarelo até o verem
 	vec3 quente = mix(tinta, vec3(1.0, 0.72, 0.30), 0.55);
 	float t = mix(0.12, 0.27, ardeu) + perto * 0.42 + calor * mix(0.14, 0.34, ardeu) + rasto * 0.30 + arde * 0.12 * pulsa + (miuda.r - 0.5) * 0.22;
 	vec3 c = mix(carvao, vermelho, smoothstep(0.05, 0.55, t));
