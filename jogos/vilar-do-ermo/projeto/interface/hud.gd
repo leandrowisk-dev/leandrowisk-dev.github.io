@@ -82,6 +82,7 @@ var _faixa := FaixaDaOnda.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
 var nomes_do_chao := NomesDoChao.new()
+var rotulos_da_sala := RotulosDaSala.new()
 ## Decide que texto grande está na tela: nunca dois.
 var voz := Voz.new()
 ## O pedido que cada rótulo mostra, e se o ensaio os deixa acesos.
@@ -109,6 +110,8 @@ func _ready() -> void:
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
+	_jogo.add_child(rotulos_da_sala)
+	rotulos_da_sala.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.add_child(nomes_do_chao)
 	nomes_do_chao.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.add_child(convite)

@@ -558,9 +558,13 @@ func ver_queda(onde: Vector3) -> void:
 		_recuar_depois = true
 
 
+## Está atrás de uma parede de fardos por abrir: um susto ou um tropeço não o põe a andar contra ela.
+var guardado := false
+
+
 ## Um vizinho foi erguido por perto. Golpe já começado continua.
 func espantar(onde: Vector3, segundos: float, intervalo: float) -> void:
-	if ficha.get("chefe", false) or correndo() or de_costas() or estado == Estado.FOGE or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA, Estado.INVESTE]:
+	if ficha.get("chefe", false) or correndo() or de_costas() or estado == Estado.FOGE or guardado or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA, Estado.INVESTE]:
 		return
 	_sem_susto = intervalo
 	ator.soltar()
@@ -1036,7 +1040,9 @@ func _entrar(delta: float) -> void:
 
 
 func _cercar() -> void:
-	if de_costas():
+	if guardado:
+		estado = Estado.DORME
+	elif de_costas():
 		estado = Estado.DE_COSTAS
 	else:
 		estado = Estado.GUARDA if vaga != Vector3.INF else Estado.CERCA

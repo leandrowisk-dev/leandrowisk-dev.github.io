@@ -28,6 +28,8 @@ var lacaios_ao_entrar := 0
 var elites_ao_entrar := 0
 ## Quantas pipas soltas já saíram nesta partida: a primeira avisa mais tempo.
 var soltas := 0
+## O que ficou de fardos na sala que ele acabou de vencer: cinza e troços por acender, à vista até ao fim da passagem.
+var fardos_de_tras: FardosDaMasmorra
 ## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
 var pagos: Dictionary = {}
 ## Só para medir: a força que teria com outro número de cidades.
@@ -42,12 +44,12 @@ func _init(da_luta: Luta, o_mundo: EstadoDoMundo, o_local: Dictionary) -> void:
 	_ler()
 
 
-## Todas as que há, pela ordem da tabela.
+## Todas as que há, pela ordem da tabela. Uma `escondida` ainda está por acabar: para quem joga, não existe.
 static func todas() -> Array[String]:
 	var saida: Array[String] = []
 	var t := Dados.tabela("masmorras")
 	for k: String in t:
-		if t[k] is Dictionary and (t[k] as Dictionary).has("planta"):
+		if t[k] is Dictionary and (t[k] as Dictionary).has("planta") and not t[k].get("escondida", false):
 			saida.append(k)
 	return saida
 
@@ -78,7 +80,7 @@ func _com_o_dela(campo: String, de: String) -> Dictionary:
 
 ## O lugar do vale onde fica a boca desta.
 func lugar_de(de: String) -> Dictionary:
-	if _lugares.is_empty():
+	if not _lugares.has(de):
 		for q in todas():
 			for l in mundo.regiao.locais.lista:
 				if l["id"] == dela(q)["lugar"]:
@@ -207,8 +209,9 @@ func forca() -> int:
 
 
 ## Quantos cabem de pé, sem contar com o teto do aparelho.
+## Quem dorme atrás de uma fila de fardos por abrir vê-se, mas não luta: não tira o lugar a ninguém.
 func em_cena() -> int:
-	return int(da_faixa(_r["em_cena"]))
+	return int(da_faixa(_r["em_cena"])) + (agora.fardos.presos() if agora and agora.fardos else 0)
 
 
 ## Quantas elites traz a sala deste lugar.
@@ -353,6 +356,7 @@ func contar_o_exercito() -> void:
 
 func _venceu_a_sala() -> void:
 	var onde := luta.heroi_perto(centro).global_position
+	fardos_de_tras = agora.fardos
 	agora.largar()
 	luta.elites.limpar()
 	(luta.heroi_perto(centro) as Frade).ganhar_pocoes(int(_r["pocoes_por_sala"]))
@@ -489,6 +493,27 @@ func tocar_pipa(onde: Vector3, raio: float) -> void:
 		agora.pipas.tocar(onde, raio)
 
 
+## Um golpe ou um tiro dele que não apanhou ninguém, daqui até ali: se passou pela candeia de uma fila, ela acende-se.
+func tocar_fardo(de: Vector3, ate: Vector3, raio: float) -> void:
+	if andando() and agora and agora.fardos:
+		agora.fardos.tocar(de, ate, raio)
+
+
+## De que ponto de uma fila a arder é preciso fugir aqui. INF = de nenhum.
+func fogo_em(onde: Vector3, folga: float) -> Vector3:
+	return agora.fardos.perigo_em(onde, folga).get("onde", Vector3.INF) if andando() and agora and agora.fardos else Vector3.INF
+
+
+## As filas que se veem: as desta sala e o que ficou da anterior.
+func fardos() -> Array[FardosDaMasmorra]:
+	var saida: Array[FardosDaMasmorra] = []
+	if andando():
+		for f: FardosDaMasmorra in [fardos_de_tras, agora.fardos if agora else null]:
+			if f:
+				saida.append(f)
+	return saida
+
+
 ## Uma habilidade que pega à volta também parte o que está no chão.
 func abalar(onde: Vector3, raio: float, dano: int) -> void:
 	tocar_pipa(onde, raio)
@@ -541,6 +566,10 @@ func pedra() -> Dictionary:
 	return {"c": agora.pedra["c"], "t": agora.pedra["t"], "raio": r["raio_m"], "aviso": r["aviso_s"]}
 
 
+func rotulos() -> Array[Dictionary]:
+	return agora.rotulos() if andando() and agora else ([] as Array[Dictionary])
+
+
 func coisas() -> Array[Dictionary]:
 	return agora.coisas() if andando() and agora else ([] as Array[Dictionary])
 
@@ -553,7 +582,10 @@ func bandos() -> Array[Bando]:
 func soltar() -> void:
 	if agora:
 		agora.grupos.clear()
+		if agora.fardos:
+			agora.fardos.filas.clear()
 	agora = null
+	fardos_de_tras = null
 
 
 ## Ninguém fica. A partida escrita no herói não se toca.
@@ -561,6 +593,7 @@ func largar() -> void:
 	if agora:
 		agora.largar()
 	agora = null
+	fardos_de_tras = null
 	luta.elites.limpar()
 	luta.perigo = {}
 	galeria = null

@@ -229,6 +229,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
 	hud.heroi = partida.heroi
 	add_child(partida)
+	efeitos.fardos.masmorra = partida.atividades.masmorra
 	gente = GenteDoMosteiro.new(partida)
 	gente.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(gente)
@@ -236,6 +237,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	hud.da_flecha.frade = partida.frade
 	hud.convite.frade = partida.frade
 	hud.nomes_do_chao.frade = partida.frade
+	hud.rotulos_da_sala.masmorra = partida.atividades.masmorra
 	hud.nomes_do_chao.despojos = partida.despojos
 	hud.do_evento.frade = partida.frade
 	hud.seguir(partida)
@@ -1985,6 +1987,40 @@ func pipa_avisa() -> bool:
 
 func pipa_rola() -> bool:
 	return pipa_avisa() and partida.atividades.masmorra.agora.pipas.rolando()
+
+
+## Há uma fila de fardos em aviso, ou a arder?
+func fardo_avisa() -> bool:
+	return _algum_fardo(FardosDaMasmorra.Troco.AVISA)
+
+
+func fardo_arde() -> bool:
+	return _algum_fardo(FardosDaMasmorra.Troco.ARDE)
+
+
+## Na sala do fogo atrás: há uma faixa do chão em aviso, ou a arder?
+func faixa_avisa() -> bool:
+	return _alguma_faixa(FardosDaMasmorra.Troco.AVISA)
+
+
+func faixa_arde() -> bool:
+	return _alguma_faixa(FardosDaMasmorra.Troco.ARDE)
+
+
+func _alguma_faixa(como: int) -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.fardos != null and s.fardos.faixas.any(func(f: Dictionary) -> bool: return f["como"] == como)
+
+
+func _algum_fardo(como: int) -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.fardos != null and s.fardos.trocos.any(func(q: Dictionary) -> bool: return q["como"] == como)
+
+
+## Quantas filas desta sala já se passam.
+func filas_abertas() -> int:
+	var s := partida.atividades.masmorra.agora
+	return s.fardos.filas.filter(func(f: Dictionary) -> bool: return f["aberta"]).size() if s and s.fardos else 0
 
 
 func masmorra_quedas() -> int:

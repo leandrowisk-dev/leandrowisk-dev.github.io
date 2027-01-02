@@ -39,7 +39,8 @@
     "feira": {"quantos": [9, 12], "peso": 25, "onde": [], "escudo": ["cepo", "fornada"], "atira": ["vara"], "fraco": {"vizinha": 4, "ajudante": 4}},
     "milicia": {"quantos": [9, 12], "peso": 25, "onde": [], "desde": 1, "manda": ["capataz"], "escudo": ["miliciano", "miliciano"], "atira": ["garca"], "fraco": {"ajudante": 4, "corredeira": 2, "vizinha": 2}},
     "romaria": {"quantos": [10, 12], "peso": 25, "onde": [], "desde": 2, "escudo": ["cepo", "miliciano"], "cura": ["rezadeira"], "atira": ["garca"], "fraco": {"vizinha": 5, "restolha": 2}},
-    "carroca": {"quantos": [9, 11], "peso": 0, "onde": [], "bau": true, "manda": ["capataz"], "escudo": ["cepo", "cepo"], "atira": ["garca"], "fraco": {"ajudante": 4, "vizinha": 2}}
+    "carroca": {"quantos": [9, 11], "peso": 0, "onde": [], "bau": true, "manda": ["capataz"], "escudo": ["cepo", "cepo"], "atira": ["garca"], "fraco": {"ajudante": 4, "vizinha": 2}},
+    "duros": {"quantos": [6, 6], "peso": 0, "onde": [], "escudo": ["cepo", "miliciano", "fornada", "miliciano"], "fraco": {"ajudante": 1}}
   },
   "premio": {
     "_leia": "O prêmio é do bando. no_fim = a parte do que cada comum vale que só se recebe quando cai o último do bando (0 = tudo em cada queda, 1 = tudo no fim): a peça sai toda no fim, onde caiu o último. Elite, Capataz e chefe pagam sempre na própria queda. Quem larga o bando a meio perde o que faltava.",

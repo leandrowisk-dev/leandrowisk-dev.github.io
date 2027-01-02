@@ -1,7 +1,7 @@
 extends CasoDeJornada
 ## Mede uma masmorra inteira com o piloto, da porta ao fim: tempo e quedas por sala, experiência e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
-##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma)
+##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma) [--currais=0,2] (os dois que abre nos Três Currais)
 ##   [--ordem=0-5] [--espelho=1] [--listas=0-31] [--regras=pressa,pedra_solta|sorteio] (sem nada: à sorte, e sem regra)
 ##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
 
@@ -9,7 +9,7 @@ const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": "", "currais": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -35,12 +35,15 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.preparar(j, "misturar" if op["so_golpe"] != "1" else "colher", s, 0.65, float(op["vagar"]))
 	add_child(piloto)
 	var m := j.atividades.masmorra
+	if m.dela(op["masmorra"]).get("escondida", false):
+		m.dela(op["masmorra"])["escondida"] = false
+	piloto.currais = Array((op["currais"] as String).split(",", false)).map(func(q: String) -> int: return int(q))
 	m.escolher(op["masmorra"])
 	m.forca_de_prova = int(op["conquistas"]) + 1
 	piloto.usa_pipas = op["foge_da_pipa"] == ""
 	if op["foge_da_pipa"] == "2":
 		m.dela()["pipa"]["abre"]["expoe_vezes"] = 1
-	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "pipas": [0, 0, 0, 0], "chaves_s": [], "descobertos": 0, "paredes": [], "pior": [100, 100, 100, 100, 100]}
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "pipas": [0, 0, 0, 0], "fogo": [0, 0, 0, 0, 0, 0], "chaves_s": [], "descobertos": 0, "paredes": [], "pior": [100, 100, 100, 100, 100]}
 	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
 	var acabou := func(como: String) -> void: conta["como"] = como
 	Eventos.xp_ganha.connect(ganhou)
@@ -90,6 +93,14 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 				conta["_pp"] = pp.get_instance_id()
 				conta["_ja"] = (conta["pipas"] as Array).duplicate()
 			conta["pipas"] = [conta["_ja"][0] + pp.soltas, conta["_ja"][1] + pp.empurradas, conta["_ja"][2] + pp.acertos, conta["_ja"][3] + pp.nele]
+		if m.andando() and m.agora and m.agora.fardos:  # filas que ele acendeu, que se acenderam sozinhas, toques nele, nos lacaios, nos outros, e quantos caíram ali
+			var ff := m.agora.fardos
+			if ff.get_instance_id() != int(conta.get("_ff", 0)):
+				conta["_ff"] = ff.get_instance_id()
+				conta["_fogo"] = (conta["fogo"] as Array).duplicate()
+			var de_agora := [ff.acesas, ff.sozinhas, ff.nele, ff.nos_lacaios, ff.nos_outros, ff.caidos]
+			for i in de_agora.size():
+				conta["fogo"][i] = int(conta["_fogo"][i]) + int(de_agora[i])
 		if m.andando():
 			conta["pior"][m.sala] = mini(conta["pior"][m.sala], roundi(100.0 * maxi(j.frade.vida, 0) / j.frade.vida_maxima))
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())
@@ -114,6 +125,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	Eventos.masmorra_acabou.disconnect(acabou)
 	conta.erase("_pp")
 	conta.erase("_ja")
+	conta.erase("_ff")
+	conta.erase("_fogo")
 	conta.merge({"arvore": a, "s": s, "t": roundi(t), "dif": j.dificuldade, "salas_s": m.tempos.map(func(x: float) -> int: return roundi(x)), "quedas": m.quedas_por_sala, "sala": m.sala + 1, "frase": m.frase(), "quem": (j.frade as Frade).ultimo_agressor, "goles": piloto.contagem["goles"], "nivel": j.heroi.nivel})
 	piloto.queue_free()
 	await _fechar()

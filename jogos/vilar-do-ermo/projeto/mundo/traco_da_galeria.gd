@@ -8,6 +8,8 @@ const TOCHA := Vector3(1.5, 1.04, 0.66)
 const VELA := Vector3(1.35, 1.0, 0.66)
 const FORJA := Vector3(1.75, 0.8, 0.44)
 const ADEGA := {"oque": "da_adega"}
+## O fim da tarde, pelas frestas do celeiro.
+const TARDE := Vector3(1.3, 0.95, 0.56)
 const DIA := Vector3(0.62, 0.78, 1.0)
 ## A penumbra de cada sala e quanto musgo lá cresce. As passagens são as mais escuras.
 const FUNDO := {
@@ -21,6 +23,11 @@ const FUNDO := {
 	"chaves": {"luz": Vector3(0.48, 0.44, 0.44), "musgo": 0.0},
 	"ladeira": {"luz": Vector3(0.46, 0.44, 0.47), "musgo": 0.0},
 	"adega": {"luz": Vector3(0.6, 0.52, 0.48), "musgo": 0.0},
+	"eira": {"luz": Vector3(0.62, 0.52, 0.43), "musgo": 0.0},
+	"currais": {"luz": Vector3(0.58, 0.49, 0.42), "musgo": 0.0},
+	"carro": {"luz": Vector3(0.56, 0.47, 0.41), "musgo": 0.0},
+	"costas": {"luz": Vector3(0.55, 0.45, 0.4), "musgo": 0.0},
+	"celeiro": {"luz": Vector3(0.62, 0.52, 0.44), "musgo": 0.0},
 	"": {"luz": Vector3(0.34, 0.32, 0.33), "musgo": 0.0}}
 
 var g: Galeria
@@ -44,7 +51,9 @@ static func vestir(da: Galeria, sala: Dictionary) -> void:
 	t.s = sala
 	t.r = sala["caixa"]
 	t._sorte.seed = hash([da.semente, sala["id"]])
-	if da.regra.has("parede"):
+	if da.regra.has("fardo"):
+		t._tabuado()
+	elif da.regra.has("parede"):
 		t._arcadas()
 	else:
 		t._paredes()
@@ -155,11 +164,12 @@ func _candeia(c: Vector2) -> void:
 
 ## Os dois prumos e a verga por onde se passa à sala seguinte, e uma candeia à porta por onde se entra.
 func _portas() -> void:
+	var de_pedra := g.regra.has("parede") and not g.regra.has("fardo")
 	if s["id"] not in ["boca", "rampa"]:  # ali é o dia que entra
 		_candeia((s["sul"] as Vector2) + Vector2(2.3, 0.3))
 		_luz((s["sul"] as Vector2) + Vector2(0, -1.4), 5.0, VELA * 0.45)
 	if s.has("norte"):
-		_por("portico" if not g.regra.has("parede") else "arco_de_passagem", s["norte"], 0.0, {"larg": float(g.regra["planta"]["passagem_larg"])}.merged({"oque": "da_adega"} if g.regra.has("parede") else {}))
+		_por("arco_de_passagem" if de_pedra else "portico", s["norte"], 0.0, {"larg": float(g.regra["planta"]["passagem_larg"])}.merged({"oque": "da_adega"} if de_pedra else {}))
 		_por("lampiao", (s["norte"] as Vector2) + Vector2(-1.55, 0.3))
 		var c := (s["norte"] as Vector2) + Vector2(-1.55, 0.34)
 		_fogo(Vector3(c.x, 1.78, c.y), 0.05, 0.16, 0.6)
@@ -336,3 +346,50 @@ func _adega() -> void:
 		_por("pipas_de_topo", _na_parede(true, x, 0.0), 0.0, ADEGA.merged({"quantas": 1, "raio": 1.0}))
 	_luz(_na_parede(true, r.size.x / 2.0, 1.2), 8.0, VELA * 0.6)
 	_luz(r.get_center(), 9.0, VELA * 0.34)
+
+
+# --- o celeiro ---
+
+## Paredes de tábua de prumo em prumo, uma candeia em prumo sim, prumo não, molhos de palha ao pé, e o sol da tarde a entrar pelas frestas.
+func _tabuado() -> void:
+	for norte: bool in [false, true]:
+		var n := 0
+		for t in _trocos(norte):
+			var vaos := maxi(roundi((t.y - t.x) / 3.1), 1)
+			var passo := (t.y - t.x) / vaos
+			for i in vaos + 1:
+				var onde := t.x + passo * i
+				_por("escora", _na_parede(norte, onde, 0.0), _giro(norte), {"vao": passo if i < vaos else 0.0, "tabuado": true})
+				n += 1
+				if n % 2 == 0:
+					_candeia_na_parede(norte, onde)
+				elif i < vaos:
+					g.pecas.append({"oque": "molho", "c": _na_parede(norte, onde + passo * 0.5, 0.55), "meia": Vector2(0.45, 0.3), "giro": _giro(norte) + _sorte.randf_range(-0.4, 0.4), "alto": 0.7, "solido": false, "semente": _sorte.randi()})
+	# de oeste, que é de onde o sol vem
+	for k in 3:
+		var c := Vector2(r.position.x + 2.0 + 1.1 * (k % 2), r.end.y - r.size.y * (0.2 + 0.3 * k))
+		(s.get_or_add("feixes", []) as Array).append([c, 0.55, 0.15])
+		_luz(c + Vector2(0.8, 0.2), 3.4, TARDE * 0.55)
+	_luz(r.get_center(), 10.0, TARDE * 0.3)
+
+
+func _eira() -> void:
+	var de: Vector2 = s["sul"]
+	(s["feixes"] as Array).append([de + Vector2(-0.3, 0.4), 1.4, 0.2])
+	_luz(de + Vector2(0, 0.6), 7.5, TARDE)
+
+
+func _currais() -> void:
+	pass
+
+
+func _carro() -> void:
+	pass
+
+
+func _costas() -> void:
+	pass
+
+
+func _celeiro() -> void:
+	_luz(_na_parede(true, r.size.x / 2.0, 1.2), 8.0, VELA * 0.6)

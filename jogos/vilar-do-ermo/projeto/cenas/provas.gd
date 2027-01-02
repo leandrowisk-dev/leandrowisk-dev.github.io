@@ -545,6 +545,10 @@ func intocavel(sim: bool) -> void:
 	(j.frade as Frade).protegido = sim
 
 
+func ele_cai() -> void:
+	j.frade.morrer()
+
+
 ## Escreve no registro quanta memória de vídeo está em uso e quantos estão de pé. O robô só desenha nas fotos: desenha-se aqui, porque
 ## há memórias que só nascem no primeiro quadro.
 func memoria(onde: String) -> void:
@@ -584,6 +588,29 @@ func volta_do_mundo() -> void:
 
 
 # --- a masmorra ---
+
+## O Celeiro ainda está por acabar, e para quem joga não existe: aqui passa a existir.
+func abrir_o_celeiro() -> void:
+	Dados.tabela("masmorras")["celeiro"]["escondida"] = false
+
+
+## Encosta-se à candeia desta fila, do lado de onde se vem, e acende-a.
+func acende_fila(qual: int) -> void:
+	var fardos := j.atividades.masmorra.agora.fardos
+	j.levar_para(fardos.candeia_de(fardos.filas[int(qual)]) + Vector3(0, 0, 1.1))
+	j.frade.olhar_para(j.frade.position + Vector3.FORWARD)
+	fardos.acender(int(qual))
+
+
+## Gente já de pé e a lutar à volta deste ponto da sala, sem esperar que entre pelas bocas.
+func gente_aqui(quantos: int, x: float, avanco: float) -> void:
+	var m := j.atividades.masmorra
+	for k in ceili(quantos / 12.0):
+		var b := m.agora.novo_grupo("aqui%d" % k, "milicia", 12, m.galeria.na_sala(m.sala, x + 3.0 * (k % 3 - 1), avanco + 2.0 * (k / 3)), false)
+		m.agora.grupos.append(b)
+		b.montar()
+		b.perceber(true)
+
 
 func na_boca(qual := "galeria") -> void:
 	j.atividades.masmorra.escolher(qual)

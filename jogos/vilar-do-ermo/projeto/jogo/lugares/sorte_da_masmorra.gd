@@ -81,5 +81,12 @@ static func _virar(r: Dictionary) -> void:
 	for q: Array in r.get("pipas", {}).get("onde", []):
 		q[0] = -float(q[0])
 		q[2] = -float(q[2])
+	for f: Dictionary in r.get("fardos", {}).get("filas", []):
+		for ponta: String in ["de", "ate"]:
+			f[ponta][0] = -float(f[ponta][0])
+	for c: Dictionary in r.get("currais", {}).get("sao", []):
+		c["em"][0] = -float(c["em"][0])
+	for p: Array in r.get("carro", {}).get("caminho", []):
+		p[0] = -float(p[0])
 	if r.has("chefe"):
 		r["chefe"]["em"][0] = -float(r["chefe"]["em"][0])

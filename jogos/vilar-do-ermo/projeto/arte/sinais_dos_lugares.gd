@@ -19,6 +19,8 @@ var _porta: Node3D
 var _marca_da_mo: Node3D
 var _raio_da_sombra := 0.0
 var _boca: Node3D
+## A do Celeiro é um alpendre de tábua, e não pedra.
+var _boca_de_tabua: Node3D
 var _coisas: CoisasDaMasmorra
 var _chamas := Node3D.new()
 var _acesas: Array[int] = [-1]
@@ -41,8 +43,9 @@ func _ready() -> void:
 	_porta = porta()
 	_marca_da_mo = marca_da_mo()
 	_boca = boca()
+	_boca_de_tabua = boca_de_tabua()
 	_coisas = CoisasDaMasmorra.new(atividades.masmorra)
-	for no: Node3D in [_pedra, _porta, _marca_da_mo, _boca, _chamas, _coisas]:
+	for no: Node3D in [_pedra, _porta, _marca_da_mo, _boca, _boca_de_tabua, _chamas, _coisas]:
 		add_child(no)
 	_esconder(null)
 
@@ -61,7 +64,7 @@ static func amostra(onde: Vector3) -> Node3D:
 	aviso.material_override = AvisoNoChao.tinta()
 	aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(aviso)
-	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela(), CoisasDaMasmorra.pipa(), CoisasDaMasmorra.vinho(2.5), CoisasDaMasmorra.tonel(1.0), CoisasDaMasmorra.chave()]:
+	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), boca_de_tabua(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela(), CoisasDaMasmorra.pipa(), CoisasDaMasmorra.vinho(2.5), CoisasDaMasmorra.tonel(1.0), CoisasDaMasmorra.chave()]:
 		pai.add_child(no)
 	return pai
 
@@ -115,6 +118,40 @@ static func boca() -> Node3D:
 	for x: float in [-1.02, 1.02]:
 		p.caixa("madeira", Transform3D(Basis(Vector3.BACK, 0.04 * signf(x)), Vector3(x, 1.08, 0.38)), Vector3(0.24, 2.2, 0.26), Color(0.33, 0.25, 0.17))
 	p.caixa("madeira", Transform3D(Basis(Vector3.BACK, 0.03), Vector3(0, 2.24, 0.4)), Vector3(2.7, 0.27, 0.32), Color(0.36, 0.27, 0.18))
+	p.entregar(no)
+	return no
+
+
+## A porta de um celeiro de tábua: dois prumos, o telhado de colmo de duas águas, o escuro lá dentro e uma folha da porta aberta.
+static func boca_de_tabua() -> Node3D:
+	var no := Node3D.new()
+	var p := Pedreiro.new(35)
+	var pau := Color(0.36, 0.27, 0.18)
+	var fundo := 1.5
+	for lado: float in [-1.0, 1.0]:
+		for i in 3:  # a parede da frente, de um lado e do outro da porta
+			var x := lado * (1.2 + 0.3 * i)
+			p.caixa("madeira", Transform3D(Basis(Vector3.BACK, p.sorte.randf_range(-0.02, 0.02)), Vector3(x, 1.0, 0.0)), Vector3(0.27, 2.0 + 0.25 * (2 - i), 0.08), p.variar(pau * 0.85, 0.2))
+		for i in 5:  # as tábuas do lado
+			p.caixa("madeira", Transform3D(Basis.IDENTITY, Vector3(lado * 1.92, 1.0, -0.15 - 0.3 * i)), Vector3(0.08, 2.0, 0.27), p.variar(pau * 0.75, 0.2))
+		p.caixa("madeira", Transform3D(Basis.IDENTITY, Vector3(lado * 1.02, 1.1, 0.1)), Vector3(0.2, 2.25, 0.22), pau * 1.1)
+		# as duas águas do telhado, com a beira mais escura
+		var t := Transform3D(Basis(Vector3.BACK, -lado * 0.62), Vector3(lado * 1.16, 2.62, -fundo / 2.0 + 0.15))
+		p.caixa("palha", t, Vector3(2.95, 0.24, fundo + 0.9), Color(0.47, 0.38, 0.24))
+		p.caixa("palha", t * Transform3D(Basis.IDENTITY, Vector3(lado * 1.42, -0.09, 0)), Vector3(0.2, 0.22, fundo + 0.94), Color(0.33, 0.26, 0.16))
+	p.caixa("palha", Transform3D(Basis.IDENTITY, Vector3(0, 3.42, -fundo / 2.0 + 0.15)), Vector3(0.5, 0.2, fundo + 0.96), Color(0.38, 0.3, 0.18))
+	for i in 4:  # a empena
+		p.caixa("madeira", Transform3D(Basis.IDENTITY, Vector3(0, 2.36 + 0.24 * i, 0.0)), Vector3(3.0 - 0.66 * i, 0.23, 0.07), p.variar(pau * 0.85, 0.18))
+	p.caixa("madeira", Transform3D(Basis.IDENTITY, Vector3(0, 2.2, 0.12)), Vector3(2.5, 0.22, 0.24), pau * 1.15)
+	p.caixa("muro", Transform3D(Basis.IDENTITY, Vector3(0, 1.08, -0.2)), Vector3(1.9, 2.1, 0.06), Color(0.012, 0.011, 0.013))
+	p.caixa("muro", Transform3D(Basis.IDENTITY, Vector3(0, 0.015, 0.3)), Vector3(1.9, 0.03, 1.0), Color(0.05, 0.045, 0.045))
+	var folha := Transform3D(Basis(Vector3.UP, 1.15), Vector3(-1.02, 0, 0.2)) * Transform3D(Basis.IDENTITY, Vector3(-0.46, 1.02, 0))
+	for i in 3:
+		p.caixa("madeira", folha * Transform3D(Basis.IDENTITY, Vector3(-0.3 + 0.3 * i, 0, 0)), Vector3(0.28, 1.95, 0.07), p.variar(pau, 0.2))
+	for y: float in [-0.65, 0.65]:
+		p.caixa("madeira", folha * Transform3D(Basis.IDENTITY, Vector3(0, y, 0.06)), Vector3(0.9, 0.16, 0.06), pau * 0.8)
+	for i in 3:  # fardos encostados à porta: diz-se o que há lá dentro
+		p.caixa("palha", Transform3D(Basis(Vector3.UP, 0.15 * (i - 1)), Vector3(1.85 if i < 2 else 1.75, 0.24 + 0.46 * (i / 2), 0.55 if i != 1 else 1.05)), Vector3(1.0, 0.45, 0.46), p.variar(FardosAVista.PALHA, 0.12))
 	p.entregar(no)
 	return no
 
@@ -212,10 +249,14 @@ func _esconder(a: Atividade) -> void:
 	_porta.visible = a is AtividadeAnta
 	_chamas.visible = a is AtividadeErmida
 	_marca_da_mo.visible = a is AtividadeMoinho
-	_boca.visible = a != null and atividades.masmorra.local["id"] == a.id
-	if _boca.visible:
-		_boca.position = atividades.masmorra.boca()
-		_boca.rotation.y = atividades.masmorra.giro_da_boca()
+	var ha: bool = a != null and atividades.masmorra.local["id"] == a.id
+	var de_tabua: bool = atividades.masmorra.dela()["boca"].get("de_tabua", false)
+	_boca.visible = ha and not de_tabua
+	_boca_de_tabua.visible = ha and de_tabua
+	if ha:
+		for no: Node3D in [_boca, _boca_de_tabua]:
+			no.position = atividades.masmorra.boca()
+			no.rotation.y = atividades.masmorra.giro_da_boca()
 	if not a is AtividadePedreira and not a is Masmorra:
 		_sombra.hide()
 		_pedra.hide()

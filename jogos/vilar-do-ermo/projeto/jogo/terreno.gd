@@ -66,6 +66,11 @@ func limitar(de: Vector3, ate: Vector3, raio: float) -> Vector3:
 	return Vector3(clampf(x, -meia, meia), ate.y, -avanco)
 
 
+## Até onde vai um tiro neste passo: o mesmo que um corpo fininho.
+func onde_para_o_tiro(de: Vector3, ate: Vector3) -> Vector3:
+	return limitar(de, ate, 0.05)
+
+
 ## Nada no meio do caminho? Aqui não há parede; o mundo aberto responde de verdade.
 func em_reta(_de: Vector3, _ate: Vector3) -> bool:
 	return true
