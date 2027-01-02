@@ -55,10 +55,10 @@ A cada 10 s: limpar um grupo, ver por onde entra o seguinte, usar a sala a favor
 ### A conta da força
 - Força das salas = 1 + cidades vencidas, **de 1 a 3** (3 é a das Ondas). Abaixo de 2, Arqueira, Miliciano, Corredeira e Rezadeira dão lugar a outros pela `troca` de `horda.json`: já funciona *(provado)*.
 - Vida, dano, teto do golpe, Poder e raridade saem da linha de `dificuldade.json`. Nada multiplica por cima: uma fórmula só.
-- **Gente:** os grupos crescem com `gente_no_campo`, com o prêmio repartido. Em cena até 24; 32 do Tormento 2 em diante; nunca acima do teto do aparelho.
+- **Gente:** os grupos crescem com `gente_no_campo`, com o prêmio repartido. Em cena até 24, em todas as dificuldades; nunca acima do teto do aparelho.
 
 ### A regra da vez
-Na primeira visita não há nenhuma. Depois sai uma à sorte, nunca a mesma duas vezes seguidas; do Tormento 2 em diante, **duas**. Valem da primeira sala ao chefe.
+Na primeira visita não há nenhuma. Depois sai uma à sorte, nunca a mesma duas vezes seguidas; no Tormento 3, **duas**. Valem da primeira sala ao chefe.
 
 | id | Nome | Aperta | Ajuda |
 |---|---|---|---|
@@ -139,7 +139,7 @@ Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do gru
 - **Monte de armas:** vida **150 × vida da dificuldade**, a da paliçada de Vilar. Parte-se com golpe, habilidade ou lacaio. Com os três no chão, a sala acaba quando caem os que já entraram.
 - **Vela:** pega-se e pousa-se ao passar por cima, sem botão. Vai uma de cada vez, a flutuar atrás dele: **nenhuma classe precisa de gesto novo**, e luta-se à mesma. Não cai nem se apaga.
 - **Poço:** se todos caírem, entra logo o grupo seguinte. Aos 100 s param de entrar e os de pé fogem, como nas Ondas.
-- **Elites:** uma em cada lugar do meio (2, 3 e 4; do Tormento 2 em diante só 3 e 4), no segundo grupo da sala (no Poço, aos 20 s). Nenhuma na Boca nem na Forja: com uma na Forja, todas as quedas eram lá, e no lugar 2 fazia 20 das 28 quedas dos Tormentos 2 e 3 *(medido)*. `trazer_elite` com 1 poder; 2 do Tormento 2 em diante.
+- **Elites:** uma em cada lugar do meio (2, 3 e 4; do Tormento 2 em diante só 3 e 4), no segundo grupo da sala (no Poço, aos 20 s). Nenhuma na Boca nem na Forja: com uma na Forja, todas as quedas eram lá, e no lugar 2 fazia 20 das 28 quedas dos Tormentos 2 e 3 *(medido)*. `trazer_elite` com 1 poder, sempre.
 - **Chefe:** vida × 6,5 (4,8 / 4,6 / 4,0 nos Tormentos 1 a 3, onde a vida de todos já sobe e ele durava 83 a 94 s; nas Ondas é 2) e os golpes de hoje. Com 2,4 caía em 11 a 41 s. Chama 6 `corrida` pelas bocas aos 66% e aos 33%. **Só aqui:** a cada 6 s cai uma pedra onde o jogador está, com aviso de 1,2 s. Se apanhar Domingos, ele fica **descoberto 3 s** e leva o dobro, no máximo uma vez a cada 10 s. Qualquer classe o faz só com os pés. Com `pedra_solta`, cai a cada 4 s, e não há duas contagens.
 - **Reação:** o primeiro golpe de Domingos acerta a 0,40 s de animação; com o ritmo 0,9 e a pausa de 0,25 s, dá **0,69 s** *(conta)*. Pancada que pese mais de 25% da vida avisa no chão, como hoje.
 
@@ -476,7 +476,6 @@ O resto da entrada `adegas` (`planta`: copiar a da `galeria`, sem mudar nada):
 "chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés", "venceu": "As adegas são suas", "luz": "adega",
 "parede": {"material": "r_cantaria", "cor": [0.42, 0.37, 0.32]},
 "premio": {"lendaria": {"a_cada": 3, "lado": "pano"}},
-"regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
 "pipa": {
  "empurra_s": 0.25, "encosta_m": 0.45, "treme_s": 0.25, "larg": 1.3, "meia_funda": 0.65, "meia_faixa": 0.75,
  "velocidade": 7, "ate_m": 10, "dano": 26, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "afasta_m": 1.0,
@@ -566,3 +565,28 @@ Piloto: quatro árvores, duas partidas por árvore e dificuldade; níveis 8 e 10
 - **Classe de prova** (sem lacaios nem corpos, nível 10): acabou com a Pá e com a Varinha, 2 de 4 partidas cada dentro de 40 min, com muitas quedas.
 - **Galeria, na mesma máquina e no mesmo dia:** 6,0 a 7,4 min no nível 10 Normal; no Tormento 2 tem queda em 5 de 8. O Tormento 2 é duro nas duas.
 - **Peso com 40 de pé:** 102 desenhos, 173 mil triângulos, 138 MB de vídeo. Página, perto de 0,05 MB a mais.
+
+### 7.13 Tormentos 2 e 3, medidos outra vez *(2027-01-02, as duas masmorras)*
+
+**Causa:** no Tormento 2 entravam de uma vez duas regras da vez e, na Galeria, mais gente em cena e elites de dois poderes. A segunda regra é a que mais pesa: só tirá-la baixou as quedas das Adegas de 17 para 3 em 6 partidas. Com `gente_de_mando` há duas elites por sala, e no Tormento 3 quem mais derruba é a elite das Brasas.
+
+**A medida também enganava:** `medir_masmorra` vestia o herói com Poder 30 em todas as dificuldades. Agora, sem `--poder`, usa o meio do que lá cai (35, 40, 45 nos Tormentos 1 a 3), como `medir_tormento`. Com Poder 30 as mesmas salas dão queda em 45 a 58% no Tormento 2.
+
+**Mudou, para as duas:** uma regra da vez no Tormento 2, e duas só no 3; 24 em cena e um poder por elite em todas as dificuldades (as Adegas já eram assim). Normal e Tormento 1 iguais.
+
+| Piloto, regra sorteada, Poder do lugar | Partidas | Com queda | Quedas por lugar, 1 a 5 | Acaba | Mediana, min (pior) | Chefe, s |
+|---|---|---|---|---|---|---|
+| Galeria T1 (não mudou) | 16 | 19% | 0 / 3 / 0 / 0 / 1 | 16 | 7,7 (14,9) | 57 |
+| Galeria T2, antes | 16 | 69% | 3 / 12 / 7 / 4 / 1 | 15 | 10,9 (20) | 67 |
+| **Galeria T2, depois** | 24 | 42% | 1 / 1 / 5 / 13 / 2 | 24 | 8,8 (15,9) | 66 |
+| Galeria T3, antes | 16 | 56% | 2 / 4 / 2 / 8 / 0 | 16 | 9,7 (17,6) | 67 |
+| **Galeria T3, depois** | 24 | 63% | 0 / 3 / 7 / 16 / 2 | 23 | 10,2 (20) | 72 |
+| Adegas T1 (não mudou) | 16 | 0% | nenhuma | 16 | 6,7 (9,5) | 56 |
+| Adegas T2, antes | 16 | 81% | 0 / 5 / 16 / 4 / 0 | 15 | 9,3 (20) | 53 |
+| **Adegas T2, depois** | 24 | 17% | 0 / 0 / 2 / 2 / 0 | 24 | 7,2 (13,1) | 57 |
+| Adegas T3 (não mudou) | 24 | 29% | 0 / 3 / 13 / 2 / 0 | 23 | 8,6 (20) | 58 |
+
+- "Antes" são as sementes 0 a 3 e "depois" as 0 a 5. Nas mesmas 16 partidas do Tormento 2: Galeria de 11 para 4 com queda, Adegas de 13 para 4. Aos 20 min a partida corta-se e conta como não acabada.
+- **Tentado e desfeito:** menos atacantes ao mesmo tempo na Galeria (2 no Tormento 2, 1 no 3, em vez de 3). No Tormento 3, nas mesmas 19 partidas, 10 com queda contra 11: não resolve.
+- **Fora do alvo:** a **Galeria no Tormento 3** (63%; o alvo é até 40%), com o lugar 4 a fazer 16 de 28 quedas. Por tentar: uma elite a menos no lugar 4, só no Tormento 3.
+- Chave acima de 30 s: 15% no Tormento 2 e 18% no 3. Não se mexeu.

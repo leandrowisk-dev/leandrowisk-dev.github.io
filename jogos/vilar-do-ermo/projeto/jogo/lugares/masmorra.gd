@@ -216,9 +216,13 @@ func elites_em(n: int) -> int:
 	return int(da_faixa(_r["elites_por_lugar"])[n]) + int(soma("elites"))
 
 
-## O que vale na dificuldade de agora, de uma tabela {normal, tormento_2}.
+## O que vale na dificuldade de agora, de uma tabela {normal, tormento_2, tormento_3}: a que não está lá usa a de baixo.
 func da_faixa(d: Dictionary) -> Variant:
-	return d["tormento_2" if Dificuldade.tormentos().find(luta.dificuldade) >= 1 else "normal"]
+	var t := Dificuldade.tormentos()
+	for i in range(t.find(luta.dificuldade), -1, -1):
+		if d.has(t[i]):
+			return d[t[i]]
+	return d["normal"]
 
 
 func gente(no_normal: int) -> int:

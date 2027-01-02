@@ -55,7 +55,6 @@
   "chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés",
   "parede": {"material": "r_cantaria", "cor": [0.42, 0.37, 0.32]},
   "premio": {"lendaria": {"a_cada": 3, "lado": "pano"}},
-  "regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
   "pipa": {
    "empurra_s": 0.25, "encosta_m": 0.45, "treme_s": 0.25, "larg": 1.3, "meia_funda": 0.65, "meia_faixa": 0.75,
    "velocidade": 7, "ate_m": 10, "dano": 26, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "afasta_m": 1.0,
@@ -87,12 +86,12 @@
  },
  "regra": {
   "forca": {"mais": 1, "de": 1, "ate": 3},
-  "em_cena": {"normal": 24, "tormento_2": 32},
+  "em_cena": {"normal": 24},
   "atiram_no_maximo": 2, "atira_tipo": "garca", "da_lugar_a": "ajudante",
   "acorda_a_m": 9, "montam_longe_m": 12, "atacam_a_mais": {"normal": 6, "tormento_2": 3}, "ultimos": 5, "elites_por_lugar": {"normal": [0, 1, 1, 1, 0], "tormento_2": [0, 0, 1, 1, 0]}, "vaga_com": 15, "intervalo_s": 0.45,
   "xp_dos_comuns": 0.27,
   "pocoes_por_sala": 1,
-  "poderes_da_elite": {"normal": 1, "tormento_2": 2}, "regras_da_vez": {"normal": 1, "tormento_2": 2}, "oferece_com_quedas": 3,
+  "poderes_da_elite": {"normal": 1}, "regras_da_vez": {"normal": 1, "tormento_3": 2}, "oferece_com_quedas": 3,
   "escurece_s": 0.5, "vitoria_s": 2.6
  }
 }

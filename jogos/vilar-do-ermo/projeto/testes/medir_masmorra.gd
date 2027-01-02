@@ -3,23 +3,37 @@ extends CasoDeJornada
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
 ##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma)
 ##   [--ordem=0-5] [--espelho=1] [--listas=0-31] [--regras=pressa,pedra_solta|sorteio] (sem nada: à sorte, e sem regra)
-##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
+##   [--muda=regra.regras_da_vez.tormento_2=1,adegas.regra.em_cena.tormento_2=28] (experimenta um número de masmorras.json sem mexer no arquivo)
+##   [--poder=40] (sem nada: o meio do que cai nessa dificuldade, 30 / 35 / 40 / 45 do Normal ao Tormento 3; com 30 nos Tormentos mede-se um herói mal vestido) [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
 
 const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
 			op[par[0]] = par[1]
+		elif par[0] == "muda":
+			_mudar(arg.trim_prefix("--muda="))
+	if op["poder"] == "":
+		op["poder"] = str(Dificuldade.teto_do_poder(op["dificuldade"]) - (5 if Dificuldade.e_tormento(op["dificuldade"]) else 0))
 	Ator.so_regras = true
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for a: String in op["arvores"].split(","):
 		for s in range(int(faixa[0]), int(faixa[1]) + 1):
 			print("MASMORRA ", JSON.stringify(await _partida(a, s, op)))
 	get_tree().quit()
+
+
+func _mudar(o_que: String) -> void:
+	for m in o_que.split(","):
+		var campos := m.get_slice("=", 0).split(".")
+		var em: Variant = Dados.tabela("masmorras")
+		for c in campos.slice(0, -1):
+			em = em[int(c)] if em is Array else em[c]
+		em[campos[-1]] = JSON.parse_string(m.get_slice("=", 1))
 
 
 func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
@@ -40,7 +54,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.usa_pipas = op["foge_da_pipa"] == ""
 	if op["foge_da_pipa"] == "2":
 		m.dela()["pipa"]["abre"]["expoe_vezes"] = 1
-	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "pipas": [0, 0, 0, 0], "chaves_s": [], "descobertos": 0, "paredes": [], "pior": [100, 100, 100, 100, 100]}
+	var conta := {"xp": 0, "preso": 0.0, "pico": 0, "como": "", "chefe_s": 0.0, "pipas": [0, 0, 0, 0], "chaves_s": [], "descobertos": 0, "paredes": [], "derrubou": [], "pior": [100, 100, 100, 100, 100]}
 	var ganhou := func(q: int, _o: Vector3) -> void: conta["xp"] += q
 	var acabou := func(como: String) -> void: conta["como"] = como
 	Eventos.xp_ganha.connect(ganhou)
@@ -76,6 +90,9 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	while m.andando() and t < float(op["ate"]) and (op["so_sala"] == "" or m.sala == primeira):
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+		if m.quedas_por_sala.reduce(func(a: int, b: int) -> int: return a + b, 0) > conta["derrubou"].size():
+			var elites := j.camponeses.filter(func(c: Campones) -> bool: return c.vivo() and c.ficha.get("elite", false)).size()
+			conta["derrubou"].append([m.sala + 1, (j.frade as Frade).ultimo_agressor, elites])  # a sala, quem deu o último golpe, e as elites de pé
 		if op["so_golpe"] != "":
 			for c in j.corpos.duplicate():
 				c.afundar(0.05)
