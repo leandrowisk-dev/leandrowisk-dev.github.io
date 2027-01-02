@@ -143,9 +143,14 @@ func _encostou(q: Dictionary, delta: float) -> bool:
 	var f := _ele()
 	var de := Vector2(f.position.x, f.position.z)
 	var anda := Vector2(f.direcao.x, f.direcao.z)
-	var encosta := f.vivo() and not f.preso() and _ate_a_caixa(q, de) <= float(r["encosta_m"]) and anda.length() > 0.1 and anda.normalized().dot(_para_a_caixa(q, de)) > 0.7
+	var encosta := f.vivo() and not f.preso() and _ate_a_caixa(q, de) <= float(r["encosta_m"]) and anda.length() > 0.1 and _contra(q, de, anda.normalized())
 	q["encosta"] = float(q["encosta"]) + delta if encosta else 0.0
 	return float(q["encosta"]) >= float(r["empurra_s"])
+
+
+## Contra a face, ou a direito ao meio: quem vem pela quina escorrega ao longo da face.
+func _contra(q: Dictionary, de: Vector2, anda: Vector2) -> bool:
+	return maxf(anda.dot(_para_a_caixa(q, de)), anda.dot(((q["c"] as Vector2) - de).normalized())) > 0.7
 
 
 ## Um golpe ou um tiro daqui até ali passou por esta caixa?

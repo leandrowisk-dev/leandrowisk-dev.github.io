@@ -1400,6 +1400,7 @@ Jogam-se o Tanque, as Três Comportas, os Braseiros e a Maré. A entrada tem `"e
 | Piso molhado no raso vazio | Seco | Molhado, lia-se como já cheio |
 | Braseiro do carro | Taça larga e baixa, a 30 cm do chão | A lâmina tem 10 cm: numa taça alta a água não lhe chegava |
 | – | `roda_alta_m` 1,42: a altura do feixe de convite | É número, está nos dados |
+| Anda-se contra a roda como contra a candeia | Conta também ir a direito ao meio dela, e não só contra a face | Quem chegava pela quina escorregava ao longo dela e não a girava. Vale também para as candeias do Celeiro |
 | Sala 5 com o chefe | Sem ninguém: dá-se por vencida ao entrar, e o baú é dos de sempre (lado do gume) | Passos 5 e 6. É por isso que a entrada está escondida |
 | Molhado, Descarga, apagar o chão das elites | Por fazer | Passo 4 |
 

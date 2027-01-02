@@ -163,6 +163,22 @@ func teste_andar_contra_a_roda_muda_a_agua_no_tempo_certo() -> void:
 	await _fechar()
 
 
+## O jogador chega à roda por onde calha: dos lados, de norte e pelas quinas.
+func teste_a_roda_gira_se_de_qualquer_lado() -> void:
+	await _na_sala(2)
+	await _pisar_a_sala()
+	_ninguem()
+	var a := m.agora.agua
+	for de: Vector3 in [Vector3(0, 0, 0.75), Vector3(0, 0, -0.75), Vector3(1.1, 0, 0), Vector3(-1.1, 0, 0), Vector3(1.0, 0, 0.7), Vector3(-1.0, 0, -0.7)]:
+		for i in a.pares.size():
+			a.pares[i]["como"] = AguaDaMasmorra.Roda.PARADA
+		for q: Dictionary in a.rodas:
+			q["encosta"] = 0.0
+		var s := await _girar_a_andar(0, de)
+		confere(s < 0.6, "vindo de %s: %.2f" % [de, s])
+	await _fechar()
+
+
 func teste_so_ele_gira_a_roda() -> void:
 	await _na_sala(0)
 	await _pisar_a_sala()
