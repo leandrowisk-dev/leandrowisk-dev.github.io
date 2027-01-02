@@ -27,14 +27,15 @@
     "aprovacao": {
       "inicio": "2027-01-02T05:57:55+00:00",
       "estado": "pendente",
-      "nota": "Forma aprovada"
+      "nota": "Pintura à espera do sim"
     },
     "materiais": {
       "inicio": "2027-01-02T17:07:32+00:00",
-      "estado": "em_andamento",
-      "nota": "A pintar couro, lã e metal"
+      "estado": "concluido",
+      "nota": "Pintura pronta, cheia e leve",
+      "fim": "2027-01-02T17:48:44+00:00"
     }
   },
-  "atualizado": "2027-01-02T17:07:32+00:00",
+  "atualizado": "2027-01-02T17:48:44+00:00",
   "rodada": 3
 }

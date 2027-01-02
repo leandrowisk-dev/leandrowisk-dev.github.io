@@ -67,8 +67,11 @@ def assa(versao, quais):
 
 def pinta(versao, quais):
     """Com `pintura.py` na pasta, pinta o setor de materiais; sem ela, ficam as cores simples por peça. A mesma função: pinta(partes, mapas, todas)."""
-    import importlib
-    tinta = importlib.import_module("pintura" if (E.AQUI / "pintura.py").exists() else "cores_simples")
+    import importlib.util
+    f = E.AQUI / ("pintura.py" if (E.AQUI / "pintura.py").exists() else "cores_simples.py")
+    espec = importlib.util.spec_from_file_location("tinta_do_cacador", f)   # pelo caminho: há outro `pintura` nas ferramentas do estúdio
+    tinta = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(tinta)
     for q in quais:
         ps, m, _ = ler(q + "_assada", versao)
         guarda(q + "_pintada", versao, tinta.pinta(ps, m, tudo(versao)))

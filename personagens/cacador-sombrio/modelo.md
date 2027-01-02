@@ -9,7 +9,7 @@ Malha, esqueleto e pesos, a partir de `design.md` (capa B, capuz na cabeça). As
 | `cacador-sombrio_leve.glb`, `.fbx` | versão leve, atlas 1024 |
 | `modelo.py` | refaz tudo: `bash estudio/setup.sh`, depois `python3 personagens/cacador-sombrio/modelo.py` |
 | `esqueleto.py`, `fina.py`, `capa_fina.py`, `pecas_cacador.py`, `parte.py`, `montar.py` | ossos; formas finas do desenho; capa; peças do jogo; ferramentas |
-| `planta.py`, `relevo.py`, `rosto.py`, `cores_simples.py`, `exporta.py` | UV, relevo, idade da cara, cor provisória, gravação |
+| `planta.py`, `relevo.py`, `rosto.py`, `cores_simples.py`, `exporta.py` | UV, relevo, idade da cara, cor simples (a pintura final está em `pintura.py`), gravação |
 | `pintura/zonas.png`, `.json` (e `_leve`) | planta do atlas: uma cor por peça, com nomes |
 | `poses.py`, `medir.py`, `provas.py` | poses de prova e assentar da capa; medidas; imagens em `renders/` |
 
@@ -108,7 +108,7 @@ Não usar `--so` nem `--assa`: o primeiro refaz a malha, o segundo a UV e o rele
 | `beira` | distância (m) à beira aberta da peça, até 0,08 |
 | `tela` | só na capa: planta do pano em metros, sem distorção |
 
-**Luz.** Só duas peças acendem: `marca_luz` (1,0) e `broche_luz` (0,5), por `cores_simples.ACESO`. O reflexo violeta na capa, a 0,05 à volta da marca (0,12), ainda não está feito: a distância é `capa_fina.marca(x, z)`, negativa dentro da seta.
+**Luz.** Só duas peças acendem: `marca_luz` (1,0) e `broche_luz` (0,5), por `cores_simples.ACESO`. O reflexo violeta na capa, à volta da marca, está pintado em `pintura.py`; a distância usada é `capa_fina.marca(x, z)`, negativa dentro da seta.
 
 **Pespontos** (pontos de 0,009 a cada 0,015, a 0,012 da beira):
 - seguir `beira` = 0,012 em `capa_fora`, `capa_dentro`, `capuz_gola`, `peitoral`, `peitoral_lamina_*`, `ombreira_*`, `coxote_*`, `bota_dobra_*`, `bracal`, `punho`, `mascara`, cintos e correias;
