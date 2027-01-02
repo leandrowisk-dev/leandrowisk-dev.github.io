@@ -57,7 +57,7 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 13, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 14, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {

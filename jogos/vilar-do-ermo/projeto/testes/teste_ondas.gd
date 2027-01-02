@@ -728,12 +728,12 @@ func teste_o_campo_em_volta_dorme() -> void:
 	await _fechar()
 
 
-## Saves das versões 2 a 12 chegam à 13 sem perder nada, e o que faltava em `armas_vistas` fica.
-func teste_saves_de_2_a_12_abrem_no_13() -> void:
+## Saves das versões 2 a 12 chegam à 14 sem perder nada, e o que faltava em `armas_vistas` fica.
+func teste_saves_de_2_a_12_abrem_no_14() -> void:
 	for nome in SAVES:
 		var cru: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/%s.json" % nome))
 		var lido := Guardar.migrar(cru.duplicate(true))
-		igual(int(lido["versao"]), 13, nome)
+		igual(int(lido["versao"]), 14, nome)
 		for h: Dictionary in (lido["herois"] as Dictionary).values():
 			igual([int(h["ondas"]["degrau_aberto"]), h["ondas"]["partida"], int(h["tormento_aberto"]), int(h["recordes"]["ondas_almas"])], [1, {}, 0, 0], nome + ": campos novos")
 	var de_12 := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")))
@@ -745,12 +745,12 @@ func teste_saves_de_2_a_12_abrem_no_13() -> void:
 		h["nivel"] = 12
 		h["xp"] = 0
 	var antes: Dictionary = de_12["herois"].duplicate(true)
-	var no_13 := Guardar.migrar(de_12.duplicate(true))
+	var no_14 := Guardar.migrar(de_12.duplicate(true))
 	for id: String in antes:
 		for campo: String in antes[id]:
 			if campo != "recordes":
-				igual(no_13["herois"][id][campo], antes[id][campo], "%s igual" % campo)
-	await _abrir({"salvo": Guardar.da_partida(no_13)})
+				igual(no_14["herois"][id][campo], antes[id][campo], "%s igual" % campo)
+	await _abrir({"salvo": Guardar.da_partida(no_14)})
 	igual([j.heroi.nivel, j.heroi.armas_vistas], [12, ["cajado", "pa"]], "nível e armas vistas")
 	await _fechar()
 

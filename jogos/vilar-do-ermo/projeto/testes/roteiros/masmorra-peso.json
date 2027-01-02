@@ -1,0 +1,13 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "prova", "com": ["vale_todo"]},
+  {"chamar": "prova", "com": ["intocavel", true]},
+  {"chamar": "prova", "com": ["galeria_com_quarenta"]},
+  {"chamar": "prova", "com": ["na_sala", 4]},
+  {"espera": 16.0, "foto": "0-quarenta"},
+  {"espera": 4.0, "foto": "1-quarenta"},
+  {"piloto": "misturar", "esquiva": 0.8},
+  {"espera": 4.0, "foto": "2-quarenta-luta"},
+  {"chamar": "prova", "com": ["memoria", "quarenta"]},
+  {"espera": 0.2, "fim": true}
+]

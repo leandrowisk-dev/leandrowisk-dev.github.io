@@ -32,6 +32,8 @@ var _olhar := 0.0
 var _distancia_cerco := 3.5
 var _cerco: Array = []
 var _fugindo := false
+var _exposto_s := 0.0
+var _exposto_vezes := 1.0
 ## A roda em que espera a vez quando há muita gente (`Horda`). 0 = a distância do tipo dele.
 var anel := 0.0
 ## Quem ele procura agora: escolher outra vez a cada passo, com quarenta, é o que mais custa.
@@ -484,6 +486,22 @@ func sair_de_costas(segundos: float, dano_vezes: float, olhando: Vector3) -> voi
 	olhar_para(olhando)
 
 
+## Anda sempre mais depressa, tantas vezes. À entrada.
+func apressar(vezes: float) -> void:
+	ficha["velocidade"] = float(ficha["velocidade"]) * vezes
+	velocidade *= vezes
+
+
+## Uma pedra apanhou-o: por uns segundos leva mais de tudo, faça ele o que fizer.
+func expor(segundos: float, vezes: float) -> void:
+	_exposto_s = segundos
+	_exposto_vezes = vezes
+
+
+func exposto() -> bool:
+	return _exposto_s > 0.0
+
+
 func de_costas() -> bool:
 	return _de_costas > 0.0
 
@@ -864,6 +882,7 @@ func _passar_os_estados(delta: float) -> void:
 	provocado = maxf(provocado - delta, 0.0)
 	_marca_s = maxf(_marca_s - delta, 0.0)
 	_cede_s = maxf(_cede_s - delta, 0.0)
+	_exposto_s = maxf(_exposto_s - delta, 0.0)
 	_gelo_partiu = maxf(_gelo_partiu - delta, 0.0)
 	_certo_s = maxf(_certo_s - delta, 0.0)
 	if not _cravada.is_empty():
@@ -906,6 +925,8 @@ func _medir(quanto: int, de: Lutador) -> int:
 func _medir_solto(quanto: int) -> int:
 	if ultimo_com in ["lamina_fria", "estilhaco"] and coberto():  # a lâmina já se quebrou na linha: o desconto é dela
 		return quanto
+	if exposto():  # não soma com a janela do golpe dele: vale o maior
+		return roundi(quanto * maxf(_exposto_vezes, float(ficha["dano_descoberto_vezes"]) if descoberto() else 1.0))
 	if descoberto():
 		return roundi(quanto * float(ficha["dano_descoberto_vezes"]))
 	if de_costas():

@@ -17,6 +17,9 @@ var _olhar := MeshInstance3D.new()
 var _pedra: Node3D
 var _porta: Node3D
 var _marca_da_mo: Node3D
+var _raio_da_sombra := 0.0
+var _boca: Node3D
+var _coisas: CoisasDaMasmorra
 var _chamas := Node3D.new()
 var _acesas: Array[int] = [-1]
 
@@ -37,7 +40,9 @@ func _ready() -> void:
 	_pedra = pedra()
 	_porta = porta()
 	_marca_da_mo = marca_da_mo()
-	for no: Node3D in [_pedra, _porta, _marca_da_mo, _chamas]:
+	_boca = boca()
+	_coisas = CoisasDaMasmorra.new(atividades.masmorra)
+	for no: Node3D in [_pedra, _porta, _marca_da_mo, _boca, _chamas, _coisas]:
 		add_child(no)
 	_esconder(null)
 
@@ -56,7 +61,7 @@ static func amostra(onde: Vector3) -> Node3D:
 	aviso.material_override = AvisoNoChao.tinta()
 	aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(aviso)
-	for no: Node3D in [pedra(), porta(), marca_da_mo(), chamas([Vector3.ZERO])]:
+	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela()]:
 		pai.add_child(no)
 	return pai
 
@@ -90,6 +95,27 @@ static func porta() -> Node3D:
 			c.veio(antes, aqui, 0.06, t.basis.z, OURO, false)
 		antes = aqui
 	no.add_child(c.entregar())
+	return no
+
+
+## A boca de uma galeria na rocha: dois esteios, a verga, o escuro e a pedra que a aperta.
+static func boca() -> Node3D:
+	var no := Node3D.new()
+	var p := Pedreiro.new(33)
+	var pedra_dela := Color(0.3, 0.3, 0.31)
+	for lado: float in [-1.0, 1.0]:  # os dois montes de pedra, do chão à verga
+		for i in 5:
+			var t := 1.15 - 0.13 * i
+			p.caixa("muro", Transform3D(Basis.from_euler(Vector3(p.sorte.randf_range(-0.14, 0.14), p.sorte.randf_range(-0.6, 0.6), p.sorte.randf_range(-0.16, 0.16))), Vector3(lado * (1.95 - 0.1 * i), 0.3 + 0.5 * i, -0.3 - 0.06 * i)), Vector3(t, 0.62, t), p.variar(pedra_dela, 0.2))
+		p.caixa("muro", Transform3D(Basis.from_euler(Vector3(0.1, 0.5 * lado, 0.12)), Vector3(lado * 2.5, 0.2, 0.55)), Vector3(0.7, 0.45, 0.6), p.variar(pedra_dela, 0.2))
+	for i in 6:  # por cima
+		p.caixa("muro", Transform3D(Basis.from_euler(Vector3(p.sorte.randf_range(-0.2, 0.2), p.sorte.randf_range(-0.7, 0.7), p.sorte.randf_range(-0.2, 0.2))), Vector3(-1.4 + 0.56 * i, 2.62 + 0.16 * (i % 2), -0.45 - 0.25 * (i % 3))), Vector3(0.95, 0.6, 1.0), p.variar(pedra_dela, 0.2))
+	p.caixa("muro", Transform3D(Basis.IDENTITY, Vector3(0, 1.1, -0.3)), Vector3(2.3, 2.3, 0.1), Color(0.012, 0.011, 0.013))
+	p.caixa("muro", Transform3D(Basis.IDENTITY, Vector3(0, 0.015, 0.35)), Vector3(1.9, 0.03, 1.2), Color(0.05, 0.045, 0.045))
+	for x: float in [-1.02, 1.02]:
+		p.caixa("madeira", Transform3D(Basis(Vector3.BACK, 0.04 * signf(x)), Vector3(x, 1.08, 0.38)), Vector3(0.24, 2.2, 0.26), Color(0.33, 0.25, 0.17))
+	p.caixa("madeira", Transform3D(Basis(Vector3.BACK, 0.03), Vector3(0, 2.24, 0.4)), Vector3(2.7, 0.27, 0.32), Color(0.36, 0.27, 0.18))
+	p.entregar(no)
 	return no
 
 
@@ -147,6 +173,8 @@ func _process(delta: float) -> void:
 		for q in atividades.todas:
 			if q.distancia() < LONGE:
 				a = q
+		if atividades.masmorra.andando():
+			a = atividades.masmorra
 	_esconder(a)
 	if a == null:
 		return
@@ -156,6 +184,8 @@ func _process(delta: float) -> void:
 		marcas = a.marcas()
 		if a.id == o.local["id"]:
 			marcas.append_array(o.marcas())
+		if a.id == atividades.masmorra.local["id"]:
+			marcas.append_array(atividades.masmorra.convite_da_boca())
 	_por_marcas(marcas)
 	if a is AtividadeAnta:
 		var p: Dictionary = a.local["passagens"][0]
@@ -164,7 +194,10 @@ func _process(delta: float) -> void:
 	elif a is AtividadeErmida:
 		_por_chamas(a as AtividadeErmida)
 	elif a is AtividadePedreira:
-		_por_pedra(a as AtividadePedreira)
+		var p := a as AtividadePedreira
+		_por_pedra({} if p.pedra.is_empty() else {"c": p.pedra["c"], "t": p.pedra["t"], "raio": p.regra()["raio_da_pedra"], "aviso": p.regra()["aviso_s"]})
+	elif a is Masmorra:
+		_por_pedra((a as Masmorra).pedra())
 	elif a is AtividadeArraial:
 		_por_olhar(a as AtividadeArraial)
 	elif a is AtividadeMoinho:
@@ -179,7 +212,11 @@ func _esconder(a: Atividade) -> void:
 	_porta.visible = a is AtividadeAnta
 	_chamas.visible = a is AtividadeErmida
 	_marca_da_mo.visible = a is AtividadeMoinho
-	if not a is AtividadePedreira:
+	_boca.visible = a is AtividadePedreira and atividades.masmorra.local["id"] == a.id
+	if _boca.visible:
+		_boca.position = atividades.masmorra.boca()
+		_boca.rotation.y = atividades.masmorra.giro_da_boca()
+	if not a is AtividadePedreira and not a is Masmorra:
 		_sombra.hide()
 		_pedra.hide()
 	if not a is AtividadeArraial:
@@ -208,22 +245,24 @@ func _por_chamas(a: AtividadeErmida) -> void:
 
 
 ## A sombra enche; no último instante a pedra desce, e fica um pouco no chão.
-func _por_pedra(a: AtividadePedreira) -> void:
-	_sombra.visible = not a.pedra.is_empty()
-	if a.pedra.is_empty():
+## `p` = {c, t, raio, aviso}.
+func _por_pedra(p: Dictionary) -> void:
+	_sombra.visible = not p.is_empty()
+	if p.is_empty():
 		_pedra.position.y = move_toward(_pedra.position.y, -1.4, get_process_delta_time() * (0.5 if _pedra.position.y > 0.2 else 1.5))
 		_pedra.visible = _pedra.visible and _pedra.position.y > -1.3
 		return
-	var raio := float(a.regra()["raio_da_pedra"])
-	if _sombra.mesh == null:
+	var raio := float(p["raio"])
+	if _sombra.mesh == null or _raio_da_sombra != raio:
+		_raio_da_sombra = raio
 		_sombra.mesh = AvisoNoChao._fatia(raio, PI)
-	var parte := float(a.pedra["t"]) / float(a.regra()["aviso_s"])
-	_sombra.position = (a.pedra["c"] as Vector3) + Vector3(0, 0.05, 0)
+	var parte := float(p["t"]) / float(p["aviso"])
+	_sombra.position = (p["c"] as Vector3) + Vector3(0, 0.05, 0)
 	var m := _sombra.material_override as ShaderMaterial
 	m.set_shader_parameter("cheio", parte)
 	m.set_shader_parameter("forca", 1.0)
 	_pedra.visible = parte > 0.55
-	_pedra.position = (a.pedra["c"] as Vector3) + Vector3(0, lerpf(9.0, 0.35, clampf((parte - 0.55) / 0.45, 0.0, 1.0)), 0)
+	_pedra.position = (p["c"] as Vector3) + Vector3(0, lerpf(9.0, 0.35, clampf((parte - 0.55) / 0.45, 0.0, 1.0)), 0)
 	_pedra.rotation = Vector3(parte * 3.0, parte * 2.0, 0)
 
 

@@ -214,6 +214,20 @@ signal ondas_fora(segundos: float)
 signal ondas_venceu(onde: Vector3, degrau: int, abriu: int)
 signal ondas_acabaram(como: String)
 
+# as masmorras (masmorras.md)
+## Tocou na boca da galeria: a tela da entrada abre.
+signal masmorra_abriu
+## Pisou a sala `n` de `de` e a luta dela começou.
+signal masmorra_sala(n: int, de: int)
+signal masmorra_sala_vencida(n: int, de: int, onde: Vector3)
+signal masmorra_venceu(onde: Vector3)
+## Já fora das salas. `como`: "venceu" ou "saiu".
+signal masmorra_acabou(como: String)
+## Caiu muitas vezes na mesma sala: pode seguir sem a regra da vez.
+signal masmorra_oferece
+## O chão debaixo dele é outro: uma galeria, ou o vale outra vez.
+signal terreno_mudou(regiao: Regiao)
+
 # mundo
 signal sino_tocou(onde: Vector3)
 signal grupo_vencido(id: String)

@@ -181,7 +181,7 @@ func passo_da_luta(delta: float) -> void:
 		_passo_da_ordem(c)
 		c.quem.max_atacantes = maxi(int(_exercito["sem_lacaio"]["atacantes_no_venancio"]), Vez.no_heroi(na_luta_agora)) if sem_exercito() \
 			else Vez.no_heroi(na_luta_agora)
-		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
+		c.quem.max_atacantes += int(medida()["atacantes_a_mais"]) + atacam_a_mais()
 	_passo_do_que_vem(delta)
 	_passo_das_correntes(delta)
 	elites.passo(delta)
@@ -650,6 +650,7 @@ func _estourar_em(onde: Vector3, regra: Dictionary, com: Comando, parte: float) 
 		Eventos.pira_acendeu.emit(onde, raio)
 	var critico: bool = regra.get("critico_certo", false) or com.critico.sai(com.heroi.chance_de_critico())
 	_dano_do_estouro = com.habilidade_em(null, float(regra["dano"]) * parte, false)
+	abalar(onde, raio, float(regra["dano"]) * parte, com)
 	var pegos: Array[Lutador] = []
 	var da_vez: Array = camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.global_position.distance_to(onde) <= raio)
 	var beira := _na_beira(da_vez, onde, "estalar", com, int(regra.get("cheia_mais", 0)))
@@ -739,6 +740,7 @@ func _ferir_com_a_vela(de: Comando, vela: Dictionary) -> void:
 	var t := de.trevas
 	de.novo_golpe()
 	var elemento: String = t.regra["elemento"]
+	abalar(f.global_position, float(vela["raio"]), float(vela["dano"]), de)
 	var pegos := _em_volta_de(f.global_position, float(vela["raio"]))
 	var beira := _na_beira(pegos, f.global_position, t.regra["id"], de, int(t.regra.get("cheia_mais", 0)))
 	f.ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int:
@@ -796,6 +798,7 @@ func besta_pisou(b: Besta, centro: Vector3, qual: int) -> void:
 	var r := b.regra
 	de.novo_golpe()
 	var pegos := _em_volta_de(centro, float(r["raio_m"]))
+	abalar(centro, float(r["raio_m"]), float(r["dano"]), de)
 	Eventos.besta_pisou.emit(centro, float(r["raio_m"]), b.punho(qual), pegos.size())
 	if pegos.is_empty():
 		return

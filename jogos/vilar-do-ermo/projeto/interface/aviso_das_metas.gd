@@ -57,7 +57,8 @@ func frase() -> String:
 
 static func pode_falar(j: Jornada, hud: Hud) -> bool:
 	var o := j.atividades.ondas
-	return j.pode_guardar() and not o.andando() and not o.deve() and j.despojos.pendente.is_empty() and hud.calado()
+	var m := j.atividades.masmorra
+	return j.pode_guardar() and not o.andando() and not o.deve() and not m.andando() and not m.deve() and j.despojos.pendente.is_empty() and hud.calado()
 
 
 ## As letras que estes avisos usam, para a tela de carregamento.

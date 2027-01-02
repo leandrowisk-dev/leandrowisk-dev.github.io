@@ -32,6 +32,8 @@ var espalha := Vector2.ZERO
 var xp_vezes := 1.0
 ## A regra do lugar por cima da dificuldade (`Campones.ser_do_lugar`).
 var do_lugar := {}
+## A que passo anda a gente deste bando, em vezes o de sempre.
+var andam_vezes := 1.0
 var voz: Campones
 ## O que o bando ainda deve pelos que já caíram; `fim` = caiu o último. Quem paga são os `Despojos`.
 var conta := {"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}
@@ -60,6 +62,9 @@ var nao_vem := {}
 ## Quem não coube à chegada espera que os de pé desçam a esta parte do teto: a segunda leva. 0 = entra logo que haja lugar.
 var segunda_leva_a := 0.0
 var _leva_solta := false
+## Numa sala fechada: quem falta só entra por aqui, e ninguém some nem volta a dormir por ele se afastar. Vazio = campo aberto.
+var so_por: Array[Vector3] = []
+var intervalo_das_bocas := 0.45
 ## Emboscada saindo: {portas, i, intervalo, costas}. Vazio = entrada comum.
 var _saida: Dictionary = {}
 
@@ -407,7 +412,7 @@ func _de_casa() -> Array[int]:
 
 func _talvez_entrar(sem_luta: float) -> void:
 	var d := luta.heroi_perto(posto).position.distance_to(posto)
-	if escondido or d > float(_r["monta_a"]):
+	if not so_por.is_empty() or escondido or d > float(_r["monta_a"]):
 		return
 	var quem := _do_posto()
 	if quem.is_empty():  # do posto não sobrou ninguém: os de casa saem quando ele chega
@@ -486,6 +491,7 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	var m := membros[i]
 	var c := Campones.novo(luta, m["tipo"], onde, forca)
 	c.set_meta("lugar_no_bando", i)
+	c.set_meta("do_bando", id)
 	c.sem_premio = m.get("sem_premio", false)
 	c.premio_vezes = float(m.get("premio_vezes", 1.0))
 	c.conta = conta
@@ -496,6 +502,8 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 		c.engrossar(float(m["vida_vezes"]))
 	if not do_lugar.is_empty():
 		c.ser_do_lugar(do_lugar)
+	if andam_vezes != 1.0:
+		c.apressar(andam_vezes)
 	c.sequito_de.assign(m.get("sequito", []))
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)
@@ -563,7 +571,7 @@ func _dormir() -> void:
 	for c in vivos:
 		c.voz = voz
 		perto = minf(perto, c.distancia(luta.heroi_perto(posto)))
-	if perto > float(_r["some_a"]):
+	if perto > float(_r["some_a"]) and so_por.is_empty():
 		dormir_de_novo()
 	elif perto < acorda_a and not luta.acabou():
 		perceber()
@@ -619,7 +627,10 @@ func _lutar(delta: float) -> void:
 			for c in vivos:
 				if c != voz:
 					c.lutar()
-	_ver_quem_ficou_longe(delta)
+	if so_por.is_empty():
+		_ver_quem_ficou_longe(delta)
+	elif _saida.is_empty() and not _faltam.is_empty():
+		_saida = {"portas": so_por, "i": luta.sorte.randi() % so_por.size(), "intervalo": intervalo_das_bocas, "costas": {}}
 	_proximo -= delta
 	if not _saida.is_empty():
 		_sair_das_casas()

@@ -14,6 +14,10 @@ var id := ""
 var nome := ""
 var dados: Dictionary = {}
 var tamanho := Vector2.ZERO
+## Onde começa, em (x, z). O vale começa em zero; um terreno à parte, longe dele.
+var origem := Vector2.ZERO
+## Portas que se abrem uma vez, sem serem de nenhuma povoação: {id, c, giro, larg}.
+var portas: Array[Dictionary] = []
 var semente := 0
 var inicio := Vector2.ZERO
 var lugares: Array[Planta] = []

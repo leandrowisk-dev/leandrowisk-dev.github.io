@@ -79,6 +79,19 @@ func bau_das_ondas(qual: String, regra: Dictionary, forca: int, degrau: int) -> 
 	luta.heroi.mudou.emit()
 
 
+## O baú de uma masmorra, menos os pontos de Firmar, que são da `Masmorra`. A Lendária fica à espera da escolha dele.
+func bau_da_masmorra(regra: Dictionary, forca: int, com_lendaria: bool) -> void:
+	var h := luta.heroi
+	var onde := luta.frade.global_position
+	_dar_xp(float(regra["xp"]) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * float(luta.medida()["experiencia"]), onde)
+	_dar_ouro(Precos.da_queda("evento", forca, luta.medida(), h) * float(regra["eventos"]), onde, false)
+	h.ganhar_ferro(int(regra["ferro"]))
+	_entregar(sortear(regra["peca"]))
+	if com_lendaria:
+		pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, Itens.poder_do_premio(h.nivel, luta.dificuldade), h.ja_tomou.size(), regra["lendaria"]["lado"])}
+	h.mudou.emit()
+
+
 ## Direto para ele: na bolsa ou, cheia, no baú.
 func _entregar(item: Dictionary) -> void:
 	if luta.heroi.guardar(item):
@@ -157,6 +170,16 @@ func recolher_o_chao() -> void:
 	for i in range(no_chao.size() - 1, -1, -1):
 		if no_chao[i]["item"]["raridade"] in _r["para_o_bau"]:
 			sair_do_chao(i)
+
+
+## O que ficou caído numa masmorra, qualquer que seja: lá não se volta.
+func recolher_tudo_a_leste(x: float) -> void:
+	for i in range(no_chao.size() - 1, -1, -1):
+		if (no_chao[i]["onde"] as Vector3).x > x:
+			var item: Dictionary = no_chao[i]["item"]
+			_tirar(i)
+			luta.heroi.receber_no_bau(item, Precos.desmancha(item))
+			contar_no_bau(1)
 
 
 ## As que iriam para o baú se o jogo fechasse agora.

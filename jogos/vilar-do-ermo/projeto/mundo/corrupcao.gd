@@ -27,7 +27,7 @@ var _regra: Dictionary = Dados.tabela("mundo")["corrupcao"]["por_lugar"]
 func _init(da_regiao: Regiao) -> void:
 	regiao = da_regiao
 	var f := Regiao.FRANJA + 4.0
-	_canto = Vector2(-f, -f)  # (x, avanço)
+	_canto = Vector2(regiao.origem.x - f, -regiao.origem.y - f)  # (x, avanço)
 	_foto = Image.create(ceili((regiao.tamanho.x + f * 2.0) / METROS), ceili((regiao.tamanho.y + f * 2.0) / METROS), false, Image.FORMAT_RGBA8)
 	_foto.fill(NADA)
 	textura = ImageTexture.create_from_image(_foto)

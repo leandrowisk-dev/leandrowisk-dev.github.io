@@ -150,6 +150,17 @@ static func _com_o_elemento_dele(h: Heroi, item: Dictionary) -> Dictionary:
 
 # --- que poderes ---
 
+## Três Lendárias de um lado do corpo só ("gume" ou "pano"), o que um chefe de masmorra dá. Encaixes diferentes; poderes que lhe faltam primeiro.
+static func do_lado(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidades: int, lado: String) -> Array[Dictionary]:
+	var r: Dictionary = _r()["cidade"]
+	var livres: Array = (_r()["vai_em"][lado] as Array).duplicate()
+	var saida: Array[Dictionary] = []
+	for id: String in _tres(sorte, h, r, lado):
+		var encaixe: String = livres.pop_at(sorte.randi() % livres.size())
+		saida.append(Poderes.por(Itens.de_raridade(sorte, encaixe, poder, r["raridade"], "", cidades), id, sorte.randf()))
+	return saida
+
+
 ## Se até aqui nenhum apareceu, uma das três é um Tenebrário: diz que poder leva. Se nenhum dos três vai em arma, troca o último por um que vá.
 static func _do_tenebrario(sorte: RandomNumberGenerator, h: Heroi, quais: Array) -> String:
 	for id: String in quais:
@@ -160,8 +171,8 @@ static func _do_tenebrario(sorte: RandomNumberGenerator, h: Heroi, quais: Array)
 	return quais[-1]
 
 
-static func _tres(sorte: RandomNumberGenerator, h: Heroi, r: Dictionary) -> Array:
-	var abertos: Array = Poderes.itens().keys().filter(h.abre_o_poder)
+static func _tres(sorte: RandomNumberGenerator, h: Heroi, r: Dictionary, lado := "") -> Array:
+	var abertos: Array = Poderes.itens().keys().filter(func(id: String) -> bool: return h.abre_o_poder(id) and (lado == "" or Poderes.de(id)["vai_em"] == lado))
 	var novos := abertos.filter(func(id: String) -> bool: return not h.ja_tem_o_poder(id))
 	var saida: Array = []
 	for par: Array in [[novos.filter(h.serve_o_poder), r["na_barra_no_minimo"]], [novos, r["escolhe_1_de"]], [abertos, r["escolhe_1_de"]]]:

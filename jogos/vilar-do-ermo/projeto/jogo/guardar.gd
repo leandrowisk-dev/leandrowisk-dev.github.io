@@ -24,7 +24,7 @@ const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
-	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0, "armas_vistas": [], "ondas": {}, "tormento_aberto": 0,
+	"livro": {}, "livro_ensinado": false, "arvore_nova": false, "a_escolher": [], "recarga_da_ultimate": 0, "armas_vistas": [], "ondas": {}, "masmorras": {}, "tormento_aberto": 0,
 	"builds": [], "build_de_agora": 0, "marca_mais_alta": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "habito": "", "forcas": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
@@ -232,6 +232,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_11_para_12(d)
 	if _inteiro(d.get("versao"), 0) == 12 and d.get("herois") is Dictionary:
 		_de_12_para_13(d)
+	if _inteiro(d.get("versao"), 0) == 13 and d.get("herois") is Dictionary:
+		_de_13_para_14(d)
 	return d if _serve(d) else {}
 
 
@@ -422,6 +424,14 @@ static func _de_12_para_13(d: Dictionary) -> void:
 		(h["recordes"] as Dictionary).merge({"ondas_degrau": 0, "ondas_almas": 0})
 		h["tormento_aberto"] = maxi(_inteiro(h.get("tormento_aberto"), 0), 0)
 	d["versao"] = 13
+
+
+## Chega a masmorra: um campo novo, vazio. Quem a jogou numa versão de prova, ainda na 13, fica com o que lá tinha.
+static func _de_13_para_14(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			h["masmorras"] = Heroi._masmorras_de(h.get("masmorras"))
+	d["versao"] = 14
 
 
 static func _nos_de_11(nos: Variant) -> Dictionary:

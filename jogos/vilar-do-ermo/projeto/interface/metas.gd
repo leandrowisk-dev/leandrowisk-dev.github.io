@@ -1,8 +1,9 @@
 class_name Metas
 extends RefCounted
 ## As três metas de Missões: o que fazer agora, tirado do estado da partida, com qualquer save. Nada aqui se guarda: a mesma partida
-## dá sempre as mesmas metas. Com as Ondas abertas: o próximo degrau, o próximo Tormento (ou o recorde) e um poder que falta no Livro.
-## Antes: a próxima fortaleza, o que o herói tem por crescer e um evento ou lugar. Se uma já não existe, entra uma das reservas.
+## dá sempre as mesmas metas. Com as Ondas abertas: o próximo degrau, a masmorra e um poder que falta no Livro; o Tormento por abrir é a
+## primeira reserva. Antes: a próxima fortaleza, a masmorra (do nível dela em diante) e o que o herói tem por crescer; evento e lugar são a
+## primeira reserva. Se uma já não existe, entra uma das reservas.
 ##
 ## Uma meta: {id, qual, alvo, tipo, sinal, nome, da, conta, feitos, de (ou relogio), diz, ganha, leva, botao}.
 ##   id = muda quando a meta é outra; qual + alvo = com que se confere (`cumprida`); leva = para onde o botão vai ("" = não há para onde).
@@ -15,9 +16,8 @@ const DO_CORPO := {"arma": "a arma", "cabeca": "a cabeça", "peito": "o peito", 
 
 static func do_vale(j: Jornada) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
-	var reservas: Array = [_crescer, _lugar, _poder, _peca, _mare, _ouro, _quedas]
-	var fila: Array = [_degrau, _tormento, _poder] if j.atividades.ondas.aberta() else [_fortaleza, _crescer, _novidade]
-	for faz: Callable in fila + reservas:
+	var fila: Array = [_degrau, _masmorra, _poder, _tormento] if j.atividades.ondas.aberta() else [_fortaleza, _masmorra, _crescer, _novidade]
+	for faz: Callable in fila + [_crescer, _lugar, _poder, _peca, _mare, _ouro, _quedas]:
 		var m: Dictionary = faz.call(j)
 		if not m.is_empty() and not saida.any(func(s: Dictionary) -> bool: return s["id"] == m["id"]):
 			saida.append(m)
@@ -57,9 +57,29 @@ static func cumprida(j: Jornada, m: Dictionary) -> bool:
 			return h.fome < int(alvo)
 		"ouro":
 			return h.ouro >= int(alvo)
+		"masmorra":
+			return j.atividades.masmorra.vitorias() > int(alvo)
 		"quedas":
 			return j.quedas >= int(alvo)
 	return false
+
+
+# --- a masmorra ---
+
+## Nunca acaba: a Lendária certa vem na primeira vitória e depois de tantas em tantas.
+static func _masmorra(j: Jornada) -> Dictionary:
+	var m := j.atividades.masmorra
+	if not m.aberta():
+		return {}
+	var v := m.vitorias()
+	var faltam := m.faltam_para_a_lendaria()
+	var cada := int(m.premio()["lendaria"]["a_cada"]) if v > 0 else 1
+	var sala := int(m.partida().get("sala", 0))
+	return {"id": "masmorra:%d" % v, "qual": "masmorra", "alvo": v, "tipo": "masmorra", "sinal": "s_porta", "nome": "Vencer %s" % TextosDosLugares.com_artigo("pedreira", m.dela()["nome"]),
+		"da": "1 Lendária, à escolha entre 3" if faltam == 1 else "Faltam %d vitórias para a Lendária certa" % faltam,
+		"conta": "Vitórias para a Lendária", "feitos": cada - faltam, "de": cada,
+		"diz": "Você parou na sala %d de %d." % [sala + 1, m.quantas()] if sala > 0 else "São %d salas, e no fim %s. Cair repete só a sala." % [m.quantas(), m.dela()["chefe"]],
+		"ganha": [["sobe", "Um poder seu fica mais forte"], ["suprema", "1 Lendária: %s" % m.dela()["da"]]], "leva": Masmorra.ID, "botao": "Jogar" if sala == 0 else "Continuar"}
 
 
 # --- com o vale tomado ---
@@ -200,8 +220,8 @@ static func _mais_forte(j: Jornada, todos: Array) -> Dictionary:
 	if sorte >= 1.0:
 		return {}
 	return {"id": "mais_forte:%s:%.2f" % [id, sorte], "qual": "mais_forte", "alvo": [id, sorte], "tipo": "livro", "sinal": "s_suprema", "nome": "Melhorar o poder %s" % Poderes.nome(id), "da": "O Livro guarda sempre o melhor",
-		"conta": "Força no Livro", "feitos": roundi(sorte * 100.0), "de": 100, "diz": "Agora: %s. Uma peça com mais força sobe o número." % Poderes.texto(id, sorte),
-		"ganha": [["suprema", Poderes.de(id)["curto"]]], "leva": Ondas.ID if j.atividades.ondas.aberta() else "", "botao": "Jogar Ondas"}
+		"conta": "Força no Livro", "feitos": roundi(sorte * 100.0), "de": 100, "diz": "Agora: %s. Firme-o no fim da %s." % [Poderes.texto(id, sorte), j.atividades.masmorra.dela()["nome"]] if j.atividades.masmorra.aberta() else "Agora: %s. Uma peça com mais força sobe o número." % Poderes.texto(id, sorte),
+		"ganha": [["suprema", Poderes.de(id)["curto"]]], "leva": Masmorra.ID if j.atividades.masmorra.aberta() else "", "botao": "Jogar"}
 
 
 ## O encaixe mais atrasado, até ao Poder que ele já pode ter.

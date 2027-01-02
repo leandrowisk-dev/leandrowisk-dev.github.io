@@ -1,5 +1,5 @@
 """
-Copia do livro para o jogo só o que a leva de agora usa: as linhas das peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), os poderes lendários (poderes.json), e as Ondas (ondas.json).
+Copia do livro para o jogo só o que a leva de agora usa: as linhas das peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), os poderes lendários (poderes.json), as Ondas (ondas.json) e as masmorras (masmorras.json).
 
     python3 jogos/vilar-do-ermo/projeto/testes/copiar_do_livro.py [--conferir]
 
@@ -81,6 +81,9 @@ texto_pecas, alvo_pecas = json.dumps(pecas_do_jogo, ensure_ascii=False, indent=1
 # --- as Ondas: vão inteiras, sem os recados de quem escreve ---
 ONDAS = ler("comum/jogo/ondas.json")
 ondas = {"_leia": "Copiado de livro/dados/comum/jogo/ondas.json por testes/copiar_do_livro.py: mude lá e copie de novo."} | {k: v for k, v in ONDAS.items() if not k.startswith("_")}
+MASMORRAS = ler("comum/jogo/masmorras.json")
+masmorras = {"_leia": "Copiado de livro/dados/comum/jogo/masmorras.json por testes/copiar_do_livro.py: mude lá e copie de novo."} | {k: v for k, v in MASMORRAS.items() if not k.startswith("_")}
+texto_masmorras, alvo_masmorras = json.dumps(masmorras, ensure_ascii=False, indent=1) + "\n", DADOS / "masmorras.json"
 texto_ondas, alvo_ondas = json.dumps(ondas, ensure_ascii=False, indent=1) + "\n", DADOS / "ondas.json"
 # --- os poderes lendários ---
 LEND = ler("comum/jogo/lendarios.json")
@@ -109,6 +112,7 @@ if "--conferir" not in sys.argv:
     alvo_pecas.write_text(texto_pecas)
     alvo_ouro.write_text(texto_ouro)
     alvo_ondas.write_text(texto_ondas)
+    alvo_masmorras.write_text(texto_masmorras)
     print(len(linhas), "linhas de peça,", len(poderes), "poderes")
 
 erros = []
@@ -118,6 +122,8 @@ if not alvo_ouro.exists() or alvo_ouro.read_text() != texto_ouro:
     erros.append("ouro.json não é a cópia do livro")
 if not alvo_ondas.exists() or alvo_ondas.read_text() != texto_ondas:
     erros.append("ondas.json não é a cópia do livro")
+if not alvo_masmorras.exists() or alvo_masmorras.read_text() != texto_masmorras:
+    erros.append("masmorras.json não é a cópia do livro")
 
 
 rpg = json.loads((DADOS / "rpg.json").read_text())["quedas"]["poder_por_nivel"]

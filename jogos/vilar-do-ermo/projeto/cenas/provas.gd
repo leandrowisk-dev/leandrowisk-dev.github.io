@@ -581,3 +581,97 @@ func volta_do_mundo() -> void:
 		pior = maxf(pior, float(antes.compute_image_metrics(depois, false)["mean"]) / 255.0)
 		firmes.append(roundi(desenha.call()))
 	print("GRUPO VOLTA primeiro quadro %s ms, seguinte %s ms, diferença %.4f" % [primeiros, firmes, pior])
+
+
+# --- a masmorra ---
+
+func na_boca() -> void:
+	j.levar_para(j.atividades.masmorra.frente())
+	Eventos.viajou.emit(Masmorra.ID)
+
+
+func na_galeria() -> void:
+	j._entrar_na_masmorra()
+
+
+func sai_da_galeria() -> void:
+	j._sair_da_masmorra()
+
+
+## O pior caso de peso: 40 de pé lá dentro, mais do que a regra deixa.
+func galeria_com_quarenta() -> void:
+	(Dados.tabela("masmorras")["regra"]["em_cena"] as Dictionary)["normal"] = 40
+	j.horda.ritmo.por_teto(40)
+
+
+## À porta desta sala (a primeira é 1), com as de trás vencidas.
+func na_sala(n: int) -> void:
+	var m := j.atividades.masmorra
+	if m.andando():
+		j._sair_da_masmorra()
+	m.cavar()  # começa uma partida, se não havia
+	if _como.is_empty():  # sem outra ordem pedida, as salas pela ordem da planta
+		m.partida().merge({"ordem": 0, "espelho": false, "listas": 0}, true)
+	m.partida()["sala"] = int(n) - 1
+	m.partida()["pagos"] = []
+	j._entrar_na_masmorra()
+	j.atividades.masmorra.partida()["sala"] = int(n) - 1
+
+
+## Estática: cada prova nasce num `Provas` novo, e `na_sala` tem de saber o que a anterior pediu.
+static var _como := {}
+
+
+## Uma partida com esta ordem (0 a 5), este lado, estas listas (um bit por sala) e estas regras ("a,b"). Entra-se com `na_sala` ou pela boca.
+func galeria_como(ordem: int, espelho: bool, listas: int, regras := "") -> void:
+	var m := j.atividades.masmorra
+	if m.andando():
+		j._sair_da_masmorra()
+	j.heroi.masmorras["partida"] = {}
+	m.cavar()
+	_como = {"ordem": int(ordem), "espelho": espelho, "listas": int(listas), "regras": Array(regras.split(",", false))}
+	m.partida().merge(_como, true)
+
+
+## Três quedas aqui: o jogo pergunta se quer seguir sem a regra da vez.
+func tres_quedas() -> void:
+	j.atividades.masmorra.partida()["quedas_aqui"] = 2
+	j._voltar_a_sala()
+
+
+## No meio da sala, a tantos metros do meio da parede sul.
+func na_sala_em(x: float, avanco: float) -> void:
+	var m := j.atividades.masmorra
+	j.levar_para(Regiao.em3(m.galeria.na_sala(m.sala, x, avanco)))
+	Eventos.viajou.emit(Masmorra.ID)
+
+
+## O Cravo cai: a partida acaba, com o baú.
+func masmorra_vence() -> void:
+	sala_cai()
+	for b in j.atividades.masmorra.bandos():
+		b.dar_por_vencido()
+	for c: Campones in j.camponeses.duplicate():
+		if c.vivo():
+			c.apanhar(9999999, j.frade)
+
+
+## Uma pedra já em cima do Cravo.
+func pedra_no_chefe() -> void:
+	var s := j.atividades.masmorra.agora as SalaDaForja
+	s.pedra = {"c": s.chefe().position, "t": 0.9}
+
+
+func poderes_no_livro(quantos: int) -> void:
+	for id: String in Poderes.itens().keys().slice(0, int(quantos)):
+		j.heroi.livro[id] = 0.35 + 0.05 * (j.heroi.livro.size() % 8)
+
+
+## Os de pé caem pelas mãos dele, e quem dorme percebe.
+func sala_cai() -> void:
+	for b in j.atividades.masmorra.bandos():
+		if b.fase == Bando.Fase.DORMINDO:
+			b.perceber(true)
+	for c: Campones in j.camponeses.duplicate():
+		if c.na_luta():
+			c.apanhar(9999999, j.frade)

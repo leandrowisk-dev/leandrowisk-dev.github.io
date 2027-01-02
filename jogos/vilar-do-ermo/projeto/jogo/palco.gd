@@ -120,6 +120,11 @@ func pocao_volta_vezes() -> float:
 	return 1.0
 
 
+## Quantos atacam o herói ao mesmo tempo, além da regra: numa sala fechada apertam mais do que no campo.
+func atacam_a_mais() -> int:
+	return 0
+
+
 ## Quantos miram de longe ao mesmo tempo, além da regra.
 func miram_a_mais() -> int:
 	return 0
@@ -291,6 +296,20 @@ func golpe_no_vazio(_onde: Vector3) -> void:
 ## Uma passagem fechada se abre sem ninguém bater nela.
 func abrir_passagem(id: String) -> void:
 	terreno.abrir(id)
+
+
+## Uma habilidade em área passou aqui: os montes de armas da masmorra partem-se também assim.
+func abalar(_onde: Vector3, _raio: float, _base: float, _de: Comando) -> void:
+	pass
+
+
+## Venceu uma masmorra: o que o baú dela paga.
+func despojos_da_masmorra(_regra: Dictionary, _forca: int, _com_lendaria: bool) -> void:
+	pass
+
+
+func fechar_passagem(id: String) -> void:
+	terreno.fechar(id)
 
 
 func ferir_tranqueira(_id: String, _dano: int, _e_ele := false) -> void:

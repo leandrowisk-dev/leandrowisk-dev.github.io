@@ -2,7 +2,7 @@
 
 **Em uma frase:** o jogador atravessa cinco salas e derruba um chefe para firmar o poder Lendário que escolheu, enquanto a regra da vez muda a maneira de atravessar.
 
-Desenho de 2027-01-01, nada construído. *(conta)* = calculado com os JSON de hoje; *(estimativa)* = palpite a medir; *(provado)* = visto no código. Onde choca com `builds.md` 4.3, `resistencia.md` 4.3 ou `locais.json` → `calabouco`, vale este.
+Desenho de 2027-01-01. Construídos os passos 1 a 3 e, no mesmo dia, o primeiro ajuste medido: onde há número com *(medido)*, é o do jogo. *(conta)* = calculado com os JSON de hoje; *(estimativa)* = palpite a medir; *(provado)* = visto no código. Onde choca com `builds.md` 4.3, `resistencia.md` 4.3 ou `locais.json` → `calabouco`, vale este.
 
 ## 1. Decisões
 
@@ -41,11 +41,14 @@ A cada 10 s: limpar um grupo, ver por onde entra o seguinte, usar a sala a favor
 - **A entrada mostra:** dificuldade ligada, regra da vez, chefe, o que ele dá e quantas vitórias faltam para a Lendária. Um botão: **Jogar**.
 - **O exército entra inteiro**, como nas Ondas. Classe sem lacaios não perde nada: nenhum objetivo pede lacaio nem corpo.
 - **Porta:** abre quando o objetivo acaba. Cada sala vencida dá **1 poção**; a última passagem enche vida, recurso e poções.
+- **Vagas:** cada sala tem uma fila de grupos que entram pelas bocas quando sobram 15 ou menos de pé. É assim que a partida cresce: mais gente a chegar, não gente mais dura.
+- **Lá dentro atacam-no até 6 ao mesmo tempo a mais** do que no vale *(medido: sem isto ninguém caía em 28 partidas)*; do Tormento 2 em diante são 3, porque o Tormento já traz os seus.
+- **Começar da porta:** quem lhes atira ainda na passagem começa a sala. Antes o chefe morria à porta, sem pedra nem ajudantes.
 - **Últimos de pé:** com 5 ou menos e ninguém por entrar, os que restam vêm ter com ele.
 - **Cair:** volta à porta da sala em menos de 2 s, inteiro, com os lacaios que tinha ao entrar nela. A sala recomeça do zero; as vencidas continuam vencidas. Não tira experiência, peça nem prêmio, e não conta para baixar a dificuldade.
 - **Três quedas na mesma sala:** o jogo oferece, uma vez, seguir sem a regra da vez. O prêmio é o mesmo.
 - **Sem lucro em cair:** cada sala paga a experiência de cada pessoa uma vez. Repetida, paga só quem não tinha caído.
-- **Sair** (na pausa): fica com a experiência e as peças que apanhou; não abre o baú.
+- **Sair** (na pausa; o botão do mapa abre-a lá dentro): guarda a sala e quem já pagou, e fica com a experiência e as peças que apanhou; não abre o baú.
 - **Fechar o jogo:** ao abrir, está na Pedreira, e a entrada diz **Continuar na sala 3**. Não expira. Baú por abrir fica à espera.
 - **Lá dentro** não há eventos, mato, viagem nem troca de dificuldade.
 
@@ -60,7 +63,7 @@ Na primeira visita não há nenhuma. Depois sai uma à sorte, nunca a mesma duas
 | id | Nome | Aperta | Ajuda |
 |---|---|---|---|
 | `pedra_solta` | Pedra solta | A cada 5 s cai uma pedra onde ele está: aviso de 1,2 s, raio de 1,8 m | A pedra fere também os outros: atraída para um grupo, limpa-o |
-| `gente_de_mando` | Gente de mando | Mais uma elite, de um poder, em cada sala | Cada elite larga uma peça Mágica ou melhor e devolve uma poção |
+| `gente_de_mando` | Gente de mando | Mais uma elite em cada sala, e todas de um poder | Cada elite larga uma peça Mágica ou melhor e devolve uma poção |
 | `pressa` | Pressa | Eles andam 15% mais depressa | As poções voltam duas vezes mais depressa |
 
 **Porquê estas três:** mudam onde se pisa, quem se mata primeiro e quando se bebe. Nenhuma olha para a build, e as peças já existem (`atividade_pedreira.gd`, `elites.gd`, `pocao_volta_vezes`). Regra nova = uma linha de dados.
@@ -73,7 +76,7 @@ Na primeira visita não há nenhuma. Depois sai uma à sorte, nunca a mesma duas
 | **Lendária, 1 de 3** | Na primeira vitória e depois a cada 3 | Cerca de 2,4 por hora *(conta)*; as Ondas dão perto de 3,5 |
 | Peças | 1 Rara, no Poder da dificuldade | Uma certa por partida |
 | Ouro e Ferro | Ouro de 2 eventos, 8 Ferro | Menos do que os baús das Ondas (3 eventos ou 12) |
-| Experiência | Comuns a 50%; elite e chefe inteiros; baú com 200 × força × dificuldade | Comum não larga ouro nem peça, como nas Ondas: muita gente não enche a bolsa |
+| Experiência | Comuns a 27%, porque são o dobro; elite e chefe inteiros; baú com 200 × força × dificuldade | Comum não larga ouro nem peça, como nas Ondas: muita gente não enche a bolsa |
 
 - **Firmar:** a força de um poder é um sorteio de 0 a 100 entre o pior e o melhor número (Estouro em cadeia: 30 a 45%). Ele escolhe um poder que **veste** ou que está **no Livro**, e ele sobe na peça e no Livro. Para aos 100. Não paga ouro nem volta a gravar.
 - **Casos de borda:** sem nenhum poder, ou tocando em **Guardar**, os pontos juntam-se para a próxima. Peça e Livro com forças diferentes: conta o maior, e os dois ficam iguais. O que passa de 100 volta à reserva. Com tudo a 100, dá 12 Ferro.
@@ -127,36 +130,34 @@ Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do gru
 
 | Sala | O que se faz | Lista A | Lista B |
 |---|---|---|---|
-| **1 Boca da Galeria** | **Limpar.** Três grupos dormem; o último entra pela porta norte | `feira` 12, `ceifa` 10, `feira` 12, `milicia` 12 | `ceifa` 11, `feira` 12, `ceifa` 11, `milicia` 12 |
-| **Paiol** | **Quebrar** os 3 montes de armas. Cada um de pé chama 4 a cada 8 s, **24 no total** | `milicia` 12, `carroca` 10, `feira` 12; chegam `corrida` | `romaria` 12, `milicia` 12, `feira` 10; chegam `corrida` |
-| **Três Velas** | **Levar** cada vela à sua base. Pegar numa acorda um grupo | `romaria` 12; velas: `matilha` 9, `feira` 12, `ceifa` 11 | `feira` 12; velas: `milicia` 11, `matilha` 9, `romaria` 12 |
-| **Poço** | **Sobreviver 60 s.** As portas fecham; 6 a cada 2 s, por uma boca de cada vez; 80 pagam experiência | `milicia` e `matilha` à vez | `feira` e `romaria` à vez |
+| **1 Boca da Galeria** | **Limpar.** Três grupos dormem; quatro vagas entram pela porta norte | `feira` 12, `ceifa` 10, `feira` 12; vagas `milicia`, `carroca`, `romaria`, `milicia`, de 12 | `ceifa` 11, `feira` 12, `ceifa` 11; vagas `romaria`, `milicia`, `carroca`, `milicia` |
+| **Paiol** | **Quebrar** os 3 montes de armas. Cada um de pé chama 3 a cada 10 s, **18 no total** | `milicia` 12, `carroca` 10, `feira` 12; cinco vagas de 12; chegam `corrida` | `romaria` 12, `milicia` 12, `feira` 10; cinco vagas; chegam `corrida` |
+| **Três Velas** | **Levar** cada vela à sua base. Pegar numa acorda um grupo, e outro segue-o | `romaria` 12; velas: `matilha` 9, `feira` 12, `ceifa` 11; seguem `milicia`, `carroca`, `milicia` | `feira` 12; velas: `milicia` 11, `matilha` 9, `romaria` 12; seguem `romaria`, `milicia`, `carroca` |
+| **Poço** | **Sobreviver 100 s.** As portas fecham; 8 a cada 2 s, por uma boca de cada vez; 130 pagam experiência | `milicia` e `carroca` à vez | `feira` e `romaria` à vez |
 | **5 Forja do Cravo** | **Domingos** (`domingos`) | `milicia` 12 | `carroca` 10 |
 
 - **Monte de armas:** vida **150 × vida da dificuldade**, a da paliçada de Vilar. Parte-se com golpe, habilidade ou lacaio. Com os três no chão, a sala acaba quando caem os que já entraram.
 - **Vela:** pega-se e pousa-se ao passar por cima, sem botão. Vai uma de cada vez, a flutuar atrás dele: **nenhuma classe precisa de gesto novo**, e luta-se à mesma. Não cai nem se apaga.
-- **Poço:** se todos caírem, entra logo o grupo seguinte. Aos 60 s param de entrar e os de pé fogem, como nas Ondas.
-- **Elite a meio:** sempre no lugar 3, no segundo grupo da sala (no Poço, aos 20 s). `trazer_elite` com 1 poder; 2 do Tormento 2 em diante.
-- **Chefe:** vida × 2,4 (nas Ondas é 2) e os golpes de hoje. Chama 4 `corrida` pelas bocas aos 66% e aos 33%. **Só aqui:** a cada 6 s cai uma pedra onde o jogador está, com aviso de 1,2 s. Se apanhar Domingos, ele fica **descoberto 3 s** e leva o dobro, no máximo uma vez a cada 10 s. Qualquer classe o faz só com os pés. Com `pedra_solta`, cai a cada 4 s, e não há duas contagens.
+- **Poço:** se todos caírem, entra logo o grupo seguinte. Aos 100 s param de entrar e os de pé fogem, como nas Ondas.
+- **Elites:** uma em cada lugar do meio (2, 3 e 4; do Tormento 2 em diante só 3 e 4), no segundo grupo da sala (no Poço, aos 20 s). Nenhuma na Boca nem na Forja: com uma na Forja, todas as quedas eram lá, e no lugar 2 fazia 20 das 28 quedas dos Tormentos 2 e 3 *(medido)*. `trazer_elite` com 1 poder; 2 do Tormento 2 em diante.
+- **Chefe:** vida × 6,5 (4,8 / 4,6 / 4,0 nos Tormentos 1 a 3, onde a vida de todos já sobe e ele durava 83 a 94 s; nas Ondas é 2) e os golpes de hoje. Com 2,4 caía em 11 a 41 s. Chama 6 `corrida` pelas bocas aos 66% e aos 33%. **Só aqui:** a cada 6 s cai uma pedra onde o jogador está, com aviso de 1,2 s. Se apanhar Domingos, ele fica **descoberto 3 s** e leva o dobro, no máximo uma vez a cada 10 s. Qualquer classe o faz só com os pés. Com `pedra_solta`, cai a cada 4 s, e não há duas contagens.
 - **Reação:** o primeiro golpe de Domingos acerta a 0,40 s de animação; com o ritmo 0,9 e a pausa de 0,25 s, dá **0,69 s** *(conta)*. Pancada que pese mais de 25% da vida avisa no chão, como hoje.
 
-### A conta de uma partida *(Normal, nível 10, força 3)*
+### A conta de uma partida *(medido no Normal, nível 10, força 3, lista A, sem regra)*
 
-| Sala | Quedas | Tempo *(estimativa)* | Experiência |
-|---|---|---|---|
-| 1 Boca | 46 | 55 s | 219 |
-| Paiol | 58 | 70 s | 278 |
-| Três Velas | 44 | 65 s | 179 |
-| Poço | até 80 | 70 s | 418 |
-| Elite | 1 | 15 s | 44 |
-| Forja | 21 | 70 s | 255 |
-| Passagens e baú | | 75 s | 290 |
-| **Total** | **250** | **7 min** | **1.680** |
+| Sala | Gente | Tempo do piloto |
+|---|---|---|
+| 1 Boca | 82 | 33 a 56 s |
+| Paiol | 118 | 77 a 106 s |
+| Três Velas | 80 | 71 a 109 s |
+| Poço | 130 pagam | 100 s |
+| Forja | 25 | 38 a 60 s |
+| **Total, com passagens** | | **6 a 7 min e meio**, perto de 1.600 de experiência |
 
-- **De onde vem o tempo:** nas Ondas, com 24 em cena, caem 58 a 122 em 45 s (`sem-fim.md`). Aqui contou-se o lado lento mais o caminho. No nível 6, esperar 9 a 10 min.
-- **Para matar Domingos:** 330 × 2,4 × 1,51 = **1.196 de vida**. Nas Ondas, com 996, cai em 16 a 66 s. Alvo: 40 a 70 s, com duas ou três pedras acertadas.
+- **De onde vem o tempo:** de vagas, nunca de vida nos comuns. No nível 6 são perto de 7 min; nos Tormentos, 8 a 10.
+- **Para matar Domingos:** 330 × 6,5 × 1,51 = **3.240 de vida**. Alvo: 40 a 70 s, com três a cinco pedras acertadas.
 - **Para morrer:** um golpe não passa de 45% da vida prevista (50% no Tormento): da vida cheia são precisos **três** no Normal, **dois** no Tormento, sem peças nem poção.
-- **Laços com limite:** 24 chamados no Paiol, 80 pagos no Poço, 8 chamados na Forja, pedra a cada 4 s no mínimo.
+- **Laços com limite:** 18 chamados no Paiol, 130 pagos no Poço, 12 chamados na Forja, pedra a cada 4 s no mínimo.
 
 ### Peso
 
@@ -180,9 +181,9 @@ Conteúdo e números nascem em `livro/dados/comum/jogo/masmorras.json` e copiam-
 Os que têm número confirmam-se com o piloto: quatro árvores, duas partidas por árvore e dificuldade.
 
 1. Da porta ao baú, o piloto leva **6 a 10 min** no nível 6 Normal, no 10 Normal, no 14 T1 e no 26 T3.
-2. Acaba **ao menos 7 de cada 8** partidas, com até 3 quedas em média; nenhuma sala faz mais de metade das quedas.
+2. Acaba **ao menos 7 de cada 8** partidas; entre 10% e 40% têm ao menos uma queda, e quase todas acabam com até 3; nenhuma sala faz mais de metade das quedas.
 3. As 36 combinações e as duas listas acabam: nenhuma porta fica fechada, ninguém preso, ninguém a nascer na parede ou noutra sala. Com teto de 40, 24 e 14.
-4. A **classe de prova** (sem lacaios, sem corpos, só golpe) acaba as cinco salas.
+4. A **classe de prova** (sem lacaios nem corpos, **usando habilidades**) acaba as cinco salas. *Mudou em 2027-01-01, por decisão do Diretor:* antes dizia "só golpe". Nenhuma classe joga sem habilidades, e só com o golpe o piloto não passa da sala 2 nem do vale; o critério servia para provar que nada pede lacaio nem corpo, e é isso que fica.
 5. Cair devolve o controle em menos de 2 s na porta da sala, sem perder experiência, peça nem sala vencida; cair de propósito dez vezes não dá mais experiência.
 6. Fechar o jogo em cada sala e com o baú por abrir, e reabrir: continua onde estava e paga **uma vez só**.
 7. Firmar sobe peça e Livro o que a tela diz, para nos 100 e guarda o que sobra; `livre.py 20 30` com tudo a 100 fica até 150%.

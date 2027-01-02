@@ -43,6 +43,10 @@ func _perto(q: Dictionary) -> bool:
 	return (q["c"] as Vector2).distance_to(regiao.inicio) < 19.0
 
 
+func _novo_rocha_da_galeria(p: PedreiroMundo, q: Dictionary, _t: Transform3D) -> void:
+	RochaDaGaleria.fazer(p, regiao as Galeria, q["bloco"])
+
+
 # --- formas ---
 
 ## Escuro do pé: tudo o que toca o chão escurece nos primeiros palmos.
