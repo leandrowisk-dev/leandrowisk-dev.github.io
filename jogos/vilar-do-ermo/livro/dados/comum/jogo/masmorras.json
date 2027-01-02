@@ -4,7 +4,7 @@
  "galeria": {
   "nome": "Galeria da Pedreira",
   "botao": "Galeria",
-  "lugar": "pedreira_da_ponte",
+  "artigo": "a", "de": "da galeria", "em": "na galeria", "venceu": "A galeria é sua", "vencida": "Galeria vencida", "resta": "Na Pedreira, ainda por fazer", "lugar": "pedreira_da_ponte",
   "nivel": 6,
   "boca": {"c": [5.0, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
   "chefe": "o Cravo, ferreiro", "da": "armas, cabeça e braços",
@@ -47,6 +47,20 @@
     "lista_b": {"chefe": {"ajudantes": ["carroca", 10]}},
     "pecas": [["fogueira", 0, 18, 0.65, 0.65, 0, 0.9], ["esteio", -6, 7, 0.5, 0.45, 0.2, 2.4], ["esteio", 6, 7, 0.5, 0.45, -0.1, 1.5], ["esteio", -6, 15, 0.5, 0.45, 0, 2.4], ["esteio", 6, 15, 0.5, 0.45, 0.3, 2.4],
      ["lancas", -3.5, 21.2, 0.8, 0.45, 0, 1.7], ["lancas", 3.5, 21.2, 0.8, 0.45, 0, 1.7], ["caixote", 9.8, 20.8, 0.4, 0.4, 0.3, 1.0], ["caixote", 10.8, 20.4, 0.4, 0.4, 0.9, 1.0], ["barril", -10.8, 20.6, 0.32, 0.32, 0, 0.8], ["saco", -10.1, 21, 0.28, 0.28, 0, 0.6], ["lenha", -7.5, 21, 1.0, 0.5, 0, 1.0], ["lasca", 9, 3, 0.4, 0.4, 0, 0.3, 0], ["lasca", -4.5, 11, 0.4, 0.4, 0, 0.3, 0], ["lasca", 8.5, 17, 0.4, 0.4, 0, 0.3, 0]]}
+  ]
+ },
+ "adegas": {
+  "nome": "Adegas de Vilar", "botao": "Adegas", "artigo": "as", "de": "das adegas", "em": "nas adegas", "venceu": "As adegas são suas", "vencida": "Adegas vencidas", "resta": "Na Carvoaria, ainda por fazer", "lugar": "carvoaria_do_cepo", "nivel": 8, "espera_pelo_lugar": true,
+  "boca": {"c": [5.2, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
+  "chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés",
+  "parede": {"material": "r_cantaria", "cor": [0.42, 0.37, 0.32]},
+  "premio": {"lendaria": {"a_cada": 3, "lado": "pano"}},
+  "regra": {"em_cena": {"normal": 24, "tormento_2": 28}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
+  "planta": {"lugares": [{"avanco": [4, 20], "sul": 0, "norte": 6, "lado": 1}, {"avanco": [26, 44], "sul": 6, "norte": -6, "lado": -1}, {"avanco": [50, 68], "sul": -6, "norte": 6, "lado": 1}, {"avanco": [74, 92], "sul": 6, "norte": -6, "lado": -1}, {"avanco": [98, 120], "sul": -6, "lado": 1}],
+   "longe_m": 220, "fora_m": 8, "largura": 32, "fundo": 124, "passagem_larg": 4, "passagem_fundo": 6, "boca_larg": 3, "boca_fundo": 4, "boca_a_m": 9.5, "parede_alta": 2.4, "parede_baixa": 0.6},
+  "salas": [
+   {"id": "rampa", "nome": "Rampa das Pipas", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "grupos": [["feira", 12, -7, 8.5], ["ceifa", 10, 7, 8.5], ["feira", 12, -1, 12.3]], "vagas": [["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12]], "lista_b": {"grupos": [["ceifa", 11, -7, 8.5], ["feira", 12, 7, 8.5], ["ceifa", 11, -1, 12.3]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["estante", -10.9, 13, 0.6, 2.0, 0, 1.1], ["estante", 10.9, 12.8, 0.6, 2.0, 0, 1.1], ["barril", -10.8, 1.2, 0.32, 0.32, 0, 0.8], ["barril", -10, 0.9, 0.32, 0.32, 0, 0.8], ["caixote", 10.6, 1.2, 0.4, 0.4, 0.4, 1], ["esteio", 3.3, 15.3, 0.45, 0.3, 0.1, 2.2], ["esteio", 8.7, 15.3, 0.45, 0.3, -0.1, 2.2]]},
+   {"id": "ladeira", "nome": "Ladeira", "largura": 24, "lado": -1, "bocas": true, "piso": "cascalho", "objetivo": "limpar", "diz": "Cuidado com a pipa. Limpe a sala", "grupos": [["milicia", 12, -6, 4.4], ["ceifa", 10, 0.5, 14.4], ["feira", 12, 8, 14.4]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["feira", 12], ["romaria", 12], ["milicia", 12]], "lista_b": {"grupos": [["romaria", 12, -6, 4.4], ["feira", 10, 0.5, 14.4], ["ceifa", 12, 8, 14.4]], "vagas": [["milicia", 12], ["feira", 12], ["romaria", 12], ["carroca", 12], ["milicia", 12], ["romaria", 12]]}, "pecas": [["barril", -11.2, 0.9, 0.32, 0.32, 0, 0.8], ["lenha", -10.6, 16.9, 1, 0.5, 0, 1], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["caixote", 11, 1.2, 0.4, 0.4, 0.3, 1], ["lasca", -7, 9.5, 0.4, 0.4, 0, 0.3, 0], ["lasca", 6, 9.2, 0.4, 0.4, 0, 0.3, 0]]}
   ]
  },
  "regras": {

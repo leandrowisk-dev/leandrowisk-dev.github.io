@@ -4,6 +4,9 @@ extends RefCounted
 
 signal feita(qual: Atividade)
 
+## A menos disto do lugar de uma masmorra, é dela que se trata.
+const BOCA_A_VISTA := 32.0
+
 var todas: Array[Atividade] = []
 ## As Ondas não são um lugar por fazer: não contam em `todas`, e enquanto se jogam o resto espera.
 var ondas: Ondas
@@ -23,7 +26,7 @@ func _init(luta: Luta, mundo: EstadoDoMundo) -> void:
 		if l["id"] == Dados.tabela("ondas")["lugar"]:
 			ondas = Ondas.new(luta, mundo, l)
 		if l["id"] == Dados.tabela("masmorras")["galeria"]["lugar"]:
-			masmorra = Masmorra.new(luta, mundo, l)
+			masmorra = Masmorra.new(luta, mundo, l)  # uma para todas: `escolher` diz qual
 
 
 func _acabou(qual: Atividade) -> void:
@@ -34,6 +37,7 @@ func passo(delta: float, sem_luta: float) -> void:
 	if masmorra.andando():
 		masmorra.passo(delta, sem_luta)
 		return
+	masmorra.a_da_boca(BOCA_A_VISTA)
 	ondas.passo(delta, sem_luta)
 	if ondas.andando():
 		return

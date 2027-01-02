@@ -41,8 +41,8 @@ var evento: Dictionary = {}
 var feitos: Array = []
 ## {id, degrau}: o lugar das Ondas leva o anel com o lume em vez do prego. Vazio = ainda não se abriram.
 var das_ondas: Dictionary = {}
-## {id, nome}: o lugar da masmorra leva o anel com a porta. Vazio = ainda não se abriu.
-var da_masmorra: Dictionary = {}
+## id do lugar -> {nome}: o de cada masmorra aberta leva o anel com a porta.
+var das_masmorras: Dictionary = {}
 ## O caminho até ao que está escolhido, no chão do vale.
 var fio := PackedVector2Array()
 ## O que se vê do pergaminho, sem ficar por baixo das barras.
@@ -112,8 +112,8 @@ func marcos() -> Array[Array]:
 	for l in estado.regiao.locais.lista:
 		if l["id"] == das_ondas.get("id", ""):
 			saida.append([l["id"], "Ondas", 84.0])
-		elif l["id"] == da_masmorra.get("id", ""):
-			saida.append([l["id"], da_masmorra["nome"], 84.0])
+		elif das_masmorras.has(l["id"]):
+			saida.append([l["id"], das_masmorras[l["id"]]["nome"], 84.0])
 		elif estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
 			saida.append([l["id"], l["nome"], 60.0])
 	if not evento.is_empty():
@@ -205,7 +205,7 @@ func _marco(id: String) -> void:
 	if id == EventoDoMapa.ID:
 		return
 	var l := estado.regiao.lugar(id)
-	if id in [das_ondas.get("id", ""), da_masmorra.get("id", "")]:
+	if id == das_ondas.get("id", "") or das_masmorras.has(id):
 		Folhas.no_meio(self, "luta", "halo", c + Vector2(3, 7) * m, 104.0 * m, Color(0.05, 0.02, 0.01, 0.75))
 		TelaDasOndas.icone(self, "s_fogo" if id == das_ondas.get("id", "") else "s_porta", c, 74.0 * m, Estilo.DESTAQUE if id == das_ondas.get("id", "") else Estilo.AVISO)
 		return
@@ -288,7 +288,7 @@ func _nome(id: String, texto: String, cartela: bool) -> void:
 		var por_baixo := c + Vector2(0, 58.0 * m if not pequena else 40.0 + 24.0 * m)
 		_escrever("Ondas, degrau %d" % int(das_ondas["degrau"]), por_baixo, 0, 21, ESCRITO_ACESO, Estilo.numero(), cartela)
 		return
-	if id == da_masmorra.get("id", ""):
+	if das_masmorras.has(id):
 		_escrever(texto, _sem_tapar(c, c + Vector2(0, 58.0 * m if not pequena else 40.0 + 24.0 * m), 0, texto), 0, 21, ESCRITO_ACESO, Estilo.numero(), cartela)
 		return
 	if not da_vila and id != escolhido:

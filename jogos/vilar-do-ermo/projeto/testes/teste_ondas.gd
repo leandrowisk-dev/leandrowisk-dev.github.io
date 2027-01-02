@@ -733,7 +733,7 @@ func teste_saves_de_2_a_12_abrem_no_14() -> void:
 	for nome in SAVES:
 		var cru: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/%s.json" % nome))
 		var lido := Guardar.migrar(cru.duplicate(true))
-		igual(int(lido["versao"]), 14, nome)
+		igual(int(lido["versao"]), 15, nome)
 		for h: Dictionary in (lido["herois"] as Dictionary).values():
 			igual([int(h["ondas"]["degrau_aberto"]), h["ondas"]["partida"], int(h["tormento_aberto"]), int(h["recordes"]["ondas_almas"])], [1, {}, 0, 0], nome + ": campos novos")
 	var de_12 := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")))

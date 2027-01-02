@@ -234,6 +234,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_12_para_13(d)
 	if _inteiro(d.get("versao"), 0) == 13 and d.get("herois") is Dictionary:
 		_de_13_para_14(d)
+	if _inteiro(d.get("versao"), 0) == 14 and d.get("herois") is Dictionary:
+		_de_14_para_15(d)
 	return d if _serve(d) else {}
 
 
@@ -432,6 +434,14 @@ static func _de_13_para_14(d: Dictionary) -> void:
 		if h is Dictionary:
 			h["masmorras"] = Heroi._masmorras_de(h.get("masmorras"))
 	d["versao"] = 14
+
+
+## Chega a segunda masmorra: a partida a meio da que não está em uso (`guardadas`), e qual foi a última vencida.
+static func _de_14_para_15(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			h["masmorras"] = Heroi._masmorras_de(h.get("masmorras"))
+	d["versao"] = 15
 
 
 static func _nos_de_11(nos: Variant) -> Dictionary:

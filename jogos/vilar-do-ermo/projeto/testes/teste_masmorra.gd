@@ -1,60 +1,5 @@
-extends CasoDeJornada
+extends CasoDeMasmorra
 ## A Galeria da Pedreira (masmorras.md, fatia 1): o terreno à parte, as salas, cair, sair, continuar, e o vale igual no fim.
-
-var m: Masmorra
-
-
-## Nível 10, três cidades dele ou nenhuma, já lá dentro. O herói não cai, para se ver a regra e não a luta.
-func _na_galeria(com := {}) -> void:
-	await _abrir(com)
-	if com.get("vale", true):
-		await vale_todo()
-	else:
-		j.heroi.nivel = 10
-		await _exercito(3)
-	m = j.atividades.masmorra
-	(j.frade as Frade).protegido = true
-	j._entrar_na_masmorra()
-	await _passos(2)
-
-
-func _matar(quais: Array) -> void:
-	for c: Campones in quais:
-		for i in 30:
-			if not is_instance_valid(c) or not c.vivo():
-				break
-			c.apanhar(9999999, j.frade)
-			await _passos(1)
-
-
-func _pisar_a_sala() -> void:
-	j.frade.position = m.entra()
-	await _passos(3)
-
-
-## Limpa a sala em que está, matando só quem chega ao pé dele: quem fica preso atrás de uma parede nota-se.
-func _limpar_a_sala(limite := 140.0) -> bool:
-	var qual := m.sala
-	for i in roundi(limite * 60.0):
-		if not m.andando() or m.sala != qual or m.fase == Masmorra.Fase.VITORIA:
-			return true
-		if i % 20 == 10 and m.agora:  # o que a sala pede
-			if m.agora is SalaDoPaiol:
-				var q := m.tranqueira(j.frade.position, INF)
-				if not q.is_empty():
-					m.ferir(q["id"], 200)
-			elif m.agora is SalaDasVelas and not (m.agora as SalaDasVelas).postas() == 3:
-				j.frade.position = m.alvo() * Vector3(1, 0, 1) + Vector3(0, 0, 1.0)
-		await _matar(j.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(j.frade) < (7.0 if c.tipo != "garca" else 14.0) and j.terreno.em_reta(j.frade.position, c.position)).slice(0, 3))
-		if i % 60 == 0:
-			j.frade.position = m.centro_da_sala()
-		if i % 30 == 0:  # quem dorme percebe
-			for b in m.bandos():
-				if b.fase == Bando.Fase.DORMINDO:
-					b.perceber(true)
-		await _passos(1)
-	return false
-
 
 # --- o terreno ---
 
@@ -88,29 +33,6 @@ func teste_planta_cabe_e_liga() -> void:
 	for ordem in SorteDaMasmorra.ORDENS.size():
 		for espelho: bool in [false, true]:
 			_ver_a_planta(Galeria.cavar("galeria", Vector2(380, 240), 7 + ordem, {"ordem": ordem, "espelho": espelho, "listas": 31 if espelho else 0}))
-
-
-func _ver_a_planta(g: Galeria) -> void:
-	confere(g.origem.x >= 600.0 and is_zero_approx(fmod(g.origem.x, Regiao.BLOCO)), "longe do vale e a bater com os blocos: %s" % g.origem)
-	for p in g.portas:
-		if p["id"] != "sul_0":
-			g.terreno.abrir(p["id"])
-	var de: Vector3 = g.salas[0]["entra"]
-	var marcas := g.terreno.alcance(de)
-	for s in g.salas:
-		confere(g.terreno.livre(s["entra"], 0.35), "à porta da sala %s cabe-se" % s["id"])
-		confere(g.terreno.alcancado(marcas, s["entra"]), "chega-se à sala %s" % s["id"])
-		for b: Vector3 in s["bocas"]:
-			confere(g.terreno.livre(b, 0.45), "na boca da sala %s cabe gente" % s["id"])
-			confere(g.terreno.alcancado(marcas, b), "da boca da sala %s chega-se a ela" % s["id"])
-		var r: Rect2 = s["caixa"]
-		var livres := 0
-		var total := 0
-		for x in range(1, int(r.size.x)):
-			for y in range(1, int(r.size.y)):
-				total += 1
-				livres += int(g.terreno.livre(Regiao.em3(r.position + Vector2(x, y)), 0.3))
-		confere(livres >= total * 0.7, "sala %s: %d%% livre" % [s["id"], 100 * livres / total])
 
 
 # --- entrar, limpar, cair, sair ---
@@ -278,22 +200,6 @@ func teste_tetos_do_aparelho() -> void:
 # --- as salas do meio ---
 
 ## Lá dentro, à porta desta sala (a primeira é 0), com as de trás vencidas.
-func _na_sala(n: int, com := {}) -> void:
-	await _abrir(com)
-	await vale_todo()
-	m = j.atividades.masmorra
-	(j.frade as Frade).protegido = true
-	m.cavar()
-	m.partida().merge({"sala": n, "ordem": 0, "espelho": false, "listas": 0}.merged(com.get("partida", {}), true), true)
-	j._entrar_na_masmorra()
-	await _passos(2)
-
-
-func _ao_pe_de(p: Vector3) -> void:
-	j.frade.position = Vector3(p.x, 0, p.z)
-	await _passos(3)
-
-
 func teste_a_seta_leva_ate_a_sala_comecar() -> void:
 	for n in 4:
 		await _na_sala(n)
@@ -591,10 +497,10 @@ func teste_reabrir_em_cada_sala_da_a_mesma_partida() -> void:
 
 
 ## Da 13 para a 14 só entra um campo; uma partida a meio, escrita na 13, continua.
-func teste_save_da_13_abre_na_14() -> void:
+func teste_save_da_13_abre_na_15() -> void:
 	for nome: String in ["salvo_v2_no_meio", "salvo_v4_nivel_8", "salvo_v5", "salvo_v8_vale_lendaria", "salvo_v9_2a"]:
 		var lido := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/%s.json" % nome)))
-		confere(int(lido["versao"]) == 14, "%s chega à 14" % nome)
+		confere(int(lido["versao"]) == 15, "%s chega à 15" % nome)
 		for h: Dictionary in (lido["herois"] as Dictionary).values():
 			confere(h["masmorras"] == Heroi.masmorras_de_novo(), "%s: sem vitórias e sem partida" % nome)
 	var d := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")))
@@ -602,8 +508,8 @@ func teste_save_da_13_abre_na_14() -> void:
 	var h1: Dictionary = (d["herois"] as Dictionary).values()[0]
 	h1["masmorras"] = {"vitorias": {"galeria": 2.0}, "firmeza": 10.0, "ultima_regra": "", "partida": {"qual": "galeria", "semente": 77.0, "regras": [], "sala": 3.0, "quedas": 1.0, "pagos": ["a:1"], "bau": false}}
 	var antes: Dictionary = h1.duplicate(true)
-	var no_14 := Guardar.migrar(d.duplicate(true))
-	var h2: Dictionary = (no_14["herois"] as Dictionary).values()[0]
+	var no_15 := Guardar.migrar(d.duplicate(true))
+	var h2: Dictionary = (no_15["herois"] as Dictionary).values()[0]
 	for campo: String in antes:
 		confere(campo == "masmorras" or h2[campo] == antes[campo], "%s igual" % campo)
 	h2 = h2["masmorras"]
@@ -709,3 +615,13 @@ func teste_firmar_casos_de_borda() -> void:
 	confere(is_equal_approx(Poderes.sorte_da_peca(h.equipado[encaixe]), 0.8) and is_equal_approx(float(h.livro[id]), 0.8), "conta o maior, e peça e Livro ficam iguais")
 	confere(Firmar.firmar(h, id, 25) == 5 and is_equal_approx(float(h.livro[id]), 1.0), "para aos 100 e devolve o que sobra")
 	confere(Firmar.tudo_cheio(h), "tudo cheio")
+
+
+## Um efeito pedido pelo nome errado só se via a jogar com som e imagem: bater num monte dava erro a cada golpe.
+func teste_os_efeitos_pedidos_existem() -> void:
+	var texto := FileAccess.get_file_as_string("res://arte/efeitos.gd")
+	var pedidos := RegEx.create_from_string("_soltar\\(\"(\\w+)\"")
+	confere(pedidos.search_all(texto).size() > 10, "leu os pedidos")
+	for q in pedidos.search_all(texto):
+		var nome := q.get_string(1)
+		confere(Efeitos.QUE_SALTA.has(nome) or texto.contains("_nuvem(\"%s\"" % nome), "não há o efeito %s" % nome)

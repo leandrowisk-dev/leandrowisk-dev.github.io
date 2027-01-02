@@ -585,12 +585,14 @@ func volta_do_mundo() -> void:
 
 # --- a masmorra ---
 
-func na_boca() -> void:
+func na_boca(qual := "galeria") -> void:
+	j.atividades.masmorra.escolher(qual)
 	j.levar_para(j.atividades.masmorra.frente())
 	Eventos.viajou.emit(Masmorra.ID)
 
 
-func na_galeria() -> void:
+func na_galeria(qual := "") -> void:
+	j._masmorra_pedida = qual
 	j._entrar_na_masmorra()
 
 

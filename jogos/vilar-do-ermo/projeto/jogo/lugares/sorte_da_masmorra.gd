@@ -36,7 +36,7 @@ static func regras_da_vez(qual: String, dele: Dictionary, do_mundo: int, quantas
 
 ## As salas desta partida, cada uma já no seu lugar: avanço, portas, lado e lista de gente.
 static func arrumar(dela: Dictionary, como: Dictionary) -> Array[Dictionary]:
-	var ordem: Array = [0] + ORDENS[int(como.get("ordem", 0))] + [4]
+	var ordem: Array = ([0] + ORDENS[int(como.get("ordem", 0))] + [4]).filter(func(q: int) -> bool: return q < (dela["salas"] as Array).size())
 	var espelho := -1.0 if como.get("espelho", false) else 1.0
 	var saida: Array[Dictionary] = []
 	for n in ordem.size():

@@ -11,11 +11,11 @@ const CALMA_S := 3.0
 
 ## O último "voltar" pediu para sair do aplicativo.
 var saiu := false
+## A masmorra de que fala a entrada aberta.
+var _masmorra_na_entrada := ""
 
 const VER_A_ARVORE := "Ver a árvore"
-const SAIR_DA_MASMORRA := "Sair da galeria"
 const JOGAR_A_MASMORRA := "Jogar"
-const CONTINUAR_A_MASMORRA := "Continuar na galeria"
 const SEM_A_REGRA := "Seguir sem ela"
 const SEM_AS_REGRAS := "Seguir sem elas"
 const COM_A_REGRA := "Ficar como está"
@@ -173,7 +173,7 @@ func _escutar() -> void:
 		hud.anunciar("A porta abriu", Estilo.DESTAQUE)
 		_guardar())
 	Eventos.masmorra_venceu.connect(func(_o: Vector3) -> void:
-		hud.anunciar("Galeria vencida", Estilo.DESTAQUE)
+		hud.anunciar(partida.atividades.masmorra.dela()["vencida"], Estilo.DESTAQUE)
 		_guardar())
 	Eventos.masmorra_acabou.connect(func(_c: String) -> void:
 		_espera_escolha = maxf(_espera_escolha, 1.2)
@@ -256,7 +256,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	mapa.marcou.connect(_marcar)
 	mapa.viajou.connect(_viajar)
 	mapa.quer_ondas.connect(_ir_ate_la.bind(Ondas.ID))
-	mapa.quer_masmorra.connect(_ir_ate_la.bind(Masmorra.ID))
+	mapa.quer_masmorra.connect(_ir_ate_la)
 	partida.mundo.entrou_no_local.connect(func(l: Dictionary) -> void: hud.anunciar(l["nome"], Estilo.TEXTO, 1.9, NOME_ESPERA_S))
 	_lugar = ""
 	_venceu = salvo.get("venceu", false)
@@ -357,7 +357,7 @@ func _pausar() -> void:
 	var la_dentro := partida.atividades.masmorra.andando()
 	var outros: Array[String] = ["Tela de início", "Opções"]
 	if la_dentro:
-		outros.push_front(SAIR_DA_MASMORRA)
+		outros.push_front(_sair_da_masmorra())
 	_parar(Fase.PAUSA)
 	hud.painel.abrir("Pausa", Estilo.TEXTO, ["%s, nível %d.\n%s de jogo, %d mortes." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, _relogio(partida.tempo), partida.mortes],
 		"O jogo se salva sozinho." if not la_dentro else "Se sair, pode voltar a esta sala depois."] as Array[String] + (TextosDaMasmorra.das_regras(partida.atividades.masmorra) if la_dentro else [] as Array[String]), ["Continuar"] as Array[String], outros)
@@ -387,12 +387,12 @@ func _escolher(o_que: String) -> void:
 			_guardar()
 		COM_A_REGRA:
 			_comecar()
-		SAIR_DA_MASMORRA:
+		var sair when sair == _sair_da_masmorra():
 			_comecar()
 			partida.sair_da_masmorra()
-		JOGAR_A_MASMORRA, CONTINUAR_A_MASMORRA:
+		var jogar when jogar in [JOGAR_A_MASMORRA, _continuar_a_masmorra()]:
 			_comecar()
-			if not partida.jogar_masmorra():
+			if not partida.jogar_masmorra(_masmorra_na_entrada):
 				Eventos.recusou.emit("viajar")
 		IR_AS_ONDAS:
 			_comecar()
@@ -548,9 +548,9 @@ func _ir_ate_la(id: String) -> void:
 		_fechar_ficha()
 		_abrir_entrada_das_ondas()
 		return
-	if id == Masmorra.ID:
+	if Masmorra.do_sinal(id) != "":
 		_fechar_ficha()
-		_abrir_a_masmorra()
+		_abrir_a_masmorra(Masmorra.do_sinal(id))
 		return
 	if id == Metas.TORMENTO:
 		_fechar_ficha()
@@ -575,7 +575,7 @@ func _mostrar_o_mapa() -> void:
 		mapa.do_campo[a.id] = TextosDosLugares.no_mapa(a, a.id in partida.usados)
 	var o := partida.atividades.ondas
 	mapa.das_ondas = {"id": o.id_do_lugar(), "degrau": o.degrau_aberto(), "recorde": int(partida.heroi.recordes.get("ondas_almas", 0))} if o.aberta() else {}
-	mapa.da_masmorra = TextosDaMasmorra.no_mapa(partida.atividades.masmorra)
+	mapa.das_masmorras = TextosDaMasmorra.no_mapa(partida.atividades.masmorra)
 	mapa.contas_ganhas = partida.heroi.contas_a_mais()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
@@ -873,15 +873,26 @@ func _vencer() -> void:
 
 # --- as masmorras ---
 
-## O que o espera lá dentro, e um botão.
-func _abrir_a_masmorra() -> void:
+func _sair_da_masmorra() -> String:
+	return "Sair " + partida.atividades.masmorra.dela()["de"] if partida else ""
+
+
+func _continuar_a_masmorra() -> String:
+	return "Continuar " + partida.atividades.masmorra.dela()["em"] if partida else ""
+
+
+## O que o espera lá dentro, e um botão. `qual` = "": a da boca em que ele está.
+func _abrir_a_masmorra(qual := "") -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	var m := partida.atividades.masmorra
+	if qual != "":
+		m.escolher(qual)
+	_masmorra_na_entrada = m.qual
 	var falta := partida.sem_masmorra()
 	var botoes: Array[String] = []
 	if falta == "":
-		botoes.append(JOGAR_A_MASMORRA if int(m.partida().get("sala", 0)) == 0 else CONTINUAR_A_MASMORRA)
+		botoes.append(JOGAR_A_MASMORRA if int(m.partida().get("sala", 0)) == 0 else _continuar_a_masmorra())
 	var menores: Array[String] = ["Voltar"]
 	if botoes.is_empty():
 		botoes.append(menores.pop_back())

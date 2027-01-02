@@ -46,6 +46,8 @@ var no_chao_frio := false
 var _na_estrada := 1.0
 var _nasce := 0.0
 var _apos_morte := false
+## A masmorra em que vai entrar quando o gesto acabar.
+var _masmorra_pedida := ""
 ## Pediu para sair da masmorra: troca de chão quando a tela estiver preta.
 var _saindo := false
 var _sair_s := 0.0
@@ -148,6 +150,7 @@ func _ready() -> void:
 		add_child(ritmo)
 	var onde := lugar_do_marco(ultimo_marco) if comecou else Regiao.em3(regiao.inicio)
 	if comecou and not heroi.masmorras["partida"].is_empty():  # fechou o jogo lá dentro: à boca dela, para continuar
+		atividades.masmorra.escolher(heroi.masmorras["partida"]["qual"])
 		onde = atividades.masmorra.frente()
 	frade = Frade.novo(self, onde)
 	add_child(frade)
@@ -1013,7 +1016,7 @@ func _lugar_feito(a: Atividade) -> void:
 ## Por que não dá para viajar agora ("" = dá).
 func sem_viagem() -> String:
 	if atividades.masmorra.andando():
-		return "Dentro da galeria, não."
+		return "Dentro %s, não." % atividades.masmorra.dela()["de"]
 	if atividades.ondas.andando():
 		return "Durante as Ondas, não."
 	for id: String in conquistas:
@@ -1186,12 +1189,18 @@ func sem_masmorra() -> String:
 		return "Abra primeiro o baú."
 	if regente.agora != null and regente.agora.dentro(m.frente()):
 		return "Espere o evento acabar."
+	if m.lugar_a_andar():
+		return "Acabe primeiro o que começou ali."
 	return sem_viagem()
 
 
-func jogar_masmorra() -> bool:
+## `qual` = "" joga a da boca mais perto.
+func jogar_masmorra(qual := "") -> bool:
+	if qual != "":
+		atividades.masmorra.escolher(qual)
 	if sem_masmorra() != "" or em_paz or frade.preso() or acabou():
 		return false
+	_masmorra_pedida = atividades.masmorra.qual
 	_gesto = "viagem"
 	destino_da_viagem = Masmorra.ID
 	(frade as Frade).gesto("summon", float(_m["viagem"]["ritmo"]), float(_m["viagem"]["sai_anim_s"]))
@@ -1223,6 +1232,9 @@ func _passo_na_masmorra(delta: float) -> void:
 
 func _entrar_na_masmorra() -> void:
 	var m := atividades.masmorra
+	if _masmorra_pedida != "":  # durante o gesto, a da boca ao pé dele podia ser outra
+		m.escolher(_masmorra_pedida)
+		_masmorra_pedida = ""
 	atividades.largar()
 	_calar_o_vale()
 	var g := m.cavar()

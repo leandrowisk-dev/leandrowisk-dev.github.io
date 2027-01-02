@@ -212,7 +212,7 @@ func _esconder(a: Atividade) -> void:
 	_porta.visible = a is AtividadeAnta
 	_chamas.visible = a is AtividadeErmida
 	_marca_da_mo.visible = a is AtividadeMoinho
-	_boca.visible = a is AtividadePedreira and atividades.masmorra.local["id"] == a.id
+	_boca.visible = a != null and atividades.masmorra.local["id"] == a.id
 	if _boca.visible:
 		_boca.position = atividades.masmorra.boca()
 		_boca.rotation.y = atividades.masmorra.giro_da_boca()
