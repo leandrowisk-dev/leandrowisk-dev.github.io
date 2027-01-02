@@ -29,3 +29,4 @@ No máximo dois agentes ao mesmo tempo, esforço baixo no simples e médio no di
 - 2027-01-01 — Guia das três propostas aprovado pelo Diretor (`conceitos/propostas.md`). O Modelador desenha a 1 primeiro e para, para conferência da qualidade.
 - 2027-01-01 — Três desenhos prontos e conferidos pelo Diretor (`conceitos/folha.jpg`). Recomendação: a 1. À espera da escolha do usuário; sem modelo até lá.
 - 2027-01-02 — O usuário escolheu a 1, A Capa da Lua Nova, com o capuz na cabeça, mas não gostou do formato da capa atrás. O Modelador desenha três formatos novos de capa (`conceitos/capa_a/b/c`) antes do modelo.
+- 2027-01-02 — Três capas novas prontas e conferidas pelo Diretor (`conceitos/folha_capas.jpg`). Recomendação: a B, com a cintura mais apertada e mais dobras em cima; fechar o rasgão da axila esquerda no modelo. À espera da escolha do usuário.

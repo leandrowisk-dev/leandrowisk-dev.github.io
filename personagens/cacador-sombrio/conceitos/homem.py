@@ -29,7 +29,7 @@ B.MULHER, B.ROSTO = HOMEM, ROSTO
 B.Q.ESTICA, B.Q.MAO = 1.035, 1.07
 _descanso = B.descanso
 B.descanso = lambda altura=ALTO: _descanso(altura)
-Ba.MODULOS = Ba.MODULOS + ("homem", "vestes", "couros", "lua_nova", "galhada", "casca", "palco", "__main__")
+Ba.MODULOS = Ba.MODULOS + ("homem", "vestes", "couros", "lua_nova", "galhada", "casca", "capas", "cai_pano", "palco", "__main__")
 
 CAIXAS = {"tronco": ((-330, -270, -12.), (330, 230, 1900.), 5.0), "braco": ((150, -170, 1380.), (760, 130, 1640.), 3.0), "mao": ((690, -170, 1430.), (1010, 90, 1600.), 1.5), "cabeca": ((-130, -200, 1540.), (130, 150, 1900.), 2.5)}
 

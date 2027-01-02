@@ -159,6 +159,13 @@ O usuário escolhe uma; só depois vem o design final. **Recomendo a 1**; o moti
 
 ---
 
+## Três formatos novos para a capa da proposta 1
+- **A. Curta** (`capa_a.png`): dos dois ombros a meio da coxa, com pregas desde a gola, barra quase direita e sem fenda.
+- **B. Estreita e comprida** (`capa_b.png`): deixa os braços livres, abre na cintura e desce em duas abas iguais até meio da canela.
+- **C. Em camadas** (`capa_c.png`): mantelete com a marca até ao meio das costas, sobre três tiras pontudas e desiguais até ao joelho.
+
+---
+
 ## A prancha
 Arranjo da Bruxa, com os três já prontos ao lado no contorno preto.
 - Fundo `#525A69` a `#1E2128`, chão `#3A3E4B`. Principal neutra `#F2EEE8`. Duas contraluzes `#D5D0E2`, fortes, e um enchimento baixo à frente para abrir o couro.
