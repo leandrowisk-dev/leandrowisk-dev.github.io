@@ -3,6 +3,7 @@ extends CasoDeJornada
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
 ##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma) [--currais=0,2] (os dois que abre nos Três Currais) [--foge_do_fogo=1] (não pega fogo ao monte da Caseira)
 ##   [--cedo=4] (nas Costas, acende a fila com tantos ou menos ainda de pé; -1 = só quando não há ninguém)
+##   [--comportas=0,2,1] (a ordem por que gira as Três Comportas) [--foge_da_roda=1] (não procura o seco: luta onde estiver)
 ##   [--ordem=0-5] [--espelho=1] [--listas=0-31] [--regras=pressa,pedra_solta|sorteio] (sem nada: à sorte, e sem regra)
 ##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
 
@@ -10,7 +11,7 @@ const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": "", "currais": "", "foge_do_fogo": "", "cedo": "4"}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": "", "currais": "", "foge_do_fogo": "", "cedo": "4", "comportas": "", "foge_da_roda": ""}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -39,6 +40,9 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.currais = Array((op["currais"] as String).split(",", false)).map(func(q: String) -> int: return int(q))
 	piloto.usa_fogo = op["foge_do_fogo"] == ""
 	piloto.abre_cedo = int(op["cedo"])
+	piloto.comportas = Array((op["comportas"] as String).split(",", false)).map(func(q: String) -> int: return int(q))
+	piloto.usa_agua = op["foge_da_roda"] == ""
+	Dados.tabela("masmorras")[op["masmorra"]]["escondida"] = false
 	m.escolher(op["masmorra"])
 	m.forca_de_prova = int(op["conquistas"]) + 1
 	piloto.usa_pipas = op["foge_da_pipa"] == ""
@@ -104,6 +108,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 			var de_agora := [ff.acesas, ff.sozinhas, ff.nele, ff.nos_lacaios, ff.nos_outros, ff.caidos]
 			for i in de_agora.size():
 				conta["fogo"][i] = int(conta["_fogo"][i]) + int(de_agora[i])
+		if m.andando() and m.agora and m.agora.agua:  # por sala: rodas que ele girou, vezes que a água mudou sozinha, segundos de gente dentro dela
+			conta.get_or_add("agua", {})[m.galeria.salas[m.sala]["id"]] = [m.agora.agua.giradas, m.agora.agua.sozinhas, roundi(m.agora.agua.dentro_s)]
 		if m.andando():
 			conta["pior"][m.sala] = mini(conta["pior"][m.sala], roundi(100.0 * maxi(j.frade.vida, 0) / j.frade.vida_maxima))
 		conta["pico"] = maxi(conta["pico"], j.camponeses.size())

@@ -389,6 +389,8 @@ func _da_agua(f: Frade, s: SalaDaMasmorra) -> Vector3:
 	var roda := a.convida()
 	if s is SalaDosBraseiros:
 		roda = s.alvo() if (s as SalaDosBraseiros).pede_roda() else Vector3.INF
+	elif s is SalaDasComportas and roda != Vector3.INF:
+		roda = _da_comporta(a)
 	if roda != Vector3.INF:
 		return _para_a_candeia(f, roda)
 	if usa_agua and a.molha(f.position):

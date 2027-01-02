@@ -1383,3 +1383,37 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 12 Normal
 | Duas mecânicas de tapar chão (fardo e fundo) a divergir | Um teste do Celeiro falha no passo 1 | Parar aí: a base comum sai antes de seguir |
 
 **Pedido opcional ao Estúdio de Personagens:** um gesto de "pés presos" para Egas e Domingos (`encomendas.md`, K). Até lá, atolado vê-se pelo passo a metade e pelo sinal de descoberto que já existe. Nada espera por ele.
+
+### 9.12 Como ficou (passos 1 a 3 construídos; faltam 4 a 9)
+
+Jogam-se o Tanque, as Três Comportas, os Braseiros e a Maré. A entrada tem `"escondida": true`: para quem joga, a Cisterna ainda não existe em lado nenhum. Testes, roteiros e `medir_masmorra` abrem-na.
+
+| O desenho dizia | Ficou | Porquê |
+|---|---|---|
+| Anel de espuma só se não se lesse quem está na água | Está sempre, em quem tem os pés num raso cheio | É o que se lê primeiro com 40 de pé, e não custa desenho: é a mesma malha repetida |
+| Encher é a lâmina a subir do chão | A água corre pela laje a partir da roda, com espuma à frente, e recolhe para lá | Vê-se de onde vem e para onde vai. O fundo, sim, desce a direito, com as tábuas dele |
+| Até 6 desenhos a mais | 4: água (com regos, beira que pisca e espuma), tábuas, rodas, lumes. Beiras, obra da comporta e taças são pedra assente nos blocos | A peça que não muda não precisa de desenho seu |
+| Um risco para o tanque que vai encher | Nas rodas que vão e voltam há um rego para cada lado, e só o do próximo leva setas; nas de uma vez, só esse | O do fundo atravessava o raso onde se luta |
+| Nada sobre o aro dele | O aro dele e o das elites sobe à altura da água | Estavam a 5 cm do chão: a água tapava-os |
+| A Lentidão que já existe | Sem o gelo no chão nem o floco por cima de quem só tem os pés na água | Quarenta flocos tapavam a luta, e a água já o diz |
+| Raso cheio | Atrasa e conta para o braseiro a partir de **meio** cheio | Com menos, a laje ainda está a descoberto em boa parte |
+| Piso molhado no raso vazio | Seco | Molhado, lia-se como já cheio |
+| Braseiro do carro | Taça larga e baixa, a 30 cm do chão | A lâmina tem 10 cm: numa taça alta a água não lhe chegava |
+| – | `roda_alta_m` 1,42: a altura do feixe de convite | É número, está nos dados |
+| Sala 5 com o chefe | Sem ninguém: dá-se por vencida ao entrar, e o baú é dos de sempre (lado do gume) | Passos 5 e 6. É por isso que a entrada está escondida |
+| Molhado, Descarga, apagar o chão das elites | Por fazer | Passo 4 |
+
+**Base comum:** `TapaChao` (fardos e fundos: quem dorme atrás, encostar, tocar, acordar por cima, lembrar) e `EfeitoDeSala` (o desenho). O Celeiro passou a usá-las, e os testes dele não mudaram.
+
+**Medido** *(piloto, árvore de mandar, nível 12, 3 cidades, Normal, 4 partidas por sala, sem quedas; com 4 só serve de primeira ideia, a conta a sério é o passo 8)*
+
+| Sala | Dura | Estimativa | Pior vida | Água |
+|---|---|---|---|---|
+| Tanque | 34 a 43 s | 45 a 60 | 50% | quase ninguém lhe entra |
+| Três Comportas | 78 a 89 s | 75 a 95 | 40% | 95 a 265 s de gente dentro, somados |
+| Braseiros | 58 a 79 s | 75 a 95 | 33% | 3 a 4 voltas da roda |
+| Maré | 55 a 64 s | 65 a 85 | 58% | 4 viradas |
+
+- **Sai curta e fácil**, como 9.5 avisava. O Tanque é o primeiro a pedir a vaga a mais.
+- **No Tanque o piloto atravessa antes de eles chegarem**, e a luta faz-se do outro lado: o raso que se encheu fica para trás. Um jogador que recue usa-o; a ver com gente a sério.
+- **Peso** (fotos com 24 e mais de 40 de pé): até 104 desenhos, 190 mil triângulos, 137 MB deitado e 142 ao alto. Tetos: 150, 250 mil, 155.

@@ -473,6 +473,54 @@ func teste_os_braseiros_jogam_se_ate_ao_fim() -> void:
 	await _fechar()
 
 
+# --- as Três Comportas ---
+
+func teste_as_tres_comportas_por_qualquer_ordem() -> void:
+	for ordem: Array in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]:
+		await _na_sala(_sala_de("comportas"))
+		await _pisar_a_sala()
+		_ninguem()
+		m.agora.fila.clear()
+		var s := m.agora as SalaDasComportas
+		var a := s.agua
+		for k in 3:
+			a.girar(ordem[k])
+			a.girar(ordem[k])
+			await _passos(3)
+			_ninguem()
+			confere(await _ate(func() -> bool: return a.pares[ordem[k]]["como"] == AguaDaMasmorra.Roda.GIRADA, 4.0), "girou")
+			confere(absf(float(a.tanques[0]["nivel"]) - (1.0 - (k + 1) / 3.0)) < 0.01, "%s: o fundo desce um terço por cada uma: %.2f" % [ordem, a.tanques[0]["nivel"]])
+			confere(a.molha(_no_meio(int(ordem[k]) + 1)), "%s: e a água está no tanque dela" % [ordem])
+			igual(a.filas[0]["aberta"], k == 2, "%s: abre só à terceira" % [ordem])
+			igual(j.terreno.livre(_no_meio(0), 0.3), k == 2, "%s: e só então se passa" % [ordem])
+		confere(not s.falta_girar(), "giradas as três")
+		await _fechar()
+
+
+func teste_cada_comporta_traz_gente_e_girar_a_correr_nao_junta_mais() -> void:
+	await _na_sala(_sala_de("comportas"))
+	await _pisar_a_sala()
+	var s := m.agora as SalaDasComportas
+	igual([s.grupos.size(), s.fila.size()], [1, 0], "ao entrar só o do meio")
+	for k in 3:
+		s.agua.girar(k)
+		await _passos(2)
+	igual(s.grupos.size() + s.fila.size(), 6, "três com elas, e dois a seguir")
+	for k in 60 * 8:
+		_longe()
+		await _passos(1)
+	confere(s.restam() <= 15 + 12, "com muita gente de pé, os outros esperam: %d" % s.restam())
+	confere(not s.feita(), "e a sala não acaba sem eles")
+	await _fechar()
+
+
+func teste_as_comportas_jogam_se_ate_ao_fim() -> void:
+	await _na_sala(_sala_de("comportas"))
+	await _pisar_a_sala()
+	confere(await _limpar_a_sala(200.0), "venceu-se: %s" % m.frase())
+	await _fechar()
+
+
 ## Ao espelho, a comporta de leste continua a encher o tanque de leste.
 func teste_ao_espelho_cada_roda_enche_o_tanque_do_seu_lado() -> void:
 	for id: String in ["tanque", "comportas", "braseiros", "mare"]:
