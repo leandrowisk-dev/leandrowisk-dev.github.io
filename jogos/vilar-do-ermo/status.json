@@ -30,8 +30,9 @@
     },
     "testador": {
       "inicio": "2027-01-02T01:28:18+00:00",
-      "estado": "em_andamento",
-      "nota": "Testes completos da Galeria da Pedreira, já escura e com tochas"
+      "estado": "concluido",
+      "nota": "Galeria da Pedreira: testes completos sem falhas",
+      "fim": "2027-01-02T02:31:43+00:00"
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -52,5 +53,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-02T01:28:18+00:00"
+  "atualizado": "2027-01-02T02:31:43+00:00"
 }
