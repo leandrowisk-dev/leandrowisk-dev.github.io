@@ -296,6 +296,12 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
   - **Ver um golpe:** `testes/golpe_forte/filmar.tscn`, quadro a quadro (`familia`, `elemento`, `lugar=longe`, `cheia=40`, `avisos=1`, `de=lacaio`); `ponta=1` diz por onde anda a ponta, para escolher os `sentidos`. Fotos: `interface/construido/golpe-<arma>.jpg`.
   - **A Foice ainda não está no jogo** (nem modelo, nem `scythe_spin`, nem linha em `armas.json`). O golpe dela está em `testes/golpe_forte/foice.json`, com os números do livro; para a ver, clone à parte e `preparar.py`.
   - Provas: `teste_golpe_a_vista.gd`; primeira vez na web: `medir_primeiro_uso.py --so varre --uma-vez`.
+- **Habilidades em camadas** (`arte/feitos_a_vista.gd`; a ficha da classe, `a_vista`, com os mesmos nomes de `sons`). Cada acontecimento pede uma `forma`, uma `materia` e um `lume`; o raio e o sítio vêm da habilidade. Classe nova: escreve o seu `a_vista`, sem código. Sem ele, quem fere em volta mostra uma roda de ferro.
+  - **Formas:** `lanca` e `sai` (Estilhaço), `raio` (Corrente), `espinhos` (Estalar, pisão da Besta), `poco` (Erguer, Cova), `levanta` (Cortejo, Ossário), `cunha` (Avançar), `crava` e `voo` (Vela posta), `recolhe` (Apagar), `roda` (cada vela do Ofício). O Sopro é de `habilidades_a_vista.gd` e o estrondo do Ofício de `trevas_a_vista.gd` (`NEGRO`: língua escura que só arde na beira).
+  - **Receita:** vulto escuro com forma própria, beira clara fina, pedaços sólidos, marca no chão que se apaga. Sem clarão: a luz falsa dura menos de 0,3 s. Serve em chão claro (lê-se o escuro) e em chão escuro (lê-se a beira).
+  - **Fita:** `FeitosAVista.fita(altas, de, ate, largura, RASTO ou RAIO, ...)` põe uma peça comprida virada à câmara; o 8.º valor da peça é a base dela.
+  - **Bancada:** `testes/golpe_forte/bancada.tscn` mostra um efeito só, meio chão claro e meio escuro, em segundos (`que=cova quadros=64 pasta=...`). O jogo inteiro: `filmar.tscn` (`de=<habilidade>`, `corpos`, `mortos`, `arde=1`).
+  - Provas: `teste_feitos_a_vista.gd`.
 - `arte/lumes_no_mundo.gd`: luz falsa, as quatro mais fortes, somadas nos sombreadores do mundo e da gente (`lume`, `lume_cor`). Não são luzes da Godot.
 - Estado na pele da gente: `AtorDeLote.estado` (1 arde, 2 gelado, 3 com frio) vai na transparência da cor da instância, `2 x estado + clarão`.
 - O que voa (`efeitos_que_voam`) é um `Node3D` vazio com `que` e `cor`: quem o desenha é a malha única.
