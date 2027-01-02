@@ -738,3 +738,105 @@ func teste_carro_acaba_com_listas_e_lados() -> void:
 		confere(await _limpar_a_sala(260.0), "%s acaba: %s" % [como, m.frase()])
 		confere(m.coisas().any(func(q: Dictionary) -> bool: return q["que"] == "carro"), "o carro fica à vista")
 		await _fechar()
+
+
+# --- a Caseira ---
+
+func _com_a_caseira(com := {}) -> SalaDaCaseira:
+	await _na_sala(4, {"partida": {"regras": []}.merged(com)})
+	await _pisar_a_sala()
+	var s := m.agora as SalaDaCaseira
+	s.chefe().engrossar(50.0)
+	for l: Lacaio in j.lacaios.duplicate():
+		j.recolher_calado(l)
+	for c: Campones in j.camponeses.duplicate():
+		if c != s.chefe():
+			c.apanhar(9999999, j.frade)
+	m.bandos()[0].perceber(true)
+	return s
+
+
+func teste_caseira_chama_e_sem_fogo_vem_gente() -> void:
+	var s := await _com_a_caseira()
+	j.frade.position = m.entra()
+	confere(await _ate(func() -> bool: return s.como == SalaDaCaseira.Chama.VAI, 11.5), "aos 10 s vai chamar")
+	confere(s.monte >= 0 and s.pede_fogo().distance_to(j.frade.position) >= 3.0, "a um monte a 3 m dele ou mais")
+	igual([m.frase(), m.alvo()], ["Ela vai chamar gente: fogo nos fardos", s.pede_fogo()], "diz-se, e a seta aponta")
+	confere(m.marcas().any(func(q: Dictionary) -> bool: return q["alto"] > 5.0), "e o monte acende o feixe")
+	var vida := s.chefe().vida
+	confere(await _ate(func() -> bool: return s.como == SalaDaCaseira.Chama.CHAMA, 9.0), "chega lá")
+	confere(s.chefe().position.distance_to(s.fardos.candeia_de(s.fardos.filas[s.monte])) < 1.6, "encostada ao monte")
+	igual(s.chefe().vida, vida, "correr não lhe toca na vida")
+	s.chefe().apanhar(5, j.frade)
+	confere(s.chefe().vida < vida and s.chefe().estado == Campones.Estado.CHAMADO, "apanha como sempre, e não se cala")
+	var t := 0.0
+	while s.como == SalaDaCaseira.Chama.CHAMA and t < 8.0:
+		await _passos(1)
+		t += 1.0 / 60.0
+	confere(absf(t - 4.5) < 0.2, "chama 4,5 s: %.2f" % t)
+	igual(m.bandos()[-1].membros.size(), 6, "e vêm seis")
+	confere(s.chefe().estado != Campones.Estado.CHAMADO, "ela volta à luta")
+	await _fechar()
+
+
+func teste_caseira_com_fogo_fica_descoberta_e_ninguem_entra() -> void:
+	var s := await _com_a_caseira()
+	j.frade.position = m.entra()
+	await _ate(func() -> bool: return s.como == SalaDaCaseira.Chama.CHAMA, 21.0)
+	var grupos := m.bandos().size()
+	await _passos(60 * 3)
+	s.fardos.acender(s.monte)  # aos 3 s: o fogo só pega aos 4,2
+	var de := s.fardos.candeia_de(s.fardos.filas[s.monte])
+	confere(await _ate(func() -> bool: return s.chefe().exposto(), 2.0), "fica descoberta")
+	igual([s.calados, m.bandos().size()], [1, grupos], "e ninguém entra")
+	igual(m.frase(), "Está aberta: bata!", "diz-se")
+	var vida := s.chefe().vida
+	s.chefe().apanhar(100, null)
+	igual(vida - s.chefe().vida, 200, "leva o dobro")
+	await _passos(60 * 2)
+	confere(s.chefe().position.distance_to(de) > 2.4, "saiu do círculo: %.1f" % s.chefe().position.distance_to(de))
+	confere(await _ate(func() -> bool: return not s.chefe().exposto(), 6.0), "sete segundos")
+	await _fechar()
+
+
+func teste_caseira_nao_chama_mais_de_quatro_vezes_nem_sem_montes() -> void:
+	var s := await _com_a_caseira()
+	j.frade.position = m.entra()
+	for i in s.fardos.filas.size():  # já arderam todos
+		s.fardos._virar_cinza(s.fardos.trocos[s.fardos.filas[i]["ponta"]])
+		s.fardos.filas[i]["acesa"] = true
+	for k in 6:
+		s._falta = minf(s._falta, 0.1)
+		await _ate(func() -> bool: return s.como != SalaDaCaseira.Chama.LUTA, 3.0)
+		igual(s.monte, -1, "sem monte, chama onde está")
+		await _ate(func() -> bool: return s.como == SalaDaCaseira.Chama.LUTA, 8.0)
+		for c: Campones in j.camponeses.duplicate():
+			if c != s.chefe():
+				c.apanhar(9999999, j.frade)
+	igual(s.chamados, 4, "quatro, e mais nenhum")
+	await _fechar()
+
+
+func teste_caseira_a_meio_da_vida_chama_logo() -> void:
+	var s := await _com_a_caseira()
+	j.frade.position = m.entra()
+	await _passos(30)
+	s.chefe().apanhar(s.chefe().vida / 2 + 10, null)
+	confere(await _ate(func() -> bool: return s.como == SalaDaCaseira.Chama.VAI, 2.5), "vai logo")
+	igual(j.camponeses.filter(func(c: Campones) -> bool: return c.estado == Campones.Estado.CHAMA).size(), 0, "sem o chamado de sempre")
+	await _fechar()
+
+
+func teste_caseira_atordoada_retoma_e_a_sala_acaba() -> void:
+	var s := await _com_a_caseira()
+	j.frade.position = m.entra()
+	await _ate(func() -> bool: return s.como == SalaDaCaseira.Chama.CHAMA, 21.0)
+	s.chefe()._atordoar(1.0)
+	await _passos(100)
+	igual(s.chefe().estado, Campones.Estado.CHAMADO, "continua a chamar")
+	await _fechar()
+	for como: Dictionary in [{}, {"espelho": true, "listas": 31}]:
+		await _na_sala(4, {"partida": como})
+		await _pisar_a_sala()
+		confere(await _limpar_a_sala(200.0) or m.fase == Masmorra.Fase.VITORIA, "%s acaba: %s" % [como, m.frase()])
+		await _fechar()

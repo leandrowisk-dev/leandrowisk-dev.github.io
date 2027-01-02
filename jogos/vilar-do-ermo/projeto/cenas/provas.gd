@@ -608,6 +608,16 @@ func com_o_carro() -> void:
 	j.levar_para(Regiao.em3(s.onde) + Vector3(0, 0, 1.6))
 
 
+## A Caseira vai já chamar, e ele pega fogo ao monte onde ela chama.
+func caseira_vai() -> void:
+	(j.atividades.masmorra.agora as SalaDaCaseira)._falta = 0.0
+
+
+func fogo_no_monte() -> void:
+	var s := j.atividades.masmorra.agora as SalaDaCaseira
+	s.fardos.acender(s.monte)
+
+
 ## Gente já de pé e a lutar à volta deste ponto da sala, sem esperar que entre pelas bocas.
 func gente_aqui(quantos: int, x: float, avanco: float) -> void:
 	var m := j.atividades.masmorra

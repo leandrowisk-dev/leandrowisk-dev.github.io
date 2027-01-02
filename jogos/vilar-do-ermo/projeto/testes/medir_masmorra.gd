@@ -1,7 +1,8 @@
 extends CasoDeJornada
 ## Mede uma masmorra inteira com o piloto, da porta ao fim: tempo e quedas por sala, experiência e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
-##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma) [--currais=0,2] (os dois que abre nos Três Currais)
+##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma) [--currais=0,2] (os dois que abre nos Três Currais) [--foge_do_fogo=1] (não pega fogo ao monte da Caseira)
+##   [--cedo=4] (nas Costas, acende a fila com tantos ou menos ainda de pé; -1 = só quando não há ninguém)
 ##   [--ordem=0-5] [--espelho=1] [--listas=0-31] [--regras=pressa,pedra_solta|sorteio] (sem nada: à sorte, e sem regra)
 ##   [--poder=30] [--com_poder=3] [--teto=40] [--conquistas=3] [--ate=1200] [--so_golpe=1] (sem lacaios, corpos nem habilidades: a classe de prova; 2 = com as habilidades)
 
@@ -9,7 +10,7 @@ const PILOTO := preload("res://testes/piloto.gd")
 
 
 func _ready() -> void:
-	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": "", "currais": ""}
+	var op := {"sementes": "0-1", "arvores": ",".join(ArvoreDePiloto.todas().keys()), "teto": "40", "nivel": "10", "dificuldade": "normal", "poder": "30", "com_poder": "3", "conquistas": "3", "ate": "1200", "vagar": "1", "so_golpe": "", "ordem": "", "espelho": "", "listas": "", "regras": "", "masmorra": "galeria", "foge_da_pipa": "", "so_sala": "", "arma": "", "currais": "", "foge_do_fogo": "", "cedo": "4"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -38,6 +39,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	if m.dela(op["masmorra"]).get("escondida", false):
 		m.dela(op["masmorra"])["escondida"] = false
 	piloto.currais = Array((op["currais"] as String).split(",", false)).map(func(q: String) -> int: return int(q))
+	piloto.usa_fogo = op["foge_do_fogo"] == ""
+	piloto.abre_cedo = int(op["cedo"])
 	m.escolher(op["masmorra"])
 	m.forca_de_prova = int(op["conquistas"]) + 1
 	piloto.usa_pipas = op["foge_da_pipa"] == ""
@@ -85,6 +88,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 		if m.agora is SalaDaForja and m.fase == Masmorra.Fase.SALA and (m.agora as SalaDaForja).chefe():
 			conta["chefe_s"] += 1.0 / 60.0
 			conta["descobertos"] = (m.agora as SalaDaForja).acertos
+			if m.agora is SalaDaCaseira:
+				conta["chamados"] = [(m.agora as SalaDaCaseira).chamados, (m.agora as SalaDaCaseira).calados]
 		if m.andando() and m.agora is SalaDasChaves:
 			conta["chaves_s"] = (m.agora as SalaDasChaves).duraram.map(func(x: float) -> int: return roundi(x))
 		if m.andando() and m.agora and m.agora.pipas:  # soltas que saíram, paradas que ele empurrou, a quantos acertaram, e nele

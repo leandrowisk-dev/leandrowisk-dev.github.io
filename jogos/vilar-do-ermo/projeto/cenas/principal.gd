@@ -2022,6 +2022,16 @@ func carro_longe() -> float:
 	return (partida.atividades.masmorra.agora as SalaDoCarro).metros_que_faltam()
 
 
+func caseira_chama() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDaCaseira
+	return s != null and s.como == SalaDaCaseira.Chama.CHAMA
+
+
+func caseira_aberta() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDaCaseira
+	return s != null and s.chefe() != null and s.chefe().exposto()
+
+
 func _algum_fardo(como: int) -> bool:
 	var s := partida.atividades.masmorra.agora
 	return s != null and s.fardos != null and s.fardos.trocos.any(func(q: Dictionary) -> bool: return q["como"] == como)

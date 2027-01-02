@@ -10,7 +10,7 @@ signal chegou_ao_posto
 signal caiu(quem: Lutador)
 signal bateu_no_ferro
 
-enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE, GUARDA, CORRE, BATE, DE_COSTAS, INVESTE }
+enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE, GUARDA, CORRE, BATE, DE_COSTAS, INVESTE, CHAMADO }
 
 var caiu_por: Comando  # de quem é a queda; o lacaio que a deu pode já não existir quando o corpo assenta
 var partida: Palco
@@ -464,13 +464,30 @@ func bater_no_ferro(olhando: Vector3) -> void:
 	agir("alert")
 
 
+## Larga a luta, vai até ali sem correr e, lá chegado, repete o gesto de chamar até a mandarem voltar. Não toca na vida, e apanha como sempre.
+func chamar_em(ponto: Vector3, passo: float, com_gesto := true) -> void:
+	partida.vez.soltar(self)
+	ator.soltar()
+	velocidade = passo
+	_destino = ponto
+	_gesto_no_fim = com_gesto
+	estado = Estado.CHAMADO
+
+
+func chegou_ao_destino() -> bool:
+	return Vector2(position.x - _destino.x, position.z - _destino.z).length() < 0.25
+
+
+var _gesto_no_fim := true
+
+
 func correndo() -> bool:
 	return estado in [Estado.CORRE, Estado.BATE]
 
 
 func voltar_a_luta() -> void:
 	velocidade = float(ficha["velocidade"])
-	if correndo():
+	if correndo() or estado == Estado.CHAMADO:
 		ator.soltar()
 		_cercar()
 
@@ -945,7 +962,7 @@ func _medir_solto(quanto: int) -> int:
 
 
 func _deve_tropecar() -> bool:
-	if estado == Estado.INVESTE:  # tiro não para quem já vem
+	if estado in [Estado.INVESTE, Estado.CHAMADO]:  # tiro não para quem já vem, nem cala quem chama
 		return false
 	if estados.parado() or ultimo_com in ["golpe_em_volta", "oficio_de_trevas", "fardo"]:  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu; o chão a arder, duas vezes por segundo, prendia-o
 		return false
@@ -994,6 +1011,13 @@ func _decidir(delta: float) -> void:
 			_guardar(delta)
 		Estado.CORRE:
 			andar_ate(_destino)
+		Estado.CHAMADO:
+			if not chegou_ao_destino():
+				andar_ate(_destino)
+			elif _gesto_no_fim:
+				olhar_para(partida.heroi_perto(position).global_position)
+				if not ator.ocupado():
+					agir(ficha.get("chama_anim", "alert"))
 		Estado.DE_COSTAS:
 			olhar_para(_de_costas_olha)
 			if not de_costas():
@@ -1300,7 +1324,7 @@ func _ao_terminar(acao: String) -> void:
 		return
 	if guardado and parado and estado == Estado.TROPECA:  # quem espera pela fila também leva golpes: o tropeço dele acaba como os outros
 		estado = Estado.DORME
-	if parado or acao not in ["attack", "hit"]:
+	if parado or estado == Estado.CHAMADO or acao not in ["attack", "hit"]:
 		return
 	if _recuar_depois:
 		_recuar_depois = false

@@ -312,6 +312,11 @@ func _responder() -> Vector3:
 ## Numa masmorra: bate no monte que tem à mão, e vai pôr a vela que leva, se ninguém o aperta.
 func _na_masmorra(m: Masmorra) -> Vector3:
 	var f := partida.frade as Frade
+	if usa_fogo and m.agora is SalaDaCaseira and (m.agora as SalaDaCaseira).pede_fogo() != Vector3.INF and f.vida > f.vida_maxima * 0.25:
+		var monte := (m.agora as SalaDaCaseira).pede_fogo()
+		contagem["montes"] = int(contagem.get("montes", 0)) + 1
+		var d := (monte - f.position) * Vector3(1, 0, 1)
+		return d.normalized() if d.length() < 2.6 else _ate(monte)
 	if _aperto() or f.vida < f.vida_maxima * 0.4:
 		return Vector3.INF
 	var t := m.tranqueira(f.position, 9.0)
@@ -323,6 +328,10 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 		return Vector3.ZERO
 	if m.agora.fardos and m.fase == Masmorra.Fase.SALA:
 		var candeia := m.agora.fardos.convida()
+		if candeia == Vector3.INF and m.agora is SalaDoFogoAtras and abre_cedo >= 0 and partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta()).size() <= abre_cedo:
+			var f_a := m.agora.fardos.por_abrir()
+			if not f_a.is_empty() and not f_a["acesa"]:
+				candeia = m.agora.fardos.candeia_de(f_a)
 		if candeia != Vector3.INF and m.agora is SalaDosCurrais:
 			candeia = _do_curral(m.agora as SalaDosCurrais)
 		if candeia != Vector3.INF:  # ninguém de pé, e uma fila por abrir: anda contra a candeia
@@ -357,6 +366,12 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
 		return _ate(m.alvo())
 	return Vector3.INF
+
+
+## Nas Costas: acende as filas mal limpa a gente da frente (ou com tantos ainda de pé), sem esperar pelo relógio. -1 = só quando não há ninguém.
+var abre_cedo := -1
+## Pega fogo ao monte onde a Caseira chama.
+var usa_fogo := true
 
 
 ## Os currais que abre, por esta ordem. Vazio = à sorte.
