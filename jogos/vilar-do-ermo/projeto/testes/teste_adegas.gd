@@ -171,3 +171,160 @@ func teste_planta_das_adegas_cabe_e_liga() -> void:
 		for espelho: bool in [false, true]:
 			for listas: int in [0, 31]:
 				_ver_a_planta(Galeria.cavar("adegas", Vector2(380, 240), 7 + ordem, {"ordem": ordem, "espelho": espelho, "listas": listas}))
+
+
+# --- a pipa parada ---
+
+## Empurra a pipa `i` andando contra ela, deste lado, e espera que ela acabe. Devolve quanto demorou a pôr-se a andar.
+func _empurrar(i: int, de: Vector2) -> float:
+	var q: Dictionary = m.agora.pipas.paradas[i]
+	j.frade.position = Regiao.em3((q["c"] as Vector2) + de.normalized() * 1.25)
+	var s := 0.0
+	while q["como"] == PipasDaMasmorra.Parada.DE_PE and s < 1.5:
+		j.frade.direcao = Regiao.em3(-de.normalized())
+		await _passos(1)
+		s += 1.0 / 60.0
+	j.frade.direcao = Vector3.ZERO
+	return s
+
+
+func teste_empurrar_a_pipa_rola_para_longe_e_acorda() -> void:
+	await _na_sala(0)
+	await _pisar_a_sala()
+	var pp := m.agora.pipas
+	igual(pp.paradas.size(), 3, "três na Rampa")
+	var q: Dictionary = pp.paradas[0]
+	var c: Vector2 = q["c"]
+	confere(not j.terreno.livre(Regiao.em3(c), 0.3), "parada, fecha o chão")
+	igual(m.tranqueira(Regiao.em3(c), 5.0), {}, "e os lacaios não a veem como coisa de partir")
+	# o grupo que dorme em (-7, 8.5) está na linha do sítio de onde se chega
+	var grupo := Vector2(Regiao.em3(m.galeria.na_sala(0, -7, 8.5)).x, Regiao.em3(m.galeria.na_sala(0, -7, 8.5)).z)
+	confere(m.bandos().all(func(b: Bando) -> bool: return b.fase != Bando.Fase.ACORDADO), "ninguém acordou ainda")
+	var vida := j.frade.vida
+	var s := await _empurrar(0, c - grupo)
+	confere(s >= 0.24 and s < 0.6, "um quarto de segundo: %.2f" % s)
+	confere(await _ate(func() -> bool: return q["como"] == PipasDaMasmorra.Parada.FOI, 4.0), "rebentou")
+	confere(j.terreno.livre(Regiao.em3(c), 0.3), "e o chão abriu")
+	confere((q["c"] as Vector2).distance_to(c) > 3.0 and ((q["c"] as Vector2) - c).normalized().dot((grupo - c).normalized()) > 0.97, "a direito para longe dele: %s" % [(q["c"] as Vector2) - c])
+	confere(pp.acertos >= 2, "apanhou gente: %d" % pp.acertos)
+	confere(j.frade.vida == vida, "e a ele não")
+	await _passos(30)
+	confere(m.bandos().any(func(b: Bando) -> bool: return b.fase == Bando.Fase.ACORDADO), "e abriu a luta")
+	q = pp.paradas[2]
+	c = q["c"]
+	# passar rente não a empurra
+	j.frade.position = Regiao.em3(c + Vector2(0, 1.1))
+	for i in 40:
+		j.frade.direcao = Vector3.RIGHT
+		j.frade.position = Regiao.em3(c + Vector2(0, 1.1))
+		await _passos(1)
+	igual(q["como"], PipasDaMasmorra.Parada.DE_PE, "rente, não")
+	await _fechar()
+
+
+func teste_quem_a_pipa_apanha_tropeca_e_o_vinho_prende() -> void:
+	await _na_sala(0)
+	await _pisar_a_sala()
+	m.bandos().clear()
+	for c: Campones in j.camponeses.duplicate():
+		c.queue_free()
+	j.camponeses.clear()
+	var pp := m.agora.pipas
+	var q: Dictionary = pp.paradas[2]
+	var onde: Vector2 = q["c"]
+	var comum := _boneco("ajudante", Regiao.em3(onde + Vector2(0.3, -2.5)))
+	var chefe := _boneco("domingos", Regiao.em3(onde + Vector2(-0.3, -4.0)))
+	var fora := _boneco("ajudante", Regiao.em3(onde + Vector2(3.5, -2.5)))
+	for c: Campones in [comum, chefe, fora]:
+		c.vida_maxima = 9000
+		c.vida = 9000
+	var lacaio := j.lacaios[0]
+	j.frade.position = Regiao.em3(onde + Vector2(0, 2.5))
+	await _passos(1)
+	var antes := lacaio.vida
+	pp.tocar(Regiao.em3(onde + Vector2(0, 1.0)), 0.6)
+	igual(q["como"], PipasDaMasmorra.Parada.TREME, "um golpe também a empurra")
+	var de_x := comum.position.x
+	var tropecou := [false, false]
+	while q["como"] != PipasDaMasmorra.Parada.FOI:
+		lacaio.position = Regiao.em3(q["c"])
+		await _passos(1)
+		tropecou[0] = tropecou[0] or comum.estado == Campones.Estado.TROPECA
+		tropecou[1] = tropecou[1] or chefe.estado == Campones.Estado.TROPECA
+	var esperado := roundi(40 * m.agora.forca_do_dano())
+	confere(9000 - comum.vida >= esperado and 9000 - comum.vida < esperado * 2, "o comum levou um golpe: %d de %d" % [9000 - comum.vida, esperado])
+	confere(chefe.vida < 9000 and 9000 - chefe.vida < esperado * 2, "o chefe também, uma vez: %d" % (9000 - chefe.vida))
+	igual(tropecou, [true, false], "tropeça o comum, e o chefe não")
+	confere(comum.position.x - de_x > 0.5, "foi para o lado: %.2f" % (comum.position.x - de_x))
+	igual(fora.vida, 9000, "quem está ao lado não leva nada")
+	igual(lacaio.vida, antes, "nem os dele")
+	comum.position = Regiao.em3(q["c"])
+	fora.position = Regiao.em3((q["c"] as Vector2) + Vector2(4, 0))
+	await _passos(20)
+	confere(comum.estados.esta("lentidao") and not fora.estados.esta("lentidao"), "no vinho anda devagar")
+	igual(pp.vinhos.size(), 1, "uma poça")
+	await _passos(60 * 5)
+	igual(pp.vinhos.size(), 0, "que seca")
+	await _fechar()
+
+
+## Critério 9: cem empurrões, de todos os lados.
+func teste_cem_empurroes() -> void:
+	await _na_sala(0, {"vale": false})
+	await _pisar_a_sala()
+	m.bandos().clear()
+	var pp := m.agora.pipas
+	var caixa: Rect2 = m.galeria.salas[0]["caixa"]
+	var vida := j.frade.vida
+	var rebentaram := 0
+	var fora := 0
+	for k in 100:
+		for l in j.lacaios:
+			l.vida = l.vida_maxima
+		if k % 3 == 0:
+			pp.largar()
+			pp.preparar()
+		var q: Dictionary = pp.paradas[k % 3]
+		j.frade.position = Regiao.em3((q["c"] as Vector2) + Vector2.RIGHT.rotated(TAU * k * 0.381966) * 1.6)
+		pp._empurrar(q)
+		for i in 60 * 4:
+			if q["como"] == PipasDaMasmorra.Parada.FOI:
+				break
+			j.frade.position = Regiao.em3(q["c"])  # em cima dela
+			pp.passo(1.0 / 60.0)
+			fora += int(not caixa.grow(-0.3).has_point(q["c"]))
+		rebentaram += int(q["como"] == PipasDaMasmorra.Parada.FOI)
+	igual([rebentaram, fora, j.frade.vida], [100, 0, vida], "rebentam todas, nenhuma sai, a ele nunca")
+	confere(j.lacaios.all(func(l: Lacaio) -> bool: return l.vida == l.vida_maxima), "nem aos dele")
+	await _fechar()
+
+
+func teste_cair_repoe_as_pipas() -> void:
+	await _na_sala(0)
+	await _pisar_a_sala()
+	var c: Vector2 = m.agora.pipas.paradas[1]["c"]
+	m.agora.pipas._empurrar(m.agora.pipas.paradas[1])
+	await _passos(30)
+	j._voltar_a_sala()
+	await _passos(2)
+	confere(m.agora.pipas.paradas.all(func(q: Dictionary) -> bool: return q["como"] == PipasDaMasmorra.Parada.DE_PE) and not j.terreno.livre(Regiao.em3(c), 0.3), "todas de volta")
+	await _fechar()
+
+
+func teste_ninguem_dorme_dentro_de_uma_pipa() -> void:
+	await _abrir()
+	await vale_todo()
+	m = j.atividades.masmorra
+	for listas: int in [0, 31]:
+		for sala in Dados.tabela("masmorras")["adegas"]["salas"].size():
+			j._masmorra_pedida = "adegas"
+			m.escolher("adegas")
+			m.cavar()
+			m.partida().merge({"sala": sala, "ordem": 0, "espelho": listas > 0, "listas": listas}, true)
+			j._entrar_na_masmorra()
+			await _passos(1)
+			for b in m.bandos():
+				for q in b.membros:
+					confere(j.terreno.livre(Regiao.em3(q["c"]), 0.3), "sala %d: posto de %s em %s" % [sala, q["tipo"], q["c"]])
+			j._sair_da_masmorra()
+	await _fechar()

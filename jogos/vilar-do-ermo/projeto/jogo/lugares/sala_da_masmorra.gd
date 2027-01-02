@@ -17,6 +17,8 @@ var _vagas := 0
 ## A pedra que vem: {c, t}. Vazio = nenhuma.
 var pedra: Dictionary = {}
 var _falta_pedra := 0.0
+## As pipas desta sala; nulo numa masmorra que não as tem.
+var pipas: PipasDaMasmorra
 var _grupos_feitos := 0
 var _faltam_elites := 0
 
@@ -42,6 +44,9 @@ static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 	s.regra = r
 	s.sorte.seed = hash([da_masmorra.semente, qual])
 	s._faltam_elites = da_masmorra.elites_em(qual)
+	if da_masmorra.dela().has("pipa"):
+		s.pipas = PipasDaMasmorra.new(s)
+		s.pipas.preparar()
 	return s
 
 
@@ -81,7 +86,7 @@ func novo_bando(chave: String, onde: Vector2) -> Bando:
 	b.so_por = planta["bocas"]
 	b.andam_vezes = m.vezes("andam_vezes")
 	b.intervalo_das_bocas = float(m.regra()["intervalo_s"])
-	b.acorda_a = float(m.regra()["acorda_a_m"])
+	b.acorda_a = float(regra.get("acorda_a_m", m.regra()["acorda_a_m"]))  # onde há pipas a apontar a quem dorme, deixam-no chegar a elas
 	return b
 
 
@@ -123,6 +128,8 @@ func passo(delta: float, sem_luta: float) -> void:
 		_por_a_dormir()
 	_chamar_os_ultimos()
 	_passo_da_pedra(delta)
+	if pipas:
+		pipas.passo(delta)
 
 
 ## Dorme quem cabe, se ainda ninguém o vê. Quem não coube entra pelas bocas, acordado, quando houver lugar para todo o grupo.
@@ -133,7 +140,7 @@ func _por_a_dormir() -> void:
 		var cabem := luta.teto_de_vivos() - luta.camponeses.size() - luta.vagas_reservadas
 		if cabem < mini(b.restam(), luta.teto_de_vivos() / 2):
 			return
-		if luta.heroi_perto(b.posto).position.distance_to(b.posto) >= float(m.regra()["montam_longe_m"]) and cabem >= b.restam():
+		if luta.heroi_perto(b.posto).position.distance_to(b.posto) >= float(regra.get("montam_longe_m", m.regra()["montam_longe_m"])) and cabem >= b.restam():
 			b.montar()
 		else:
 			_abrir_a_boca()
@@ -222,7 +229,7 @@ func marcas() -> Array[Dictionary]:
 
 ## O que se vê e muda: {que, c, giro, ha, ...}. Quem desenha é `CoisasDaMasmorra`.
 func coisas() -> Array[Dictionary]:
-	return []
+	return pipas.coisas() if pipas else ([] as Array[Dictionary])
 
 
 func tranqueira(_de: Vector3, _ate: float) -> Dictionary:
@@ -242,7 +249,7 @@ func da_pedra() -> Dictionary:
 
 ## Há luta que a faça cair? Na calma não cai nada.
 func _cai_pedra() -> bool:
-	return luta.camponeses.any(func(c: Campones) -> bool: return c.na_luta())
+	return (pipas == null or pipas.solta.is_empty()) and luta.camponeses.any(func(c: Campones) -> bool: return c.na_luta())
 
 
 ## Onde ele está, com o aviso antes: quem anda sai dela.
@@ -273,7 +280,7 @@ func _cair_a_pedra(r: Dictionary) -> void:
 	pedra = {}
 	luta.perigo = {}
 	Eventos.no_lugar.emit("pedra_cai", onde)
-	var forte := 1.0 + float(Dados.tabela("mundo")["dificuldade"]["dano_por_forca"]) * (m.forca() - 1)
+	var forte := forca_do_dano()
 	for c: Campones in luta.camponeses.duplicate():
 		if c.vivo() and c.position.distance_to(onde) <= ate + float(c.ficha.get("raio", 0.0)) and _apanha_com_a_pedra(c):
 			c.apanhar(roundi(float(r["dano_em_inimigo"]) * forte), null)
@@ -286,6 +293,16 @@ func _cair_a_pedra(r: Dictionary) -> void:
 		f.apanhar(roundi(float(r["dano"]) * forte), null)
 
 
+## Quantas vezes mais fere, com a força, o que o lugar atira.
+func forca_do_dano() -> float:
+	return 1.0 + float(Dados.tabela("mundo")["dificuldade"]["dano_por_forca"]) * (m.forca() - 1)
+
+
+## Uma pipa apanhou este, antes de o ferir.
+func apanha_com_a_pipa(_c: Campones) -> void:
+	pass
+
+
 ## Chamada antes de a pedra o ferir. false = desta vez não lhe faz nada.
 func _apanha_com_a_pedra(_c: Campones) -> bool:
 	return true
@@ -295,6 +312,8 @@ func largar() -> void:
 	if not pedra.is_empty():
 		luta.perigo = {}
 	pedra = {}
+	if pipas:
+		pipas.largar()
 	for b in grupos:
 		b.dormir_de_novo()
 	grupos.clear()

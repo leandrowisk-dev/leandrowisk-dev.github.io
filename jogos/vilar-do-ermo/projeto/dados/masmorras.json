@@ -1101,6 +1101,34 @@
     "tormento_2": 1
    }
   },
+  "pipa": {
+   "empurra_s": 0.25,
+   "encosta_m": 0.45,
+   "treme_s": 0.25,
+   "larg": 1.3,
+   "meia_funda": 0.65,
+   "meia_faixa": 0.75,
+   "velocidade": 7,
+   "ate_m": 10,
+   "dano": 26,
+   "dano_em_lacaio": 30,
+   "dano_em_inimigo": 40,
+   "afasta_m": 1.0,
+   "vinho": {
+    "raio_m": 2.5,
+    "dura_s": 5
+   },
+   "solta": {
+    "velocidade": 8,
+    "aviso_s": 1.2,
+    "primeiro_aviso_s": 2.0
+   },
+   "abre": {
+    "expoe_s": 3,
+    "expoe_vezes": 2,
+    "outra_vez_s": 10
+   }
+  },
   "planta": {
    "lugares": [
     {
@@ -1170,6 +1198,8 @@
     "piso": "laje",
     "objetivo": "limpar",
     "diz": "Limpe a sala",
+    "acorda_a_m": 4,
+    "montam_longe_m": 8,
     "grupos": [
      [
       "feira",
@@ -1208,6 +1238,25 @@
       12
      ]
     ],
+    "pipas": {
+     "onde": [
+      [
+       -3.2,
+       4.4,
+       0.8
+      ],
+      [
+       3.2,
+       4.4,
+       -0.8
+      ],
+      [
+       2.6,
+       9.5,
+       0
+      ]
+     ]
+    },
     "lista_b": {
      "grupos": [
       [

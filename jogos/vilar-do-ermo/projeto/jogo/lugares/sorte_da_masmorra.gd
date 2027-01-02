@@ -76,5 +76,8 @@ static func _virar(r: Dictionary) -> void:
 	for campo: String in ["estao", "bases"]:
 		for q: Array in r.get("velas", {}).get(campo, []):
 			q[0] = -float(q[0])
+	for q: Array in r.get("pipas", {}).get("onde", []):
+		q[0] = -float(q[0])
+		q[2] = -float(q[2])
 	if r.has("chefe"):
 		r["chefe"]["em"][0] = -float(r["chefe"]["em"][0])

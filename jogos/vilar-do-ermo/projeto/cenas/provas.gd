@@ -641,6 +641,16 @@ func tres_quedas() -> void:
 	j._voltar_a_sala()
 
 
+## Encosta-se à pipa parada `i` desta sala e empurra-a para este ponto da sala.
+func empurra_pipa(i: int, x: float, avanco: float) -> void:
+	var m := j.atividades.masmorra
+	var q: Dictionary = m.agora.pipas.paradas[int(i)]
+	var para := (m.galeria.na_sala(m.sala, x, avanco) - (q["c"] as Vector2)).normalized()
+	j.levar_para(Regiao.em3((q["c"] as Vector2) - para * 1.3))
+	j.frade.olhar_para(Regiao.em3(q["c"]))
+	m.agora.pipas._empurrar(q)
+
+
 ## No meio da sala, a tantos metros do meio da parede sul.
 func na_sala_em(x: float, avanco: float) -> void:
 	var m := j.atividades.masmorra

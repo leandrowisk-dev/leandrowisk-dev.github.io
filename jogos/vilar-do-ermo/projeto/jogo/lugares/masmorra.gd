@@ -26,6 +26,8 @@ var quedas_por_sala: Array[int] = []
 var tempos: Array[float] = []
 var lacaios_ao_entrar := 0
 var elites_ao_entrar := 0
+## Quantas pipas soltas já saíram nesta partida: a primeira avisa mais tempo.
+var soltas := 0
 ## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
 var pagos: Dictionary = {}
 ## Só para medir: a força que teria com outro número de cidades.
@@ -271,6 +273,7 @@ func comecar_em(onde: Galeria) -> void:
 		pagos[k] = true
 	quedas_por_sala.clear()
 	tempos.clear()
+	soltas = 0
 	for i in quantas():
 		quedas_por_sala.append(0)
 		tempos.append(0.0)
@@ -480,8 +483,15 @@ func tranqueira(de: Vector3, ate: float) -> Dictionary:
 	return agora.tranqueira(de, ate) if agora and fase == Fase.SALA else {}
 
 
+## Um golpe ou uma habilidade dele passou aqui: a pipa parada que lá estiver põe-se a andar.
+func tocar_pipa(onde: Vector3, raio: float) -> void:
+	if andando() and agora and agora.pipas:
+		agora.pipas.tocar(onde, raio)
+
+
 ## Uma habilidade que pega à volta também parte o que está no chão.
 func abalar(onde: Vector3, raio: float, dano: int) -> void:
+	tocar_pipa(onde, raio)
 	var t := tranqueira(onde, raio)
 	if not t.is_empty():
 		ferir(t["id"], dano)

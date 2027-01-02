@@ -762,6 +762,7 @@ func golpe_no_vazio(onde: Vector3) -> void:
 	var t := lenha_em(onde, float(_m["conquista"]["tranqueira"]["heroi_a_m"]))
 	if not t.is_empty():
 		ferir_tranqueira(t["id"], heroi.dano(), true)
+	atividades.masmorra.tocar_pipa(onde, 0.6)
 
 
 func _abrir_tranqueira(id: String) -> void:

@@ -65,9 +65,11 @@ func _na_sala(n: int, com := {}) -> void:
 	await _abrir(com)
 	await vale_todo()
 	m = j.atividades.masmorra
+	m.escolher(qual)
 	(j.frade as Frade).protegido = true
 	m.cavar()
 	m.partida().merge({"sala": n, "ordem": 0, "espelho": false, "listas": 0}.merged(com.get("partida", {}), true), true)
+	j._masmorra_pedida = qual
 	j._entrar_na_masmorra()
 	await _passos(2)
 
