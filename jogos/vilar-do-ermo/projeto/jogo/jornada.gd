@@ -758,11 +758,17 @@ func ferir_tranqueira(id: String, quanto: int, e_ele := false) -> void:
 		(conquistas[l] as Conquista).ferir_tranqueira(id, quanto, e_ele)
 
 
+func onde_doi(onde: Vector3, folga: float) -> Vector3:
+	var de := super(onde, folga)
+	return de if de != Vector3.INF or atividades == null else atividades.masmorra.fogo_em(onde, folga)
+
+
 func golpe_no_vazio(onde: Vector3) -> void:
 	var t := lenha_em(onde, float(_m["conquista"]["tranqueira"]["heroi_a_m"]))
 	if not t.is_empty():
 		ferir_tranqueira(t["id"], heroi.dano(), true)
 	atividades.masmorra.tocar_pipa(onde, 0.6)
+	atividades.masmorra.tocar_fardo(frade.position, onde, 0.3)
 
 
 func _abrir_tranqueira(id: String) -> void:

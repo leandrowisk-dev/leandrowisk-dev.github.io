@@ -545,6 +545,10 @@ func intocavel(sim: bool) -> void:
 	(j.frade as Frade).protegido = sim
 
 
+func ele_cai() -> void:
+	j.frade.morrer()
+
+
 ## Escreve no registro quanta memória de vídeo está em uso e quantos estão de pé. O robô só desenha nas fotos: desenha-se aqui, porque
 ## há memórias que só nascem no primeiro quadro.
 func memoria(onde: String) -> void:
@@ -584,6 +588,52 @@ func volta_do_mundo() -> void:
 
 
 # --- a masmorra ---
+
+static var _duas := ""
+
+
+## As peças do baú à espera, para ver se são as mesmas depois de fechar o jogo.
+func lembra_as_pecas() -> void:
+	_duas = JSON.stringify(j.despojos.pendente["itens"].map(Itens.nome))
+
+
+static func sao_as_mesmas(itens: Array) -> bool:
+	return _duas != "" and JSON.stringify(itens.map(Itens.nome)) == _duas
+
+
+## Encosta-se à candeia desta fila, do lado de onde se vem, e acende-a.
+func acende_fila(qual: int) -> void:
+	var fardos := j.atividades.masmorra.agora.fardos
+	j.levar_para(fardos.candeia_de(fardos.filas[int(qual)]) + Vector3(0, 0, 1.1))
+	j.frade.olhar_para(j.frade.position + Vector3.FORWARD)
+	fardos.acender(int(qual))
+
+
+## Com ele ao lado, e sem que o larguem: o carro anda sem piloto.
+func com_o_carro() -> void:
+	var s := j.atividades.masmorra.agora as SalaDoCarro
+	j.levar_para(Regiao.em3(s.onde) + Vector3(0, 0, 1.6))
+
+
+## A Caseira vai já chamar, e ele pega fogo ao monte onde ela chama.
+func caseira_vai() -> void:
+	(j.atividades.masmorra.agora as SalaDaCaseira)._falta = 0.0
+
+
+func fogo_no_monte() -> void:
+	var s := j.atividades.masmorra.agora as SalaDaCaseira
+	s.fardos.acender(s.monte)
+
+
+## Gente já de pé e a lutar à volta deste ponto da sala, sem esperar que entre pelas bocas.
+func gente_aqui(quantos: int, x: float, avanco: float) -> void:
+	var m := j.atividades.masmorra
+	for k in ceili(quantos / 12.0):
+		var b := m.agora.novo_grupo("aqui%d" % k, "milicia", 12, m.galeria.na_sala(m.sala, x + 3.0 * (k % 3 - 1), avanco + 2.0 * (k / 3)), false)
+		m.agora.grupos.append(b)
+		b.montar()
+		b.perceber(true)
+
 
 func na_boca(qual := "galeria") -> void:
 	j.atividades.masmorra.escolher(qual)

@@ -65,6 +65,8 @@ var _leva_solta := false
 ## Numa sala fechada: quem falta só entra por aqui, e ninguém some nem volta a dormir por ele se afastar. Vazio = campo aberto.
 var so_por: Array[Vector3] = []
 var intervalo_das_bocas := 0.45
+## Ninguém dorme mais longe do posto do que isto.
+var raio_maximo := INF
 ## Emboscada saindo: {portas, i, intervalo, costas}. Vazio = entrada comum.
 var _saida: Dictionary = {}
 
@@ -265,6 +267,7 @@ func formar(gente: Array[Dictionary], sorte: RandomNumberGenerator) -> void:
 		var i := int(vez.get(papel, 0))
 		vez[papel] = i + 1
 		var longe := float(papeis[papel]["raio_m"]) * (1.0 if i % 2 == 0 or papel == "escudo" else 0.72)
+		longe = minf(longe, raio_maximo)
 		var c := Vector2(posto.x, posto.z) + Vector2(longe, 0).rotated(gira + TAU * i / float(conta[papel]))
 		var q := Vector3(c.x, 0, c.y)
 		var t := luta.terreno as TerrenoMundo
@@ -337,7 +340,7 @@ func _lugar_no_grupo(sorte: RandomNumberGenerator, folga: float) -> Vector2:
 	for k in 40:
 		var de: Vector2 = Vector2(posto.x, posto.z) if postos.is_empty() else postos[sorte.randi() % postos.size()]["c"]
 		var q := de + Vector2(folga * (1.05 + 0.03 * k), 0).rotated(sorte.randf() * TAU)
-		if t.livre(Vector3(q.x, 0, q.y), 0.45) and t.em_reta(posto, Vector3(q.x, 0, q.y)) \
+		if t.livre(Vector3(q.x, 0, q.y), 0.45) and q.distance_to(Vector2(posto.x, posto.z)) <= raio_maximo and t.em_reta(posto, Vector3(q.x, 0, q.y)) \
 				and postos.all(func(m: Dictionary) -> bool: return (m["c"] as Vector2).distance_to(q) >= folga):
 			return q
 	return Vector2(posto.x, posto.z)
@@ -431,8 +434,11 @@ func _talvez_entrar(sem_luta: float) -> void:
 
 
 ## Já no posto, sem esperar a distância (o primeiro encontro do jogo e os testes).
-func montar() -> void:
-	for i in _do_posto():
+## Com um limite, os outros chegam na luta, conforme há vaga.
+func montar(ate := 1000) -> void:
+	var quem := _do_posto()
+	_faltam = quem.slice(ate)
+	for i in quem.slice(0, ate):
 		_por_em_cena(i, Vector3(membros[i]["c"].x, 0, membros[i]["c"].y))
 	fase = Fase.DORMINDO
 

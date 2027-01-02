@@ -25,7 +25,7 @@ static func no_mapa(m: Masmorra) -> Dictionary:
 			continue
 		var faltam := m.faltam_para_a_lendaria(q)
 		saida[m.dela(q)["lugar"]] = {"id": m.dela(q)["lugar"], "leva": Masmorra.sinal_de(q), "nome": m.dela(q)["nome"], "sala": int(m.partida(q).get("sala", 0)), "regras": das_regras(m, q), "resta": m.dela(q)["resta"],
-			"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio(q)["firmar"].get(m.luta.dificuldade, 10))], ["suprema", "1 Lendária, à escolha entre 3" if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
+			"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio(q)["firmar"].get(m.luta.dificuldade, 10))], ["suprema", m.dela(q)["promete"] if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
 	return saida
 
 

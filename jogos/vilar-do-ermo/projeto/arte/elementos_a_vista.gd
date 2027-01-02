@@ -7,6 +7,8 @@ extends MultiMeshInstance3D
 const CABEM := 420
 ## Grupo do que voa: quem atira põe lá um nó vazio, e aqui se lhe dá corpo.
 const VOAM := "efeitos_que_voam"
+## Grupo de quem tem luz sua para deitar no mundo: `luzes()` devolve [onde, raio, cor, força].
+const DEITAM_LUZ := "deitam_luz"
 const FOGO := 0.0
 const FRIO := 1.0
 ## As que `elementos.gdshader` sabe e ninguém mais nomeia. As outras: `TrevasAVista` (2 a 7) e `HabilidadesAVista` (8 a 14).
@@ -41,11 +43,6 @@ static var _tinta: ShaderMaterial
 
 
 func _ready() -> void:
-	if _tinta == null:
-		_tinta = ShaderMaterial.new()
-		_tinta.shader = load("res://arte/elementos.gdshader")
-		_tinta.set_shader_parameter("fogo", load("res://arte/folhas/fogo.png"))
-		_tinta.set_shader_parameter("marcas", load("res://arte/folhas/marcas.png"))
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE
 	q.center_offset = Vector3(0, 0.5, 0)
@@ -56,7 +53,7 @@ func _ready() -> void:
 	m.instance_count = CABEM
 	m.visible_instance_count = 0
 	multimesh = m
-	material_override = _tinta
+	material_override = tinta()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 500.0
 	add_child(trevas)
@@ -68,6 +65,16 @@ func _ready() -> void:
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void:
 		_gente.clear()
 		pancadas.calar())
+
+
+## A de todos os efeitos de luta, também para quem desenha fogo noutra malha.
+static func tinta() -> ShaderMaterial:
+	if _tinta == null:
+		_tinta = ShaderMaterial.new()
+		_tinta.shader = load("res://arte/elementos.gdshader")
+		_tinta.set_shader_parameter("fogo", load("res://arte/folhas/fogo.png"))
+		_tinta.set_shader_parameter("marcas", load("res://arte/folhas/marcas.png"))
+	return _tinta
 
 
 ## Uma folha e uma pedra bastam: cada desenho tem um sombreador só. Na tela de carregamento.
@@ -318,6 +325,9 @@ func _do_que_voa(altas: Array[Array], m: Node3D) -> void:
 
 ## As luzes de quem não diz a sua: velas cravadas, chão em brasa, sopro, trevas.
 func _das_outras_luzes(agora: float) -> void:
+	for no in get_tree().get_nodes_in_group(DEITAM_LUZ):
+		for l: Array in no.call("luzes"):
+			lumes.por(l[0], l[1], l[2], l[3])
 	for l in habilidades.luzes(agora):
 		lumes.por(l[0], l[1], l[2], l[3])
 	for l in trevas.luzes(agora):

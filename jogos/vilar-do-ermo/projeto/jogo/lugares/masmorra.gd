@@ -28,10 +28,15 @@ var lacaios_ao_entrar := 0
 var elites_ao_entrar := 0
 ## Quantas pipas soltas já saíram nesta partida: a primeira avisa mais tempo.
 var soltas := 0
+## O que ficou de fardos na sala que ele acabou de vencer: cinza e troços por acender, à vista até ao fim da passagem.
+var _coisas_de_tras: Array[Dictionary] = []
+var fardos_de_tras: FardosDaMasmorra
 ## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
 var pagos: Dictionary = {}
 ## Só para medir: a força que teria com outro número de cidades.
 var forca_de_prova := 0
+## A porta que espera que ele entre para se fechar. "" = nenhuma.
+var por_fechar := ""
 var _t := 0.0
 var _respiro := 0.0
 
@@ -78,7 +83,7 @@ func _com_o_dela(campo: String, de: String) -> Dictionary:
 
 ## O lugar do vale onde fica a boca desta.
 func lugar_de(de: String) -> Dictionary:
-	if _lugares.is_empty():
+	if not _lugares.has(de):
 		for q in todas():
 			for l in mundo.regiao.locais.lista:
 				if l["id"] == dela(q)["lugar"]:
@@ -207,8 +212,9 @@ func forca() -> int:
 
 
 ## Quantos cabem de pé, sem contar com o teto do aparelho.
+## Quem dorme atrás de uma fila de fardos por abrir vê-se, mas não luta: não tira o lugar a ninguém.
 func em_cena() -> int:
-	return int(da_faixa(_r["em_cena"]))
+	return int(da_faixa(_r["em_cena"])) + (agora.fardos.presos() if agora and agora.fardos else 0)
 
 
 ## Quantas elites traz a sala deste lugar.
@@ -316,6 +322,7 @@ func preparar_sala() -> void:
 	agora = SalaDaMasmorra.de(self, sala)
 	centro = centro_da_sala()
 	fase = Fase.PASSAGEM
+	por_fechar = ""
 	_t = 0.0
 	agora.preparar()
 
@@ -333,6 +340,8 @@ func passo(delta: float, sem_luta: float) -> void:
 		Fase.SALA:
 			_t += delta
 			tempos[sala] += delta
+			if por_fechar != "":
+				fechar_porta(por_fechar)
 			agora.passo(delta, sem_luta)
 			if agora.feita() and h.vivo():
 				_venceu_a_sala()
@@ -357,6 +366,8 @@ func contar_o_exercito() -> void:
 
 func _venceu_a_sala() -> void:
 	var onde := luta.heroi_perto(centro).global_position
+	fardos_de_tras = agora.fardos
+	_coisas_de_tras = agora.que_fica()
 	agora.largar()
 	luta.elites.limpar()
 	(luta.heroi_perto(centro) as Frade).ganhar_pocoes(int(_r["pocoes_por_sala"]))
@@ -386,10 +397,14 @@ func abrir_porta(qual_porta: String) -> void:
 				Eventos.no_lugar.emit("porta_abre", Regiao.em3(p["c"]))
 
 
-## Fecha-se com ele e os dele do lado de dentro.
+## Fecha-se com ele e os dele do lado de dentro. A sala pode começar com ele ainda na passagem, a atirar da porta: então espera por ele,
+## senão ficava de fora e a partida não acabava.
 func fechar_porta(qual_porta: String) -> void:
 	var s: Vector2 = galeria.salas[sala]["sul"]
 	var h := luta.heroi_perto(centro)
+	por_fechar = qual_porta if h.position.z > s.y - 1.2 else ""
+	if por_fechar != "":
+		return
 	for l in luta.lacaios:
 		if l.position.z > s.y - 0.8:
 			l.position = luta.terreno.limitar(h.position, h.position + Vector3(luta.sorte.randf_range(-1.5, 1.5), 0, luta.sorte.randf_range(-1.5, 0.0)), 0.35)
@@ -493,6 +508,27 @@ func tocar_pipa(onde: Vector3, raio: float) -> void:
 		agora.pipas.tocar(onde, raio)
 
 
+## Um golpe ou um tiro dele que não apanhou ninguém, daqui até ali: se passou pela candeia de uma fila, ela acende-se.
+func tocar_fardo(de: Vector3, ate: Vector3, raio: float) -> void:
+	if andando() and agora and agora.fardos:
+		agora.fardos.tocar(de, ate, raio)
+
+
+## De que ponto de uma fila a arder é preciso fugir aqui. INF = de nenhum.
+func fogo_em(onde: Vector3, folga: float) -> Vector3:
+	return agora.fardos.perigo_em(onde, folga).get("onde", Vector3.INF) if andando() and agora and agora.fardos else Vector3.INF
+
+
+## As filas que se veem: as desta sala e o que ficou da anterior.
+func fardos() -> Array[FardosDaMasmorra]:
+	var saida: Array[FardosDaMasmorra] = []
+	if andando():
+		for f: FardosDaMasmorra in [fardos_de_tras, agora.fardos if agora else null]:
+			if f:
+				saida.append(f)
+	return saida
+
+
 ## Uma habilidade que pega à volta também parte o que está no chão.
 func abalar(onde: Vector3, raio: float, dano: int) -> void:
 	tocar_pipa(onde, raio)
@@ -545,8 +581,12 @@ func pedra() -> Dictionary:
 	return {"c": agora.pedra["c"], "t": agora.pedra["t"], "raio": r["raio_m"], "aviso": r["aviso_s"]}
 
 
+func rotulos() -> Array[Dictionary]:
+	return agora.rotulos() if andando() and agora else ([] as Array[Dictionary])
+
+
 func coisas() -> Array[Dictionary]:
-	return agora.coisas() if andando() and agora else ([] as Array[Dictionary])
+	return agora.coisas() + _coisas_de_tras if andando() and agora else ([] as Array[Dictionary])
 
 
 func bandos() -> Array[Bando]:
@@ -557,7 +597,11 @@ func bandos() -> Array[Bando]:
 func soltar() -> void:
 	if agora:
 		agora.grupos.clear()
+		if agora.fardos:
+			agora.fardos.filas.clear()
 	agora = null
+	fardos_de_tras = null
+	_coisas_de_tras = []
 
 
 ## Ninguém fica. A partida escrita no herói não se toca.
@@ -565,6 +609,8 @@ func largar() -> void:
 	if agora:
 		agora.largar()
 	agora = null
+	fardos_de_tras = null
+	_coisas_de_tras = []
 	luta.elites.limpar()
 	luta.perigo = {}
 	galeria = null

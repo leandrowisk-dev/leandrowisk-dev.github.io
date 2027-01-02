@@ -115,6 +115,7 @@ func _erguer(_p: Dictionary) -> void:
 		_mobilar(s)
 		_por_os_montes(s)
 		_por_as_pipas(s)
+		_por_os_fardos(s)
 		for q: Array in s["regra"].get("toneis", {}).get("onde", []):
 			terreno.por_redondo(na_sala(s["n"], q[0], q[1]), float(s["regra"]["toneis"]["raio_m"]))
 		_por_local(s)
@@ -179,6 +180,24 @@ func _por_as_pipas(s: Dictionary) -> void:
 		var c := na_sala(s["n"], q[0], q[1])
 		(s["pipas"] as Array[Dictionary]).append({"id": id, "c": c, "giro": float(q[2])})
 		terreno.por_tranqueira(id, c, Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"])), float(q[2]))
+
+
+## As filas de fardos: cada troço fecha o chão por si, e é baixo, que um tiro passa-lhe por cima. Quem os desenha é `FardosAVista`.
+func _por_os_fardos(s: Dictionary) -> void:
+	s["fardos"] = [] as Array[Dictionary]
+	for f: Dictionary in s["regra"].get("fardos", {}).get("filas", []):
+		var r: Dictionary = regra["fardo"]
+		var de := na_sala(s["n"], f["de"][0], f["de"][1])
+		var ate := na_sala(s["n"], f["ate"][0], f["ate"][1])
+		var giro := 0.0 if de == ate else -(ate - de).angle()
+		var trocos: Array[Dictionary] = []
+		for i in int(f["quantos"]):
+			var id := "fardo_%d_%d_%d" % [s["n"], (s["fardos"] as Array).size(), i]
+			var c := de.lerp(ate, i / maxf(float(f["quantos"]) - 1.0, 1.0))
+			trocos.append({"id": id, "c": c, "giro": giro})
+			terreno.por_tranqueira(id, c, Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"])), giro)
+			terreno.baixas[id] = true
+		(s["fardos"] as Array[Dictionary]).append({"trocos": trocos, "candeia": int(f.get("candeia", -1)), "ponta": int(f.get("ponta", maxi(int(f.get("candeia", 0)), 0)))})
 
 
 ## Cada sala é um lugar do campo para quem desenha: chão, luz e ar.

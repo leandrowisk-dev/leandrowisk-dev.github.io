@@ -24,7 +24,7 @@
   "chefe": {"barra_segundos": 6.0, "cheia_dura_s": 3.0, "cada_vez_vezes": 1.5, "enfraquece_dura_vezes": 0.5},
   "molhado": {"dura_s": 4.0, "queimadura_vezes": 0.5},
   "derrete": ["lentidao", "congelamento"],
-  "sangra_com": ["estilhaco"], "poe_por_si": ["sopro", "apagar", "brasa_funda", "lacaio"], "sem_preco": ["sopro", "lacaio"],
+  "sangra_com": ["estilhaco"], "poe_por_si": ["sopro", "apagar", "brasa_funda", "lacaio", "fardo"], "sem_preco": ["sopro", "lacaio", "fardo"],
   "gelo_parte": {"com": ["estalar", "carga", "pancada"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0},
   "critico_certo": {"congelamento": ["estalar", "estilhaco", "corrente", "pancada"], "dano_pct": 50, "a_cada_s": 4.0},
   "arma": {"chance": 0.33, "um_de": ["fogo", "frio"], "nome": {"fogo": "de brasa", "frio": "de geada"}, "oferta_raridade": "magico", "oferta_familia": "baculo", "parte_de_pa": 0.5, "parte_de_varinha": 0.15}

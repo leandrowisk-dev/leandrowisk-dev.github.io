@@ -82,6 +82,7 @@ var _faixa := FaixaDaOnda.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
 var nomes_do_chao := NomesDoChao.new()
+var rotulos_da_sala := RotulosDaSala.new()
 ## Decide que texto grande está na tela: nunca dois.
 var voz := Voz.new()
 ## O pedido que cada rótulo mostra, e se o ensaio os deixa acesos.
@@ -109,6 +110,9 @@ func _ready() -> void:
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
+	_jogo.add_child(rotulos_da_sala)
+	rotulos_da_sala.calados = func() -> bool: return _anuncio.modulate.a > 0.0 and _anuncio.visible or voz.quer(Voz.Ordem.LUGAR)
+	rotulos_da_sala.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.add_child(nomes_do_chao)
 	nomes_do_chao.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.add_child(convite)
@@ -270,7 +274,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.DESTAQUE.ligh
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "firmar", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
+	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "para_onde", "firmar", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -319,6 +323,8 @@ func ensaiar(tela: String) -> void:
 			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi)
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "raro")
+		"para_onde":
+			escolha.abrir_para_onde(heroi)
 		"firmar":
 			firmar.abrir(heroi, 10)
 		"santuario":

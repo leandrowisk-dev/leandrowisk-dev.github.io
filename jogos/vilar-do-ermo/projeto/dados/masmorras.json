@@ -23,6 +23,7 @@
   },
   "chefe": "o Cravo, ferreiro",
   "da": "armas, cabeça e braços",
+  "promete": "1 Lendária, à escolha entre 3",
   "planta": {
    "lugares": [
     {
@@ -1077,6 +1078,7 @@
   },
   "chefe": "o Cepo e a Restolha",
   "da": "peito, pernas e pés",
+  "promete": "1 Lendária, à escolha entre 3",
   "parede": {
    "material": "r_cantaria",
    "cor": [
@@ -2044,6 +2046,1054 @@
       0.3,
       1.5,
       2.2
+     ]
+    ]
+   }
+  ]
+ },
+ "celeiro": {
+  "nome": "Celeiro do Casal",
+  "botao": "Celeiro",
+  "artigo": "o",
+  "de": "do celeiro",
+  "em": "no celeiro",
+  "venceu": "O celeiro é seu",
+  "vencida": "Celeiro vencido",
+  "resta": "No Moinho, ainda por fazer",
+  "lugar": "moinho_do_passadico",
+  "nivel": 10,
+  "espera_pelo_lugar": true,
+  "boca": {
+   "c": [
+    -6.8,
+    2.2
+   ],
+   "giro": 0,
+   "frente_m": 2.3,
+   "alcance_m": 2.6,
+   "de_tabua": true
+  },
+  "chefe": "a Caseira",
+  "da": "no encaixe que você escolher",
+  "promete": "1 Lendária, no encaixe que você escolher",
+  "parede": {
+   "material": "r_madeira",
+   "cor": [
+    0.46,
+    0.36,
+    0.25
+   ]
+  },
+  "premio": {
+   "lendaria": {
+    "a_cada": 4,
+    "encaixe": "escolhe",
+    "escolhe_1_de": 2
+   },
+   "peca_em": "mais_fraco"
+  },
+  "regra": {
+   "em_cena": {
+    "normal": 24,
+    "tormento_2": 24
+   },
+   "poderes_da_elite": {
+    "normal": 1,
+    "tormento_2": 1
+   },
+   "xp_dos_comuns": 0.34
+  },
+  "fardo": {
+   "larg": 2.4,
+   "meia_funda": 0.5,
+   "alto": 1.0,
+   "empurra_s": 0.25,
+   "encosta_m": 0.45,
+   "aviso_s": 1.2,
+   "corre_s": 0.4,
+   "arde_s": 4,
+   "raio_m": 2.0,
+   "bate_a_cada_s": 0.5,
+   "dano": 5,
+   "dano_em_lacaio": 6,
+   "dano_em_inimigo": 8,
+   "pedra_espera_a_m": 4,
+   "lembra_s": 20,
+   "abre": {
+    "expoe_s": 7,
+    "expoe_vezes": 2,
+    "outra_vez_s": 10,
+    "sai_m": 1.0
+   }
+  },
+  "planta": {
+   "lugares": [
+    {
+     "avanco": [
+      4,
+      20
+     ],
+     "sul": 0,
+     "norte": 6,
+     "lado": 1
+    },
+    {
+     "avanco": [
+      26,
+      44
+     ],
+     "sul": 6,
+     "norte": -6,
+     "lado": -1
+    },
+    {
+     "avanco": [
+      50,
+      68
+     ],
+     "sul": -6,
+     "norte": 6,
+     "lado": 1
+    },
+    {
+     "avanco": [
+      74,
+      92
+     ],
+     "sul": 6,
+     "norte": -6,
+     "lado": -1
+    },
+    {
+     "avanco": [
+      98,
+      120
+     ],
+     "sul": -6,
+     "lado": 1
+    }
+   ],
+   "longe_m": 220,
+   "fora_m": 8,
+   "largura": 32,
+   "fundo": 124,
+   "passagem_larg": 4,
+   "passagem_fundo": 6,
+   "boca_larg": 3,
+   "boca_fundo": 4,
+   "boca_a_m": 9.5,
+   "parede_alta": 2.4,
+   "parede_baixa": 0.6
+  },
+  "salas": [
+   {
+    "id": "eira",
+    "nome": "Eira Fechada",
+    "largura": 24,
+    "lado": 1,
+    "bocas": false,
+    "piso": "cascalho",
+    "objetivo": "limpar",
+    "diz": "Limpe a sala",
+    "grupos": [
+     [
+      "ceifa",
+      10,
+      -6.5,
+      11.6
+     ],
+     [
+      "feira",
+      12,
+      1.5,
+      11.8
+     ]
+    ],
+    "vagas": [
+     [
+      "milicia",
+      12
+     ],
+     [
+      "carroca",
+      12
+     ],
+     [
+      "romaria",
+      12
+     ],
+     [
+      "milicia",
+      12
+     ]
+    ],
+    "fardos": {
+     "vagas_esperam": true,
+     "filas": [
+      {
+       "de": [
+        -10.8,
+        6
+       ],
+       "ate": [
+        10.8,
+        6
+       ],
+       "quantos": 10,
+       "candeia": 4,
+       "atras": [
+        0,
+        1
+       ]
+      },
+      {
+       "de": [
+        -2.6,
+        9.6
+       ],
+       "ate": [
+        -2.6,
+        9.6
+       ],
+       "quantos": 1,
+       "candeia": 0
+      },
+      {
+       "de": [
+        8.4,
+        10.4
+       ],
+       "ate": [
+        8.4,
+        10.4
+       ],
+       "quantos": 1,
+       "candeia": 0
+      }
+     ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "feira",
+       12,
+       -6.5,
+       11.6
+      ],
+      [
+       "ceifa",
+       10,
+       1.5,
+       11.8
+      ]
+     ],
+     "vagas": [
+      [
+       "romaria",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ],
+      [
+       "carroca",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ]
+     ]
+    },
+    "pecas": [
+     [
+      "meda",
+      -10.6,
+      14.6,
+      0.9,
+      0.9,
+      0,
+      1.6
+     ],
+     [
+      "saco",
+      -11.2,
+      1.0,
+      0.28,
+      0.28,
+      0,
+      0.6
+     ],
+     [
+      "saco",
+      -10.5,
+      0.8,
+      0.28,
+      0.28,
+      0.7,
+      0.6
+     ],
+     [
+      "lenha",
+      10.6,
+      1.0,
+      1.0,
+      0.5,
+      0,
+      1.0
+     ],
+     [
+      "barril",
+      11.3,
+      15.2,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ]
+    ]
+   },
+   {
+    "id": "currais",
+    "nome": "Três Currais",
+    "largura": 24,
+    "lado": -1,
+    "bocas": true,
+    "piso": "cascalho",
+    "objetivo": "escolher",
+    "diz": "Abra dois currais",
+    "grupos": [
+     [
+      "feira",
+      10,
+      -1,
+      8.6
+     ]
+    ],
+    "currais": {
+     "abrir": 2,
+     "raio_m": 2.0,
+     "sao": [
+      {
+       "fila": 0,
+       "em": [
+        -8.4,
+        2.4
+       ],
+       "gente": [
+        "feira",
+        14
+       ],
+       "nome": "Muitos e fracos",
+       "sinal": "s_grupo"
+      },
+      {
+       "fila": 1,
+       "em": [
+        8.4,
+        15.4
+       ],
+       "gente": [
+        "duros",
+        6
+       ],
+       "elite": true,
+       "nome": "Poucos e duros",
+       "sinal": "s_coroa"
+      },
+      {
+       "fila": 2,
+       "em": [
+        1,
+        15.4
+       ],
+       "gente": [
+        "matilha",
+        9
+       ],
+       "nome": "Lobos",
+       "sinal": "s_laminas"
+      }
+     ],
+     "com": [
+      [
+       "milicia",
+       8
+      ],
+      [
+       "carroca",
+       8
+      ]
+     ],
+     "seguem": [
+      [
+       "romaria",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ]
+     ],
+     "foge_s": 2.2
+    },
+    "fardos": {
+     "filas": [
+      {
+       "de": [
+        -10.8,
+        5.3
+       ],
+       "ate": [
+        -6,
+        5.3
+       ],
+       "quantos": 3,
+       "candeia": 1
+      },
+      {
+       "de": [
+        6,
+        12.7
+       ],
+       "ate": [
+        10.8,
+        12.7
+       ],
+       "quantos": 3,
+       "candeia": 1
+      },
+      {
+       "de": [
+        -1.4,
+        12.7
+       ],
+       "ate": [
+        3.4,
+        12.7
+       ],
+       "quantos": 3,
+       "candeia": 1
+      }
+     ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "ceifa",
+       10,
+       -1,
+       8.6
+      ]
+     ],
+     "currais": {
+      "com": [
+       [
+        "carroca",
+        8
+       ],
+       [
+        "feira",
+        8
+       ]
+      ],
+      "seguem": [
+       [
+        "milicia",
+        12
+       ],
+       [
+        "romaria",
+        12
+       ]
+      ]
+     }
+    },
+    "pecas": [
+     [
+      "muro_baixo",
+      -4.6,
+      2.9,
+      2.9,
+      0.22,
+      1.5708,
+      0.7
+     ],
+     [
+      "muro_baixo",
+      4.8,
+      15.1,
+      2.9,
+      0.22,
+      1.5708,
+      0.7
+     ],
+     [
+      "muro_baixo",
+      -2.8,
+      15.1,
+      2.9,
+      0.22,
+      1.5708,
+      0.7
+     ],
+     [
+      "saco",
+      11.2,
+      0.9,
+      0.28,
+      0.28,
+      0.4,
+      0.6
+     ],
+     [
+      "barril",
+      -11.2,
+      17.2,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ]
+    ]
+   },
+   {
+    "id": "carro",
+    "nome": "Carro das Brasas",
+    "largura": 24,
+    "lado": 1,
+    "bocas": true,
+    "piso": "cascalho",
+    "objetivo": "acompanhar",
+    "diz": "Fique junto do carro",
+    "raio_dos_grupos_m": 2.0,
+    "grupos": [
+     [
+      "ceifa",
+      9,
+      7.5,
+      2.8
+     ],
+     [
+      "romaria",
+      12,
+      -3,
+      9.4
+     ],
+     [
+      "feira",
+      10,
+      4.5,
+      15.6
+     ]
+    ],
+    "carro": {
+     "caminho": [
+      [
+       -1,
+       3.2
+      ],
+      [
+       6,
+       3.2
+      ],
+      [
+       6,
+       9.9
+      ],
+      [
+       0,
+       9.9
+      ],
+      [
+       -6,
+       9.9
+      ],
+      [
+       -6,
+       15.4
+      ],
+      [
+       2.5,
+       15.4
+      ]
+     ],
+     "junto_m": 3.5,
+     "velocidade": 1.1,
+     "acende_a_m": 3.1,
+     "chegam": [
+      [
+       "fila_0",
+       [
+        "milicia",
+        10
+       ]
+      ],
+      [
+       "ponto_3",
+       [
+        "carroca",
+        10
+       ]
+      ],
+      [
+       "fila_1",
+       [
+        "romaria",
+        10
+       ]
+      ],
+      [
+       "fim",
+       [
+        "milicia",
+        10
+       ]
+      ]
+     ]
+    },
+    "fardos": {
+     "filas": [
+      {
+       "de": [
+        -10.8,
+        6.2
+       ],
+       "ate": [
+        10.8,
+        6.2
+       ],
+       "quantos": 10,
+       "ponta": 7,
+       "atras": [
+        1
+       ]
+      },
+      {
+       "de": [
+        -10.8,
+        12.9
+       ],
+       "ate": [
+        10.8,
+        12.9
+       ],
+       "quantos": 10,
+       "ponta": 2,
+       "atras": [
+        2
+       ]
+      }
+     ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "feira",
+       9,
+       7.5,
+       2.8
+      ],
+      [
+       "ceifa",
+       12,
+       -3,
+       9.4
+      ],
+      [
+       "romaria",
+       10,
+       4.5,
+       15.6
+      ]
+     ],
+     "carro": {
+      "chegam": [
+       [
+        "fila_0",
+        [
+         "carroca",
+         10
+        ]
+       ],
+       [
+        "ponto_3",
+        [
+         "feira",
+         10
+        ]
+       ],
+       [
+        "fila_1",
+        [
+         "milicia",
+         10
+        ]
+       ],
+       [
+        "fim",
+        [
+         "carroca",
+         10
+        ]
+       ]
+      ]
+     }
+    },
+    "pecas": [
+     [
+      "meda",
+      -10.6,
+      16.8,
+      0.8,
+      0.8,
+      0,
+      1.4
+     ],
+     [
+      "saco",
+      11.2,
+      0.9,
+      0.28,
+      0.28,
+      0,
+      0.6
+     ],
+     [
+      "barril",
+      -11.2,
+      0.9,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ]
+    ]
+   },
+   {
+    "id": "costas",
+    "nome": "Fogo nas Costas",
+    "largura": 24,
+    "lado": -1,
+    "bocas": true,
+    "piso": "cascalho",
+    "objetivo": "avancar",
+    "diz": "Siga em frente: o fogo vem",
+    "raio_dos_grupos_m": 2.0,
+    "grupos": [
+     [
+      "milicia",
+      12,
+      -5,
+      2.9
+     ],
+     [
+      "feira",
+      12,
+      1,
+      9.2
+     ],
+     [
+      "ceifa",
+      10,
+      -1,
+      15.6
+     ]
+    ],
+    "vagas": [
+     [
+      "romaria",
+      10
+     ],
+     [
+      "milicia",
+      12
+     ]
+    ],
+    "fogo_atras": {
+     "faixas": [
+      {
+       "de": 0,
+       "ate": 5.5,
+       "aos_s": 26
+      },
+      {
+       "de": 5.5,
+       "ate": 11.9,
+       "aos_s": 54
+      }
+     ],
+     "aviso_s": 3,
+     "dura_s": 10,
+     "abre_antes_s": 10
+    },
+    "fardos": {
+     "filas": [
+      {
+       "de": [
+        -10.8,
+        6
+       ],
+       "ate": [
+        10.8,
+        6
+       ],
+       "quantos": 10,
+       "candeia": 1,
+       "atras": [
+        1
+       ]
+      },
+      {
+       "de": [
+        -10.8,
+        12.4
+       ],
+       "ate": [
+        10.8,
+        12.4
+       ],
+       "quantos": 10,
+       "candeia": 8,
+       "atras": [
+        2
+       ]
+      }
+     ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "romaria",
+       12,
+       -5,
+       2.9
+      ],
+      [
+       "ceifa",
+       12,
+       1,
+       9.2
+      ],
+      [
+       "feira",
+       10,
+       -1,
+       15.6
+      ]
+     ],
+     "vagas": [
+      [
+       "milicia",
+       10
+      ],
+      [
+       "carroca",
+       12
+      ]
+     ]
+    },
+    "pecas": [
+     [
+      "saco",
+      11.2,
+      17.1,
+      0.28,
+      0.28,
+      0,
+      0.6
+     ],
+     [
+      "saco",
+      10.5,
+      17.3,
+      0.28,
+      0.28,
+      0.7,
+      0.6
+     ],
+     [
+      "barril",
+      -11.3,
+      0.8,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ]
+    ]
+   },
+   {
+    "id": "celeiro",
+    "nome": "Celeiro da Caseira",
+    "largura": 24,
+    "lado": 1,
+    "bocas": true,
+    "piso": "laje",
+    "objetivo": "chefe_do_celeiro",
+    "diz": "Derrube a Caseira",
+    "grupos": [],
+    "chefe": {
+     "quem": "caseira",
+     "em": [
+      0,
+      14
+     ],
+     "vida_vezes": {
+      "normal": 14.0,
+      "tormento_1": 10.4,
+      "tormento_2": 9.8,
+      "tormento_3": 8.7
+     },
+     "ajudantes": [
+      "milicia",
+      12
+     ]
+    },
+    "chamado": {
+     "primeiro_s": 10,
+     "a_cada_s": 15,
+     "no_maximo": 4,
+     "velocidade": 2.6,
+     "longe_dele_m": 3,
+     "dura_s": 4.5,
+     "encosta_a_m": 1.15,
+     "logo_com_vida": 0.5,
+     "traz": [
+      "corrida",
+      6
+     ]
+    },
+    "fardos": {
+     "filas": [
+      {
+       "de": [
+        -8.6,
+        5.6
+       ],
+       "ate": [
+        -8.6,
+        5.6
+       ],
+       "quantos": 1,
+       "candeia": 0
+      },
+      {
+       "de": [
+        8.6,
+        5.6
+       ],
+       "ate": [
+        8.6,
+        5.6
+       ],
+       "quantos": 1,
+       "candeia": 0
+      },
+      {
+       "de": [
+        -8.6,
+        14.4
+       ],
+       "ate": [
+        -8.6,
+        14.4
+       ],
+       "quantos": 1,
+       "candeia": 0
+      },
+      {
+       "de": [
+        8.6,
+        14.4
+       ],
+       "ate": [
+        8.6,
+        14.4
+       ],
+       "quantos": 1,
+       "candeia": 0
+      },
+      {
+       "de": [
+        -4.4,
+        18.4
+       ],
+       "ate": [
+        -4.4,
+        18.4
+       ],
+       "quantos": 1,
+       "candeia": 0
+      },
+      {
+       "de": [
+        4.4,
+        18.4
+       ],
+       "ate": [
+        4.4,
+        18.4
+       ],
+       "quantos": 1,
+       "candeia": 0
+      }
+     ]
+    },
+    "lista_b": {
+     "chefe": {
+      "ajudantes": [
+       "carroca",
+       10
+      ]
+     }
+    },
+    "pecas": [
+     [
+      "carro",
+      0,
+      20.9,
+      1.6,
+      0.9,
+      0,
+      1.2
+     ],
+     [
+      "meda",
+      -10.7,
+      20.7,
+      0.9,
+      0.9,
+      0,
+      1.6
+     ],
+     [
+      "meda",
+      10.7,
+      20.7,
+      0.9,
+      0.9,
+      0,
+      1.6
+     ],
+     [
+      "saco",
+      11.2,
+      0.9,
+      0.28,
+      0.28,
+      0,
+      0.6
+     ],
+     [
+      "barril",
+      -11.3,
+      0.8,
+      0.32,
+      0.32,
+      0,
+      0.8
      ]
     ]
    }

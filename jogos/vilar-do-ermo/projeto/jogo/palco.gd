@@ -288,6 +288,11 @@ func lenha_em(onde: Vector3, ate: float) -> Dictionary:
 	return t if not t.is_empty() and na_tranqueira(t, onde).distance_to(Vector3(onde.x, 0, onde.z)) <= ate else {}
 
 
+## De que ponto do chão é preciso fugir aqui: pedra que vem ou fogo. INF = de nenhum.
+func onde_doi(onde: Vector3, folga: float) -> Vector3:
+	return perigo["c"] if not perigo.is_empty() and onde.distance_to(perigo["c"]) < float(perigo["raio"]) + folga else Vector3.INF
+
+
 ## O golpe não achou ninguém (pode ter batido em lenha).
 func golpe_no_vazio(_onde: Vector3) -> void:
 	pass

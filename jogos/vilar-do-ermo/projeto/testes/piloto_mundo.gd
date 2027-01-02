@@ -404,6 +404,8 @@ func _cabe() -> bool:
 
 ## Sai do chão aceso (se viu a tempo), corre atrás da mensageira, manda os mortos no trecho apagado.
 func _responder() -> Vector3:
+	if _fardos():
+		return super()
 	var f := j.frade as Frade
 	if not _faixa.is_empty() and _sai and _faixa_s >= REACAO:
 		var d := (_faixa["centro"] as Vector3) - f.position
@@ -454,7 +456,7 @@ func _ver_trecho(d: DefesaDaFeira) -> Vector3:
 
 ## Quem dorme longe fica para quando ele chegar lá: não corre atrás de quem ainda não o viu.
 func _serve(c: Campones) -> bool:
-	return c.acordado() or j.frade.distancia(c) < 11.0
+	return super(c) and (c.acordado() or j.frade.distancia(c) < 11.0)
 
 
 func _ate(ponto: Vector3) -> Vector3:

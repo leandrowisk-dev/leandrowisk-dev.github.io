@@ -147,7 +147,24 @@ func _olhar_o_chao(delta: float) -> void:
 		v[0] += delta
 		v[4] = {"n": n, "onde": Vector3(p.x, 0, pipas.na_faixa_z()), "raio": 1.0}
 		aqui[n] = v
+	# o círculo dos fardos que avisam ou ardem: sai-se a direito, para longe da fila
+	var fardos := _fardos()
+	var no_fogo := fardos.perigo_em(p, 0.25) if fardos else {}
+	if not no_fogo.is_empty():
+		var n := -1 - absi(hash([fardos, no_fogo["fila"]]))
+		var v: Array = _chao.get(n, [0.0, _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO, 0.0, {}])
+		v[0] += delta
+		v[3] += delta if no_fogo["arde"] else 0.0
+		v[4] = {"n": n, "onde": no_fogo["onde"], "raio": float(fardos.r["raio_m"])}
+		aqui[n] = v
 	_chao = aqui
+
+
+func _fardos() -> FardosDaMasmorra:
+	if not partida is Jornada or not (partida as Jornada).atividades.masmorra.andando():
+		return null
+	var s := (partida as Jornada).atividades.masmorra.agora
+	return s.fardos if s else null
 
 
 ## Empurra a pipa parada que aponta ao chefe. Ir de propósito à faixa esperar a solta foi medido, e ele perde mais a esperar do que ganha. Falso = luta como se não as houvesse (para medir o que valem).
@@ -163,10 +180,15 @@ func _pipas() -> PipasDaMasmorra:
 
 ## Quem viu o aviso sai a tempo; quem não viu dá por ele quando já arde. Pelo lado mais curto que não dê noutra área nem numa parede.
 func _sair_do_chao(f: Frade) -> Vector3:
+	var fardos := _fardos()
 	for n: int in _chao:
 		var v: Array = _chao[n]
 		if not (v[1] and v[0] >= REACAO or v[3] >= 0.5 * maxf(vagar, 0.5)):
 			continue
+		var vao := _pelo_vao(f.position, fardos) if fardos else Vector3.INF
+		if vao != Vector3.INF:  # o chão todo vai arder: só se sai pela fila que já abriu
+			contagem["desvios"] += 1
+			return _ate(vao)
 		var melhor := Vector3.ZERO
 		var nota := -INF
 		for k in 8:
@@ -186,6 +208,19 @@ func _sair_do_chao(f: Frade) -> Vector3:
 			apertar.call("esquivar")
 		return melhor
 	return Vector3.ZERO
+
+
+## Está numa faixa que avisa ou arde: o vão mais perto, do lado de lá. INF = não está.
+func _pelo_vao(de: Vector3, fardos: FardosDaMasmorra) -> Vector3:
+	var i := fardos._na_faixa(Vector2(de.x, de.z), 0.3)
+	if i < 0:
+		return Vector3.INF
+	var melhor := Vector3.INF
+	for k: int in fardos.filas[i]["trocos"]:
+		var c := Regiao.em3(fardos.trocos[k]["c"])
+		if fardos.trocos[k]["como"] == FardosDaMasmorra.Troco.CINZA and (melhor == Vector3.INF or c.distance_to(de) < melhor.distance_to(de)):
+			melhor = c
+	return melhor + Vector3(0, 0, -2.0) if melhor != Vector3.INF else Vector3.INF
 
 
 func _pensar() -> Vector3:
@@ -277,6 +312,11 @@ func _responder() -> Vector3:
 ## Numa masmorra: bate no monte que tem à mão, e vai pôr a vela que leva, se ninguém o aperta.
 func _na_masmorra(m: Masmorra) -> Vector3:
 	var f := partida.frade as Frade
+	if usa_fogo and m.agora is SalaDaCaseira and (m.agora as SalaDaCaseira).pede_fogo() != Vector3.INF and f.vida > f.vida_maxima * 0.25:
+		var monte := (m.agora as SalaDaCaseira).pede_fogo()
+		contagem["montes"] = int(contagem.get("montes", 0)) + 1
+		var d := (monte - f.position) * Vector3(1, 0, 1)
+		return d.normalized() if d.length() < 2.6 else _ate(monte)
 	if _aperto() or f.vida < f.vida_maxima * 0.4:
 		return Vector3.INF
 	var t := m.tranqueira(f.position, 9.0)
@@ -286,6 +326,23 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 			return _ate(onde)
 		_batendo = true
 		return Vector3.ZERO
+	if m.agora.fardos and m.fase == Masmorra.Fase.SALA:
+		var candeia := m.agora.fardos.convida()
+		if candeia == Vector3.INF and m.agora is SalaDoFogoAtras and abre_cedo >= 0 and partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta()).size() <= abre_cedo:
+			var f_a := m.agora.fardos.por_abrir()
+			if not f_a.is_empty() and not f_a["acesa"]:
+				candeia = m.agora.fardos.candeia_de(f_a)
+		if candeia != Vector3.INF and m.agora is SalaDosCurrais:
+			candeia = _do_curral(m.agora as SalaDosCurrais)
+		if candeia != Vector3.INF:  # ninguém de pé, e uma fila por abrir: anda contra a candeia
+			return _para_a_candeia(f, candeia)
+		var abre := m.agora.fardos.a_abrir()
+		if abre != Vector3.INF:  # já arde: espera fora do círculo, do lado de cá
+			return Vector3.BACK if f.position.z < abre.z + 3.2 and f.position.z > abre.z else Vector3.ZERO
+	if m.agora is SalaDoCarro and not (m.agora as SalaDoCarro).chegou():  # anda com ele; quem o aperta vem ter com ele
+		var s := m.agora as SalaDoCarro
+		if f.position.distance_to(Regiao.em3(s.onde)) > float(s.regra["carro"]["junto_m"]) - 1.0:
+			return _ate(Regiao.em3(s.onde))
 	if m.agora is SalaDosToneis:  # fica junto do tonel; quem o aperta vem ter com ele
 		var s := m.agora as SalaDosToneis
 		var q := s.por_secar(f.position)
@@ -309,6 +366,33 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
 		return _ate(m.alvo())
 	return Vector3.INF
+
+
+## Nas Costas: acende as filas mal limpa a gente da frente (ou com tantos ainda de pé), sem esperar pelo relógio. -1 = só quando não há ninguém.
+var abre_cedo := -1
+## Pega fogo ao monte onde a Caseira chama.
+var usa_fogo := true
+
+
+## Os currais que abre, por esta ordem. Vazio = à sorte.
+var currais: Array = []
+
+
+## O primeiro dos que escolheu que ainda não se abriu.
+func _do_curral(s: SalaDosCurrais) -> Vector3:
+	while currais.size() < 3:
+		var q := _sorte.randi() % 3
+		if q not in currais:
+			currais.append(q)
+	for q: int in currais:
+		if not s.fardos.filas[s.currais[q]["fila"]]["acesa"]:
+			return s.fardos.candeia_de(s.fardos.filas[s.currais[q]["fila"]])
+	return Vector3.INF
+
+
+func _para_a_candeia(f: Frade, candeia: Vector3) -> Vector3:
+	var d := (candeia - f.position) * Vector3(1, 0, 1)
+	return d.normalized() if d.length() < 2.2 else _ate(candeia + Vector3(0, 0, 1.2))
 
 
 func _querer_beber() -> void:
@@ -511,8 +595,10 @@ func _leva_a_chave(c: Campones) -> bool:
 	return s is SalaDasChaves and (s as SalaDasChaves).corredora == c
 
 
-func _serve(_c: Campones) -> bool:
-	return true
+## Quem dorme atrás de uma fila por abrir não se ataca: primeiro abre-se.
+func _serve(c: Campones) -> bool:
+	var fardos := _fardos()
+	return fardos == null or not fardos.esconde(c)
 
 
 func _mais_perto() -> Campones:
