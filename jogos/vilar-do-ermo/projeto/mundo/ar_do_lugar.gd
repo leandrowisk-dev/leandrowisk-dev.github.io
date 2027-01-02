@@ -4,7 +4,7 @@ extends MeshInstance3D
 ## Nada anda por aqui: quem mexe é o sombreador `ar`, pelo relógio. Fica por baixo dos avisos de golpe.
 ## `do_vale`: o que há em todo o lado e acompanha o Venâncio. `novo`: o de um lugar do campo. `das_portas`: as lanternas de um bloco de povoação.
 
-enum Tipo { BRUMA, FOLHA, PO, FEIXE, CHAMA, CLARAO, BRUMA_SOLTA }
+enum Tipo { BRUMA, FOLHA, PO, FEIXE, CHAMA, CLARAO, BRUMA_SOLTA, FOGO, FAGULHA }
 
 var _s := RandomNumberGenerator.new()
 var _m := PedreiroMundo.Massa.new()
@@ -65,7 +65,36 @@ func _montar(local: Dictionary, regiao: Regiao) -> void:
 	for q: Dictionary in regiao.locais.pecas:
 		if (q["c"] as Vector2).distance_to(c) < float(local["raio"]) + 4.0:
 			_lumes(q)
+	_da_sala(local.get("sala", {}))
 	mesh = _m.malha()
+
+
+## Uma sala de masmorra: os fogos dela (`TracoDaGaleria`) e a luz fria que desce do alto.
+func _da_sala(sala: Dictionary) -> void:
+	for f: Dictionary in sala.get("fogos", []):
+		var pe: Vector3 = f["pe"]
+		var meia: float = f["meia"]
+		if float(f["clarao"]) > 0.0:
+			_quadro(Tipo.CLARAO, pe + Vector3(0, 0.05, 0), Vector2.ONE * float(f["clarao"]), Color(1, 1, 1, 0.3))
+		if meia < 0.06:  # vela e candeia
+			_quadro(Tipo.CHAMA, pe + Vector3(0, float(f["alto"]) / 2.0, 0), Vector2(meia, float(f["alto"]) / 2.0), Color.WHITE)
+		else:
+			labareda(pe, meia, float(f["alto"]), int(f["fagulhas"]))
+	for q: Array in sala.get("feixes", []):
+		var o: Vector2 = q[0]
+		var sorte := _s.randf()
+		for v: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			_ponta(Tipo.FEIXE, Vector3(o.x, 0, o.y) + Vector3(-0.28, 1.0, -0.2) * 4.5 * (v.y + 1.0) + Claridade.lado_da_camera() * float(q[1]) * v.x, v, Color(0.62, 0.85, 1.15, float(q[2])), sorte)
+
+
+## Fogo que se vê arder: três labaredas que se cruzam e as fagulhas que delas saem.
+func labareda(pe: Vector3, meia: float, alto: float, fagulhas: int) -> void:
+	var para_ca := Vector3(PedreiroMundo.VISTA.x, 0, PedreiroMundo.VISTA.z).normalized()
+	for k in 2:
+		var f := 1.0 - 0.24 * k
+		_quadro(Tipo.FOGO, pe + Vector3(0, alto * 0.5 * f, 0) + para_ca * 0.07 * k + Claridade.lado_da_camera() * meia * 0.3 * k, Vector2(meia * 1.25 * f, alto * 0.5 * f), Color(1, 1, 1, clampf(meia * 2.5, 0.0, 1.0)))
+	for i in fagulhas:
+		_quadro(Tipo.FAGULHA, pe + Vector3(0, alto * 0.4, 0), Vector2.ONE * _s.randf_range(0.014, 0.026), Color(1, 1, clampf(alto * 0.45, 0.0, 1.0), 0.9))
 
 
 ## Chamas e clarões desta peça, se os tiver.
@@ -78,6 +107,8 @@ func _lumes(q: Dictionary) -> void:
 	if not chamas.is_empty():
 		_quadro(Tipo.CLARAO, Vector3(meio.x, 0.13, meio.z), Vector2.ONE * 1.15, Color(1, 1, 1, 0.3))
 		_quadro(Tipo.CLARAO, meio, Vector2.ONE * 0.45, Color(1, 1, 1, 0.3))
+	if q["oque"] == "fogueira":
+		labareda(Vector3(q["c"].x, 0.1, q["c"].y), 0.5, 1.45, 9)
 	var k := CasarioNovo.clarao_de(q)
 	if k.w > 0.0:
 		_quadro(Tipo.CLARAO, Vector3(k.x, 0.07, k.z), Vector2.ONE * k.w, Color(1, 1, 1, 0.42))
