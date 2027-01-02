@@ -229,6 +229,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
 	hud.heroi = partida.heroi
 	add_child(partida)
+	efeitos.fardos.masmorra = partida.atividades.masmorra
 	gente = GenteDoMosteiro.new(partida)
 	gente.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(gente)
@@ -236,6 +237,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	hud.da_flecha.frade = partida.frade
 	hud.convite.frade = partida.frade
 	hud.nomes_do_chao.frade = partida.frade
+	hud.rotulos_da_sala.masmorra = partida.atividades.masmorra
 	hud.nomes_do_chao.despojos = partida.despojos
 	hud.do_evento.frade = partida.frade
 	hud.seguir(partida)
@@ -657,6 +659,12 @@ func _fechar_ficha() -> void:
 func _abrir_escolha() -> void:
 	var p := partida.despojos.pendente
 	_parar(Fase.ESCOLHA, false)
+	if p.has("encaixe"):
+		hud.escolha.abrir_para_onde(partida.heroi)
+		return
+	if p.has("do_encaixe"):
+		hud.escolha.abrir_do_encaixe(p["do_encaixe"], p["itens"], partida.heroi)
+		return
 	if p.has("evento"):
 		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
 		if p["evento"] == Ondas.ID:
@@ -720,6 +728,11 @@ func _escolheu_cartao(i: int) -> void:
 		_no_santuario = []
 		_comecar()
 		partida.fazer_no_santuario(qual)
+		return
+	if partida.despojos.pendente.has("encaixe"):  # guarda-se antes de mostrar as peças: fechar o jogo não dá outras
+		partida.despojos.lendaria_para(Itens.ENCAIXES[i])
+		_guardar()
+		_abrir_escolha()
 		return
 	if partida.despojos.pendente.has("evento"):
 		partida.despojos.escolher_encaixe(Itens.ENCAIXES[i])
@@ -971,7 +984,8 @@ func _process(delta: float) -> void:
 	if _salvo_ha >= float(_regra_salvar["a_cada_s"]) and partida.pode_guardar():
 		_guardar()
 	_espera_escolha -= delta
-	if not partida.despojos.pendente.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
+	var firma_antes := partida.despojos.pendente.has("encaixe") and partida.atividades.masmorra.deve()  # no Celeiro, o poder vem primeiro
+	if not partida.despojos.pendente.is_empty() and not firma_antes and _espera_escolha <= 0.0 and not partida.acabou():
 		_abrir_escolha()
 		return
 	if partida.atividades.masmorra.deve() and _espera_escolha <= 0.0 and not partida.acabou():
@@ -1985,6 +1999,62 @@ func pipa_avisa() -> bool:
 
 func pipa_rola() -> bool:
 	return pipa_avisa() and partida.atividades.masmorra.agora.pipas.rolando()
+
+
+## Há uma fila de fardos em aviso, ou a arder?
+func fardo_avisa() -> bool:
+	return _algum_fardo(FardosDaMasmorra.Troco.AVISA)
+
+
+func fardo_arde() -> bool:
+	return _algum_fardo(FardosDaMasmorra.Troco.ARDE)
+
+
+## Na sala do fogo atrás: há uma faixa do chão em aviso, ou a arder?
+func faixa_avisa() -> bool:
+	return _alguma_faixa(FardosDaMasmorra.Troco.AVISA)
+
+
+func faixa_arde() -> bool:
+	return _alguma_faixa(FardosDaMasmorra.Troco.ARDE)
+
+
+func _alguma_faixa(como: int) -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.fardos != null and s.fardos.faixas.any(func(f: Dictionary) -> bool: return f["como"] == como)
+
+
+## O carro das brasas já chegou ao fim?
+func carro_chegou() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDoCarro
+	return s != null and s.chegou()
+
+
+
+## O baú à espera ainda tem as peças que `prova lembra_as_pecas` viu?
+func mesmas_pecas() -> bool:
+	return Provas.sao_as_mesmas(partida.despojos.pendente.get("itens", []))
+
+
+func caseira_chama() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDaCaseira
+	return s != null and s.como == SalaDaCaseira.Chama.CHAMA
+
+
+func caseira_aberta() -> bool:
+	var s := partida.atividades.masmorra.agora as SalaDaCaseira
+	return s != null and s.chefe() != null and s.chefe().exposto()
+
+
+func _algum_fardo(como: int) -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.fardos != null and s.fardos.trocos.any(func(q: Dictionary) -> bool: return q["como"] == como)
+
+
+## Quantas filas desta sala já se passam.
+func filas_abertas() -> int:
+	var s := partida.atividades.masmorra.agora
+	return s.fardos.filas.filter(func(f: Dictionary) -> bool: return f["aberta"]).size() if s and s.fardos else 0
 
 
 func masmorra_quedas() -> int:

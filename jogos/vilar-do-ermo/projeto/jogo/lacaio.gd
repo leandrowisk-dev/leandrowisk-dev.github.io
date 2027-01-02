@@ -244,9 +244,11 @@ func _pensar(delta: float) -> void:
 		return
 	if _perdido(delta):
 		return
-	if alvo == null and not partida.perigo.is_empty() and position.distance_to(partida.perigo["c"]) < float(partida.perigo["raio"]) + 0.3:
-		direcao = (position - (partida.perigo["c"] as Vector3)).normalized()
-		return
+	if alvo == null:
+		var de := partida.onde_doi(position, 0.3)
+		if de != Vector3.INF:
+			direcao = (position - de).normalized()
+			return
 	# lenha à mão vem antes de quem está do outro lado dela
 	if not _lenha.is_empty() and (alvo == null or distancia(alvo) > alcance and _ate_a_lenha() < 1.6):
 		_arrombar()

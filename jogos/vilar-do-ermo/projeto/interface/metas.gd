@@ -77,7 +77,7 @@ static func _masmorra(j: Jornada) -> Dictionary:
 	var cada := int(m.premio(q)["lendaria"]["a_cada"]) if v > 0 else 1
 	var sala := int(m.partida(q).get("sala", 0))
 	return {"id": "%s:%d" % [Masmorra.sinal_de(q), v], "masmorra": q, "qual": "masmorra", "alvo": v, "tipo": "masmorra", "sinal": "s_porta", "nome": "Vencer %s" % TextosDaMasmorra.com_artigo(m, q),
-		"da": "1 Lendária, à escolha entre 3" if faltam == 1 else "Faltam %d vitórias para a Lendária certa" % faltam,
+		"da": m.dela(q)["promete"] if faltam == 1 else "Faltam %d vitórias para a Lendária certa" % faltam,
 		"conta": "Vitórias para a Lendária", "feitos": cada - faltam, "de": cada,
 		"diz": "Você parou na sala %d de %d." % [sala + 1, m.quantas(q)] if sala > 0 else "São %d salas, e no fim %s. Cair repete só a sala." % [m.quantas(q), m.dela(q)["chefe"]],
 		"ganha": [["sobe", "Um poder seu fica mais forte"], ["suprema", "1 Lendária: %s" % m.dela(q)["da"]]], "leva": Masmorra.sinal_de(q), "botao": "Jogar" if sala == 0 else "Continuar"}

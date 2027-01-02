@@ -1,0 +1,21 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "prova", "com": ["vale_todo"]},
+  {"chamar": "prova", "com": ["na_boca", "celeiro"]},
+  {"chamar": "prova", "com": ["na_sala", "currais"]},
+  {"chamar": "prova", "com": ["intocavel", true]},
+  {"espera": 4.0, "foto": "1-porta"},
+  {"chamar": "prova", "com": ["na_sala_em", -8.4, 7.5]},
+  {"espera": 1.0, "foto": "2-curral-dos-fracos"},
+  {"chamar": "prova", "com": ["na_sala_em", 5.0, 10.5]},
+  {"espera": 1.0, "foto": "3-os-do-fundo"},
+  {"piloto": "misturar", "esquiva": 1.0},
+  {"quando": "filas_abertas", "igual": 1, "ate": 60},
+  {"espera": 1.0, "foto": "4-primeiro-aberto"},
+  {"quando": "filas_abertas", "igual": 2, "ate": 120},
+  {"espera": 2.5, "foto": "5-segundo-aberto"},
+  {"chamar": "prova", "com": ["memoria", "currais"]},
+  {"quando": "masmorra_sala", "igual": 3, "ate": 120},
+  {"espera": 0.3, "foto": "6-vencida"},
+  {"espera": 0.5, "fim": true}
+]

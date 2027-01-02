@@ -85,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		return
 	resta -= passo
 	position += rumo * passo
-	if resta <= 0.0 or _palco.terreno and _palco.terreno.limitar(daqui, ate, 0.05).distance_to(ate) > 0.02:
+	if resta <= 0.0 or _palco.terreno and _palco.terreno.onde_para_o_tiro(daqui, ate).distance_to(ate) > 0.02:
 		queue_free()
 
 

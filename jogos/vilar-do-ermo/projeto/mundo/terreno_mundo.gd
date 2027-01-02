@@ -38,6 +38,9 @@ var _baldes_x := 0
 var _tranqueiras: Dictionary = {}
 ## O contrário: número do obstáculo -> id da passagem.
 var _da_passagem: Dictionary = {}
+## As tranqueiras baixas: fecham o chão, e um tiro passa por cima.
+var baixas: Dictionary = {}
+var _por_cima := false
 var _grade := AStarGrid2D.new()
 var _grossa: AStarGrid2D
 var _lembrados: Dictionary = {}
@@ -242,6 +245,13 @@ func limitar(de: Vector3, ate: Vector3, raio: float) -> Vector3:
 	return Vector3(de.x, ate.y, de.z) if _mais_fundo(p, raio - 0.02) >= 0 else Vector3(p.x, ate.y, p.y)
 
 
+func onde_para_o_tiro(de: Vector3, ate: Vector3) -> Vector3:
+	_por_cima = not baixas.is_empty()
+	var onde := super(de, ate)
+	_por_cima = false
+	return onde
+
+
 ## Para onde andar agora para chegar em `ate`: o próprio ponto ou a próxima esquina.
 func rumo(de: Vector3, ate: Vector3) -> Vector3:
 	var a := _celula(de)
@@ -410,7 +420,7 @@ func _mais_fundo(p: Vector2, raio: float) -> int:
 	var menor := raio
 	for i in _baldes[b]:
 		var d := _distancia(i, p)
-		if d < menor and not _aberta(i):
+		if d < menor and not _aberta(i) and not (_por_cima and baixas.has(_da_passagem.get(i, ""))):
 			menor = d
 			pior = i
 	return pior
