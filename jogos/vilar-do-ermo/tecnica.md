@@ -792,6 +792,7 @@ Covas: o iniciante acerta em 8 de 20.
 10. **Prova barata antes de decidir:** um pacote só, com os corpos inteiros de Egas, Soeiro e Senhorinha (2,6 MB), pedidos ao entrar em Vilar, num iPhone e num Android a sério.
 Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não caem no jogo. Reserva: motor em xz pouparia 3,5 MB, mas pede um decodificador na página.
 
+- **Página 36,4 MB (02/01; eram 48,8):** Brotli, recursos por comprimir dentro do pacote, imagens. O que se fez e quanto deu: `estudio-jogos/guias/peso-da-pagina.md`. Pintura que enche o ecrã vai sem degraus (`mipmaps/generate=false`); folha de peças vai com eles.
 - **Folhas da interface (31/12):** `luta.png` e `itens.png` iam sem perda e levaram a página a 50,3 MB. Em webp a 92 a página volta a 47,6 MB, sem diferença visível a dobro do tamanho. Folha nova da interface: `compress/mode=1`, `lossy_quality=0.92`, e o `.import` entra no git com `git add -f`.
 
 ## Andar liso e chão nítido (queixa do usuário, 2027-01-01)

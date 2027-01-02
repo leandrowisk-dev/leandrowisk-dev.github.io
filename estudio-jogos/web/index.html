@@ -21,11 +21,12 @@ canvas{display:block;outline:0;touch-action:none}
 <script src="index.js"></script>
 <script>
 {
-// O host de páginas não serve .wasm nem .pck: eles vêm em pedaços de texto (gzip, e 13 bits em cada 2 letras)
-// e são remontados aqui. A Godot pede os arquivos com fetch(), então basta responder por ele.
+// O host de páginas não serve .wasm nem .pck: eles vêm em pedaços de texto (Brotli, e 13 bits em cada 2 letras)
+// e são remontados aqui, à medida que chegam. A Godot pede os arquivos com fetch(), então basta responder por ele.
+// Brotli pesa menos um quinto do que gzip, mas os navegadores não o dão a uma página: quem o abre é o `brotli.wasm` (brotli.c).
 const PARTES = __PARTES__, CONFIG = __CONFIG__;
 const barra = document.getElementById('barra'), aviso = document.getElementById('aviso'), espera = document.getElementById('espera');
-const total = Object.values(PARTES).flat().length;
+const total = Object.values(PARTES).flatMap(a => a.partes).length;
 let prontas = 0;
 const redeReal = window.fetch.bind(window);
 async function pedaco(url) {
@@ -45,14 +46,42 @@ async function pedaco(url) {
     } catch (e) { if (vez === 2) throw e; }
   }
 }
-async function remontar(nome) {
-  const partes = await Promise.all(PARTES[nome].map(pedaco));
-  return new Response(new Blob(partes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+async function abridor() {
+  const gz = new Blob([await pedaco(PARTES.brotli.partes[0])]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const { instance } = await WebAssembly.instantiate(await new Response(gz).arrayBuffer(), { wasi_snapshot_preview1: { random_get: () => 0 } });
+  instance.exports._initialize();
+  return instance.exports;
+}
+// Um de cada vez, e cada pedaço larga-se logo que se abre: a memória não chega a ter o arquivo duas vezes.
+async function remontar(b, { tamanho, partes }, baixando) {
+  const inteiro = new Uint8Array(tamanho), mesa = b.lugar(), CABE = 65536;
+  let feito = 0, saiu = 0;
+  if (!b.comecar()) throw new Error('falta memória');
+  for (let p = 0; p < partes.length; p++) {
+    const dados = await baixando[p];
+    baixando[p] = null;
+    for (let i = 0; i < dados.length; i += CABE) {
+      const bocado = dados.subarray(i, i + CABE);
+      new Uint8Array(b.memory.buffer).set(bocado, mesa);
+      b.dar(mesa, bocado.length);
+      while ((saiu = b.andar()) > 0) {
+        inteiro.set(new Uint8Array(b.memory.buffer, b.onde(), saiu), feito);
+        feito += saiu;
+      }
+      if (saiu === -1) throw new Error('arquivo estragado');
+    }
+    await new Promise(ok => setTimeout(ok));  // a barra anda
+  }
+  if (saiu !== -2 || feito !== tamanho) throw new Error('arquivo incompleto');
+  return inteiro.buffer;
 }
 const falhou = e => { espera.hidden = false; aviso.textContent = `Não abriu: ${e?.message || e}`; console.error(e); };
 (async () => {
-  const nomes = Object.keys(PARTES), arquivos = {};
-  (await Promise.all(nomes.map(remontar))).forEach((b, i) => { arquivos[nomes[i]] = b; });
+  const nomes = Object.keys(PARTES).filter(n => n !== 'brotli'), arquivos = {}, baixando = {};
+  const brotli = abridor();
+  for (const n of nomes) for (const p of baixando[n] = PARTES[n].partes.map(pedaco)) p.catch(() => {});  // quem espera por ele é que o diz
+  for (const n of nomes) CONFIG.fileSizes[n] = PARTES[n].tamanho;
+  for (const n of nomes) arquivos[n] = await remontar(await brotli, PARTES[n], baixando[n]);
   aviso.textContent = 'Abrindo…';
   window.fetch = (alvo, op) => {
     const nome = String(alvo?.url || alvo).split('?')[0].split('/').pop();

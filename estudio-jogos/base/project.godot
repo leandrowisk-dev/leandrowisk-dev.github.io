@@ -61,4 +61,7 @@ pointing/emulate_mouse_from_touch=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+; a mesma qualidade em menos bytes: só demora mais a importar
+textures/webp_compression/compression_method=6
+textures/webp_compression/lossless_compression_factor=100.0
 anti_aliasing/quality/msaa_3d=1

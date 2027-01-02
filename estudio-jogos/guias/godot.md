@@ -37,10 +37,12 @@ Conferido na nuvem com o projeto-base; o que não foi conferido está dito.
 |---|---|
 | Personagem leve (textura 512) | 5 mil triângulos, 1 material, 1,5 MB |
 | Venâncio leve com kits | até 29.850 triângulos, 7 desenhos |
-| Godot na web | 13 MB de download antes do jogo |
+| Godot na web | 9 MB de download antes do jogo |
 
 Teto: 150 desenhos e 250 mil triângulos por quadro; página até 50 MB. Sombra dobra a conta.
 Fps em celular real não foi medido: aqui o desenho é feito pelo processador.
+
+O que pesa na página e como se emagreceu: `peso-da-pagina.md`.
 
 ## Armadilhas já pagas
 - `Control` em tela cheia por código: `set_anchors_and_offsets_preset`. Com
