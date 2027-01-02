@@ -1,7 +1,7 @@
 extends CasoDeJornada
 ## Mede uma masmorra inteira com o piloto, da porta ao fim: tempo e quedas por sala, experiência e quem fica preso.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_masmorra.tscn -- [--sementes=0-1] [--arvores=manda,...] [--nivel=10] [--dificuldade=normal]
-##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (a família da arma) [--currais=0,2] (os dois que abre nos Três Currais) [--foge_do_fogo=1] (não pega fogo ao monte da Caseira)
+##   [--masmorra=adegas] [--foge_da_pipa=1] (o piloto não usa as pipas contra o chefe; 2 = e, se uma o apanhar por acaso, não o abre) [--so_sala=3] (só esta, a contar de 1) [--arma=varinha] (o tipo ou a família da arma, das da classe que joga) [--currais=0,2] (os dois que abre nos Três Currais) [--foge_do_fogo=1] (não pega fogo ao monte da Caseira)
 ##   [--cedo=4] (nas Costas, acende a fila com tantos ou menos ainda de pé; -1 = só quando não há ninguém)
 ##   [--comportas=0,2,1] (a ordem por que gira as Três Comportas) [--foge_da_roda=1] (não procura o seco nem usa a água contra o chefe: luta onde estiver; 2 = e quem atola por acaso não fica exposto)
 ##   [--ordem=0-5] [--espelho=1] [--listas=0-31] [--regras=pressa,pedra_solta|sorteio] (sem nada: à sorte, e sem regra)
@@ -21,12 +21,27 @@ func _ready() -> void:
 			_mudar(arg.trim_prefix("--muda="))
 	if op["poder"] == "":
 		op["poder"] = str(Dificuldade.teto_do_poder(op["dificuldade"]) - (5 if Dificuldade.e_tormento(op["dificuldade"]) else 0))
+	if op["arma"] != "" and _familia(op["arma"]) == "":  # antes de abrir o jogo: uma peça sem dados dá um erro por quadro, e enche o disco
+		push_error("--arma=%s não existe nesta classe: um tipo ou uma família de %s" % [op["arma"], Itens.familias("arma").keys()])
+		get_tree().quit(1)
+		return
 	Ator.so_regras = true
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for a: String in op["arvores"].split(","):
 		for s in range(int(faixa[0]), int(faixa[1]) + 1):
 			print("MASMORRA ", JSON.stringify(await _partida(a, s, op)))
 	get_tree().quit()
+
+
+## A família da arma pedida, pelo id dela ou pelo tipo de golpe (pa, varinha...): a primeira deste tipo. "" = a classe não a tem.
+func _familia(qual: String) -> String:
+	var todas := Itens.familias("arma")
+	if todas.has(qual):
+		return qual
+	for id: String in todas:
+		if todas[id] is Dictionary and todas[id].get("tipo", "") == qual:
+			return id
+	return ""
 
 
 func _mudar(o_que: String) -> void:
@@ -42,7 +57,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	await _abrir({"semente": s})
 	await vale_todo(int(op["nivel"]), ArvoreDePiloto.todas()[a], int(op["poder"]), int(op["com_poder"]))
 	if op["arma"] != "":
-		j.heroi.equipado["arma"] = Itens.de_raridade(j.sorte, "arma", int(op["poder"]), "raro", op["arma"])
+		j.heroi.equipado["arma"] = Itens.de_raridade(j.sorte, "arma", int(op["poder"]), "raro", _familia(op["arma"]))
 		j.heroi.mudou.emit()
 	j.heroi.ondas["degrau_aberto"] = Dificuldade.pede(op["dificuldade"]) + 1  # sem isto o Tormento não se liga, e media-se o Normal
 	j.trocar_dificuldade(op["dificuldade"])
@@ -111,7 +126,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 			conta["descobertos"] = (m.agora as SalaDaForja).acertos
 			if m.agora is SalaDaCisterna:  # quanto a dupla perdeu, quanto foi a mais por atolarem, quantas vezes atolaram, e quantas ele mandou a água
 				var sc := m.agora as SalaDaCisterna
-				conta["atolar"] = [roundi(sc.tirado), roundi(sc.a_mais), sc.agua.atolados, sc.mandadas, int(sc.chefe().vida_maxima)]
+				conta["atolar"] = [roundi(sc.tirado), roundi(sc.a_mais), sc.agua.atolados, sc.mandadas, int(sc.chefe().vida_maxima), sc.agua.pela_roda]
 			if m.agora is SalaDaCaseira:
 				conta["chamados"] = [(m.agora as SalaDaCaseira).chamados, (m.agora as SalaDaCaseira).calados]
 		if m.andando() and m.agora is SalaDasChaves:

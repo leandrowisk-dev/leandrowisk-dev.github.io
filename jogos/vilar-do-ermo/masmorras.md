@@ -1259,7 +1259,7 @@ Egas Lamoso (`almotace`) e Domingos (`cravo`), já no elenco, já juntos nas Ond
 
 A pedra na corrente (`attack_2` de Egas) existe no boneco e o jogo **não a usa**. Fica para depois: aqui já há bastante que aprender.
 
-**O truque: o ferro atola.** Dois tanques, duas rodas que fazem o mesmo, uma a sul e outra a norte. Um dos dois que fique **0,8 s** num raso cheio atola: anda a metade e está **descoberto 7 s**, a levar o dobro. Outra vez só **18 s** depois de ter começado. Cada um tem o seu relógio.
+**O truque: o ferro atola.** Dois tanques, duas rodas que fazem o mesmo, uma a sul e outra a norte. Um dos dois que fique **0,8 s** num raso cheio atola: anda a metade e está **descoberto 7 s**, a levar o dobro. Outra vez só **18 s** depois de ter começado. Cada um tem o seu relógio. *(Mudou ao medir, ver 9.12: a água que **ele** lhes leva vale mais, e não espera pelo relógio.)*
 - **Duas maneiras:** levá-lo à água (ele vem sempre atrás) ou levar a água a ele. Não é pontaria: o tanque tem 8 × 11 m e fica cheio até alguém girar a roda. Foi a falha da pipa *(medido: 12%)*.
 - **O convite vê-se:** com o Almotacé no tanque seco e pronto a atolar, a roda mais perto acende o feixe, e a frase diz "Ele está no seco: gire a roda".
 
@@ -1463,7 +1463,7 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 12 Normal
 
 **Pedido opcional ao Estúdio de Personagens:** um gesto de "pés presos" para Egas e Domingos (`encomendas.md`, K). Até lá, atolado vê-se pelo passo a metade e pelo sinal de descoberto que já existe. Nada espera por ele.
 
-### 9.12 Como ficou (passos 1 a 6 construídos; faltam 7 a 9)
+### 9.12 Como ficou (construída e equilibrada com o piloto; falta o resto do que 9.10 pede)
 
 Joga-se inteira, da boca ao baú. A entrada continua com `"escondida": true` até o Diretor conferir: para quem joga, ainda não existe em lado nenhum. Testes, roteiros e `medir_masmorra` abrem-na.
 
@@ -1494,7 +1494,37 @@ Joga-se inteira, da boca ao baú. A entrada continua com `"escondida": true` at�
 
 **Base comum:** `TapaChao` (fardos e fundos: quem dorme atrás, encostar, tocar, acordar por cima, lembrar) e `EfeitoDeSala` (o desenho). O Celeiro passou a usá-las, e os testes dele não mudaram.
 
-**Medido** *(piloto, árvore de mandar, nível 12, 3 cidades, Normal; 8 partidas inteiras e 16 lutas do chefe de cada maneira; a conta a sério é o passo 8)*
+**Equilíbrio** *(2027-01-02, piloto, quatro árvores, regra sorteada. O que vale são estes números; os de 9.8 e a medida no fim são os de antes)*
+
+| O quê | Antes | Ficou | Porquê |
+|---|---|---|---|
+| Vagas do Tanque e da Maré | 3 e 3 | 5 e 5 | Curta |
+| Elites por lugar: Normal | 0/1/1/1/0, um poder | **1/2/2/1/0, dois poderes** | 1/2/2/2/0 deu 4 em 8; 1/1/2/2/0, 3 em 23 |
+| T1 / T2 / T3 | 0/1/1/1/0; 0/0/1/1/0 do T2 em diante; um poder | **0/2/1/2/0 / 0/1/1/2/0 / 0/1/1/0/0, dois poderes** | – |
+| Fácil e Difícil | como o Normal | 0/1/1/1/0, um poder, 24 em cena | – |
+| Em cena no Normal | 24 | 32 | Como no Celeiro |
+| Vida do Almotacé, N / D / T1 / T2 / T3 | 3,4 / 2,1 / 2,2 / 1,85 / 1,55 | 6,0 / 3,6 / 3,3 / 3,2 / 2,9 | 37 s no Normal |
+| Os comuns pagam | 34% | 25% | Mais gente |
+| Rodas do chefe | a 5 e 18 m, fora dos tanques | **a 8 e 16,5 m, entre os tanques**, que ficam 50 cm mais perto | A volta era longa |
+| Água que ele leva | Como o acaso: 7 s, o dobro, à espera dos 18 s | **14 s, 2,5 vezes, sem esperar pelo relógio, e apanha até 1,8 m da beira** | Ver em baixo. O acaso ficou igual |
+
+| Partidas inteiras | 12 Fácil | 12 Normal | 12 Difícil | 14 T1 | 20 T2 | 26 T3 |
+|---|---|---|---|---|---|---|
+| Partidas, e acabam | 8, todas | 24, todas | 8, todas | 16, todas | 16, todas | 16, todas |
+| Com queda | 0 | **7 (29%)** | 0 | **5 (31%)** | **3 (19%)** | **5 (31%)** |
+| Mediana, min (pior) | 5,2 (6,4) | 6,3 (9,1) | 6,3 (7,8) | 8,0 (13,7) | 7,5 (12,4) | 9,1 (16,8) |
+| Chefe, mediana (s) | 51 | 57 | 50 | 51 | 56 | 60 |
+| Quedas por lugar, todas | 0 | 0/3/6/1/0 | 0 | 0/6/1/0/0 | 0/0/1/0/2 | 0/0/3/4/2 |
+| Experiência, mediana | 1490 | 1533 | 1858 | 2072 | 2570 | 2853 |
+
+- **Só o T3 foi medido inteiro com o número final de 2,5 vezes** (as outras com 2, e o T2 com vida 2,8 em vez de 3,2). Só o chefe, com os números finais, 16 lutas: T1 48 s, com queda em 2; T2 42 s (37 a 82), sem quedas. No Normal, 48 lutas: 52 s.
+- **Porque a água não encurtava a luta:** a roda quase nunca apanhava ninguém (0,4 vezes por luta). Ele tinha de ir até ela, e quando a água chegava, 2 s depois, já o Almotacé vinha atrás dele, fora do tanque. E o piloto saía da água em vez de ir bater em quem lá atolava, e não preferia quem estava descoberto: **corrigido no piloto**, que agora também não faz a volta ao tanque, só gira a roda.
+- **Agora compensa:** 48 lutas de cada, mesmas sementes, Normal: **53 s a usar a roda, 64 sem a procurar: 17% mais depressa** (medianas 52 e 63). Com 2 vezes em vez de 2,5 eram 11%. Quem não a procura não perdeu nada: atola-os por acaso como antes.
+- **Passa do desenho:** o dano a mais por atolar é agora 36% de quem usa a roda, e 9.10 pedia 15 a 25%. Um não cabe com o outro: por acaso já são 20%.
+- **Classe de prova** (o Necromante sem lacaios nem corpos, com habilidades, Normal): acaba as cinco salas, 4 de 4 com a Varinha e 4 de 4 com a Pá, mas em 19 e 17 min de mediana (pior 28 e 21) e com quedas em todas. Com todo o dano de fogo, por medir.
+- **Falha por pouco:** T2 em 19% (com 0/2/2/2/0 eram 5 em 13, todas no lugar 3; com 0/2/1/2/0, 2 em 15). No Normal o lugar 3 faz 6 das 10 quedas; no T1 o lugar 2 faz 6 das 7.
+
+**Medido antes do equilíbrio** *(piloto, árvore de mandar, nível 12, 3 cidades, Normal; 8 partidas inteiras e 16 lutas do chefe de cada maneira; a conta a sério é o passo 8)*
 
 | Sala | Dura | Estimativa | Pior vida | Água |
 |---|---|---|---|---|
@@ -1515,5 +1545,5 @@ As três do meio trocam de ordem: o tempo e a vida são os do conjunto.
 | Sem a procurar (atola por acaso) | 29 s | 28 s | 13% |
 | Sem a procurar, e atolar não o descobre | 33 s | 32 s | 0 |
 
-- **Usar a água não encurta a luta do piloto.** O que ganha em dano gasta a dar a volta ao tanque sem bater. O chefe tem pouca vida para isso se pagar: a ver no passo 8, com a vida dele e com os 7 s de descoberto.
+- **Usar a água não encurtava a luta do piloto** *(resolvido, ver acima)*. O que ganha em dano gasta a dar a volta ao tanque sem bater. O chefe tem pouca vida para isso se pagar: a ver no passo 8, com a vida dele e com os 7 s de descoberto.
 - **Peso** (fotos com 24 e mais de 40 de pé): até 104 desenhos, 190 mil triângulos, 137 MB deitado e 142 ao alto. Tetos: 150, 250 mil, 155.

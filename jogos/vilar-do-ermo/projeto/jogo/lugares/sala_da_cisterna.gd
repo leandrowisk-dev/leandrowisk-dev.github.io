@@ -42,7 +42,6 @@ func passo(delta: float, sem_luta: float) -> void:
 
 
 func _contar_o_dano() -> void:
-	var vezes := float(agua.r["atola"]["expoe_vezes"])
 	for c: Campones in luta.camponeses:
 		if c.tipo not in agua.r["atola"]["quem"]:
 			continue
@@ -50,7 +49,7 @@ func _contar_o_dano() -> void:
 		_vidas[c.get_instance_id()] = c.vida
 		if c.vida < antes:
 			tirado += antes - c.vida
-			a_mais += (antes - c.vida) * (1.0 - 1.0 / vezes) if c.exposto() else 0.0
+			a_mais += (antes - c.vida) * (1.0 - 1.0 / c.exposto_vezes())
 
 
 func _pode_mandar(c: Campones) -> bool:
@@ -81,10 +80,10 @@ func _para_onde() -> int:
 	return nele if nele >= 0 else (1 if agua.vai_para(0, 0) else 0)
 
 
-## Está no seco de um tanque e a água, chegando lá, atolava-o. Nulo = nenhum dos dois.
+## Está no seco de um tanque, e de pé: a água que ele lá levar atola-o. Nulo = nenhum dos dois.
 func no_seco() -> Campones:
 	for c: Campones in [chefe(), o_par()]:
-		if c and c.na_luta() and agua.pode_atolar(c) and agua.raso_de(c.position) >= 0 and not agua.molha(c.position):
+		if c and c.na_luta() and not c.exposto() and agua.seco_a_beira(c.position) >= 0 and not agua.molha(c.position):
 			return c
 	return null
 

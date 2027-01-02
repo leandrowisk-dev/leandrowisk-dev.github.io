@@ -397,44 +397,23 @@ func _da_agua(f: Frade, s: SalaDaMasmorra) -> Vector3:
 		roda = _da_comporta(a)
 	if roda != Vector3.INF:
 		return _para_a_candeia(f, roda)
-	if usa_agua and a.molha(f.position) and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta()):  # sem luta atravessa-a: a sair e a entrar ficava ali para sempre
+	var atolou: bool = s is SalaDaCisterna and partida.camponeses.any(func(c: Campones) -> bool: return c.exposto())  # então vai lá dentro bater
+	if usa_agua and not atolou and a.molha(f.position) and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta()):  # sem luta atravessa-a: a sair e a entrar ficava ali para sempre
 		var seco := _seco_mais_perto(f.position, a)
 		if seco != Vector3.INF:
 			return _ate(seco)
 	return Vector3.INF
 
 
-## Com o Almotacé (ou o Cravo) pronto a atolar: se está no seco de um tanque e há roda à mão, gira-a; senão põe-se do outro lado do tanque
-## cheio, para ele o atravessar. INF = já está bem, ou ele já atolou: bate-se.
+## Luta-se ao pé de uma roda; com o Almotacé (ou o Cravo) no seco, gira-se. INF = já está bem, ou alguém já atolou: bate-se.
 func _do_almotace(f: Frade, s: SalaDaCisterna) -> Vector3:
 	var a := s.agua
-	var c := s.chefe() if s.chefe() else s.o_par()
-	if c == null or not c.na_luta():
+	var par := [s.chefe(), s.o_par()].filter(func(q: Campones) -> bool: return q != null)
+	if not a.pode(0) or par.any(func(q: Campones) -> bool: return q.exposto()):
 		return Vector3.INF
-	var seco := s.no_seco()
-	if seco and a.pode(0) and s.roda_mais_perto().distance_to(f.position) < 4.5:
-		contagem["rodas"] = int(contagem.get("rodas", 0)) + 1
+	if s.no_seco() and s.roda_mais_perto().distance_to(f.position) < 7.0:
 		return _para_a_candeia(f, s.roda_mais_perto())
-	if not a.pode_atolar(c) or a.molha(c.position) or a.muda():
-		return Vector3.INF
-	var cheio := a.tanques.find_custom(func(q: Dictionary) -> bool: return float(q["nivel"]) >= 0.5)
-	if cheio < 0 or _atravessa(a, cheio, c.position, f.position) >= 1.6 and not a.molha(f.position):
-		return Vector3.INF
-	var caixa := (a.tanques[cheio]["caixa"] as Rect2).grow(0.8)
-	var melhor := Vector3.INF
-	for x: float in [caixa.position.x, caixa.get_center().x, caixa.end.x]:
-		for y: float in [caixa.position.y, caixa.get_center().y, caixa.end.y]:
-			var p := Vector3(x, 0, y)
-			if partida.terreno.livre(p, 0.35) and not a.molha(p) and _atravessa(a, cheio, c.position, p) >= 1.6 and p.distance_to(c.position) > 2.5 and (melhor == Vector3.INF or p.distance_to(f.position) < melhor.distance_to(f.position)):
-				melhor = p
-	return _ate(melhor) if melhor != Vector3.INF else Vector3.INF
-
-
-## Quantos metros desta linha passam por dentro deste tanque.
-func _atravessa(a: AguaDaMasmorra, qual: int, de: Vector3, ate: Vector3) -> float:
-	var caixa: Rect2 = a.tanques[qual]["caixa"]
-	var n := maxi(ceili(de.distance_to(ate) / 0.25), 1)
-	return range(n + 1).filter(func(k: int) -> bool: return caixa.has_point(Vector2(lerpf(de.x, ate.x, float(k) / n), lerpf(de.z, ate.z, float(k) / n)))).size() * de.distance_to(ate) / n
+	return Vector3.INF
 
 
 ## As comportas que gira, por esta ordem, a contar de 0 de oeste para leste como na planta. Vazio = à sorte.
@@ -672,6 +651,8 @@ func _melhor_alvo() -> Campones:
 		if c.estado == Campones.Estado.ENTRA or not _serve(c):
 			continue
 		var n := partida.frade.distancia(c) - (2.0 if c.descoberto() else 0.0) - (0.8 if c.vida < c.vida_maxima else 0.0)
+		if c.exposto() and partida is Jornada and (partida as Jornada).atividades.masmorra.agora is SalaDaCisterna:  # "atolou: bata!"
+			n -= 5.0
 		# machado no alto vindo para cá: não entra na frente
 		if c.dano >= 10 and c.golpeando() and not c.descoberto() and c.ator.tempo < 0.6:
 			n += 2.0
