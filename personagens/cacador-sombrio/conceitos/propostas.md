@@ -1,6 +1,6 @@
 # Caçador Sombrio: três propostas
 
-O usuário escolhe uma; só depois vem o design final. **Recomendo a 1**; o motivo está no fim.
+**Escolhida em 2027-01-02: a 1, com o capuz na cabeça e a capa B (`capa_b.png`). Vale `../design.md`**; este guia fica como registo.
 
 ## O que vale para as três
 
