@@ -17,11 +17,14 @@ var _ultimo_golpe := 0.0
 ## Quando cada som repetido pode tocar de novo: com 15 pessoas brigando, só os do jogador ficam na frente.
 var _de_novo: Dictionary = {}
 var _onde := Vector3.ZERO
+## O lugar cujo ambiente está a soar.
+var _ambiente := ""
 
 
 ## Uma função solta que não usa `self` não é deste nó, é do roteiro: sem isto ficava a ouvir depois de ele sair, e cada vez que a cena
 ## se refaz (hoje só nos testes e no robô) somava mais um som a cada acontecimento.
 func _exit_tree() -> void:
+	_por_ambiente(null)
 	for sinal: Dictionary in Eventos.get_signal_list():
 		for l: Dictionary in Eventos.get_signal_connection_list(sinal["name"]):
 			var ouve: Callable = l["callable"]
@@ -43,12 +46,18 @@ func _ready() -> void:
 	Eventos.personagem_morreu.connect(_queda)
 	Eventos.critico.connect(func(_a: Node3D) -> void: _de_quem_joga("critico", "critico", -3.0, 0.12))
 	_ligar_a_classe()
-	Eventos.estado_pegou.connect(func(_a: Node3D, e: String) -> void: _espacado(DO_ESTADO[e], -6.0, 0.15))
+	Eventos.estado_pegou.connect(func(a: Node3D, e: String) -> void:
+		if e == "lentidao" and a is Campones and (a as Campones).agua_s > 0.0:
+			return  # a água renova-a quatro vezes por segundo a cada um: era pedrisco sem parar, e o pedrisco é aviso
+		_espacado(DO_ESTADO[e], -6.0, 0.15))
 	Eventos.agarrou.connect(func(_a: Node3D) -> void: Som.tocar("tenaz", -2.0))
 	Eventos.risco_anunciado.connect(func(q: Node3D, _de: float, _ate: float, _m: float, _t: float, _s: float) -> void:
 		if (q as Lutador).ator.ficha.has("soltos"):
 			Som.tocar("arco", -5.0))
-	Eventos.investida_anunciada.connect(func(_q: Node3D) -> void: Som.tocar("alerta", -1.0))
+	Eventos.investida_anunciada.connect(func(q: Node3D) -> void:
+		Som.tocar("alerta", -1.0)
+		_de_quem_bate(q, "corre"))
+	Eventos.golpe_anunciado.connect(func(q: Node3D, _a: float, _c: float, s: float) -> void: _de_quem_bate(q, "arma", s))
 	Eventos.flecha_saiu.connect(func(_f: Node3D) -> void: Som.tocar("flecha", -2.0))
 	Eventos.pa_varreu.connect(func(_o: Vector3) -> void: Som.tocar("pa", -2.0))
 	Eventos.pediu_ajuda.connect(func(_q: Node3D) -> void:
@@ -135,21 +144,51 @@ const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento
 const NO_LUGAR := {"cova_acende": ["acende", -5.0], "cova_certa": ["pronta", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["acende", -7.0],
 	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "monte_apanha": ["machado_preso", -9.0], "monte_quebra": ["lenha", 1.0], "comporta": ["lenha", -2.0], "tonel_seco": ["pronta", 0.0], "chave_vem": ["corno", -4.0], "chave_cai": ["pronta", 1.0], "pipa_treme": ["machado_preso", -7.0], "pipa_avisa": ["pedrisco", -1.0], "pipa_rola": ["pedrisco", 1.0], "pipa_rebenta": ["lenha", 1.0], "fardo_acende": ["acende", 0.0], "fardo_corre": ["sopro", -11.0], "fardo_arde": ["sopro", 0.0], "fardo_cinza": ["lenha", -10.0], "caseira_vai": ["grito", -3.0], "caseira_chama": ["corno", -3.0], "carro_anda": ["mo_passa", -9.0], "faixa_avisa": ["pedrisco", -1.0], "faixa_arde": ["sopro", 1.0], "marca_passa": ["mo_passa", -5.0],
-	"atola": ["pedra_arrasta", -1.0], "fogo_na_agua": ["sopro", -2.0],
-	"roda_gira": ["mo_passa", -4.0], "agua_muda": ["sopro", -5.0], "fundo_abre": ["pedra_arrasta", -4.0], "roda_para": ["machado_preso", -12.0], "braseiro_acende": ["acende", -2.0], "braseiro_chia": ["sopro", -2.0], "braseiro_apaga": ["pronta", 0.0],
+	"atola": ["atola", 0.0], "fogo_na_agua": ["braseiro_apaga", -9.0, 1.5],
+	"roda_gira": ["comporta", -3.0], "mare_avisa": ["mare_avisa", 0.0], "agua_sobe": ["agua_sobe", -4.0], "agua_desce": ["agua_desce", -7.0], "fundo_abre": ["pedra_arrasta", -4.0], "roda_para": ["machado_preso", -12.0], "braseiro_acende": ["braseiro_acende", -3.0], "braseiro_chia": ["braseiro_apaga", -11.0, 1.25], "braseiro_apaga": ["braseiro_apaga", -1.0],
 	"compasso_certo": ["pronta", 0.0], "compasso_errado": ["recusa", -2.0]}
+## Estes ouvem-se de onde vêm: a água que enche ao pé dele fala mais alto do que a que vaza do outro lado. Por metro a mais do que 1.
+const DE_ONDE_VEM: Array[String] = ["agua_sobe", "agua_desce"]
+const MENOS_DB_POR_M := 1.0
+const MENOS_NO_MAXIMO_DB := 9.0
+## Quem tem golpe com som seu: ao armar (o som acaba quando a pancada cai, `s` de gravado), ao correr, e quando pega. De resto, o de todos.
+const DE_QUEM := {
+	"almotace": {"arma": {"som": "balanca", "db": -1.0, "s": 0.72}, "corre": {"som": "ferro_corre", "db": 0.0}, "pega": {"som": "golpe_grave", "db": -6.0, "tom": 1.15}},
+	"cravo": {"arma": {"som": "tenaz_abre", "db": -3.0}, "pega": {"som": "malho", "db": -9.0, "tom": 0.7}},
+}
+## O ar de um lugar inteiro, enquanto ele lá estiver.
+const AMBIENTE := {"cisterna": ["ambiente_cisterna", 0.0]}
+const AMBIENTE_ENTRA_S := 2.0
 
 
 const NO_EVENTO := {"transbordo": ["evento", 1.0], "nevoeiro": ["mo_passa", 1.0], "onda": ["alerta", -1.0], "cacada": ["corno", 0.0], "cacada_caiu": ["tomado", 0.0],
 	"cova": ["acende", 1.0], "bate": ["mo_passa", -1.0], "achou": ["pronta", 0.0]}
 
 
-func _no_lugar(que: String, _onde: Vector3) -> void:
-	if NO_LUGAR.has(que):
-		Som.tocar(NO_LUGAR[que][0], NO_LUGAR[que][1], 0.0)
+func _no_lugar(que: String, onde: Vector3) -> void:
+	if not NO_LUGAR.has(que):
+		return
+	var s: Array = NO_LUGAR[que]
+	var menos := 0.0
+	if que in DE_ONDE_VEM and is_instance_valid(frade):
+		menos = clampf((onde.distance_to(frade.position) - 1.0) * MENOS_DB_POR_M, 0.0, MENOS_NO_MAXIMO_DB)
+	_espacado(s[0], float(s[1]) - menos, 0.05, 0.0, float(s[2]) if s.size() > 2 else 1.0, que)  # dois iguais no mesmo instante são um
+
+
+## O som que é só deste inimigo, se tiver. `em_s` = quanto falta para o golpe cair.
+func _de_quem_bate(q: Node3D, quando: String, em_s := 0.0) -> void:
+	var c := q as Campones
+	var s: Dictionary = DE_QUEM.get(c.tipo, {}).get(quando, {}) if c else {}
+	if s.is_empty():
+		return
+	var tom := float(s.get("tom", 1.0))
+	if s.has("s") and em_s > 0.0:
+		tom = clampf(float(s["s"]) / em_s, 0.75, 1.3)
+	_espacado(s["som"], s["db"], 0.1, 0.03, tom, c.tipo + quando)
 
 
 func _acerto(quem: Node3D, alvo: Node3D, _d: int) -> void:
+	_de_quem_bate(quem, "pega")
 	if alvo == frade:
 		_espacado("dano", 1.0, 0.1)
 	elif quem != frade:
@@ -208,6 +247,8 @@ static func nomes_da_classe(classe: Dictionary) -> Array[String]:
 func _da_classe(chave: String, mais_db := 0.0, tom := 1.0) -> bool:
 	var seus: Array = Classe.atual().get("sons", {}).get(chave, [])
 	for s: Dictionary in seus:
+		if s.get("inteiro", false):
+			Som.nao_cortar(s["som"])
 		_espacado(s["som"], float(s.get("db", 0.0)) + mais_db, float(s.get("a_cada_s", 0.0)), float(s.get("varia", 0.08)), float(s.get("tom", 1.0)) * tom, chave + s["som"])
 	return not seus.is_empty()
 
@@ -223,6 +264,7 @@ func _ligar_a_classe() -> void:
 	Eventos.tocou_campainha.connect(func(_o: Vector3) -> void: _da_classe("tocou_campainha"))
 	Eventos.lacaio_erguido.connect(func(_o: Vector3) -> void: _da_classe("lacaio_erguido"))
 	Eventos.lacaio_estourou.connect(func(_o: Vector3, _r: float) -> void: _da_classe("lacaio_estourou"))
+	Eventos.cova_puxou.connect(func(_o: Vector3, _m: float) -> void: _da_classe("cova_puxou"))
 	Eventos.cova_abriu.connect(func(_o: Vector3) -> void: _da_classe("cova_abriu"))
 	Eventos.pira_acendeu.connect(func(_o: Vector3, _r: float) -> void: _da_classe("pira_acendeu"))
 	Eventos.lamina_saiu.connect(func(_l: Node3D) -> void: _da_classe("lamina_saiu"))
@@ -276,8 +318,31 @@ func _ligar_a_classe() -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(frade):
 		return
+	var j := _jornada()
+	_por_ambiente(j)
 	_andou += minf(frade.position.distance_to(_onde), 0.2)
 	_onde = frade.position
 	if _andou > PASSO_A_CADA:
 		_andou = 0.0
-		Som.tocar("passo", -12.0, 0.15)
+		if j and j.agua_aos_pes(frade) > 0.0:
+			Som.tocar("passo_na_agua", -10.0, 0.1)
+		else:
+			Som.tocar("passo", -12.0, 0.15)
+
+
+func _jornada() -> Jornada:
+	return (frade as Frade).partida as Jornada if frade is Frade and is_instance_valid((frade as Frade).partida) else null
+
+
+## Entra com ele no lugar e sai com ele.
+func _por_ambiente(j: Jornada) -> void:
+	var quer := ""
+	if j and j.atividades and j.atividades.masmorra and j.atividades.masmorra.andando() and AMBIENTE.has(j.atividades.masmorra.qual):
+		quer = j.atividades.masmorra.qual
+	if quer == _ambiente:
+		return
+	if _ambiente != "":
+		Som.musica(AMBIENTE[_ambiente][0], -80.0, AMBIENTE_ENTRA_S)
+	if quer != "":
+		Som.musica(AMBIENTE[quer][0], AMBIENTE[quer][1], AMBIENTE_ENTRA_S)
+	_ambiente = quer

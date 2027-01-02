@@ -102,3 +102,25 @@ func _ouvintes() -> int:
 	for sinal: Dictionary in Eventos.get_signal_list():
 		n += Eventos.get_signal_connection_list(sinal["name"]).size()
 	return n
+
+
+## Com a sala cheia, o som comum entra mais baixo; o aviso e o que se pediu inteiro entram como sempre, e ninguém os corta.
+func teste_sala_cheia_baixa_os_comuns_e_poupa_os_avisos() -> void:
+	_antes()
+	Som.tocar("lenha", -2.0)
+	igual((_que_tocam("lenha")[0] as AudioStreamPlayer).volume_db, -2.0, "sozinho, como se pediu")
+	for n: String in ["lenha", "pa", "bau", "ferro", "trincos", "evento", "tomado", "nivel"]:
+		Som.tocar(n)
+	Som.tocar("malho", -2.0)
+	confere((_que_tocam("malho")[0] as AudioStreamPlayer).volume_db <= -7.0, "o décimo entra baixo: %.1f" % (_que_tocam("malho")[0] as AudioStreamPlayer).volume_db)
+	Som.tocar("mare_avisa")
+	igual((_que_tocam("mare_avisa")[0] as AudioStreamPlayer).volume_db, 0.0, "o aviso entra inteiro")
+	Som.nao_cortar("vitoria")
+	Som.tocar("vitoria")
+	var voz := _que_tocam("vitoria")
+	for i in 30:
+		Som.tocar(["golpe", "queda_corpo", "flecha", "critico"][i % 4])
+	igual(_que_tocam("vitoria"), voz, "o que se pediu inteiro continua")
+	igual(_que_tocam("mare_avisa").size(), 1, "e o aviso também")
+	Som._inteiros.erase("vitoria")
+	Som.calar()

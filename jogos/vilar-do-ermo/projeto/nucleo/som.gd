@@ -1,18 +1,27 @@
 extends Node
 ## Toca res://sons/<nome>.wav (ou .ogg). Varia um pouco o tom para não soar repetido.
 ## A música são laços que sobem e descem por cima uns dos outros; quem escolhe é `interface/musica_do_jogo.gd`.
+## O ambiente de um lugar (`ambiente_*`) é um laço igual, mas obedece ao volume dos efeitos: quem cala a música continua a ouvir onde está.
+
+## Cada som que sai, com o volume. Para contar e medir; quem joga não precisa dele.
+signal tocou(nome: String, volume_db: float)
 
 const VOZES := 12
 ## Quantas cópias do mesmo som podem soar juntas. A que passa disto toma o lugar da mais antiga: 40 inimigos não enchem as vozes de golpes.
 const IGUAIS := 4
 ## Os que avisam de um perigo (bote, flecha, ordem, nome, linha, pedra): outro som nunca os corta a meio.
-const AVISOS: Array[String] = ["dano", "alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato"]
+const AVISOS: Array[String] = ["dano", "alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato", "mare_avisa", "balanca", "tenaz_abre", "ferro_corre"]
+## Com a sala cheia, cada som comum entra mais baixo por cada voz que já soa além destas: muitos picos juntos passavam do máximo e
+## distorciam. Os avisos e os inteiros não baixam. É aqui, e não num limitador, porque na web os efeitos de barramento não chegam aos sons curtos.
+const CABEM_A_VONTADE := 3
+const MENOS_DB_POR_VOZ := 1.0
+const MENOS_DB_NO_MAXIMO := 7.0
 const MUSICA := &"Musica"
 const EFEITOS := &"Efeitos"
 ## Quatro golpes fortes juntos passavam do máximo e distorciam. Igual nos dois, para a música e os efeitos ficarem como estavam entre si.
-const FOLGA_DB := -5.0
+const FOLGA_DB := -6.0
 ## Quantos segundos tem o laço de cada música. O que o arquivo traz a mais é a entrada (ver `sons.py`).
-const LACOS := {"musica_calma": 160.0, "musica_luta": 64.0, "musica_chefe": 64.0, "musica_ondas": 64.0 / 3.0}
+const LACOS := {"musica_calma": 160.0, "musica_luta": 64.0, "musica_chefe": 64.0, "musica_ondas": 64.0 / 3.0, "ambiente_cisterna": 40.0}
 ## Meia amostra a mais: a Godot corta a fração, e sem isto a volta caía às vezes uma amostra ao lado.
 const MEIA_AMOSTRA := 0.5 / 32064.0
 ## Com o jogo parado a música fica ao fundo.
@@ -24,6 +33,8 @@ var _cache: Dictionary = {}
 ## A que tocou há mais tempo vem primeiro; e o nome do que cada uma toca.
 var _fila: Array[AudioStreamPlayer] = []
 var _toca: Dictionary = {}
+## Os que tocam até ao fim como os avisos, a pedido de quem os chama (o fim de uma Ultimate).
+var _inteiros: Array[String] = []
 ## Os que têm várias gravações: "golpe" = golpe_1, golpe_2, golpe_3. E qual tocou da última vez.
 var _gravacoes: Dictionary = {}
 var _ultima: Dictionary = {}
@@ -145,11 +156,13 @@ func tocar(nome: String, volume_db := 0.0, variacao := 0.08, tom := 1.0) -> void
 		return
 	_fila.erase(voz)
 	_fila.append(voz)
+	var juntos := 0 if _nao_se_corta(nome) else _vozes.filter(func(v: AudioStreamPlayer) -> bool: return v.playing).size() - CABEM_A_VONTADE
 	_toca[voz] = nome
 	voz.stream = som
-	voz.volume_db = volume_db
+	voz.volume_db = volume_db - clampf(juntos * MENOS_DB_POR_VOZ, 0.0, MENOS_DB_NO_MAXIMO)
 	voz.pitch_scale = tom * randf_range(1.0 - variacao, 1.0 + variacao)
 	voz.play()
+	tocou.emit(nome, volume_db)
 
 
 ## A mais antiga que não esteja a meio de um aviso. Com avisos em todas, o som comum cala-se e o aviso ganha uma voz a mais,
@@ -161,14 +174,24 @@ func _voz_para(nome: String) -> AudioStreamPlayer:
 			_vozes.erase(voz)
 			_toca.erase(voz)
 			voz.queue_free()
-	if nome not in AVISOS:
+	if not _nao_se_corta(nome):
 		var iguais := _fila.filter(func(v: AudioStreamPlayer) -> bool: return v.playing and _toca.get(v, "") == nome)
 		if iguais.size() >= IGUAIS:
 			return iguais[0]
 	for voz in _fila:
-		if not voz.playing or not _toca.get(voz, "") in AVISOS:
+		if not voz.playing or not _nao_se_corta(_toca.get(voz, "")):
 			return voz
-	return _nova_voz() if nome in AVISOS else null
+	return _nova_voz() if _nao_se_corta(nome) else null
+
+
+## Daqui em diante, este som nunca é cortado a meio.
+func nao_cortar(nome: String) -> void:
+	if nome not in _inteiros:
+		_inteiros.append(nome)
+
+
+func _nao_se_corta(nome: String) -> bool:
+	return nome in AVISOS or nome in _inteiros
 
 
 # --- música ---
@@ -181,7 +204,7 @@ func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0, com := ""
 		return
 	if not _musicas.has(nome):
 		var nova := AudioStreamPlayer.new()
-		nova.bus = MUSICA
+		nova.bus = EFEITOS if nome.begins_with("ambiente") else MUSICA
 		nova.stream = som
 		# na web os outros sons são copiados para o navegador; a música, comprida, é lida aos poucos
 		nova.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
