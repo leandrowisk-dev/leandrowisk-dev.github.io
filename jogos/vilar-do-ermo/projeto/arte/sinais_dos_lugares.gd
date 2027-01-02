@@ -298,7 +298,7 @@ func _por_pedra(p: Dictionary) -> void:
 		_raio_da_sombra = raio
 		_sombra.mesh = AvisoNoChao._fatia(raio, PI)
 	var parte := float(p["t"]) / float(p["aviso"])
-	_sombra.position = (p["c"] as Vector3) + Vector3(0, 0.05, 0)
+	_sombra.position = (p["c"] as Vector3) + Vector3(0, 0.05 + atividades.masmorra.agua_em(p["c"]), 0)  # por cima da água do tanque, que tem 10 cm
 	var m := _sombra.material_override as ShaderMaterial
 	m.set_shader_parameter("cheio", parte)
 	m.set_shader_parameter("forca", 1.0)

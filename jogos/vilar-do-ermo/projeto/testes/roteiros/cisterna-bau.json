@@ -4,7 +4,7 @@
   {"chamar": "prova", "com": ["venceu_a", "galeria", 1]},
   {"chamar": "prova", "com": ["venceu_a", "adegas", 1]},
   {"chamar": "prova", "com": ["venceu_a", "celeiro", 1]},
-  {"chamar": "prova", "com": ["abre_a_cisterna"]},
+  {"chamar": "prova", "com": ["no_nivel_da", "cisterna"]},
   {"espera": 0.3, "tocar": "Mapa"},
   {"quando": "estado", "igual": "mapa", "ate": 3},
   {"espera": 0.4, "tocar": "Cisterna de Pedralva"},

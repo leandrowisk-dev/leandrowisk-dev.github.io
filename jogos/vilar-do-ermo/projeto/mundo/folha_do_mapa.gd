@@ -26,7 +26,7 @@ const PARA_A_LEGENDA := 46.0
 const ESTICA := 1.45
 const FIO := Color("7c1717")
 ## Onde se escreve cada nome, à volta da marca, e por que lado se prende: -1 acaba ali, 0 ao meio, 1 começa ali. Os outros vão por baixo.
-const NOMES := {"vilar_do_ermo": [Vector2(0, 72), 0], "mosteiro": [Vector2(56, 12), 1], "pedralva": [Vector2(4, 70), 0], "casal_do_souto": [Vector2(0, 72), 0],
+const NOMES := {"vilar_do_ermo": [Vector2(0, 72), 0], "mosteiro": [Vector2(56, 12), 1], "pedralva": [Vector2(26, 70), 0], "casal_do_souto": [Vector2(0, 72), 0],
 	"covas_dos_rocadores": [Vector2(30, 6), 1], "moinho_do_passadico": [Vector2(-20, 44), 0], "carvoaria_do_cepo": [Vector2(24, 4), 1], "pedreira_da_ponte": [Vector2(-34, 36), 0],
 	"anta_da_moura": [Vector2(-22, 38), 0], "ermida_da_charneca": [Vector2(-20, 36), -1], "arraial_da_vigia": [Vector2(-8, 40), 0]}
 

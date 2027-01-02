@@ -1,0 +1,19 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "prova", "com": ["vale_todo"]},
+  {"chamar": "prova", "com": ["no_nivel_da", "cisterna"]},
+  {"chamar": "prova", "com": ["na_boca", "cisterna"]},
+  {"chamar": "prova", "com": ["galeria_como", 0, false, 0, "pedra_solta"]},
+  {"chamar": "prova", "com": ["na_sala", "mare"]},
+  {"chamar": "prova", "com": ["intocavel", true]},
+  {"chamar": "prova", "com": ["na_sala_em", 2.0, 4.5]},
+  {"chamar": "prova", "com": ["gente_aqui", 12, 0.0, 4.5]},
+  {"quando": "pedra_a_cair", "igual": true, "ate": 12},
+  {"espera": 0.5, "foto": "1-pedra-na-agua"},
+  {"quando": "pedra_a_cair", "igual": false, "ate": 4},
+  {"chamar": "prova", "com": ["na_sala", "cisterna"]},
+  {"chamar": "prova", "com": ["na_sala_em", -4.0, 11.0]},
+  {"quando": "pedra_a_cair", "igual": true, "ate": 12},
+  {"espera": 0.5, "foto": "2-pedra-no-chefe"},
+  {"espera": 0.5, "fim": true}
+]
