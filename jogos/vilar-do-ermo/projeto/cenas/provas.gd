@@ -636,6 +636,12 @@ func galeria_como(ordem: int, espelho: bool, listas: int, regras := "") -> void:
 	m.partida().merge(_como, true)
 
 
+## Já venceu esta masmorra tantas vezes.
+func venceu_a(qual: String, vezes: int) -> void:
+	j.heroi.masmorras["vitorias"][qual] = int(vezes)
+	j.heroi.mudou.emit()
+
+
 ## Três quedas aqui: o jogo pergunta se quer seguir sem a regra da vez.
 func tres_quedas() -> void:
 	j.atividades.masmorra.partida()["quedas_aqui"] = 2

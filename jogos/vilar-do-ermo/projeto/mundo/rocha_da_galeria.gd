@@ -60,7 +60,7 @@ static func _topo(g: Galeria, v: Vector2i, alta: float, baixa: float) -> Diction
 				continue
 			var d := Vector2(maxf(maxf(x, -1 - x), 0.0), maxf(maxf(y, -1 - y), 0.0)).length()
 			perto = minf(perto, d)
-			if x < 0 and y >= -1:  # há chão para oeste ou para norte: daqui tapava-se
+			if x < 0 and y >= 0:  # há chão para oeste ou para norte: daqui tapava-se
 				tapa = minf(tapa, d)
 	var s := _sorte(v)
 	var alto := alta + 0.45 * s.x + minf(perto, 4.0) * 0.16
@@ -75,14 +75,14 @@ static func _sorte(v: Vector2i) -> Vector3:
 	return Vector3((h & 1023) / 1023.0, (h >> 10 & 1023) / 1023.0, (h >> 20 & 1023) / 1023.0)
 
 
-static func _tampa(p: PedreiroMundo, _g: Galeria, c: Vector2i, topos: Dictionary) -> void:
+static func _tampa(p: PedreiroMundo, g: Galeria, c: Vector2i, topos: Dictionary) -> void:
 	var q: Array[Dictionary] = [topos[c], topos[c + Vector2i(1, 0)], topos[c + Vector2i(1, 1)], topos[c + Vector2i(0, 1)]]
 	var ps: Array[Vector3] = []
 	var uv: Array[Vector2] = []
 	var cores: Array[Color] = []
 	for t in q:
 		ps.append(t["p"])
-		uv.append(Vector2(t["p"].x, t["p"].z) / 1.5)
+		uv.append(Vector2(t["p"].x - g.origem.x, t["p"].z - g.origem.y) / 1.5)
 		cores.append(t["cor"])
 	var n := (ps[1] - ps[3]).cross(ps[2] - ps[0]).normalized()
 	p.quadro("r_rocha", ps, uv, n if n.y > 0.0 else -n, cores)
@@ -100,19 +100,28 @@ static func _pano(p: PedreiroMundo, g: Galeria, a: Vector2i, b: Vector2i, para: 
 		p.caixa("r_madeira", Transform3D(Basis(Vector3.UP, 0.0), (base_a + base_b) / 2.0 + para * 0.1 + Vector3(0, 2.0, 0)), Vector3(0.24, 0.26, 1.06), CasarioNovo.TABUA * 1.1)
 	var antes_a := base_a + Vector3(0, 1.95 if vao else -0.05, 0)
 	var antes_b := base_b + Vector3(0, 1.95 if vao else -0.05, 0)
+	var parede: Dictionary = g.regra.get("parede", {})  # só quem tem paredes feitas à mão: direitas, e com a pedra ao alto
+	var cor := Color(parede["cor"][0], parede["cor"][1], parede["cor"][2]) if parede else COR
+	var torta := 0.34 if parede.is_empty() else 0.08
 	var fiadas := 1 if vao or maxf(de.y, ate.y) < 1.2 else 3
 	for k in range(1, fiadas + 1):
 		var f := float(k) / fiadas
-		var aqui_a := de if k == fiadas else base_a + Vector3(0, de.y * f, 0) + para * (_sorte(a + Vector2i(k * 31, 0)).x - 0.35) * 0.34
-		var aqui_b := ate if k == fiadas else base_b + Vector3(0, ate.y * f, 0) + para * (_sorte(b + Vector2i(k * 31, 0)).x - 0.35) * 0.34
+		var aqui_a := de if k == fiadas else base_a + Vector3(0, de.y * f, 0) + para * (_sorte(a + Vector2i(k * 31, 0)).x - 0.35) * torta
+		var aqui_b := ate if k == fiadas else base_b + Vector3(0, ate.y * f, 0) + para * (_sorte(b + Vector2i(k * 31, 0)).x - 0.35) * torta
 		var n := ao_longo.cross(aqui_a - antes_a).normalized()
 		if n.dot(para) < 0.0:
 			n = -n
 		var tom := 0.82 + 0.26 * _sorte(a + Vector2i(k, 77)).y
-		var pe := COR * tom * lerpf(0.42, 1.0, float(k - 1) / fiadas)
-		var cima := COR * tom * lerpf(0.42, 1.0, f)
-		var u := base_a.dot(ao_longo)
-		p.quadro("r_rocha", [antes_a, antes_b, aqui_b, aqui_a], [Vector2(u, -antes_a.y) / 1.5, Vector2(u + 1.0, -antes_b.y) / 1.5, Vector2(u + 1.0, -aqui_b.y) / 1.5, Vector2(u, -aqui_a.y) / 1.5], n, [pe, pe, cima, cima])
+		var pe := cor * tom * lerpf(0.42, 1.0, float(k - 1) / fiadas)
+		var cima := cor * tom * lerpf(0.42, 1.0, f)
+		var u := (base_a - Vector3(g.origem.x, 0, g.origem.y)).dot(ao_longo)
+		if parede:
+			p.quadro(parede["material"], [antes_a, antes_b, aqui_b, aqui_a], [Vector2(u, -antes_a.y) / 1.6, Vector2(u + 1.0, -antes_b.y) / 1.6, Vector2(u + 1.0, -aqui_b.y) / 1.6, Vector2(u, -aqui_a.y) / 1.6], n, [pe, pe, cima, cima])
+			antes_a = aqui_a
+			antes_b = aqui_b
+			continue
+		# o veio da imagem deitado: a rocha lê-se em camadas
+		p.quadro("r_rocha", [antes_a, antes_b, aqui_b, aqui_a], [Vector2(-antes_a.y, u) / 1.9, Vector2(-antes_b.y, u + 1.0) / 1.9, Vector2(-aqui_b.y, u + 1.0) / 1.9, Vector2(-aqui_a.y, u) / 1.9], n, [pe, pe, cima, cima])
 		antes_a = aqui_a
 		antes_b = aqui_b
 

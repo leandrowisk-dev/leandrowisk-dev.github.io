@@ -46,6 +46,8 @@ var _baixa_s: float = Dados.tabela("mundo")["camera"]["casa_na_frente_s"]
 var _vez := 0
 ## Folhas, pó e bruma que andam com ele.
 var _ar: ArDoLugar
+## A claridade pintada da galeria onde se está (nula no vale).
+var _dentro: LuzDaGaleria
 
 
 func _init(da_regiao: Regiao, a_mancha: Corrupcao) -> void:
@@ -114,6 +116,10 @@ func mudar_de_regiao(outra: Regiao, a_mancha: Corrupcao) -> void:
 	regiao = outra
 	corrupcao = a_mancha
 	_ler_regiao()
+	_dentro = LuzDaGaleria.de(regiao as Galeria) if regiao is Galeria else null
+	for nome in DO_MUNDO:
+		(_tinta[nome] as ShaderMaterial).set_shader_parameter("galeria", _dentro.textura if _dentro else null)
+		(_tinta[nome] as ShaderMaterial).set_shader_parameter("galeria_janela", _dentro.janela if _dentro else Vector4.ZERO)
 	for nome: String in _tinta:
 		if nome != "agua":
 			(_tinta[nome] as ShaderMaterial).set_shader_parameter("mancha", corrupcao.textura)

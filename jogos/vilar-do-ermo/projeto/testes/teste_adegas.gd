@@ -632,3 +632,95 @@ func teste_partida_inteira_das_adegas() -> void:
 	igual([m.vitorias("adegas"), m.vitorias("galeria"), m.deve()], [1, 0, true], "conta para as Adegas")
 	confere(j.despojos.pendente.has("itens"), "e a primeira dá Lendária")
 	await _fechar()
+
+
+## Critério 3: 36 combinações (ordem, espelho, listas A, B e misturadas), cada uma com um dos três tetos do aparelho, até ao baú.
+func _as_seis_de(ordem: int) -> void:
+	var k := 0
+	for espelho: bool in [false, true]:
+		for listas: int in [0, 31, 10 + ordem]:
+			await _na_sala(0, {"partida": {"ordem": ordem, "espelho": espelho, "listas": listas}})
+			j.horda.ritmo.por_teto([40, 24, 14][(k + ordem) % 3])
+			while m.andando() and m.fase != Masmorra.Fase.VITORIA:
+				await _pisar_a_sala()
+				if not await _limpar_a_sala(260.0):
+					confere(false, "ordem %d, espelho %s, listas %d: a sala %d não acabou: %s" % [ordem, espelho, listas, m.sala + 1, m.frase()])
+					break
+			await _ate(func() -> bool: return not m.andando(), 8.0)
+			igual(m.vitorias("adegas"), 1, "ordem %d, espelho %s, listas %d: vencida" % [ordem, espelho, listas])
+			await _fechar()
+			k += 1
+
+
+func teste_combinacoes_0() -> void:
+	await _as_seis_de(0)
+
+
+func teste_combinacoes_1() -> void:
+	await _as_seis_de(1)
+
+
+func teste_combinacoes_2() -> void:
+	await _as_seis_de(2)
+
+
+func teste_combinacoes_3() -> void:
+	await _as_seis_de(3)
+
+
+func teste_combinacoes_4() -> void:
+	await _as_seis_de(4)
+
+
+func teste_combinacoes_5() -> void:
+	await _as_seis_de(5)
+
+
+## Critério 3: 200 sementes, sem luta. Com as pipas no sítio, chega-se da porta a cada entrada, boca, grupo, tonel e ponto da chave.
+func teste_duzentas_sementes() -> void:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 200
+	var maus := 0
+	var vistos := 0
+	for k in 200:
+		var g := Galeria.cavar("adegas", Vector2(380, 240), sorte.randi() & 0xffffff, {"ordem": k % 6, "espelho": k % 2 == 0, "listas": sorte.randi() % 32})
+		for p in g.portas:
+			if p["id"] != "sul_0":
+				g.terreno.abrir(p["id"])
+		var marcas := g.terreno.alcance(g.salas[0]["entra"], true)
+		for s in g.salas:
+			var r: Dictionary = s["regra"]
+			var pontos: Array = [s["entra"]] + s["bocas"]
+			for q: Array in r["grupos"]:
+				pontos.append(Regiao.em3(g.na_sala(s["n"], q[2], q[3])))
+			for q: Array in r.get("toneis", {}).get("onde", []) + r.get("chaves", {}).get("pontos", []):
+				pontos.append(Regiao.em3(g.na_sala(s["n"], q[0], q[1])))
+			for o: Vector3 in pontos:
+				vistos += 1
+				var chega := g.terreno.alcancado(marcas, o)
+				for v: Vector3 in [Vector3(1.4, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, 1.4), Vector3(0, 0, -1.4)]:
+					chega = chega or r.has("toneis") and g.terreno.alcancado(marcas, o + v)  # ao tonel chega-se ao pé
+				if not chega:
+					maus += 1
+					if maus < 6:
+						confere(false, "semente %d, sala %s: não se chega a %s" % [k, s["id"], o])
+	confere(maus == 0 and vistos > 200 * 20, "%d de %d pontos por alcançar" % [maus, vistos])
+
+
+## As três regras da vez valem aqui como lá.
+func teste_as_regras_da_vez() -> void:
+	await _na_sala(0, {"partida": {"regras": []}})
+	var passo := j.camponeses.map(func(c: Campones) -> float: return c.velocidade)
+	await _fechar()
+	await _na_sala(0, {"partida": {"regras": ["gente_de_mando", "pressa"]}})
+	var agora := j.camponeses.map(func(c: Campones) -> float: return c.velocidade)
+	confere(passo.size() == agora.size() and range(passo.size()).all(func(i: int) -> bool: return is_equal_approx(agora[i], passo[i] * 1.15)), "com pressa andam 15% mais")
+	igual(m.elites_em(0), 1, "com gente de mando a Rampa tem uma elite")
+	await _fechar()
+	for n: int in [_qual_sala("rampa"), _qual_sala("adega")]:
+		await _na_sala(n, {"partida": {"regras": ["pedra_solta"]}})
+		await _pisar_a_sala()
+		for b in m.bandos():
+			b.perceber(true)
+		confere(await _ate(func() -> bool: return not m.pedra().is_empty(), 15.0), "na sala %d cai pedra" % n)
+		await _fechar()

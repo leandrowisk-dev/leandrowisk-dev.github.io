@@ -22,6 +22,8 @@ const float FEIXE = 3.0;
 const float CHAMA = 4.0;
 const float CLARAO = 5.0;
 const float BRUMA_SOLTA = 6.0;
+const float FOGO = 7.0;     // tocha, fogueira, fornalha: UV é meia largura e altura
+const float FAGULHA = 8.0;  // sobe do lume e apaga-se
 const vec3 CAIXA = vec3(26.0, 4.5, 26.0);
 
 void vertex() {
@@ -32,9 +34,16 @@ void vertex() {
 	vec3 p = VERTEX;
 	vec3 direita = INV_VIEW_MATRIX[0].xyz;
 	vec3 cima = INV_VIEW_MATRIX[1].xyz;
-	vec2 ali = tipo > 0.5 && tipo < 2.5 || tipo > 5.5 ? clareira.xy : p.xz;
+	vec2 ali = tipo > 0.5 && tipo < 2.5 || tipo > 5.5 && tipo < 6.5 ? clareira.xy : p.xz;
 	dele = smoothstep(0.3, 0.6, mancha_de(textureLod(mancha, na_mancha(ali), 0.0), ali));
-	if (tipo > 5.5) {  // manchas de bruma que se repetem à volta dele, presas ao chão
+	if (tipo > 7.5) {
+		float vida = fract(TIME * (0.32 + 0.3 * sorte) + sorte * 7.0);
+		float sobe = vida * (0.9 + 1.3 * fract(sorte * 13.0)) * cor.b * 3.0;
+		p += direita * (UV.x + (0.1 + 0.3 * vida) * cor.b * sin(TIME * 2.3 + sorte * 60.0) + (sorte - 0.5) * 0.9 * cor.b) + cima * UV.y + vec3(0.0, sobe, 0.0);
+		cor.a *= smoothstep(0.0, 0.1, vida) * smoothstep(1.0, 0.35, vida);
+	} else if (tipo > 6.5) {
+		p += direita * UV.x + vec3(0.0, UV.y, 0.0);
+	} else if (tipo > 5.5) {  // manchas de bruma que se repetem à volta dele, presas ao chão
 		vec3 q = p + vec3(0.22, 0.0, -0.13) * TIME;
 		q.xz = mod(q.xz - clareira.xy, CAIXA.xz) - CAIXA.xz * 0.5;
 		vec2 beira = CAIXA.xz * 0.5 - abs(q.xz);
@@ -69,7 +78,29 @@ void fragment() {
 	vec3 c = cor.rgb;
 	float a = 0.0;    // quanto tapa
 	float luz = 0.0;  // quanto soma
-	if (tipo < 0.5 || tipo > 5.5) {
+	if (tipo > 7.5) {
+		luz = cor.a * smoothstep(1.0, 0.2, r);
+		c = vec3(1.3, 0.55, 0.16);
+	} else if (tipo > 6.5) {
+		// labareda: duas camadas de ruído a subir, roídas pela altura; do branco do pé ao vermelho das pontas
+		float y = canto.y * 0.5 + 0.5;
+		vec2 q = vec2(canto.x, y);
+		float escala = cor.a;  // metros de largura: o grão da labareda é sempre do mesmo tamanho
+		float n1 = texture(misturas, vec2(q.x * 0.2 * escala + sorte * 3.1, y * 0.17 * escala - TIME * 0.34 + sorte)).g;
+		float n2 = texture(misturas, vec2(q.x * 0.46 * escala - sorte * 1.7 + TIME * 0.03, y * 0.3 * escala - TIME * 0.62)).b;
+		float n = n1 * 0.62 + n2 * 0.38;
+		float x = q.x + (n1 - 0.5) * 1.5 * y + 0.12 * y * sin(TIME * 3.1 + sorte * 30.0);
+		float corpo = 1.0 - abs(x) / (0.8 * (1.0 - 0.72 * y * y) * smoothstep(-0.12, 0.2, y));
+		float f = corpo * 0.95 + (n - 0.5) * (0.7 + 2.4 * y) - 1.15 * y * y + 0.06;
+		f *= smoothstep(1.0, 0.72, abs(canto.x)) * smoothstep(1.0, 0.8, y);
+		float acesa = smoothstep(0.05, 0.3, f);
+		float miolo = smoothstep(0.3, 1.0, f) * (1.0 - 0.7 * y) * (0.55 + 0.9 * n2);
+		c = mix(vec3(0.62, 0.075, 0.012), vec3(1.15, 0.42, 0.06), smoothstep(0.05, 0.42, f));
+		c = mix(c, vec3(1.35, 0.95, 0.42), miolo);
+		c *= 0.72 + 0.56 * n1;
+		luz = acesa * 0.9;
+		a = acesa * 0.45;
+	} else if (tipo < 0.5 || tipo > 5.5) {
 		float n = texture(misturas, chao * 0.05 + vec2(TIME * 0.011, -TIME * 0.007) + sorte).g;
 		n *= texture(misturas, chao * 0.021 + vec2(-TIME * 0.006, TIME * 0.004)).r * 1.8;
 		a = cor.a * smoothstep(0.28, 0.72, n) * smoothstep(1.0, 0.25, r);
@@ -85,7 +116,7 @@ void fragment() {
 		float lado = 1.0 - canto.x * canto.x;
 		float ao_longo = smoothstep(-1.0, -0.35, canto.y) * smoothstep(1.0, 0.1, canto.y);
 		luz = cor.a * lado * lado * ao_longo * pulsa;
-		c = cor_do_feixe;
+		c = cor_do_feixe * cor.rgb;
 	} else if (tipo < 4.5) {
 		float y = canto.y * 0.5 + 0.5;
 		float larg = 0.95 * sqrt(max(y, 0.0)) * (1.0 - y) * 2.3;

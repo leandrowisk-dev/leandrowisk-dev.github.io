@@ -11,7 +11,8 @@ const ZONAS := {
 	"castanhal": {"cor": Color(0.98, 0.86, 0.76), "erva": 0.44, "folha": 0.7, "seixo": 0.36, "agua": 0.06},
 	"varzea": {"cor": Color(0.78, 0.9, 0.72), "erva": 0.8, "folha": 0.36, "seixo": 0.42, "agua": 0.4},
 	"charneca": {"cor": Color(0.95, 0.84, 0.94), "erva": 0.52, "folha": 0.26, "seixo": 0.58, "agua": 0.1},
-	"serra_de_pedra": {"cor": Color(0.92, 0.96, 1.04), "erva": 0.42, "folha": 0.2, "seixo": 0.7, "agua": 0.0}}
+	"serra_de_pedra": {"cor": Color(0.92, 0.96, 1.04), "erva": 0.42, "folha": 0.2, "seixo": 0.7, "agua": 0.0},
+	"galeria": {"cor": Color(0.84, 0.85, 0.87), "erva": -1.0, "folha": -1.0, "seixo": 0.5, "agua": 0.0}}
 const QUINTAL := Color(0.98, 0.93, 0.84)
 const TERRA := Color(0.98, 0.95, 0.89)
 const LAMA := Color(0.78, 0.72, 0.66)
@@ -30,7 +31,8 @@ const RENTE := {
 	"castanhal": [0.4, [Color(0.74, 0.76, 0.56), Color(0.8, 0.68, 0.5)], [3, 4, 0]],
 	"varzea": [1.0, [Color(0.68, 0.84, 0.54), Color(0.6, 0.78, 0.56), Color(0.8, 0.86, 0.56)], [0, 0, 3]],
 	"charneca": [0.6, [Color(0.78, 0.62, 0.72), Color(0.72, 0.68, 0.6), Color(0.66, 0.54, 0.66)], [5, 4, 5]],
-	"serra_de_pedra": [0.24, [Color(0.74, 0.78, 0.72), Color(0.8, 0.78, 0.66)], [4, 0]]}
+	"serra_de_pedra": [0.24, [Color(0.74, 0.78, 0.72), Color(0.8, 0.78, 0.66)], [4, 0]],
+	"galeria": []}  # debaixo de terra não cresce nada
 ## Quantas tentativas de plantar por bloco, e quantas de cada vez.
 const PLANTA := 400
 const DE_CADA_VEZ := 50
@@ -359,6 +361,8 @@ func malha() -> ArrayMesh:
 ## O mato: cresce onde o sombreador pinta erva (o mesmo ruído), some do caminho e da água, e sobe junto a muros e lápides.
 ## Um punhado de cada vez; verdadeiro quando acabou.
 func rente(p: PedreiroMundo, bloco: Vector2i) -> bool:
+	if _paisagem != "" and (RENTE[_paisagem] as Array).is_empty():
+		return true
 	if _plantadas == 0:
 		p.sorte.seed = regiao.semente + bloco.x * 7919 + bloco.y * 104729
 	for i in DE_CADA_VEZ:

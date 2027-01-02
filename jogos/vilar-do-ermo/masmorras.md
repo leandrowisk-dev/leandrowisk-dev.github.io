@@ -123,7 +123,7 @@ Posições em metros a partir do meio da parede sul da sala.
 | Poço | `muro_baixo` em roda de raio 2 m no meio (0, 9), que corta o caminho de quem ataca; `bloco` nos quatro cantos |
 | Forja do Cravo | `fogueira` (0, 18); quatro `esteio` em (±6, 7) e (±6, 15); `lancas` e `lasca` nas paredes |
 
-Chão `cascalho` e `laje`, paredes de `rocha` e `cantaria` (`relevo.gd`), luz da paleta `pedreira` mais escura. **Imagem nova: nenhuma.**
+Chão `cascalho` e `laje`, paredes de `rocha` e `cantaria` (`relevo.gd`), com paleta própria por sala (`galeria_<id>`). O segundo bloco da Boca é hoje uma `zorra` nos carris, e um caixote da Forja uma `bigorna`, com as mesmas medidas. **Por cima disto** vai o que não trava ninguém (`TracoDaGaleria`): escoras, tochas, ferramentas e um traço por sala. Carris e luz do dia na Boca; lanças nas paredes do Paiol; nichos de velas nas Três Velas; água, musgo e luz fria no Poço; fornalha acesa na Forja. **Imagem nova: nenhuma.**
 
 ### Objetivos e grupos
 Receitas de `horda.json`, com gente de `rpg.json`; o número é o tamanho do grupo no Normal. Quem dorme acorda a 9 m. Arqueiras de pé: no máximo 2.

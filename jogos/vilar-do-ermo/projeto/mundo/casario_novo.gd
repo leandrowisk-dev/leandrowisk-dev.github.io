@@ -66,6 +66,22 @@ func _novo_rocha_da_galeria(p: PedreiroMundo, q: Dictionary, _t: Transform3D) ->
 	RochaDaGaleria.fazer(p, regiao as Galeria, q["bloco"])
 
 
+func _novo_da_galeria(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	PecasDaGaleria.fazer(self, p, q, t)
+
+
+func _novo_da_adega(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	PecasDaAdega.fazer(self, p, q, t)
+
+
+func _novo_zorra(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	PecasDaGaleria.zorra(self, p, q, t)
+
+
+func _novo_fogueira(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
+	PecasDaGaleria.fogueira(self, p, t)
+
+
 # --- formas ---
 
 ## Escuro do pé: tudo o que toca o chão escurece nos primeiros palmos.

@@ -190,7 +190,7 @@
       0.7
      ],
      [
-      "bloco",
+      "zorra",
       5,
       10.2,
       0.75,
@@ -976,7 +976,7 @@
       1.7
      ],
      [
-      "caixote",
+      "bigorna",
       9.8,
       20.8,
       0.4,
@@ -1931,7 +1931,7 @@
     "bocas": true,
     "piso": "laje",
     "objetivo": "chefe_da_adega",
-    "diz": "Ponha o Cepo na frente da pipa",
+    "diz": "Use a pipa nele",
     "grupos": [],
     "chefe": {
      "quem": "estevao",
