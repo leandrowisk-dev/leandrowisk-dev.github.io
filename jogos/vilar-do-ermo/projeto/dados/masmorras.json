@@ -23,6 +23,7 @@
   },
   "chefe": "o Cravo, ferreiro",
   "da": "armas, cabeça e braços",
+  "promete": "1 Lendária, à escolha entre 3",
   "planta": {
    "lugares": [
     {
@@ -1077,6 +1078,7 @@
   },
   "chefe": "o Cepo e a Restolha",
   "da": "peito, pernas e pés",
+  "promete": "1 Lendária, à escolha entre 3",
   "parede": {
    "material": "r_cantaria",
    "cor": [
@@ -2060,7 +2062,6 @@
   ]
  },
  "celeiro": {
-  "escondida": true,
   "nome": "Celeiro do Casal",
   "botao": "Celeiro",
   "artigo": "o",
@@ -2096,7 +2097,6 @@
   "premio": {
    "lendaria": {
     "a_cada": 4,
-    "lado": "gume",
     "encaixe": "escolhe",
     "escolhe_1_de": 2
    },

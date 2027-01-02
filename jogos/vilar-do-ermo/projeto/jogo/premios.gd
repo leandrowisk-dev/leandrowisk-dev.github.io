@@ -161,6 +161,32 @@ static func do_lado(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidades:
 	return saida
 
 
+## Tantas Lendárias de um encaixe só: poderes diferentes, primeiro os que lhe faltam, e destes os que servem à barra.
+static func do_encaixe(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidades: int, encaixe: String, quantas: int) -> Array[Dictionary]:
+	var abertos: Array = Poderes.itens().keys().filter(func(id: String) -> bool: return h.abre_o_poder(id) and Poderes.cabe(id, encaixe))
+	var novos := abertos.filter(func(id: String) -> bool: return not h.ja_tem_o_poder(id))
+	var ids: Array = []
+	for par: Array in [[novos.filter(h.serve_o_poder), 1], [novos, quantas], [abertos, quantas]]:
+		while ids.size() < int(par[1]):
+			var podem := (par[0] as Array).filter(func(id: String) -> bool: return id not in ids)
+			if podem.is_empty():
+				break
+			ids.append(podem[sorte.randi() % podem.size()])
+	var saida: Array[Dictionary] = []
+	for id: String in ids:
+		saida.append(Poderes.por(Itens.de_raridade(sorte, encaixe, poder, _r()["cidade"]["raridade"], "", cidades), id, sorte.randf()))
+	return saida
+
+
+## O encaixe onde ele veste menos Poder; um vazio é o mais fraco de todos.
+static func mais_fraco(h: Heroi) -> String:
+	var pior := Itens.ENCAIXES[0]
+	for e: String in Itens.ENCAIXES:
+		if h.poder_vestido(e) < h.poder_vestido(pior):
+			pior = e
+	return pior
+
+
 ## Se até aqui nenhum apareceu, uma das três é um Tenebrário: diz que poder leva. Se nenhum dos três vai em arma, troca o último por um que vá.
 static func _do_tenebrario(sorte: RandomNumberGenerator, h: Heroi, quais: Array) -> String:
 	for id: String in quais:

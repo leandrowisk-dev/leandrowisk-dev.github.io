@@ -36,8 +36,6 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.preparar(j, "misturar" if op["so_golpe"] != "1" else "colher", s, 0.65, float(op["vagar"]))
 	add_child(piloto)
 	var m := j.atividades.masmorra
-	if m.dela(op["masmorra"]).get("escondida", false):
-		m.dela(op["masmorra"])["escondida"] = false
 	piloto.currais = Array((op["currais"] as String).split(",", false)).map(func(q: String) -> int: return int(q))
 	piloto.usa_fogo = op["foge_do_fogo"] == ""
 	piloto.abre_cedo = int(op["cedo"])

@@ -7,7 +7,7 @@
   "artigo": "a", "de": "da galeria", "em": "na galeria", "venceu": "A galeria é sua", "vencida": "Galeria vencida", "resta": "Na Pedreira, ainda por fazer", "lugar": "pedreira_da_ponte",
   "nivel": 6,
   "boca": {"c": [5.0, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
-  "chefe": "o Cravo, ferreiro", "da": "armas, cabeça e braços",
+  "chefe": "o Cravo, ferreiro", "da": "armas, cabeça e braços", "promete": "1 Lendária, à escolha entre 3",
   "planta": {"lugares": [{"avanco": [4, 20], "sul": 0, "norte": 6, "lado": 1}, {"avanco": [26, 44], "sul": 6, "norte": -6, "lado": -1}, {"avanco": [50, 68], "sul": -6, "norte": 6, "lado": 1}, {"avanco": [74, 92], "sul": 6, "norte": -6, "lado": -1}, {"avanco": [98, 120], "sul": -6, "lado": 1}],
    "longe_m": 220, "fora_m": 8, "largura": 32, "fundo": 124, "passagem_larg": 4, "passagem_fundo": 6, "boca_larg": 3, "boca_fundo": 4, "boca_a_m": 9.5, "parede_alta": 2.4, "parede_baixa": 0.6},
   "salas": [
@@ -52,7 +52,7 @@
  "adegas": {
   "nome": "Adegas de Vilar", "botao": "Adegas", "artigo": "as", "de": "das adegas", "em": "nas adegas", "venceu": "As adegas são suas", "vencida": "Adegas vencidas", "resta": "Na Carvoaria, ainda por fazer", "lugar": "carvoaria_do_cepo", "nivel": 8, "espera_pelo_lugar": true,
   "boca": {"c": [5.2, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
-  "chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés",
+  "chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés", "promete": "1 Lendária, à escolha entre 3",
   "parede": {"material": "r_cantaria", "cor": [0.42, 0.37, 0.32]},
   "premio": {"lendaria": {"a_cada": 3, "lado": "pano"}},
   "regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
@@ -74,14 +74,13 @@
   ]
  },
  "celeiro": {
-  "escondida": true,
   "nome": "Celeiro do Casal", "botao": "Celeiro", "artigo": "o", "de": "do celeiro", "em": "no celeiro",
   "venceu": "O celeiro é seu", "vencida": "Celeiro vencido", "resta": "No Moinho, ainda por fazer",
   "lugar": "moinho_do_passadico", "nivel": 10, "espera_pelo_lugar": true,
   "boca": {"c": [-6.8, 2.2], "giro": 0, "frente_m": 2.3, "alcance_m": 2.6, "de_tabua": true},
   "chefe": "a Caseira", "da": "no encaixe que você escolher", "promete": "1 Lendária, no encaixe que você escolher",
   "parede": {"material": "r_madeira", "cor": [0.46, 0.36, 0.25]},
-  "premio": {"lendaria": {"a_cada": 4, "lado": "gume", "encaixe": "escolhe", "escolhe_1_de": 2}, "peca_em": "mais_fraco"},
+  "premio": {"lendaria": {"a_cada": 4, "encaixe": "escolhe", "escolhe_1_de": 2}, "peca_em": "mais_fraco"},
   "regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}, "xp_dos_comuns": 0.34},
   "fardo": {
    "larg": 2.4, "meia_funda": 0.5, "alto": 1.0, "empurra_s": 0.25, "encosta_m": 0.45,

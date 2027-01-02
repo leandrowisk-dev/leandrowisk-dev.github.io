@@ -571,7 +571,7 @@ Piloto: quatro árvores, duas partidas por árvore e dificuldade; níveis 8 e 10
 
 **Em uma frase:** ele abre o caminho pegando fogo aos fardos, e escolhe a hora, porque o mesmo fogo que abre a parede queima quem estiver ao pé, ele ou os outros.
 
-**Em construção: feitos os passos 1 e 2 de 8.9** (o que ficou diferente está no fim de 8.11). Desenho de 2027-01-02. *(medido)* = número das Adegas ou da Galeria; *(conta)* = tirado dele, dos JSON ou de um script; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras duas (partes 3, 4 e 7).
+**Joga-se inteira: feitos os passos 1 a 6 de 8.9; falta medir e ajustar** (o que ficou diferente está no fim de 8.11). Desenho de 2027-01-02. *(medido)* = número das Adegas ou da Galeria; *(conta)* = tirado dele, dos JSON ou de um script; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras duas (partes 3, 4 e 7).
 
 ### 8.1 O que muda
 
@@ -963,12 +963,10 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 10 Normal
 | A boca do Moinho choca com a mó ou com o rio | Foto do passo 1 | Passar para o outro lado do terreiro, no mesmo lugar |
 | Página no teto: 48,7 hoje | Critério 14 | Tirar as paletas próprias e usar duas para as cinco salas |
 
-**O que ficou diferente nos passos 1 e 2**
+**O que ficou diferente**
 
 | O desenho dizia | Ficou | Porquê |
 |---|---|---|
-| Nada sobre o que se vê antes de estar acabada | Campo `escondida: true` na entrada `celeiro`: não há boca, mapa nem missão. **Tirar no passo 5** | Faltam o Carro, a Caseira e o baú |
-| `premio.lendaria` sem `lado` | `lado: "gume"`, provisório. Sai no passo 5 | O baú de hoje exige um lado |
 | A boca das outras masmorras | Uma boca de tábua e colmo, com a porta aberta (`boca.de_tabua`) | A de rocha no meio do terreiro não dizia celeiro |
 | A seta mostra a candeia aos 20 s | Mostra-a logo que não haja ninguém acordado; a **frase** é que espera os 20 s | Sem isto a seta não tinha para onde apontar |
 | A cinza | A palha desfaz-se em 0,4 s e fica um chão queimado, com brasa que se apaga em 4 s | Uma faixa de cinza escura lia-se como uma vala |
@@ -979,3 +977,10 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 10 Normal
 | "Siga em frente: o fogo vem atrás" | "Siga em frente: o fogo vem em 12 s" | A hora é o que ele precisa de saber |
 | Lacaios, a ensinar se for preciso | Já saem do círculo e da faixa quando não têm com quem lutar | Na Eira levavam 25 a 46 toques; agora 3 a 15 |
 | Chamas e círculos | Cada círculo acaba a meio caminho do vizinho, e a fila inteira é uma mancha só | Dez círculos uns por cima dos outros não se liam |
+| Nada sobre tropeçar no fogo | O fogo fere e não faz tropeçar; e quem dorme atrás de uma fila volta a dormir se alguma coisa o fizer tropeçar | Duas vezes por segundo, prendia alguns 9 s seguidos; e um estouro por cima dos fardos deixava-os presos no gesto |
+| O caminho do carro com 6 pontos | Mais um, a meio do corredor (`ponto_3`) | O terceiro grupo vinha depois da segunda fila, e não antes |
+| "Volte para junto do carro" | "Volte para o carro: faltam 23 m" | Cabe numa linha, e diz quanto falta |
+| O carro acaba e some | Fica no fundo da sala | Sumia à vista dele |
+| A Caseira faz o gesto 3 vezes em 4,5 s | Repete-o enquanto dura a barra | O gesto dela não cabe certo três vezes; a barra é que conta |
+| Nada sobre golpes que a façam tropeçar | Enquanto vai e chama não tropeça; atordoada, a barra para | Sete lacaios calavam-na sem fogo, ou esticavam o chamado para 12 s |
+| "Depois não se muda" por baixo dos cartões | Por baixo do título | No celular deitado não cabe mais uma linha com o botão |

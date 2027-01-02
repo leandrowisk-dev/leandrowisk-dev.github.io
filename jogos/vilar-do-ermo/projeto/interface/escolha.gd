@@ -19,6 +19,8 @@ var _ficar := FichaDoHeroi.botao("Toque numa peça", 38, Vector2(370, 98), true)
 var _marcado := -1
 var _itens: Array = []
 var _de_peca := false
+## Nas curtas, pede-se para confirmar. O que o botão diz por marcar e depois; vazio = escolhe-se ao primeiro toque.
+var _confirma: Array = []
 
 
 func _init() -> void:
@@ -77,6 +79,36 @@ func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
 	_arrumar()
 
 
+## Para onde vai a Lendária da masmorra: marca-se, e o botão confirma, porque não se volta atrás.
+func abrir_para_onde(heroi: Heroi) -> void:
+	abrir_encaixe(heroi, "lendario")
+	_titulo.text = "Para onde vai a Lendária?"
+	_sub.text = "Depois não se muda"
+	_confirma = ["Toque num lugar", "Escolher"]
+	_ficar.text = _confirma[0]
+	_ficar.show()
+	var fita := Estilo.rotulo("O mais fraco", 20, Color(0.1, 0.07, 0.05))
+	fita.name = "Fita"
+	fita.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var pano := StyleBoxFlat.new()
+	pano.bg_color = Estilo.DESTAQUE
+	pano.set_content_margin_all(2.0)
+	pano.content_margin_left = 12.0
+	pano.content_margin_right = 12.0
+	fita.add_theme_stylebox_override("normal", pano)
+	_fila.get_child(Itens.ENCAIXES.find(Premios.mais_fraco(heroi))).add_child(fita)
+	_arrumar()
+	Estilo.caber(_ficar)
+
+
+## As duas do encaixe que ele disse. Daqui não se volta.
+func abrir_do_encaixe(encaixe: String, itens: Array, heroi: Heroi) -> void:
+	abrir_pecas("", itens, heroi)
+	_titulo.text = "Leve uma das %s" % ("duas" if itens.size() == 2 else "três")
+	_sub.text = "%s. A outra se perde" % TextosDosEventos.ENCAIXES[encaixe]
+	_arrumar()
+
+
 ## A mesma escolha, mas a peça saiu de um baú das Ondas.
 func do_bau(nome: String) -> void:
 	_titulo.text = "Baú: %s" % nome
@@ -99,6 +131,7 @@ func _abrir(titulo: String, sub: String) -> void:
 	Cartao.esvaziar(_fila)
 	_itens = []
 	_de_peca = false
+	_confirma = []
 	_aberto_em = Time.get_ticks_msec()
 	_marcado = -1
 	_ficar.hide()
@@ -225,7 +258,7 @@ func _arrumar() -> void:
 	var do_sub := Estilo.texto().get_multiline_string_size(_sub.text, HORIZONTAL_ALIGNMENT_CENTER, size.x - 40.0, Estilo.corpo(23)).y
 	_sub.size.y = do_sub
 	var topo := _sub.position.y + do_sub + (18.0 if baixa else 26.0)
-	var fim := size.y - (116.0 if _de_peca else 24.0)
+	var fim := size.y - (116.0 if _ficar.visible else 24.0)
 	_ficar.size = _ficar.custom_minimum_size
 	_ficar.position = Vector2((size.x - _ficar.size.x) / 2.0, size.y - 108.0)
 	_fila.size = size
@@ -242,11 +275,12 @@ func _arrumar() -> void:
 		var nesta := mini(colunas, quantos - linha * colunas)
 		var r := Rect2((size.x - larg * nesta - VAO * (nesta - 1)) / 2.0 + (i % colunas) * (larg + VAO), topo + linha * (alto + VAO), larg, alto)
 		var marcado := i == _marcado
-		if _de_peca:
+		if _ficar.visible:
 			if marcado:  # o marcado sai do lugar para a frente
 				r = r.grow_individual(8.0, 10.0, 8.0, 8.0)
 			for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 				b.add_theme_stylebox_override(e, Estilo.moldura("grossa" if marcado else "fina"))
+		b.modulate = Color(0.6, 0.6, 0.6) if not _confirma.is_empty() and _marcado >= 0 and not marcado else Color.WHITE
 		b.position = r.position
 		b.size = r.size
 		var miolo := b.get_node("Miolo") as VBoxContainer
@@ -255,6 +289,10 @@ func _arrumar() -> void:
 			(miolo.get_node("Foto") as Control).custom_minimum_size.y = 58.0 if baixa else 84.0 if em_pe else clampf(alto * 0.3, 72.0, 150.0)
 		miolo.position = Vector2(folga, folga)
 		miolo.size = r.size - Vector2(folga, folga) * 2.0
+		if b.has_node("Fita"):
+			var fita := b.get_node("Fita") as Label
+			fita.size = Vector2.ZERO
+			fita.position = Vector2(7, 7)
 	Estilo.crescer(_fila, letra)
 
 
@@ -262,12 +300,12 @@ func _arrumar() -> void:
 func _tocou(i: int) -> void:
 	if Time.get_ticks_msec() - _aberto_em < 500 and not Robo.is_processing():
 		return
-	if not _de_peca:
+	if not _de_peca and _confirma.is_empty():
 		_escolher(i)
 		return
 	_marcado = i
 	_ficar.disabled = false
-	_ficar.text = "Ficar com esta"
+	_ficar.text = "Ficar com esta" if _de_peca else _confirma[1]
 	Estilo.caber(_ficar)
 	Som.tocar("toque", -10.0)
 	_arrumar()

@@ -20,7 +20,7 @@ func _mais_grupos() -> void:
 
 
 func passo(delta: float, sem_luta: float) -> void:
-	if m.fase == Masmorra.Fase.SALA:
+	if m.fase == Masmorra.Fase.SALA and m.por_fechar == "":  # o relógio conta de quando ele entra
 		_t += delta
 		for i in fardos.faixas.size():
 			var f := fardos.faixas[i]

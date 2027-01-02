@@ -1,19 +1,9 @@
 extends CasoDeMasmorra
-## O Celeiro do Casal (masmorras.md, parte 8): as filas de fardos, e as salas que já se jogam. A entrada ainda está escondida; aqui abre-se.
+## O Celeiro do Casal (masmorras.md, parte 8): as filas de fardos, o Carro, a Caseira e o baú do encaixe.
 
 
 func _init() -> void:
 	qual = "celeiro"
-
-
-func _abrir(com := {}) -> void:
-	Dados.tabela("masmorras")["celeiro"]["escondida"] = false
-	await super(com)
-
-
-func _fechar() -> void:
-	Dados.tabela("masmorras")["celeiro"]["escondida"] = true
-	await super()
 
 
 ## Ninguém em cena, e uma vaga por entrar, para a sala não se dar por vencida.
@@ -60,22 +50,6 @@ func _longe() -> void:
 
 
 # --- a entrada ---
-
-func teste_escondida_nao_existe_para_quem_joga() -> void:
-	await super._abrir()
-	j.heroi.nivel = 30
-	m = j.atividades.masmorra
-	confere(m_dados()["escondida"], "o dado esconde-a")
-	confere("celeiro" not in Masmorra.todas(), "não está entre as que há")
-	m.escolher("celeiro")
-	igual(m.qual, "galeria", "não se escolhe")
-	igual(TextosDaMasmorra.no_mapa(m).keys().size(), 2, "o mapa só mostra as outras duas")
-	j.levar_para(Regiao.em3(j.regiao.locais.lista.filter(func(l: Dictionary) -> bool: return l["id"] == "moinho_do_passadico")[0]["c"]))
-	await _passos(4)
-	confere(m.qual != "celeiro" and j.uso_aqui() != "Celeiro", "no Moinho não há boca")
-	confere(m.a_melhor() != "celeiro" and Masmorra.do_sinal("masmorra:celeiro") == "", "nem em Missões")
-	await super._fechar()
-
 
 func teste_ligada_abre_no_nivel_dez_no_moinho() -> void:
 	await _abrir()
@@ -840,3 +814,120 @@ func teste_caseira_atordoada_retoma_e_a_sala_acaba() -> void:
 		await _pisar_a_sala()
 		confere(await _limpar_a_sala(200.0) or m.fase == Masmorra.Fase.VITORIA, "%s acaba: %s" % [como, m.frase()])
 		await _fechar()
+
+
+# --- o baú ---
+
+func teste_bau_pergunta_o_encaixe_e_da_duas_dele() -> void:
+	await _abrir()
+	m = j.atividades.masmorra
+	j.heroi.nivel = 20
+	for e: String in Itens.ENCAIXES:
+		j.heroi.equipado[e] = Itens.feita(e, 30, Itens.que_caem(e, 3)[0])
+	j.heroi.equipado["bracos"]["poder"] = 12
+	igual(Premios.mais_fraco(j.heroi), "bracos", "o de menos Poder")
+	j.heroi.equipado.erase("pes")
+	igual(Premios.mais_fraco(j.heroi), "pes", "e antes dele o vazio")
+	for e: String in Itens.ENCAIXES:
+		for vez in 4:
+			var tinha := j.heroi.bolsa.size()
+			j.heroi.bolsa.clear()
+			j.despojos.pendente = {}
+			j.despojos.bau_da_masmorra(m.premio("celeiro"), 1, true)
+			igual([j.heroi.bolsa[0]["encaixe"], j.heroi.bolsa[0]["raridade"]], ["pes", "raro"], "a Rara é do mais fraco (tinha %d)" % tinha) if vez == 0 else null
+			confere(j.despojos.pendente.has("encaixe") and not j.despojos.pendente.has("itens"), "ainda não há peças: pergunta-se primeiro")
+			var poder := int(j.despojos.pendente["poder"])
+			j.despojos.lendaria_para("nenhum")
+			confere(j.despojos.pendente.has("encaixe"), "um encaixe que não há não conta")
+			j.despojos.lendaria_para(e)
+			var duas: Array = j.despojos.pendente["itens"]
+			igual([duas.size(), duas[0]["encaixe"], duas[1]["encaixe"], duas[0]["raridade"], int(duas[0]["poder"])], [2, e, e, "lendario", poder], "duas Lendárias dele")
+			confere(Poderes.da_peca(duas[0]) != Poderes.da_peca(duas[1]), "poderes diferentes")
+			confere(duas.all(func(i: Dictionary) -> bool: return Poderes.cabe(Poderes.da_peca(i), e)), "que cabem ali")
+			j.despojos.lendaria_para("arma")
+			igual(j.despojos.pendente["itens"], duas, "depois não se muda")
+	j.despojos.pendente = {}
+	await _fechar()
+
+
+func teste_bau_vem_na_primeira_e_a_cada_quatro() -> void:
+	await _abrir()
+	m = j.atividades.masmorra
+	j.heroi.nivel = 30
+	var da: Array[int] = []
+	for v in 9:
+		j.heroi.masmorras["vitorias"]["celeiro"] = v
+		if m.faltam_para_a_lendaria("celeiro") == 1:
+			da.append(v + 1)
+	igual(da, [1, 5, 9] as Array[int], "a primeira e de quatro em quatro")
+	j.heroi.masmorras["vitorias"]["celeiro"] = 0
+	igual(TextosDaMasmorra.no_mapa(m)[m_dados()["lugar"]]["linhas"][1][1], "1 Lendária, no encaixe que você escolher", "o mapa promete o que dá")
+	m.escolher("celeiro")
+	igual(TextosDaMasmorra.da_entrada(m, "")[-1], "E uma Lendária: no encaixe que você escolher.", "e a entrada também")
+	confere("celeiro" in Masmorra.todas() and Masmorra.do_sinal("masmorra:celeiro") == "celeiro", "está à vista de quem joga")
+	await _fechar()
+
+
+func teste_bau_fechado_em_cada_tela_volta_a_mesma() -> void:
+	await _abrir()
+	m = j.atividades.masmorra
+	j.despojos.pendente = {}
+	j.despojos.bau_da_masmorra(m.premio("celeiro"), 1, true)
+	var ida: Dictionary = JSON.parse_string(JSON.stringify(j.despojos.pendente))
+	j.despojos.pendente = ida
+	j.despojos.lendaria_para("peito")
+	var duas := JSON.stringify(j.despojos.pendente["itens"])
+	j.despojos.pendente = JSON.parse_string(JSON.stringify(j.despojos.pendente))
+	igual(JSON.parse_string(JSON.stringify(j.despojos.pendente["itens"])), JSON.parse_string(duas), "as mesmas duas")
+	confere(j.despojos.pendente.has("do_encaixe") and not j.despojos.pendente.has("encaixe"), "e já não pergunta")
+	j.heroi.bolsa.clear()
+	j.despojos.ficar_com(1)
+	j.despojos.ficar_com(0)
+	igual(j.heroi.bolsa.size(), 1, "paga uma vez só")
+	confere(j.despojos.pendente.is_empty(), "e acabou")
+	await _fechar()
+
+
+func teste_tela_dos_encaixes_marca_e_confirma() -> void:
+	await _abrir()
+	m = j.atividades.masmorra
+	var tela := Escolha.new()
+	add_child(tela)
+	var escolhidos: Array[int] = []
+	tela.escolheu.connect(func(i: int) -> void: escolhidos.append(i))
+	j.heroi.equipado.erase("pernas")
+	tela.abrir_para_onde(j.heroi)
+	tela._aberto_em = -1000
+	var fitas := range(6).filter(func(i: int) -> bool: return tela._fila.get_child(i).has_node("Fita"))
+	igual(fitas, [Itens.ENCAIXES.find(Premios.mais_fraco(j.heroi))], "uma fita, no mais fraco")
+	confere(tela._ficar.disabled, "sem marcar, não se confirma")
+	tela._tocou(2)
+	tela._tocou(3)
+	igual([escolhidos, tela._ficar.text], [[] as Array[int], "Escolher"], "tocar só marca")
+	tela._ficar.tocado.emit()
+	igual(escolhidos, [3] as Array[int], "o botão confirma")
+	tela.abrir_encaixe(j.heroi, "raro")
+	tela._aberto_em = -1000
+	tela._tocou(1)
+	igual(escolhidos, [3, 1] as Array[int], "a das gotas continua a escolher ao primeiro toque")
+	tela.queue_free()
+	await _fechar()
+
+
+## Medido: em 4 de 8 partidas acordou-os com um tiro da passagem, a porta fechou-se com ele de fora, e nunca mais seguiu.
+func teste_porta_das_costas_espera_por_ele() -> void:
+	await _na_sala(2)
+	await _pisar_a_sala()
+	m._venceu_a_sala()
+	var fora := m.entra() + Vector3(0, 0, 3.6)
+	j.frade.position = fora
+	m.bandos()[0].perceber(true)
+	await _passos(5)
+	igual(m.fase, Masmorra.Fase.SALA, "a sala começou, com ele na passagem")
+	confere(not j.terreno.fechadas.has("sul_%d" % m.sala), "a porta espera")
+	igual((m.agora as SalaDoFogoAtras)._t, 0.0, "e o relógio também")
+	j.frade.position = m.entra() + Vector3(0, 0, -1.5)
+	await _passos(5)
+	confere(j.terreno.fechadas.has("sul_%d" % m.sala), "fecha-se quando ele entra")
+	confere((m.agora as SalaDoFogoAtras)._t > 0.0, "e o relógio anda")
+	await _fechar()

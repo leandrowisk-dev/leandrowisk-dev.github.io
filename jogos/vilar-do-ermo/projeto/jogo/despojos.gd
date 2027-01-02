@@ -86,11 +86,23 @@ func bau_da_masmorra(regra: Dictionary, forca: int, com_lendaria: bool) -> void:
 	_dar_xp(float(regra["xp"]) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * float(luta.medida()["experiencia"]), onde)
 	_dar_ouro(Precos.da_queda("evento", forca, luta.medida(), h) * float(regra["eventos"]), onde, false)
 	h.ganhar_ferro(int(regra["ferro"]))
-	var dele: Array = Dados.tabela("poderes")["vai_em"][regra["lendaria"]["lado"]]
-	_entregar(sortear(regra["peca"], dele[luta.sorte.randi() % dele.size()]))  # do lado do chefe, como a Lendária
+	var fraco: bool = regra.get("peca_em", "") == "mais_fraco"
+	var dele: Array = [Premios.mais_fraco(h)] if fraco else Dados.tabela("poderes")["vai_em"][regra["lendaria"]["lado"]]
+	_entregar(sortear(regra["peca"], dele[luta.sorte.randi() % dele.size()]))  # do lado do chefe, como a Lendária, ou de onde ele está pior
 	if com_lendaria:
-		pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, Itens.poder_do_premio(h.nivel, luta.dificuldade), h.ja_tomou.size(), regra["lendaria"]["lado"])}
+		var poder := Itens.poder_do_premio(h.nivel, luta.dificuldade)
+		if regra["lendaria"].get("encaixe", "") == "escolhe":  # guarda-se o Poder de agora: a escolha pode ficar para outro dia
+			pendente = {"encaixe": true, "poder": poder, "quantas": int(regra["lendaria"]["escolhe_1_de"])}
+		else:
+			pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, poder, h.ja_tomou.size(), regra["lendaria"]["lado"])}
 	h.mudou.emit()
+
+
+## Ele disse para onde vai a Lendária: sorteiam-se as peças, e já não muda.
+func lendaria_para(encaixe: String) -> void:
+	if not pendente.has("encaixe") or encaixe not in Itens.ENCAIXES:
+		return
+	pendente = {"do_encaixe": encaixe, "itens": Premios.do_encaixe(luta.sorte, luta.heroi, int(pendente["poder"]), luta.heroi.ja_tomou.size(), encaixe, int(pendente["quantas"]))}
 
 
 ## Direto para ele: na bolsa ou, cheia, no baú.

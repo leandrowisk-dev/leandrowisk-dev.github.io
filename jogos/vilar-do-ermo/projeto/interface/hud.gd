@@ -274,7 +274,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.DESTAQUE.ligh
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "firmar", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
+	return ["letras", "evento", "ondas", "entrada", "tormentos", "ofertas", "baus", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "para_onde", "firmar", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -323,6 +323,8 @@ func ensaiar(tela: String) -> void:
 			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi)
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "raro")
+		"para_onde":
+			escolha.abrir_para_onde(heroi)
 		"firmar":
 			firmar.abrir(heroi, 10)
 		"santuario":

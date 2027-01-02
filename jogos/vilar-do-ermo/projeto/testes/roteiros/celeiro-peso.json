@@ -1,7 +1,6 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "prova", "com": ["vale_todo"]},
-  {"chamar": "prova", "com": ["abrir_o_celeiro"]},
   {"chamar": "prova", "com": ["intocavel", true]},
   {"chamar": "prova", "com": ["na_boca", "celeiro"]},
   {"espera": 3.0, "foto": "0-boca"},

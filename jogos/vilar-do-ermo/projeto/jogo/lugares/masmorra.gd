@@ -35,6 +35,8 @@ var fardos_de_tras: FardosDaMasmorra
 var pagos: Dictionary = {}
 ## Só para medir: a força que teria com outro número de cidades.
 var forca_de_prova := 0
+## A porta que espera que ele entre para se fechar. "" = nenhuma.
+var por_fechar := ""
 var _t := 0.0
 var _respiro := 0.0
 
@@ -45,12 +47,12 @@ func _init(da_luta: Luta, o_mundo: EstadoDoMundo, o_local: Dictionary) -> void:
 	_ler()
 
 
-## Todas as que há, pela ordem da tabela. Uma `escondida` ainda está por acabar: para quem joga, não existe.
+## Todas as que há, pela ordem da tabela.
 static func todas() -> Array[String]:
 	var saida: Array[String] = []
 	var t := Dados.tabela("masmorras")
 	for k: String in t:
-		if t[k] is Dictionary and (t[k] as Dictionary).has("planta") and not t[k].get("escondida", false):
+		if t[k] is Dictionary and (t[k] as Dictionary).has("planta"):
 			saida.append(k)
 	return saida
 
@@ -316,6 +318,7 @@ func preparar_sala() -> void:
 	agora = SalaDaMasmorra.de(self, sala)
 	centro = centro_da_sala()
 	fase = Fase.PASSAGEM
+	por_fechar = ""
 	_t = 0.0
 	agora.preparar()
 
@@ -333,6 +336,8 @@ func passo(delta: float, sem_luta: float) -> void:
 		Fase.SALA:
 			_t += delta
 			tempos[sala] += delta
+			if por_fechar != "":
+				fechar_porta(por_fechar)
 			agora.passo(delta, sem_luta)
 			if agora.feita() and h.vivo():
 				_venceu_a_sala()
@@ -388,10 +393,14 @@ func abrir_porta(qual_porta: String) -> void:
 				Eventos.no_lugar.emit("porta_abre", Regiao.em3(p["c"]))
 
 
-## Fecha-se com ele e os dele do lado de dentro.
+## Fecha-se com ele e os dele do lado de dentro. A sala pode começar com ele ainda na passagem, a atirar da porta: então espera por ele,
+## senão ficava de fora e a partida não acabava.
 func fechar_porta(qual_porta: String) -> void:
 	var s: Vector2 = galeria.salas[sala]["sul"]
 	var h := luta.heroi_perto(centro)
+	por_fechar = qual_porta if h.position.z > s.y - 1.2 else ""
+	if por_fechar != "":
+		return
 	for l in luta.lacaios:
 		if l.position.z > s.y - 0.8:
 			l.position = luta.terreno.limitar(h.position, h.position + Vector3(luta.sorte.randf_range(-1.5, 1.5), 0, luta.sorte.randf_range(-1.5, 0.0)), 0.35)

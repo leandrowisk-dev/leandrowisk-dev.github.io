@@ -589,9 +589,16 @@ func volta_do_mundo() -> void:
 
 # --- a masmorra ---
 
-## O Celeiro ainda está por acabar, e para quem joga não existe: aqui passa a existir.
-func abrir_o_celeiro() -> void:
-	Dados.tabela("masmorras")["celeiro"]["escondida"] = false
+static var _duas := ""
+
+
+## As peças do baú à espera, para ver se são as mesmas depois de fechar o jogo.
+func lembra_as_pecas() -> void:
+	_duas = JSON.stringify(j.despojos.pendente["itens"].map(Itens.nome))
+
+
+static func sao_as_mesmas(itens: Array) -> bool:
+	return _duas != "" and JSON.stringify(itens.map(Itens.nome)) == _duas
 
 
 ## Encosta-se à candeia desta fila, do lado de onde se vem, e acende-a.
