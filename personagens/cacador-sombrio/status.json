@@ -20,15 +20,15 @@
     },
     "modelador": {
       "inicio": "2027-01-01T16:52:54+00:00",
-      "estado": "concluido",
-      "nota": "Três desenhos prontos",
-      "fim": "2027-01-01T21:17:18+00:00"
+      "estado": "correcao",
+      "nota": "Três formatos novos para a capa, de costas"
     },
     "aprovacao": {
       "inicio": "2027-01-01T21:17:18+00:00",
-      "estado": "em_andamento",
-      "nota": "À espera da sua escolha: 1, 2 ou 3"
+      "estado": "pendente",
+      "nota": "Escolhida: A Capa da Lua Nova, com capuz"
     }
   },
-  "atualizado": "2027-01-01T21:17:18+00:00"
+  "atualizado": "2027-01-02T00:03:33+00:00",
+  "rodada": 2
 }

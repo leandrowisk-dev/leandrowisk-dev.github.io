@@ -28,3 +28,4 @@ No máximo dois agentes ao mesmo tempo, esforço baixo no simples e médio no di
 - 2027-01-01 — Roteiro aprovado pelo Diretor: luar branco-prata nos cortes das árvores. Três imagens: A Capa da Lua Nova, A Galhada, A Casca de Teixo. Designer começa o guia.
 - 2027-01-01 — Guia das três propostas aprovado pelo Diretor (`conceitos/propostas.md`). O Modelador desenha a 1 primeiro e para, para conferência da qualidade.
 - 2027-01-01 — Três desenhos prontos e conferidos pelo Diretor (`conceitos/folha.jpg`). Recomendação: a 1. À espera da escolha do usuário; sem modelo até lá.
+- 2027-01-02 — O usuário escolheu a 1, A Capa da Lua Nova, com o capuz na cabeça, mas não gostou do formato da capa atrás. O Modelador desenha três formatos novos de capa (`conceitos/capa_a/b/c`) antes do modelo.
