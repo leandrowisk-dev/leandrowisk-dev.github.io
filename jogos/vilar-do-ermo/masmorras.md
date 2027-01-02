@@ -200,7 +200,7 @@ Cada uma com o mesmo motor, **um objetivo novo** e outro chefe, para cada uma se
 |---|---|---|---|
 | 2 | **Adegas de Vilar**: desenho completo na parte 7 | Apanhar quem corre com a chave; esvaziar os tonéis | Estêvão e Constança (`estevao`): peças de **defesa** |
 | 3 | **Celeiro do Casal**: desenho completo na parte 8 | Abrir caminho entre fardos a arder | A Caseira: Lendária de um **encaixe** à escolha |
-| 4 | **Cisterna de Pedralva** | Abrir três comportas; a água baixa e mostra o caminho | Almotacé e Cravo (`almotace`): um **poder que falta**, à escolha entre 3 |
+| 4 | **Cisterna de Pedralva**: desenho completo na parte 9 | Abrir três comportas; apagar três braseiros; a água nunca some, só muda de lado | Almotacé e Cravo (`almotace`): um **poder que falta**, à escolha entre 3 |
 
 A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém, só diz o que corrigir. Com duas abertas, a folha de Missões mostra a que tem a Lendária mais perto; empatadas, a que ele não fez por último.
 
@@ -984,3 +984,402 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 10 Normal
 | A Caseira faz o gesto 3 vezes em 4,5 s | Repete-o enquanto dura a barra | O gesto dela não cabe certo três vezes; a barra é que conta |
 | Nada sobre golpes que a façam tropeçar | Enquanto vai e chama não tropeça; atordoada, a barra para | Sete lacaios calavam-na sem fogo, ou esticavam o chamado para 12 s |
 | "Depois não se muda" por baixo dos cartões | Por baixo do título | No celular deitado não cabe mais uma linha com o botão |
+
+## 9. A QUARTA: Cisterna de Pedralva
+
+**Em uma frase:** a água nunca some, só muda de lado, e ele decide quem luta com os pés nela.
+
+**Só desenho, de 2027-01-02: nada disto está construído nem foi jogado.** *(medido)* = número da 7.12; *(conta)* = tirado dos JSON, do código ou de um script; *(visto)* = lido no código de hoje; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras (partes 3, 4, 7 e 8). Onde diz **"o do Celeiro"**, lê-se o que estiver em `masmorras.json` no dia de construir: esses números estão a ser afinados noutro ramo e não se copiam daqui.
+
+### 9.1 O que muda
+
+| | Galeria | Adegas | Celeiro | Cisterna |
+|---|---|---|---|---|
+| A pergunta | Aguento aqui? | De que lado empurro? | Quando abro? | **Onde quero a água?** |
+| O lugar | Fere | Fere | Fere e abre | **Não fere ninguém: prende** |
+| Volta atrás | – | Não | Não | **Sim:** o que se enche, esvazia-se |
+| Objetivos novos | – | Esvaziar, apanhar | Escolher, acompanhar, avançar | **Abrir** (três comportas), **apagar** (três braseiros) |
+| Chefe | Um | Dupla que corre | Uma que se interrompe | **Dupla que também manda na água** |
+| Lendária | Ataque | Defesa | O encaixe | **O poder que falta** |
+
+**Porque não é uma porta com outro nome:** abrir uma comporta tira a água de um sítio e **põe-na noutro**. Cada passagem aberta custa chão seco, ou põe na água quem ia chegar por ali.
+
+**Onde e quando**
+- **Boca:** no **Arraial da Vigia** (22, 150), que já é de Pedralva e fica a 80 m dela: os vigias guardam a água da vila. `lugar: "arraial_da_vigia"`, `c: [7.2, 6.4]`, `giro: 0`. Ele fica a 11 m do meio, fora dos 9 do arraial, e a 5,7 m ou mais de qualquer ponto da ronda, que vê a 5 *(conta; ver em foto, que a boca fica à beira do mato)*: entra-se sem acordar ninguém e sem começar a atividade. Lugar novo mudaria o sorteio do vale; a Ermida, a outra de Pedralva, já tem as Ondas.
+- Com o arraial a andar não se entra (`espera_pelo_lugar`). Depois de feito não volta, e a boca fica livre para sempre.
+- **Nível 12**, sem pedir cidade nem as outras. Segue a escada 6, 8, 10. É quando o vale costuma acabar (8 a 12, `sem-fim.md` 3): a build já anda, e o que apetece é experimentar outra. Força, 1 + cidades, de 1 a 3.
+
+### 9.2 A água
+
+Uma regra só, em todas as salas: **cada comporta liga dois tanques, e a água está num ou no outro.**
+
+| | |
+|---|---|
+| **Raso** | Um retângulo de chão com beira de pedra. Cheio, tapa os pés: passa-se, devagar. Vazio, é chão molhado como outro qualquer |
+| **Fundo** | Cheio, fecha o chão; os tiros passam por cima. Só esvazia, uma vez, e fica aberto até ao fim da sala. Nunca se fecha com gente dentro |
+| **Comporta** | Uma roda de ferro num poste baixo, com o feixe de convite. Um risco claro no chão diz para que tanque vai a água, **antes** de ele lhe tocar |
+| **Quem a gira** | Ele, **andando contra ela 0,25 s**, ou com um golpe ou tiro que não apanhe ninguém. É o gesto da pipa e da candeia. Habilidade em área não; lacaio também não |
+| **Aviso** | 1,2 s: o risco acende de uma ponta à outra e a beira do tanque que vai encher pisca a **branco**. Laranja é o que fere; isto não fere |
+| **Muda** | 1,5 s, um a encher e o outro a vazar. Quem dorme no que enche acorda |
+| **Descansa** | A roda gira sozinha mais 6 s e não obedece. Vê-se parar |
+
+**O que faz a quem está num raso cheio**
+
+| Quem | O quê | Porquê |
+|---|---|---|
+| **Os outros** | Andam e batem **35%** mais devagar | É a Lentidão que já existe, renovada enquanto lá estiverem |
+| **Quem veste ferro** (Miliciano, Cravo, Almotacé: a matéria `ferro` de `elementos.json`) | **50%** | O ferro pesa. Aprende-se com os Milicianos na sala 1, e é o segredo do chefe |
+| **Ele** | Anda **20%** mais devagar. Bate e esquiva-se igual | Corre a 2,7 m/s e um Cepo a 1,4 *(conta)*: ganha distância a todos menos ao lobo, e atravessar é uma escolha, não um castigo |
+| **Lacaio** | 20% | O mesmo que o dono |
+| **Todos os outros, e mais 4 s depois de sair** | Ficam **Molhados** | Estado que já existe; hoje só vem do degelo |
+
+**O que muda nos elementos**, de qualquer classe:
+- **Fogo:** a Queimadura fere metade em quem está Molhado *(já é regra)*. O chão que arde das elites **apaga-se** quando o tanque por baixo enche.
+- **Frio:** em quem está na água, gela logo, sem passar pela Lentidão. Já sai do código de hoje, porque a água é Lentidão *(visto)*.
+- **Raio:** em quem está Molhado salta para mais **2** Molhados a até 4 m, com 30% do golpe, no máximo uma vez por segundo em cada um. É a Descarga de `livro/elementos.md`, por construir. Quem recebe o salto não o passa.
+
+**Serve às seis classes.** A roda é andar; sair da água é andar. Nada pede lacaio, corpo, tiro, golpe de perto nem elemento.
+
+| Classe | Onde quer a água |
+|---|---|
+| Necromante | Nos outros: a Corrente salta, o Sopro gela, e os lacaios esperam na beira |
+| Cavaleiro da Morte | À frente da linha: chegam um a um, e os Milicianos por último |
+| Bruxa das Águas | Nos outros, sempre: já traz poderes que aproveitam Molhado |
+| **Bruxa do Fogo** | **Longe:** luta no seco, e a água é o muro das costas |
+| Clérigo Sombrio | Nos outros: dá tempo de os assentar |
+| Caçador Sombrio | Entre ele e os outros: mais tiros antes de o alcançarem |
+
+Hoje só o Necromante se joga; as outras cinco provam-se com a classe de prova (critério 10).
+
+**Sempre verdade**
+- **A água não tira vida a ninguém**, nem empurra, nem afoga. É ele que acaba o trabalho: no Celeiro, o fogo podia limpar a sala sozinho.
+- **O chão raso cheio nunca passa de 30% da sala** *(conta: 11%, 29%, 19%, 21% e 17%)*. Quem não quiser água tem onde lutar.
+- **Ninguém preso.** Só a sala 1 tem gente atrás de um fundo, e a regra é a do fardo: dormem até o chão abrir; se um tiro os acordar antes, a comporta **gira sozinha**. Ninguém entra para trás de um fundo cheio.
+- Ele cai: a sala recomeça com a água onde estava.
+- 20 s sem inimigo acordado e com comporta por girar: a seta e a frase apontam a roda.
+
+### 9.3 As salas
+
+Mesmo terreno: 32 × 124 m, portas, bocas, passagens, 6 ordens, 2 lados, listas A e B. **Conferido por script** nas cinco: com o fundo cheio não se chega ao outro lado; vazio, chega-se a tudo; peças até 2% do chão; portas com 2 m livres; o meio de cada grupo fica a 2,2 m ou mais de qualquer peça.
+
+Plantas: 1 letra = 1 m, norte em cima, câmera do sul. `~` raso cheio ao começar, `,` raso vazio, `W` fundo cheio, `G` comporta de uma vez, `R` roda que vai e volta, `1 2 3` grupos que dormem, `x y z` braseiros pela ordem, `X` chefe, `i b s c l` esteio, barril, saco, caixote, lenha, `< >` bocas.
+
+**Sala 1, Tanque da Entrada (limpar) e lugar do meio, Três Comportas (abrir)**
+```text
+                              #####    #################
+                              #i......................i#
+#################    #####    #........................#
+#........................#    #........................#
+#i.......................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
+#........................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
+#........................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
+#.....1.......2.........i#    #,,,,,,,..,,,,,,..,,,,,,,#
+#........................#    <,,,,,,,..,,,,,,..,,,,,,,>
+#........................#    <,,,,,,,..,,,,,,..,,,,,,,>
+#........................#    <,,,,,,,..,,,1,,..,,,,,,,>
+#WWWWWWWWWWWWWWWWWWWWWWWW#    #,,,,,,,..,,,,,,..,,,,,,,#
+#WWWWWWWWWWWWWWWWWWWWWWWW#    #,,,,,,,..,,,,,,..,,,,,,,#
+#........................#    #,,,,,,,..,,,,,,..,,,,,,,#
+#......,,,,,,,,,,,,..G...#    #...G........G........G..#
+#......,,,,,,,,,,,,......#    #........................#
+#......,,,,,,,,,,,,......#    #........................#
+#.......................c#    #........................#
+#bb......................#    #b......................s#
+###########    ###########    #################    #####
+```
+**Lugares do meio: Os Três Braseiros (apagar) e A Maré (limpar)**
+```text
+#################    #####    #####    #################
+#......l.................#    #........................#
+#i...........1...........#    #...,,,,,,,,,,,,,,,,,,...#
+#........................#    #i..,,,,,,,,,,,,,,,,,,..i#
+#........................#    #...,,,,2,,,,,,,,,3,,,...#
+#.~~~~~~~~~....,,,,,,,,,.#    #...,,,,,,,,,,,,,,,,,,...#
+#.~~~~~~~~~....,,,,,,,,,.#    #...,,,,,,,,,,,,,,,,,,...#
+#.~~~~~~~~~....,,,,z,,,,.#    #........................#
+<.~~~~~~~~~....,,,,,,,,,.>    <........................>
+<.~~~~y~~~~..R.,,,,,,,,,.>    <.........1..............>
+<.~~~~~~~~~....,,,,,,,,,.>    <........................>
+#.~~~~~~~~~....,,,,,,,,,.#    #........................#
+#.~~~~~~~~~....,,,,x,,,,.#    #...~~~~~~~~~~~~~~~~~~...#
+#.~~~~~~~~~....,,,,,,,,,.#    #...~~~~~~~~~~~~~~~~~~...#
+#.~~~~~~~~~....,,,,,,,,,.#    #...~~~~~~~~~~~~~~~~~~..c#
+#........................#    #...~~~~~~~~~~~~~~~~~~...#
+#........................#    #...~~~~~~~~~~~~~~~~~~...#
+#.......................i#    #........................#
+#b.......................#    #b.......................#
+#####    #################    #################    #####
+```
+**Sala 5, Cisterna do Almotacé**
+```text
+##########################
+#........b.......c.......#
+#i......................i#
+#........................#
+#............R...........#
+#........................#
+#.~~~~~~~~~....,,,,,,,,,.#
+#.~~~~~~~~~....,,,,,,,,,.#
+#.~~~~~~~~~....,,,,,,,,,.#
+#.~~~~~~~~~..X.,,,,,,,,,.#
+#.~~~~~~~~~....,,,,,,,,,.#
+#.~~~~~~~~~....,,,,,,,,,.#
+<.~~~~~~~~~....,,,,,,,,,.>
+<.~~~~~~~~~....,,,,,,,,,.>
+<.~~~~~~~~~....,,,,,,,,,.>
+#.~~~~~~~~~....,,,,,,,,,.#
+#.~~~~~~~~~....,,,,,,,,,.#
+#............R...........#
+#........................#
+#........................#
+#........................#
+#........................#
+#.......................s#
+#####    #################
+```
+
+| Sala | Ensina | Tensão | Respiro | Dura *(estimativa)* |
+|---|---|---|---|---|
+| **Tanque da Entrada** | A água sai dali e vem para aqui; o ferro atola | Os dois grupos a atravessar o que esvaziou | A faixa da porta, até ele girar | 45 a 60 s |
+| **Três Comportas** | A ordem conta: cada uma molha um sítio | A terceira, já com pouco chão seco | Entre uma e outra, o tempo que quiser | 75 a 95 s |
+| **Os Três Braseiros** | Vai e volta | A água está onde o braseiro manda, não onde ele queria | Depois de cada um apagar | 75 a 95 s |
+| **A Maré** | Mudar a luta de lado | A água a virar com um grupo em cima dele | A faixa do meio, sempre seca | 65 a 85 s |
+| **Cisterna do Almotacé** | Nada de novo | A água a mudar a cada 10 s, no fim | Os 7 s em que ele está atolado | 40 a 70 s |
+
+As três do meio trocam de ordem; nenhuma pede mais do que a sala 1 ensina.
+
+**Tanque da Entrada.** Um fundo de parede a parede e, no meio do caminho dele, um raso vazio. Girar a comporta abre o chão aos dois grupos **e enche o raso onde ele estava**: ou recua para a beira e os recebe na água, ou luta com os pés nela. Depois, três vagas pela porta norte, com Milicianos.
+
+**Três Comportas.** O fundo que tapa a saída tem três medidas de água. Cada comporta baixa uma, e manda-a para o **seu** tanque: o da boca oeste, o do meio ou o da boca este.
+- Qualquer ordem. A água que lá fica já não sai: é a única sala em que se perde chão seco para sempre.
+- **A decisão:** encher primeiro uma boca atrasa quem de lá vem; encher o meio primeiro parte a sala em dois corredores secos de 2 m.
+- Ao girar cada uma entra um grupo; segue outro depois da 1ª e da 2ª. Com mais de 15 de pé, esperam na `fila`, como nos Tonéis: girar as três a correr não junta mais gente, só gasta o chão.
+- À terceira, a água acaba de descer, o chão aparece e a porta vê-se. Abre quando cair quem entrou.
+
+**Os Três Braseiros.** Dois tanques, uma roda, um braseiro aceso de cada vez, **sempre no tanque seco**.
+- Apaga com **8 s** de água por cima, com a barra de `Eventos.andamento`. Tirar a água a meio só pausa: nada se perde.
+- Com um aceso entra um grupo; aos 4 s de água, outro. Apagado, acende-se o seguinte, do outro lado.
+- **A decisão:** a água que ajudava de um lado faz falta do outro. Pode ir e vir com a roda as vezes que quiser.
+- No mínimo são 32 s *(conta)*, menos de metade da sala: quem é forte acaba mais cedo. É o que 8.11 pede que não se copie do Celeiro.
+
+**A Maré.** Sem roda. A cada **14 s** a água passa de um tanque para o outro, com **3 s** de aviso. Dois grupos dormem no que enche primeiro: a primeira virada é contra eles. O relógio só corre com luta na sala e não fecha nada: quem o ignora vence na mesma, mais devagar.
+
+**Elites:** como nas outras; uma por lugar do meio, no segundo grupo. Nos Tormentos, o que o Celeiro tiver.
+
+### 9.4 O chefe: o Almotacé e o Cravo
+
+Egas Lamoso (`almotace`) e Domingos (`cravo`), já no elenco, já juntos nas Ondas e em Pedralva. **Nenhum gesto novo.** Confirmado nos `.glb`: Egas tem `attack`, `attack_2`, `order`, `call_group`, `hit`, `alert`, `death`, parar, andar e correr; Domingos tem `attack`, `attack_2`, `hit`, `alert`, `death`, parar, andar e correr.
+
+| Golpe | Como se vê | O quê |
+|---|---|---|
+| **Almotacé, balança** (`attack`) | Recua o braço; acerta aos 0,65 s ÷ 0,9 = **0,72 s** *(conta)* | O golpe dele, com a faixa no chão |
+| **Almotacé, corrida** (`investe`) | Faixa no chão 0,9 s | 4 s sem ele por perto: até 10 m em linha reta. **Se entra num raso cheio, acaba ali** |
+| **Almotacé, ordem** (`order`) | Braço no alto 1,1 s, com o círculo de sempre | Os seus batem mais seguido e 4 vão logo. **Aqui também muda a água** |
+| **Almotacé, chamado** (`call_group`) | Aos 66% e aos 33% | 6 `corrida` pelas bocas, duas vezes no máximo |
+| **Cravo, tenaz** (`attack`, depois `attack_2`) | Segura 0,25 s antes de bater | A segunda só vem se a primeira pega |
+
+A pedra na corrente (`attack_2` de Egas) existe no boneco e o jogo **não a usa**. Fica para depois: aqui já há bastante que aprender.
+
+**O truque: o ferro atola.** Dois tanques, duas rodas que fazem o mesmo, uma a sul e outra a norte. Um dos dois que fique **0,8 s** num raso cheio atola: anda a metade e está **descoberto 7 s**, a levar o dobro. Outra vez só **18 s** depois de ter começado. Cada um tem o seu relógio.
+- **Duas maneiras:** levá-lo à água (ele vem sempre atrás) ou levar a água a ele. Não é pontaria: o tanque tem 8 × 11 m e fica cheio até alguém girar a roda. Foi a falha da pipa *(medido: 12%)*.
+- **O convite vê-se:** com o Almotacé no tanque seco e pronto a atolar, a roda mais perto acende o feixe, e a frase diz "Ele está no seco: gire a roda".
+
+**Três fases, e quem manda na água**
+
+| Vida do Almotacé | A água | Sinal | O que pede |
+|---|---|---|---|
+| **100 a 66%** | Só ele, o jogador, a muda | O feixe na roda | Aprender que o ferro atola |
+| **66 a 33%** | A cada **16 s** o Almotacé ordena, e a água vai para o tanque **onde o jogador está**, ou o mais perto dele | Braço no alto 1,1 s, depois o aviso de 1,2 s: **2,3 s** | Sair pelo lado de lá: quem o persegue entra na água que o próprio mandou vir |
+| **33% a 0** | A ordem vem a cada **10 s** | O mesmo | Escolher o lado depressa: a roda também descansa 6 s entre voltas |
+
+- Do meio do tanque à beira são 4 m: **1,2 s** a correr *(conta)*. Quem olha para o braço nunca é apanhado.
+- Se a água já está do lado dele, a ordem é só ordem.
+- **Caindo um**, o outro bate mais seguido (`ao_cair_um`, já existe). Matar o Cravo primeiro tira o par; matar o Almotacé primeiro acaba com a água a mudar sozinha. A escolha é dele.
+- **Quem luta de longe:** fica do outro lado de um tanque cheio; a corrida dele para na água e atola-o.
+- Acaba com os dois, a guarda e os chamados no chão. Se sobrar o Cravo, a seta aponta para ele. O relógio conta até o Almotacé cair.
+- A água **não enche a barra de atordoar** dos chefes: a Lentidão enche-a *(visto)*, e com 6 s de água seriam dois prêmios de uma vez.
+
+**Vida** *(conta, nível 10, força 3)*: Almotacé 60 × 8 × 3,4 × 1,51 = 2.460; Cravo 330 × 0,65 × 3,4 × 1,51 = 1.100. Juntos **3.560**, a 57 por segundo *(medido nas Adegas)*: **62 s** sem usar a água; com duas vezes atolado, **49 s**. No nível 12 deve sair um pouco mais curto: mede-se no passo 8. O dano a mais são 800, **22%** do total. **Alvo: 40 a 70 s.** Nos Tormentos, a mesma descida que o Celeiro tiver.
+
+### 9.5 Números de partida
+
+| Sala | Gente | Para comparar *(medido)* |
+|---|---|---|
+| Tanque | 58 | Rampa: 82 em 54 s |
+| Três Comportas | 66 | Tonéis: 84 em 86 s |
+| Braseiros | 70, e 32 s no mínimo | Chaves: 73 em 89 s |
+| Maré | 66 | Ladeira: 106 em 87 s |
+| Cisterna | 14 a 26 | Cepo: 22 em 60 s |
+| **Total** | **perto de 285** | 367 |
+
+- **Tempo** *(estimativa)*: 5 min 10 s a 6 min 45 s de luta, mais 20 a 30 s de passagens: **6 a 7 min** no Normal.
+- **Experiência:** a parte dos comuns começa na do Celeiro, que tem a mesma gente, e acerta-se para as quatro darem o mesmo: perto de 1.500 no Normal.
+- **Laços com limite:** roda a cada 6 s, atolar a cada 18 s, 2 chamados, 5 grupos nas Comportas, 6 nos Braseiros.
+
+**O risco desta é sair fácil:** a água só ajuda quem a usa bem, e nada do lugar fere.
+
+| Saiu | Mexe-se em, por esta ordem | Não se mexe em |
+|---|---|---|
+| Menos de 20% com queda | 1. Lentidão de 35% para 25%. 2. Duas pessoas a mais por vaga. 3. Maré a cada 11 s | Passo dele na água; vida dos comuns |
+| Mais de 35% | 1. Uma vaga a menos na sala das quedas. 2. Ordem do fim de 10 para 13 s. 3. Vida dos dois | Aviso da água |
+| Água abaixo de 15% do dano ao chefe | Descoberto de 7 para 9 s | Vezes do dano |
+| Água acima de 25% | Outra vez aos 22 s, e não aos 18 | – |
+| Menos de 6 min | Uma vaga no Tanque, outra na Maré | – |
+| Mais de 10 min | Braseiro com 6 s; um `seguem` a menos nas Comportas | – |
+
+### 9.6 Prêmio: o poder que falta
+
+**Poder que falta** = um que ele já pode ter (`abre_o_poder`: o nível já abre a habilidade, ou já viu a arma) e que não está no Livro, no corpo, na bolsa nem no baú (`ja_tem_o_poder`). As duas contas já existem. Hoje são 23 poderes.
+
+| | Galeria | Adegas | Celeiro | **Cisterna** |
+|---|---|---|---|---|
+| Ele escolhe | Peça de ataque | Peça de defesa | O encaixe | **O poder** |
+| A Lendária | 1 de 3 | 1 de 3 | 1 de 2 | **1 de 3, todos novos** |
+| Quando | 1ª e a cada 3 | Igual | 1ª e a cada 4 | **1ª e a cada 3** |
+| A Rara de cada vitória | Do lado do chefe | Do lado do chefe | Do encaixe mais fraco | **De um encaixe cuja peça não traz poder**; se todas trazem, do mais fraco |
+| Para quem | Falta-me força | Falta-me corpo | Tenho uma peça má | **Quero experimentar outra build** |
+
+- **Porque é diferente:** as outras também preferem poderes novos, mas dão quase só do que a barra já usa. Aqui **um** serve à barra de agora e **dois** são de habilidades que ele não usa: é a porta para mudar de build.
+- **Entra logo no Livro**, com a força da peça, **sem gastar a peça**. Hoje isso pede desmanchá-la. O que ele escolheu deixa de faltar, mesmo que venda a peça.
+- **E a Rara serve para isso:** um poder do Livro grava-se numa Rara.
+
+**Quando falta pouco, ou nada**
+
+| Faltam | O que aparece |
+|---|---|
+| 3 ou mais | Três que faltam, de encaixes diferentes |
+| 1 ou 2 | Esses, e o resto são os **mais fracos que ele tem**, em peça nova, com **20 pontos a mais** do que o melhor que ele tem daquele poder (até 100). Peça e Livro ficam iguais |
+| Nenhum dos abertos | Os três mais fracos, da mesma maneira |
+| Nenhum, e todos a 100 | 1 de 3 de qualquer lado, como no baú das Ondas, e 12 Ferro |
+
+- **O que ele ainda não pode usar não aparece** nem conta como falta: hoje, só o poder que pede um Tenebrário, se ele nunca viu nenhum. A folha de Missões diz "Faltam 4 poderes".
+- O teto de dano não sobe: nenhum poder passa de 100, que é o que se simulou.
+
+**Como alterna:** a escolha da melhor masmorra em Missões continua pela Lendária mais perto. Só muda o empate: **faltando poderes, ganha a Cisterna; não faltando nenhum, perde-o.** É a única que se acaba. Quem tem os 23 volta às outras três, e aqui só vem pela Lendária mais perto ou por gosto.
+
+**Em toque:** as duas telas de hoje, Firmar e depois "Leve uma das três". O cartão destaca o **nome do poder** e o que ele faz; por baixo, a peça, e "Serve agora" ou "Dorme sem Sopro na barra" (`porque_dorme`, já existe). Título: "Três poderes que você não tem". Fechar o jogo e abrir volta à mesma tela com as mesmas três.
+
+### 9.7 O que é dado e o que é código
+
+**Só dados:** a entrada `cisterna` em `livro/dados/comum/jogo/masmorras.json`, e daí para `projeto/dados/`, com a `planta` da Galeria copiada; cinco paletas `galeria_<id>` em `locais.json`, partindo da `galeria_poco`, sem verde; `descarga` em `elementos.json`.
+
+**Código que muda** (as outras três têm de ficar iguais):
+
+| Onde | O quê |
+|---|---|
+| `galeria.gd` | `_por_as_aguas`: o fundo é uma tranqueira baixa, pelo caminho de `_por_os_fardos`; beiras e riscos assentes nos blocos. Atenção: `aguas` já é o nome das poças pintadas; aqui o campo chama-se `tanques` na sala |
+| `sorte_da_masmorra.gd` | `_virar` vira também `aguas.tanques[].caixa`, `aguas.comportas[].em` e `braseiros.onde`. Na caixa, trocar o sinal **e** a ordem dos dois x |
+| `sala_da_masmorra.gd` | Três linhas no `match`; a água ao lado de pipas e fardos; `prende`, `_vagas_podem` e `por_abrir` perguntam aos fardos **ou** à água |
+| `masmorra.gd`, `jornada.gd` | `golpe_no_vazio` chama também a roda. **`abalar` não**. O passo do chão é 1 fora daqui |
+| `frade.gd`, `lacaio.gd` | `velocidade` × o passo do chão onde se está, no sítio em que já se calcula |
+| `campones.gd`, `estados.gd` | `molhar(segundos)`; passo do chão para quem é chefe, sem passar por `por_estado`; a corrida que acaba na água |
+| `luta.gd`, `elites.gd` | A Descarga; apagar o chão que arde |
+| `despojos.gd`, `premios.gd`, `metas.gd` | `Premios.do_que_falta(...)`, a Rara sem poder, o Livro, o empate |
+| `escolha.gd`, `textos_da_masmorra.gd` | O cartão com o poder em destaque; o título |
+| `piloto.gd`, `medir_masmorra.gd` | O que está em 9.9 |
+
+**Código novo:** `agua_da_masmorra.gd` (a regra inteira: tanques, comportas, quem está dentro), `agua_a_vista.gd` (o desenho), `sala_das_comportas.gd`, `sala_dos_braseiros.gd`, `sala_da_cisterna.gd` (herda de `SalaDaAdega`, que já põe a dupla). A Maré é a sala de base com `a_cada_s`.
+
+**A água tem de ser barata.** Aqui manda a máquina:
+- **Opaca.** Uma lâmina a **10 cm** do chão esconde os pés, e é isso que se lê como "dentro de água". Sem transparência não há camada por cima de camada; sem reflexo, sem ler o ecrã nem a profundidade. A cor vem de duas leituras de uma imagem de ruído que já cá está, e a espuma da distância à beira, como no rio (`agua.gdshader`).
+- **Porquê 10 cm:** os avisos de golpe puxam 24 cm para a câmera e os feixes 20, que a 42 graus valem 16 e 13 cm de altura *(conta)*. Com 10 cm de água, continuam **por cima** dela. Mais alta, tapava os avisos: isso não pode acontecer.
+- **Encher e vazar** é a lâmina a subir do chão, e não uma onda de malha. O fundo é a mesma, a 30 cm, mais escura, dentro de uma beira de 35; baixa em três degraus na sala das Comportas. Nada se cava: o chão é plano.
+- **Uma `MultiMesh`** para todas as lâminas, outra para as comportas, outra para as rodas, uma para os braseiros e uma para as chamas; o risco que acende é do mesmo sombreador. **Até 6 desenhos a mais por sala**, 3 mil triângulos.
+
+**Cuidados, vistos no código:**
+- `por_estado("lentidao")` num chefe enche a barra de atordoar. Por isso o caminho à parte.
+- Fogo em quem está Lento apaga a Lentidão. A água volta a pô-la: renovar a cada 0,25 s, como o vinho, não a cada quadro.
+- `apressar` muda a velocidade para sempre: não serve para a água.
+- `jeito_capataz` só ordena com **dois** à volta. Com a guarda caída não havia mais ordens, nem água: nesta sala é a sala que chama `mandar()`, e o jeito não ordena por si.
+- `Masmorra` e as salas guardam-se por referência fraca; a água faz igual.
+- Corpos e peças caídas num raso: o corpo tem mais de 10 cm e vê-se; a peça pequena tem de subir à lâmina.
+- A lâmina é um sombreador novo: entra no `aquecimento.gd`, senão a primeira enchente prende um quadro.
+
+**Save:** nada muda de versão. Um poder no Livro e uma escolha por fazer já se guardam.
+
+**Cenário, tudo por código, nenhuma imagem:** comporta, roda e beira, de `Pedreiro`; braseiro, o do carro, no chão. Paredes `r_cantaria`, chão `laje`. Um som novo, água a correr, feito por `sons.py`; a roda usa `mo_passa`. **Página: até 0,05 MB a mais** *(estimativa)*.
+
+### 9.8 Dados das salas
+
+As cinco, prontas a copiar. `caixa`: [x de, avanço de, x até, avanço até]; `leva`: [de que tanque, para qual]; `atras` = os grupos que esperam por esse fundo; `em` da comporta é o meio dela.
+```json
+"salas": [
+{"id": "tanque", "nome": "Tanque da Entrada", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "grupos": [["ceifa", 10, -6.5, 11.6], ["feira", 12, 1.5, 11.8]], "vagas": [["milicia", 12], ["carroca", 12], ["milicia", 12]], "aguas": {"vagas_esperam": true, "tanques": [{"caixa": [-12, 5.6, 12, 8], "fundo": true, "cheio": true, "atras": [0, 1]}, {"caixa": [-6, 1.8, 6, 5.2]}], "comportas": [{"em": [8.4, 4.8], "leva": [0, 1], "uma_vez": true}]}, "lista_b": {"grupos": [["feira", 12, -6.5, 11.6], ["ceifa", 10, 1.5, 11.8]], "vagas": [["romaria", 12], ["milicia", 12], ["milicia", 12]]}, "pecas": [["esteio", -11.2, 14.6, 0.45, 0.3, 0.1, 2.2], ["esteio", 11.2, 11, 0.45, 0.3, 1.5, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["barril", -10.5, 0.7, 0.32, 0.32, 0, 0.8], ["caixote", 11.1, 1, 0.4, 0.4, 0.4, 1]]},
+{"id": "comportas", "nome": "Três Comportas", "largura": 24, "lado": -1, "bocas": true, "piso": "laje", "objetivo": "abrir", "diz": "Abra as três comportas", "grupos": [["feira", 10, 0, 8.6]], "aguas": {"tanques": [{"caixa": [-12, 12.3, 12, 14.5], "fundo": true, "cheio": true}, {"caixa": [-12, 5.5, -5, 11.7]}, {"caixa": [-3, 5.5, 3, 11.7]}, {"caixa": [5, 5.5, 12, 11.7]}], "comportas": [{"em": [-8.5, 4.4], "leva": [0, 1], "uma_vez": true}, {"em": [0, 4.4], "leva": [0, 2], "uma_vez": true}, {"em": [9.2, 4.4], "leva": [0, 3], "uma_vez": true}], "com": [["milicia", 10], ["romaria", 10], ["milicia", 12]], "seguem": [["carroca", 12], ["feira", 12]]}, "lista_b": {"grupos": [["ceifa", 10, 0, 8.6]], "aguas": {"com": [["carroca", 10], ["milicia", 10], ["milicia", 12]], "seguem": [["milicia", 12], ["romaria", 12]]}}, "pecas": [["esteio", -11.2, 17.3, 0.45, 0.3, 0, 2.2], ["esteio", 11.2, 17.3, 0.45, 0.3, 0, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["saco", 11.3, 0.8, 0.28, 0.28, 0.4, 0.6]]},
+{"id": "braseiros", "nome": "Os Três Braseiros", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "apagar", "diz": "Leve a água ao braseiro", "raio_dos_grupos_m": 1.9, "grupos": [["ceifa", 10, 0, 16]], "aguas": {"tanques": [{"caixa": [-10.5, 4, -2.5, 14], "cheio": true}, {"caixa": [2.5, 4, 10.5, 14]}], "comportas": [{"em": [0, 9], "leva": [0, 1]}]}, "braseiros": {"onde": [[6.5, 6.5], [-6.5, 9], [6.5, 11.5]], "apaga_s": 8, "com": [["milicia", 10], ["feira", 10], ["romaria", 10]], "seguem": [["milicia", 10], ["carroca", 10], ["milicia", 10]]}, "lista_b": {"grupos": [["feira", 10, 0, 16]], "braseiros": {"com": [["carroca", 10], ["milicia", 10], ["feira", 10]], "seguem": [["romaria", 10], ["milicia", 10], ["carroca", 10]]}}, "pecas": [["esteio", -11.4, 16.9, 0.45, 0.3, 0, 2.2], ["esteio", 11.4, 1, 0.45, 0.3, 0, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["lenha", -6, 17.3, 1, 0.5, 0, 1]]},
+{"id": "mare", "nome": "A Maré", "largura": 24, "lado": -1, "bocas": true, "piso": "laje", "objetivo": "limpar", "diz": "A água muda de lado", "raio_dos_grupos_m": 2.2, "grupos": [["milicia", 10, -3, 9.5], ["feira", 10, -5, 14.5], ["ceifa", 10, 5, 14.5]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12]], "aguas": {"tanques": [{"caixa": [-9, 2, 9, 7], "cheio": true}, {"caixa": [-9, 12, 9, 17]}], "comportas": [{"em": [0, 7.5], "leva": [0, 1], "a_cada_s": 14, "aviso_s": 3, "so_ela": true}]}, "lista_b": {"grupos": [["romaria", 10, -3, 9.5], ["ceifa", 10, -5, 14.5], ["feira", 10, 5, 14.5]], "vagas": [["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["esteio", -11.2, 15, 0.45, 0.3, 1.5, 2.2], ["esteio", 11.2, 15, 0.45, 0.3, 1.5, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["caixote", 11.1, 4, 0.4, 0.4, 0.4, 1]]},
+{"id": "cisterna", "nome": "Cisterna do Almotacé", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "chefe_da_cisterna", "diz": "Ponha o Almotacé na água", "raio_dos_grupos_m": 2.2, "grupos": [], "chefe": {"quem": "almotace", "em": [0, 13], "vida_vezes": {"normal": 3.4}, "ajudantes": ["milicia", 12], "chama": ["corrida", 6]}, "ordem_de_agua": {"desde_vida": 0.66, "a_cada_s": 16, "no_fim_com_vida": 0.33, "no_fim_a_cada_s": 10}, "aguas": {"tanques": [{"caixa": [-10.5, 6, -2.5, 17], "cheio": true}, {"caixa": [2.5, 6, 10.5, 17]}], "comportas": [{"em": [0, 5], "leva": [0, 1]}, {"em": [0, 18], "leva": [0, 1]}]}, "lista_b": {"chefe": {"ajudantes": ["carroca", 10]}}, "pecas": [["esteio", -11.3, 20.8, 0.45, 0.3, 0, 2.4], ["esteio", 11.3, 20.8, 0.45, 0.3, 0, 2.4], ["barril", -4, 21.3, 0.32, 0.32, 0, 0.8], ["caixote", 4.2, 21.2, 0.4, 0.4, 0.5, 1], ["saco", 11.2, 0.9, 0.28, 0.28, 0, 0.6]]}
+]
+```
+`vida_vezes` só traz o Normal: **os três Tormentos escrevem-se no passo 5**, com a mesma proporção que a chefe do Celeiro tiver nesse dia. Sem isso valem 3,4, e é duro demais.
+
+O resto da entrada `cisterna` (`planta`: copiar a da `galeria`; `regra`: copiar a do `celeiro` no dia):
+```json
+"nome": "Cisterna de Pedralva", "botao": "Cisterna", "artigo": "a", "de": "da cisterna", "em": "na cisterna",
+"venceu": "A cisterna é sua", "vencida": "Cisterna vencida", "resta": "No Arraial, ainda por fazer",
+"lugar": "arraial_da_vigia", "nivel": 12, "espera_pelo_lugar": true,
+"boca": {"c": [7.2, 6.4], "giro": 0, "frente_m": 2.3, "alcance_m": 2.6},
+"chefe": "o Almotacé e o Cravo", "da": "um poder que falta", "promete": "1 Lendária, com um poder que você não tem",
+"parede": {"material": "r_cantaria", "cor": [0.36, 0.38, 0.40]},
+"premio": {"lendaria": {"a_cada": 3, "poder": "falta", "escolhe_1_de": 3, "servem_ja": 1, "repetido_mais": 20}, "peca_em": "sem_poder"},
+"agua": {
+ "alto_m": 0.10, "fundo_alto_m": 0.30, "empurra_s": 0.25, "encosta_m": 0.45, "meia": [0.7, 0.35],
+ "aviso_s": 1.2, "enche_s": 1.5, "descansa_s": 6, "lembra_s": 20, "renova_s": 0.25,
+ "lento": 0.35, "lento_ferro": 0.5, "ele_lento": 0.2, "lacaio_lento": 0.2,
+ "atola": {"quem": ["almotace", "cravo"], "dentro_s": 0.8, "expoe_s": 7, "expoe_vezes": 2, "outra_vez_s": 18}
+}
+```
+Em `elementos.json`: `"descarga": {"saltos": 2, "a_m": 4, "parte": 0.3, "a_cada_s": 1}`.
+
+### 9.9 Passos de construção
+
+Cada um acaba com `testar.py` sem falha e as outras três masmorras a passar nos seus testes.
+
+1. **A água, só com o Tanque.** Entrada `cisterna`, boca, um fundo, um raso, uma comporta. Fotos no celular com 24 e 40 de pé, avisos de golpe por cima da água, e conta de desenhos. **Se não se lê quem está dentro, ou se tapa um aviso, para-se aqui.**
+2. **A roda que vai e volta**, com a Maré (a sala gira) e os Braseiros (ele gira).
+3. **Três Comportas.**
+4. **Elementos:** Molhado, Descarga, apagar o chão das elites.
+5. **O Almotacé e o Cravo**, primeiro só a fase 1, depois a ordem que muda a água; e a vida nos Tormentos.
+6. **Baú:** o poder que falta, o Livro, a Rara sem poder, os quatro casos de 9.6. **Joga-se inteira: o usuário joga aqui.**
+7. **Missões, Mapa, paletas, som, regras da vez, listas B.**
+8. **Medir e ajustar**, pela ordem de 9.5. Até três rodadas.
+
+**O piloto aprende:** girar a roda quando há três ou mais no tanque seco e ele está fora; não lutar dentro de água; levar a água ao braseiro; escolher a ordem das comportas, à sorte ou por pedido (`--comportas=0,2,1`); atrair o Almotacé. E uma opção para **não** usar a água no chefe.
+
+### 9.10 Está pronta quando
+
+Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 12 Normal, 14 T1, 20 T2, 26 T3, com a regra da vez sorteada.
+
+1. Da porta ao baú, mediana de **6 a 10 min** em todas as faixas, e ao menos 20 das 24 partidas lá dentro.
+2. Acabam **24 de 24**; entre **20% e 35%** têm queda em todas as faixas; nenhuma sala faz mais de metade das quedas da faixa, com ao menos 10 para contar.
+3. O Almotacé cai em **40 a 70 s** (mediana de cada faixa).
+4. **A água vale perto de 20%:** do dano aos dois chefes, entre **15% e 25%** é o que levaram a mais por estarem atolados; e sem a usar a luta demora ao menos 15% mais. 64 lutas de cada, mesmas sementes, no Normal e no T2.
+5. **Não é sorte:** das vezes em que o piloto gira a roda com o Almotacé no tanque seco e pronto a atolar, atola em **7 de 10**. E sem nunca usar a água, a dupla também cai.
+6. **A água muda a luta:** quem gira as rodas perde ao menos 15% menos vida por sala do que quem luta sempre no seco, nos Braseiros e no Tanque.
+7. Nas Comportas, nenhuma ordem é a mais rápida nas quatro árvores por mais de 20%.
+8. **200 sementes** sem luta: há caminho da porta a tudo depois de abrir; ninguém dorme dentro de peça, fundo ou raso cheio. As 36 combinações, com A e B, jogam-se até ao fim com teto de 40, 24 e 14.
+9. **Ninguém preso:** em 24 partidas, ninguém acordado fica mais de 10 s atrás de um fundo; nenhum fundo fecha; cem voltas de roda com gente em cima, e ninguém perde vida nem muda de sítio por causa da água.
+10. A **classe de prova** (sem lacaios nem corpos, com habilidades) acaba as cinco salas: com golpe de perto, com golpe de longe, e com todo o dano de **fogo**. Os três tempos medianos ficam a menos de 30% uns dos outros.
+11. Um herói que começa a andar com o braço do Almotacé no ar sai do tanque antes de encher, em 20 de 20, de qualquer ponto dele.
+12. **O prêmio:** nos quatro casos de 9.6, com 200 sorteios de cada, nunca sai um poder por abrir, e com 3 ou mais a faltar nunca um que ele já tem; o escolhido fica no Livro; fechar e reabrir paga **uma vez só**.
+13. As outras três não mudaram: mesmos testes, e tempo por sala dentro da faixa medida. `assinatura()` do vale igual.
+14. Com 40 de pé: até **120 desenhos** (o teto é 150), 180 mil triângulos (250 mil) e 145 MB de vídeo (155). Página com **até 0,05 MB** a mais, e dentro do teto dela. Nenhum quadro acima de 50 ms ao encher. Em celular fraco, um tanque cheio custa até **1 ms** por quadro a mais do que vazio.
+15. Fotos num ecrã de 6 polegadas com 24 e 40 de pé: vê-se ele, quem está na água, a roda e para onde vai o risco. Com um aviso de golpe em cima de um tanque cheio, o aviso lê-se inteiro.
+16. **O que manda:** o usuário gira uma roda de propósito para pôr gente na água, sem ninguém lhe dizer.
+
+### 9.11 Riscos
+
+| Risco | Como se vê | O que se faz |
+|---|---|---|
+| **Não se percebe quem está na água** | Fotos do passo 1 | Anel de espuma nos pés de quem está dentro, na mesma `MultiMesh`. Nunca subir a lâmina |
+| **Fica fácil para quem bate de longe** | Perde menos de metade da vida que perde quem bate de perto | Lentidão a 25%; depois, mais quem atira nas salas com tanque entre ele e as bocas |
+| Não fazer nada com a água é igual | Critério 6 | Lentidão a 45%, antes de pôr a água a ferir |
+| Lutar devagar aborrece | O usuário evita os tanques, ou suspira | Passo dele de 20% para 10% |
+| A água a mudar sozinha no chefe parece injusta | Quedas até 3 s depois de uma ordem | Mais 0,6 s de aviso; depois, só uma ordem em cada duas |
+| Gelar e Descarga passam do teto de dano | Uma árvore de frio ou raio 25% mais rápida que as outras, só aqui | Saltos de 2 para 1; o gelo já tem descanso de 6 s |
+| Três Comportas sem volta deixam quem vive do fogo sem chão | Critério 10 | Tanque do meio com 4 m, e não 6 |
+| A boca cai em cima de uma árvore, ou o Arraial acorda | Foto e teste do passo 1 | `c` mais 1 a 2 m para sul ou para o lado do caminho, no mesmo lugar |
+| O prêmio acaba com os 23 poderes | O usuário deixa de lá ir | Está certo: é a masmorra que se acaba. Poder novo no livro reabre-a |
+| Duas mecânicas de tapar chão (fardo e fundo) a divergir | Um teste do Celeiro falha no passo 1 | Parar aí: a base comum sai antes de seguir |
+
+**Pedido opcional ao Estúdio de Personagens:** um gesto de "pés presos" para Egas e Domingos (`encomendas.md`, K). Até lá, atolado vê-se pelo passo a metade e pelo sinal de descoberto que já existe. Nada espera por ele.
