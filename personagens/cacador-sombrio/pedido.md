@@ -38,3 +38,4 @@ No máximo dois agentes ao mesmo tempo, esforço baixo no simples e médio no di
 - 2027-01-02 — Pintura entregue e conferida pelo Diretor: inspetor limpo na cheia e na leve; a capa fica em couro macio e fosco, como na ficha. À espera do sim do usuário para as animações.
 - 2027-01-02 — O usuário aprovou a pintura. Começam as animações do corpo e os desenhos das quatro armas (arco, adagas duplas, besta de mão, armadilhas), que só se modelam depois do sim dele.
 - 2027-01-02 — Desenhos das armas entregues (`conceitos/armas.jpg`) e conferidos pelo Diretor: arco A/B, adagas, besta A/B, armadilhas. Recomendados arco A e besta B. Aceite uma só armadilha fechada no gancho, em tamanho real. À espera da escolha do usuário.
+- 2027-01-02 — O usuário escolheu o arco B (curto e curvo) e a besta B (chifres); adagas e armadilhas seguem como no desenho. Props começa a modelar.
