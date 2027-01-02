@@ -311,7 +311,9 @@ func _ossos(v: Dictionary, t: float, onde: Vector3, raio: float, quantas_lascas:
 		var y := onde.y + (1.6 + 2.6 * _acaso(s, i + 5)) * t - 8.0 * t * t
 		var parou := y < 0.06
 		var gira := t if not parou else 0.35
-		pedras.atirar(Vector3(onde.x + sin(a) * forca * voa, maxf(y, 0.06), onde.z + cos(a) * forca * voa), Vector3(1.5 if parou else a + gira * 13.0, a * 2.0 + (0.0 if parou else gira * 9.0), 0.2), 0.085 * tamanho, (0.26 + 0.2 * _acaso(s, i + 30)) * some * tamanho, 1.0, 1.15)
+		var giro := Basis.from_euler(Vector3(1.45 if parou else a + gira * 13.0, a * 2.0 + (0.0 if parou else gira * 9.0), 0.2))
+		var comprido := (0.34 + 0.24 * _acaso(s, i + 30)) * some * tamanho
+		pedras.osso(CristaisAVista.COMPRIDO if i % 3 else CristaisAVista.COSTELA, Vector3(onde.x + sin(a) * forca * voa, maxf(y, 0.09), onde.z + cos(a) * forca * voa), giro.y, giro.x, comprido, 0.055 * tamanho * some, 0.15 if i % 3 else 1.3, 1.5 if parou else 1.1)
 
 
 func _estilhaco(v: Dictionary, t: float, onde: Vector3, altas: Array[Array], pedras: CristaisAVista, lumes: LumesNoMundo) -> void:
@@ -381,7 +383,7 @@ func _rebenta(v: Dictionary, t: float, onde: Vector3, cor: float, chao: Array[Ar
 			var sai := Vector3(sin(a), 0.25 + 0.8 * _acaso(s, i + 70), cos(a)).normalized()
 			_risca(altas, onde + sai * raio * (0.7 + 0.5 * _acaso(s, i)) * correu - Vector3(0, 2.6 * t * t, 0), sai, 0.75 * (1.0 - correu * 0.7), 0.09, 1.0 - t / 0.45, cor)
 	if cor == OSSO and t < 1.1:
-		_ossos({"dura": 1.1, "s": s + 3.0}, t, onde, raio * 0.95, 6 if pequeno else 20, pedras, 1.0 if pequeno else 1.55)
+		_ossos({"dura": 1.1, "s": s + 3.0}, t, onde, raio * 0.95, 5 if pequeno else 12, pedras, 1.0 if pequeno else 1.55)
 	if t > 0.14 and t < 1.15 and not pequeno:
 		var f := (t - 0.14) / 1.01
 		for i in 3:

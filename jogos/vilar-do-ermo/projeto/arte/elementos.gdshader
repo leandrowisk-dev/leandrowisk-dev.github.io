@@ -9,11 +9,11 @@ varying flat vec4 qual;
 varying flat vec2 mede;  // metade do lado e a altura, em metros: uma beira tem a mesma grossura em qualquer tamanho
 
 bool deitada(float f) {
-	return (f > 2.5 && f < 5.5) || (f > 10.5 && f < 11.5) || (f > 17.5 && f < 19.5) || (f > 22.5 && f < 24.5) || (f > 27.5 && f < 29.5);
+	return (f > 2.5 && f < 5.5) || (f > 10.5 && f < 11.5) || (f > 17.5 && f < 19.5) || (f > 22.5 && f < 24.5) || (f > 28.5 && f < 29.5);
 }
 
 bool fita(float f) {  // vai de um ponto a outro: o lugar e o rumo vêm feitos na matriz
-	return (f > 13.5 && f < 14.5) || (f > 24.5 && f < 25.5);
+	return (f > 13.5 && f < 14.5) || (f > 24.5 && f < 25.5) || f > 29.5;
 }
 
 void vertex() {
@@ -119,6 +119,11 @@ float por_onde(float y, float s) {
 	return (quebra(y * mede.y * 1.25, s) * 1.15 + quebra(y * mede.y * 4.0, s + 31.0) * 0.4) * smoothstep(0.0, 0.14, y) * smoothstep(1.0, 0.86, y);
 }
 
+float ate(vec2 q, vec2 a, vec2 b, float r) {  // distância a um bastão redondo de `a` a `b`
+	vec2 d = b - a;
+	return length(q - a - d * clamp(dot(q - a, d) / dot(d, d), 0.0, 1.0)) - r;
+}
+
 void fragment() {
 	vec2 dx = dFdx(UV);
 	vec2 dy = dFdy(UV);
@@ -140,12 +145,25 @@ void fragment() {
 		cor = brasa(t);
 		soma = smoothstep(0.03, 0.42, t);
 		tapa = soma * 0.55;
-		if (f > 5.5 && f < 6.5 && qual.w > 1.5) {  // lume negro: o corpo é fumo escuro, e só a beira da língua arde
-			float dentro = smoothstep(0.08, 0.2, t);
-			float beira = smoothstep(0.04, 0.10, t) * smoothstep(0.24, 0.12, t) * (0.35 + 0.9 * nevoa(vec2(p.x * 0.3 + qual.y, p.y * 0.4 + TIME * 0.3)));
-			cor = mix(vec3(0.010, 0.005, 0.005) + vec3(0.16, 0.014, 0.0) * smoothstep(0.45, 1.0, t), brasa(0.35 + 0.35 * qual.z), beira);
-			soma = max(dentro * 0.9, beira);
-			tapa = max(dentro * 0.88, beira * 0.7);
+		if (f > 5.5 && f < 6.5 && qual.w > 1.5) {  // lume negro: corpo de treva que sobe e se rasga, e uma beira larga e mole que arde
+			vec2 g = vec2(p.x * mede.x, p.y * mede.y) / clamp(mede.y * 0.3, 0.3, 1.1);  // a pequena tem o desenho da grande
+			float sobe = TIME * 0.11;
+			float n = nevoa(vec2(g.x * 0.030 + qual.y * 0.37, g.y * 0.020 - sobe));
+			float n2 = nevoa(vec2(g.x * 0.070 + qual.y * 0.71 + n * 0.06, g.y * 0.032 - sobe * 1.7));
+			float x = p.x + (n - 0.5) * 1.25 * smoothstep(0.1, 0.9, p.y) + (n2 - 0.5) * 0.75 * smoothstep(0.0, 0.6, p.y);
+			float largo = 0.52 * pow(max(1.0 - p.y, 0.0), 0.65) + 0.04;
+			float e = 1.0 - abs(x) / largo;
+			e -= smoothstep(0.15, 0.95, p.y) * (0.15 + 1.9 * max(n2 - 0.34, 0.0) * 1.6);  // rasga-se em línguas
+			e -= (1.0 - qual.z) * (0.5 + 1.3 * p.y + 1.1 * n2);
+			e -= smoothstep(0.17, 0.0, p.y - 0.05 * sin(p.x * 5.0 + qual.y)) * (2.0 + 1.2 * abs(p.x));  // o pé desfaz-se, sem corte a direito
+			float preto = smoothstep(0.08, 0.64, e);
+			float arde = smoothstep(-1.0, 0.16, e);
+			arde *= arde;
+			float veia = smoothstep(0.52, 0.72, n2) * (1.0 - p.y) * 0.5;
+			vec3 lume = brasa(0.06 + 0.66 * smoothstep(-0.6, 0.22, e) * (0.45 + 0.95 * n2));
+			cor = mix(lume, vec3(0.010, 0.004, 0.004) + vec3(0.30, 0.03, 0.0) * veia, preto);
+			soma = max(arde * (1.0 - preto), preto * 0.95) * smoothstep(1.0, 0.8, abs(p.x));
+			tapa = max(arde * arde * 0.6, preto * 0.94) * smoothstep(1.0, 0.8, abs(p.x));
 		}
 	} else if (f < 1.5) {  // brilho frio na ponta da arma: um floco de luz
 		float raio = max(0.0, 1.0 - r) * max(0.0, 1.0 - r);
@@ -321,6 +339,22 @@ void fragment() {
 		cor = paleta(qual.w, clamp(0.45 + halo * 1.2, 0.0, 1.0));
 		soma = clamp(halo * 1.3 + raios * 0.2, 0.0, 1.0) * qual.z;
 		tapa = halo * halo * 0.5 * qual.z;
+	} else if (f > 29.5) {  // fio de lume que se estica (fita): preso atrás, a cabeça acelera, depois larga. y = semente, z = caminho de 0 a 1, w = cor
+		float cabeca = min(pow(qual.z * 1.3, 2.3), 1.0);
+		float cauda = pow(max((qual.z - 0.42) / 0.58, 0.0), 1.9);
+		float curva = (acaso(qual.y) > 0.5 ? 1.0 : -1.0) * (0.25 + 0.4 * acaso(qual.y + 3.0));
+		float solta = 0.07 * sin(p.y * mede.y * 2.1 + qual.y - TIME * 13.0) + 0.035 * sin(p.y * mede.y * 5.3 + qual.y * 2.0 - TIME * 21.0);
+		float meio = (curva * sin(p.y * 3.1416) + solta) * smoothstep(0.0, 0.15, p.y) * smoothstep(1.0, 0.85, p.y);
+		float u = (p.y - cauda) / max(cabeca - cauda, 0.02);
+		float ha = step(0.0, u) * step(u, 1.0);
+		float n = 0.5 + 0.5 * sin(p.y * mede.y * 4.0 + qual.y * 3.0 - TIME * 26.0);
+		float grosso = (0.022 + 0.10 * pow(clamp(u, 0.0, 1.0), 1.6) * smoothstep(1.0, 0.93, u) + 0.03 * n * u) * smoothstep(0.0, 0.08, u);
+		float d = abs(p.x - meio) * mede.x;
+		float miolo = smoothstep(grosso, grosso * 0.25, d) * ha;
+		float halo = smoothstep(grosso * 3.2 + 0.05, 0.0, d) * ha;
+		cor = mix(mix(escuro(qual.w), paleta(qual.w, 0.3), halo), mix(paleta(qual.w, 0.55), claro(qual.w), smoothstep(0.35, 1.0, u)), miolo);
+		soma = max(miolo, halo * 0.8);
+		tapa = max(miolo * 0.9, halo * 0.5);
 	} else if (f > 28.5) {  // poço: o chão que se abre e roda para dentro. y = volta, z = quanto se vê, w = cor
 		float ang = atan(v.y, v.x);
 		float fundo = log(max(r, 0.02));
@@ -337,21 +371,47 @@ void fragment() {
 		cor = mix(escuro(qual.w) * 0.5, mix(paleta(qual.w, 0.35), claro(qual.w), beira), luz);
 		tapa = max(max(buraco * 0.96, bracos * 0.72), luz * 0.8) * qual.z;
 		soma = tapa;
-	} else if (f > 27.5) {  // cunha: a ponta de seta que corre no chão. y = semente, z = quanto se vê, w = cor
-		float u = p.y * 2.0 - 1.0;
-		float a = u + abs(p.x) * 1.75 + quebra(abs(p.x) * 6.0 + (p.x > 0.0 ? 9.0 : 0.0), qual.y) * 0.3 * smoothstep(0.05, 0.3, abs(p.x));
-		float n = nevoa(vec2(p.x * 0.16 + qual.y, u * 0.05 + qual.y));
-		float n2 = nevoa(vec2(p.x * 0.45 + qual.y * 2.0, u * 0.07 - TIME * 0.2));
-		float cabe = smoothstep(1.0, 0.45, abs(p.x));
-		float corpo = smoothstep(-0.7, 0.75, a + (n2 - 0.5) * 1.3) * smoothstep(0.9, 0.86, a) * smoothstep(1.0, 0.6, abs(p.x)) * smoothstep(-1.0, -0.35, u);
-		float d = (0.87 - a) * mede.x;
-		float fio = smoothstep(0.11, 0.02, abs(d)) * cabe;
-		float outro = smoothstep(0.07, 0.01, abs(d - 0.34)) * cabe * smoothstep(0.35, 0.6, n) * 0.7;  // um segundo fio, partido, atrás do primeiro
-		float brilho = smoothstep(0.5, 0.0, d) * step(0.0, d) * cabe * 0.3;
-		float luz = clamp(fio + outro + brilho, 0.0, 1.0);
-		cor = mix(escuro(qual.w), mix(paleta(qual.w, 0.4), claro(qual.w), fio), luz);
-		tapa = max(corpo * 0.85, max(fio, outro)) * qual.z;
-		soma = max(corpo * 0.85, luz) * qual.z;
+	} else if (f > 27.5) {  // vulto que corre, dobrado para a frente. y = semente (menos de zero: para a esquerda), z = quanto se vê, w = cor
+		vec2 q = vec2(p.x * sign(qual.y), p.y);
+		q.x = q.x * 1.05 + 0.1;
+		float n = nevoa(vec2(q.x * 0.05 + qual.y - TIME * 0.25, q.y * 0.09 + qual.y));
+		float n2 = nevoa(vec2(q.x * 0.13 + qual.y * 2.0 - TIME * 0.5, q.y * 0.2 - qual.y));
+		q += (vec2(n, n2) - 0.5) * 0.16 * smoothstep(0.55, -0.6, q.x);  // desfaz-se para trás
+		float passo = TIME * 19.0 + qual.y * 5.0;
+		float salto = 0.04 * abs(sin(passo));
+		vec2 anca = vec2(-0.13, 0.43 + salto);
+		vec2 peito = vec2(0.07, 0.68 + salto);
+		vec2 testa = vec2(0.25, 0.81 + salto);
+		float d = length((q - testa) * vec2(0.92, 1.1)) - 0.085;
+		d = min(d, length((q - testa - vec2(0.055, -0.055)) * vec2(1.0, 1.2)) - 0.05);  // o queixo
+		float cranio = d;
+		d = min(d, ate(q, peito + vec2(-0.02, 0.03), testa, 0.05));
+		d = min(d, ate(q, anca, peito, 0.088));  // as costas, curvadas
+		// o pano roto que lhe fica para trás
+		float rabo = clamp((0.02 - q.x) / 0.72, 0.0, 1.0);
+		float pano = abs(q.y - 0.56 - salto + 0.16 * rabo - 0.07 * sin(rabo * 7.0 - TIME * 16.0 + qual.y) * rabo) - 0.12 * (1.0 - rabo) + 0.5 * (n2 - 0.25) * rabo;
+		d = min(d, max(pano, q.x - 0.06));
+		for (float i = 0.0; i < 2.0; i++) {
+			float c = passo + i * 3.1416;
+			vec2 pe = vec2(-0.14 + 0.36 * cos(c), 0.04 + 0.18 * max(sin(c), 0.0));
+			vec2 joelho = mix(anca, pe, 0.5) + vec2(0.13, 0.04);
+			d = min(d, min(ate(q, anca, joelho, 0.055), ate(q, joelho, pe, 0.034)));
+			vec2 mao = vec2(0.40 + 0.22 * sin(c), 0.56 + 0.14 * cos(c));
+			vec2 cotovelo = mix(peito, mao, 0.5) + vec2(-0.06, -0.06);
+			d = min(d, min(ate(q, peito, cotovelo, 0.042), ate(q, cotovelo, mao, 0.026)));
+		}
+		float corpo = smoothstep(0.04, -0.025, d) * (0.84 + 0.35 * n2);
+		// luz de cima, baça, no crânio e no espinhaço: diz que é osso, sem o contornar
+		float costas = smoothstep(-0.07, -0.01, d) * corpo * smoothstep(0.6, 0.8, q.y) * smoothstep(-0.3, 0.1, q.x) * 0.35;
+		float osso = smoothstep(0.015, -0.015, cranio) * clamp(0.55 + (q.y - testa.y - 0.4 * (q.x - testa.x)) * 5.0, 0.12, 1.0);  // a caveira é o que se vê deles
+		float olho = smoothstep(0.036, 0.018, length(q - testa - vec2(0.045, -0.005)));
+		cor = mix(vec3(0.026, 0.023, 0.022), vec3(0.55, 0.54, 0.48), costas);
+		cor = mix(cor, vec3(0.95, 0.92, 0.82) * osso, smoothstep(0.015, -0.015, cranio));
+		cor = mix(cor, paleta(qual.w, 0.3) * 0.6, olho);
+		corpo *= smoothstep(0.02, 0.42, q.y + 0.5 * (n2 - 0.2)) * 0.35 + 0.65;  // da cinta para baixo perde-se no pó
+		cor = mix(vec3(0.05, 0.04, 0.032), cor, smoothstep(0.05, 0.45, q.y));
+		tapa = min(max(corpo * 0.9, smoothstep(0.015, -0.015, cranio) * 0.95), 1.0) * qual.z;
+		soma = tapa;
 	} else if (f > 25.5) {  // caveira: osso claro com um contorno escuro, e a alma a fugir-lhe por baixo. y = para que lado olha, z = quanto se vê, w = cor
 		vec2 q = vec2(v.x, -v.y);
 		q += (vec2(nevoa(q * 0.22 + qual.y * 0.3), nevoa(q.yx * 0.22 - qual.y * 0.2)) - 0.5) * (0.10 + 0.5 * (1.0 - qual.z));  // é fumo que tomou a forma, e desfaz-se

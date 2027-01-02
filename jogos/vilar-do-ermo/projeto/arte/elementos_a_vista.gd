@@ -25,15 +25,16 @@ const ANEL := 23.0
 const SULCO := 24.0
 const RASTO := 25.0
 const CAVEIRA := 26.0
-const CUNHA := 28.0
+const VULTO := 28.0
 const POCO := 29.0
+const FIO := 30.0
 const RAIO := 14.0
 ## O halo frio na ponta da arma, no lugar da chama.
 const FRIO_LUZ := 1.001
-const DEITADAS: Array[float] = [3.0, 4.0, 5.0, 11.0, 18.0, 19.0, 23.0, 24.0, 28.0, 29.0]
+const DEITADAS: Array[float] = [3.0, 4.0, 5.0, 11.0, 18.0, 19.0, 23.0, 24.0, 29.0]
 ## Destas, as que têm comprido e largo diferentes.
-const COMPRIDAS: Array[float] = [24.0, 28.0]
-const FORMAS := 30
+const COMPRIDAS: Array[float] = [24.0]
+const FORMAS := 31
 ## Quantos dos que ardem deitam também fumo e brasas: no meio de vinte, mais fumo só tapa.
 const COM_FUMO := 10
 
@@ -100,6 +101,7 @@ func ensaiar(onde: Vector3) -> void:
 	show()
 	pedras.limpar()
 	pedras.espetar(onde, 0.0, 0.2, 0.3, 0.8)
+	pedras.osso(CristaisAVista.COSTELA, onde, Vector3.UP, Vector3.RIGHT, 0.8, 0.06, 1.5)
 	pedras.mostrar()
 
 
@@ -297,7 +299,7 @@ func _da_arma(altas: Array[Array], agora: float) -> void:
 		for i in 5:
 			var a := i * 1.257 + junta * 3.0
 			var fora := Vector3(sin(a), 0.55 * cos(a * 1.7) + 0.1, cos(a))
-			feitos.fita(altas, ponta + fora.rotated(Vector3.UP, -0.9) * 1.7 * (1.0 - junta * 0.75), ponta + fora * 1.05 * (1.0 - junta), 0.42, RASTO, i * 2.0, minf(junta * 2.5, 1.0), cor)
+			feitos.fita(altas, ponta + fora * 1.45, ponta, 1.3, FIO, i * 3.7 + 1.0, clampf(0.25 + 0.75 * junta, 0.02, 1.0), cor)
 		altas.append([ponta - Vector3(0, 0.3, 0), Vector2.ONE * 0.6, CLARAO, 1.0, 0.8 * junta * junta, cor])
 
 ## A bola do cajado, a lâmina de gelo e a lasca de osso: cada uma é um nó vazio no grupo VOAM, com {cor, que} em `meta`.
@@ -360,3 +362,6 @@ func _das_outras_luzes(agora: float) -> void:
 		lumes.por(l[0], l[1], l[2], l[3])
 	for l in trevas.luzes(agora):
 		lumes.por(l[0], l[1], l[2], l[3])
+	var e := trevas.escuro()
+	if not e.is_empty():
+		lumes.escurecer(e[0], e[1], e[2])

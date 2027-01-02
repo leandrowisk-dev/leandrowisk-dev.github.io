@@ -2,7 +2,7 @@ extends Node3D
 ## Bancada dos efeitos: chão meio claro e meio escuro, bonecos de pau e a câmera do jogo, sem abrir o jogo. Serve para acertar uma forma
 ## depressa; a prova é sempre o `filmar.tscn`.
 ##   xvfb-run godot --path projeto --rendering-driver opengl3 --fixed-fps 60 res://testes/golpe_forte/bancada.tscn -- pasta=/tmp/a que=estalar quadros=60 cada=6
-## `que` = estilhaco, corrente, estalar, erguer, cova, cortejo, avancar, pisao, pa, varinha, forte, sopro, apagar, vela, tiro_da_vela, vela_apaga, trevas, estoura, pira.
+## `que` = estilhaco, corrente, estalar, erguer, cova, cortejo, avancar, pisao, ossario, pa, varinha, forte, sopro, apagar, vela, tiro_da_vela, vela_apaga, trevas, estoura, pira.
 
 var _com := {"que": "estalar", "quadros": "60", "cada": "6", "perto": "14"}
 var _e := ElementosAVista.new()
@@ -50,6 +50,7 @@ func _bloco(malha: Mesh, onde: Vector3, cor: Color, escala: Vector3) -> void:
 func _soltar() -> void:
 	match _com["que"]:
 		"estalar": Eventos.lacaio_estourou.emit(Vector3(0, 0, -1.2), 2.5)
+		"ossario": _e.feitos.soltar("besta_ergueu", Vector3(0, 0, -0.6), {"raio": 2.4})
 		"pisao": Eventos.besta_pisou.emit(Vector3(0, 0, -1.2), 3.0, Vector3.ZERO, 1)
 		"erguer": Eventos.lacaio_erguido.emit(Vector3(0, 0, -0.6))
 		"cova": Eventos.cova_puxou.emit(Vector3(0, 0, -1.0), 4.0)
