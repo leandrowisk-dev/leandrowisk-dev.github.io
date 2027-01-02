@@ -528,7 +528,7 @@ func teste_terceiro_aceso_tem_de_ser_vencido() -> void:
 	await _fechar()
 
 
-func teste_currais_sem_elite_no_lugar_dois_do_tormento_3() -> void:
+func teste_currais_com_uma_elite_de_dois_poderes_no_tormento_3() -> void:
 	await _na_sala(1)
 	j._sair_da_masmorra()
 	j.heroi.ondas["degrau_aberto"] = Dificuldade.pede("tormento_3") + 1
@@ -537,7 +537,11 @@ func teste_currais_sem_elite_no_lugar_dois_do_tormento_3() -> void:
 	j._entrar_na_masmorra()
 	await _passos(2)
 	igual(j.dificuldade, "tormento_3", "no Tormento 3")
-	confere(m.bandos().all(func(b: Bando) -> bool: return not b.membros.any(func(q: Dictionary) -> bool: return q.has("elite"))), "nenhuma elite")
+	var elites := []
+	for b in m.bandos():
+		elites.append_array(b.membros.filter(func(q: Dictionary) -> bool: return q.has("elite")).map(func(q: Dictionary) -> Variant: return q["elite"]))
+	igual(elites.size(), 1, "uma elite, como nos outros Tormentos")
+	igual(m.da_faixa(m.regra()["poderes_da_elite"]), 2, "com dois poderes, como no Normal")
 	await _fechar()
 
 

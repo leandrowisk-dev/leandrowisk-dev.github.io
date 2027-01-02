@@ -2119,23 +2119,23 @@
   },
   "regra": {
    "em_cena": {
-    "facil": 24,
     "normal": 32,
+    "facil": 24,
     "dificil": 24
    },
    "elites_por_lugar": {
-    "facil": [
-     0,
-     1,
-     1,
-     1,
-     0
-    ],
     "normal": [
      1,
      2,
      2,
      2,
+     0
+    ],
+    "facil": [
+     0,
+     1,
+     1,
+     1,
      0
     ],
     "dificil": [
@@ -2145,18 +2145,26 @@
      1,
      0
     ],
+    "tormento_1": [
+     0,
+     1,
+     2,
+     2,
+     0
+    ],
     "tormento_3": [
      0,
-     0,
+     1,
      1,
      1,
      0
     ]
    },
    "poderes_da_elite": {
-    "facil": 1,
     "normal": 2,
-    "dificil": 1
+    "facil": 1,
+    "dificil": 1,
+    "tormento_1": 2
    },
    "xp_dos_comuns": 0.28
   },
@@ -3054,7 +3062,7 @@
       "dificil": 13.0,
       "tormento_1": 13.5,
       "tormento_2": 11.5,
-      "tormento_3": 9.6
+      "tormento_3": 10.6
      },
      "ajudantes": [
       "milicia",
