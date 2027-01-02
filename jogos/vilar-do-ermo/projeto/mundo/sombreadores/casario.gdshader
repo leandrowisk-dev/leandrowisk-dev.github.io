@@ -102,16 +102,19 @@ void fragment() {
 		float escala = inversesqrt(max(max(dot(ta, ta), dot(tb, tb)), 1e-12));
 		NORMAL = normalize(NORMAL * sqrt(max(1.0 - dot(n, n), 0.05)) + (ta * n.x + tb * n.y) * escala);
 		vec3 l = normalize(lado);
+		vec4 d = luz_de_dentro(onde.xz);
+		// na galeria, o topo da rocha e o alto das paredes ficam na noite
+		if (galeria_janela.z > 0.0) d.rgb *= mix(1.0, 0.16, smoothstep(1.55, 2.75, onde.y) * (l.y > 0.5 ? 1.0 : 0.75));
 		vec3 c = cor * mix(vec3(0.13, 0.135, 0.16), vec3(1.5, 1.46, 1.38), s.g) * (0.72 + 0.56 * r.r);
 		if (camada > 3.5) {
 			float gosta = 0.17 * max(dot(l, vec3(0.72, 0.0, -0.69)), 0.0) + 0.13 * max(l.y, 0.0) + 0.12 * (1.0 - smoothstep(0.0, 0.6, onde.y));
 			float musgo = smoothstep(0.65, 0.8, r.g * 0.6 + r.b * 0.32 + gosta + (s.g - 0.5) * 0.25);
-			c = mix(c, vec3(0.12, 0.128, 0.062) * (0.35 + 1.5 * s.g) * (0.55 + dot(cor, vec3(1.0))), musgo * MUSGO[int(camada + 0.5) - 4]);
+			c = mix(c, vec3(0.12, 0.128, 0.062) * (0.35 + 1.5 * s.g) * (0.55 + dot(cor, vec3(1.0))), musgo * MUSGO[int(camada + 0.5) - 4] * d.a);
 		}
 		// o pé das paredes: escuro e húmido, com a beira incerta
 		c *= mix(vec3(1.0), mix(vec3(0.48, 0.48, 0.52), vec3(1.0), smoothstep(-0.1, 0.95, onde.y + (r.g - 0.5) * 0.9)), pe * step(abs(l.y), 0.5));
 		c = mix(c, vec3(0.036, 0.034, 0.036) + 0.55 * dot(c, vec3(0.3, 0.5, 0.2)), teto * smoothstep(0.35, 0.9, cortada));
-		c = no_tom(c, onde.xz);
+		c = no_tom_de(c, onde.xz, d.rgb);
 		c = cinzas(c, vec3(0.37, 0.385, 0.4), t * 0.62);
 		c = cinzas(c, ra_chao.rgb, m.a * ra_chao.a * 0.5);
 		ALBEDO = cinzas(c, ev_chao.rgb, e * ev_chao.a * 0.6);

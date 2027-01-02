@@ -11,6 +11,8 @@ var salas: Array[Dictionary] = []
 var regra: Dictionary = {}
 ## Tudo o que foi cavado, para o mapa pequeno.
 var aberturas: Array[Rect2] = []
+## As poças de luz pintadas ({c, raio, luz, caixa}), de `TracoDaGaleria` para `LuzDaGaleria`.
+var lumes: Array[Dictionary] = []
 var _celulas: Dictionary = {}
 var _fora := 0
 
@@ -71,7 +73,7 @@ func _cavar(p: Dictionary, arrumadas: Array[Dictionary]) -> void:
 		var de := float(r["avanco"][0])
 		var ate := float(r["avanco"][1])
 		var larg := float(r["largura"])
-		var s := {"n": n, "id": r["id"], "nome": r["nome"], "regra": r, "meio_sul": _no_mundo(meio, de), "bocas": [] as Array[Vector3]}
+		var s := {"n": n, "id": r["id"], "nome": r["nome"], "regra": r, "meio_sul": _no_mundo(meio, de), "bocas": [] as Array[Vector3], "fogos": [] as Array[Dictionary], "feixes": [], "aguas": []}
 		s["caixa"] = Rect2(_no_mundo(meio - larg / 2.0, ate), Vector2(larg, ate - de))
 		s["centro"] = em3((s["caixa"] as Rect2).get_center())
 		s["sul"] = _no_mundo(meio + float(r["sul"]), de)
@@ -113,6 +115,9 @@ func _erguer(_p: Dictionary) -> void:
 		_mobilar(s)
 		_por_os_montes(s)
 		_por_local(s)
+	for s in salas:  # depois de tudo: o que se veste não gasta o sorteio de quem já estava
+		TracoDaGaleria.vestir(self, s)
+		_por_aguas(s)
 	for b: Vector2i in _blocos_com_rocha():
 		pecas.append({"oque": "rocha_da_galeria", "c": Vector2(b.x + 0.5, -(b.y + 0.5)) * BLOCO, "meia": Vector2.ONE * BLOCO / 2.0, "giro": 0.0, "alto": 0.05, "solido": false, "semente": semente + b.y, "bloco": b})
 	inicio = Vector2(salas[0]["entra"].x, salas[0]["entra"].z)
@@ -171,10 +176,17 @@ func _por_local(s: Dictionary) -> void:
 		manchas.append({"canal": 0, "c": lado[0], "meia": lado[1], "giro": 0.0, "alem": 1.5, "forca": 0.8, "redondo": false})
 	for k in 7:  # o que os pés gastaram e a água que pinga
 		var c := r.position + Vector2(_s.randf_range(3, r.size.x - 3), _s.randf_range(3, r.size.y - 3))
-		manchas.append({"canal": 2 if k > 4 else 1, "c": c, "meia": Vector2(_s.randf_range(0.5, 1.6), _s.randf_range(0.4, 1.0)), "giro": _s.randf() * PI, "alem": 1.2, "forca": 0.7, "redondo": true})
-	locais.lista.append({"id": s["id"], "nome": s["nome"], "tipo": "galeria", "c": r.get_center(), "raio": 15.0, "giro": 0.0, "dono": "", "piso": "cascalho", "pontos": {}, "passagens": [], "manchas": manchas, "regra": {"ar": {"bruma": 5, "feixes": 4}}})
+		manchas.append({"canal": 2 if k > 4 and s["id"] == "poco" else 1, "c": c, "meia": Vector2(_s.randf_range(0.5, 1.6), _s.randf_range(0.4, 1.0)), "giro": _s.randf() * PI, "alem": 1.2, "forca": 0.7, "redondo": true})
+	locais.lista.append({"id": s["id"], "nome": s["nome"], "tipo": "galeria_" + String(s["id"]), "sala": s, "c": r.get_center(), "raio": 15.0, "giro": 0.0, "dono": "", "piso": "", "pontos": {}, "passagens": [], "manchas": manchas, "regra": {"ar": {"bruma": 4, "feixes": 0}}})
 	if s["regra"]["piso"] == "laje":
 		pisos.append({"c": r.get_center(), "meia": r.size / 2.0 - Vector2(2.2, 2.2), "giro": 0.0})
+
+
+func _por_aguas(s: Dictionary) -> void:
+	for l in locais.lista:
+		if l["id"] == s["id"]:
+			for q: Array in s["aguas"]:
+				(l["manchas"] as Array).append({"canal": 2, "c": q[0], "meia": q[1], "giro": _s.randf(), "alem": 1.3, "forca": q[2], "redondo": true})
 
 
 func _blocos_com_rocha() -> Array[Vector2i]:
@@ -189,11 +201,11 @@ func _blocos_com_rocha() -> Array[Vector2i]:
 # --- o que quem desenha pergunta ---
 
 func paisagem_em(_p: Vector2) -> String:
-	return "serra_de_pedra"
+	return "galeria"
 
 
 func paisagem_unica(_area: Rect2) -> String:
-	return "serra_de_pedra"
+	return "galeria"
 
 
 ## Debaixo da rocha não cresce nada: conta como água para quem planta.

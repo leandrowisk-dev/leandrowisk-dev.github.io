@@ -60,7 +60,7 @@ static func _topo(g: Galeria, v: Vector2i, alta: float, baixa: float) -> Diction
 				continue
 			var d := Vector2(maxf(maxf(x, -1 - x), 0.0), maxf(maxf(y, -1 - y), 0.0)).length()
 			perto = minf(perto, d)
-			if x < 0 and y >= -1:  # há chão para oeste ou para norte: daqui tapava-se
+			if x < 0 and y >= 0:  # há chão para oeste ou para norte: daqui tapava-se
 				tapa = minf(tapa, d)
 	var s := _sorte(v)
 	var alto := alta + 0.45 * s.x + minf(perto, 4.0) * 0.16
@@ -75,14 +75,14 @@ static func _sorte(v: Vector2i) -> Vector3:
 	return Vector3((h & 1023) / 1023.0, (h >> 10 & 1023) / 1023.0, (h >> 20 & 1023) / 1023.0)
 
 
-static func _tampa(p: PedreiroMundo, _g: Galeria, c: Vector2i, topos: Dictionary) -> void:
+static func _tampa(p: PedreiroMundo, g: Galeria, c: Vector2i, topos: Dictionary) -> void:
 	var q: Array[Dictionary] = [topos[c], topos[c + Vector2i(1, 0)], topos[c + Vector2i(1, 1)], topos[c + Vector2i(0, 1)]]
 	var ps: Array[Vector3] = []
 	var uv: Array[Vector2] = []
 	var cores: Array[Color] = []
 	for t in q:
 		ps.append(t["p"])
-		uv.append(Vector2(t["p"].x, t["p"].z) / 1.5)
+		uv.append(Vector2(t["p"].x - g.origem.x, t["p"].z - g.origem.y) / 1.5)
 		cores.append(t["cor"])
 	var n := (ps[1] - ps[3]).cross(ps[2] - ps[0]).normalized()
 	p.quadro("r_rocha", ps, uv, n if n.y > 0.0 else -n, cores)
@@ -111,8 +111,9 @@ static func _pano(p: PedreiroMundo, g: Galeria, a: Vector2i, b: Vector2i, para: 
 		var tom := 0.82 + 0.26 * _sorte(a + Vector2i(k, 77)).y
 		var pe := COR * tom * lerpf(0.42, 1.0, float(k - 1) / fiadas)
 		var cima := COR * tom * lerpf(0.42, 1.0, f)
-		var u := base_a.dot(ao_longo)
-		p.quadro("r_rocha", [antes_a, antes_b, aqui_b, aqui_a], [Vector2(u, -antes_a.y) / 1.5, Vector2(u + 1.0, -antes_b.y) / 1.5, Vector2(u + 1.0, -aqui_b.y) / 1.5, Vector2(u, -aqui_a.y) / 1.5], n, [pe, pe, cima, cima])
+		var u := (base_a - Vector3(g.origem.x, 0, g.origem.y)).dot(ao_longo)
+		# o veio da imagem deitado: a rocha lê-se em camadas
+		p.quadro("r_rocha", [antes_a, antes_b, aqui_b, aqui_a], [Vector2(-antes_a.y, u) / 1.9, Vector2(-antes_b.y, u + 1.0) / 1.9, Vector2(-aqui_b.y, u + 1.0) / 1.9, Vector2(-aqui_a.y, u) / 1.9], n, [pe, pe, cima, cima])
 		antes_a = aqui_a
 		antes_b = aqui_b
 

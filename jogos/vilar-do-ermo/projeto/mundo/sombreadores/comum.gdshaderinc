@@ -58,10 +58,28 @@ vec3 dos_lumes(vec2 xz) {
 	return s;
 }
 
-vec3 no_tom(vec3 c, vec2 xz) {
+// Dentro de uma galeria (`LuzDaGaleria`): a claridade pintada, vista de cima. Fora dela a janela é zero e não se lê nada.
+uniform sampler2D galeria : filter_linear, repeat_disable;  // rgb = raiz da luz, a = onde há musgo
+uniform vec4 galeria_janela = vec4(0.0);
+
+vec4 luz_de_dentro(vec2 xz) {
+	if (galeria_janela.z <= 0.0) return vec4(1.0);
+	vec4 d = textureLod(galeria, vec2(xz.x - galeria_janela.x, -xz.y - galeria_janela.y) / galeria_janela.zw, 0.0);
+	d.rgb *= d.rgb * 3.0;
+	// o que é quente treme, cada sítio por si
+	float quente = clamp((d.r - d.b) * 1.2, 0.0, 1.0);
+	d.rgb *= 1.0 + 0.09 * quente * sin(TIME * 7.3 + xz.x * 0.7) * sin(TIME * 4.1 + xz.y * 0.9);
+	return d;
+}
+
+vec3 no_tom_de(vec3 c, vec2 xz, vec3 luz) {
 	c *= mix(tom_sombra, tom_luz, smoothstep(0.04, 0.34, dot(c, vec3(0.3, 0.59, 0.11))));
 	// o granito e a cal ao sol: acima disto a cor sobe a menos de metade, para o cruzeiro não rebentar em branco ao lado das figuras
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
 	c *= l > 0.3 ? (0.3 + (l - 0.3) * 0.38) / l : 1.0;
-	return c * (1.0 + clareira.w * smoothstep(clareira.z, 0.8, distance(xz, clareira.xy)) + 1.15 * dos_lumes(xz));
+	return c * (luz + clareira.w * smoothstep(clareira.z, 0.8, distance(xz, clareira.xy)) + 1.15 * dos_lumes(xz));
+}
+
+vec3 no_tom(vec3 c, vec2 xz) {
+	return no_tom_de(c, xz, luz_de_dentro(xz).rgb);
 }

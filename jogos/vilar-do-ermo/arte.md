@@ -91,3 +91,8 @@ Tudo foi feito aqui, por código, e não tem nada de terceiros:
 - Peças: `projeto/mundo/casario*.gd`. Ar: `ar_do_lugar.gd` e `sombreadores/ar.gdshader`. Rio: `projeto/arte/agua.gdshader`.
 
 Personagens e criaturas são do Estúdio de Personagens; o cenário não lhes muda cor nem material.
+
+## Galeria da Pedreira (2027-01)
+- **Luz:** penumbra fria a neutra, poças quentes das tochas, paredes que morrem no escuro acima de 2,4 m. Única luz com sombra: a de sempre, mais a pique e mais fraca.
+- **Musgo e água** só no Poço. O vermelho só na Forja, e fraco no meio da sala, para o laranja dos avisos se ler.
+- **Peças:** todas de código (`projeto/mundo/pecas_da_galeria.gd`), com as imagens de relevo que já havia. Nenhum ficheiro de fora, nenhuma imagem nova.
