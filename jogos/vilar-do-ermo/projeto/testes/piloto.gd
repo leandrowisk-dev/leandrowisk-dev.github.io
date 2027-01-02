@@ -397,7 +397,7 @@ func _da_agua(f: Frade, s: SalaDaMasmorra) -> Vector3:
 		roda = _da_comporta(a)
 	if roda != Vector3.INF:
 		return _para_a_candeia(f, roda)
-	if usa_agua and a.molha(f.position):
+	if usa_agua and a.molha(f.position) and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta()):  # sem luta atravessa-a: a sair e a entrar ficava ali para sempre
 		var seco := _seco_mais_perto(f.position, a)
 		if seco != Vector3.INF:
 			return _ate(seco)

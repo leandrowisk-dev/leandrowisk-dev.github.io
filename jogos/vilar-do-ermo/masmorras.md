@@ -2,7 +2,7 @@
 
 **Em uma frase:** o jogador atravessa cinco salas e derruba um chefe para firmar o poder Lendário que escolheu, enquanto a regra da vez muda a maneira de atravessar.
 
-Desenho de 2027-01-01. Construídos os passos 1 a 3 e, no mesmo dia, o primeiro ajuste medido: onde há número com *(medido)*, é o do jogo. *(conta)* = calculado com os JSON de hoje; *(estimativa)* = palpite a medir; *(provado)* = visto no código. Onde choca com `builds.md` 4.3, `resistencia.md` 4.3 ou `locais.json` → `calabouco`, vale este.
+Desenho de 2027-01-01. Construídos os passos 1 a 3 (da Cisterna, parte 9, os passos 1 a 6) e, no mesmo dia, o primeiro ajuste medido: onde há número com *(medido)*, é o do jogo. *(conta)* = calculado com os JSON de hoje; *(estimativa)* = palpite a medir; *(provado)* = visto no código. Onde choca com `builds.md` 4.3, `resistencia.md` 4.3 ou `locais.json` → `calabouco`, vale este.
 
 ## 1. Decisões
 
@@ -1130,22 +1130,22 @@ Plantas: 1 letra = 1 m, norte em cima, câmera do sul. `~` raso cheio ao começa
                               #i......................i#
 #################    #####    #........................#
 #........................#    #........................#
+#........................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
 #i.......................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
-#........................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
-#........................#    #WWWWWWWWWWWWWWWWWWWWWWWW#
-#.....1.......2.........i#    #,,,,,,,..,,,,,,..,,,,,,,#
-#........................#    <,,,,,,,..,,,,,,..,,,,,,,>
-#........................#    <,,,,,,,..,,,,,,..,,,,,,,>
-#........................#    <,,,,,,,..,,,1,,..,,,,,,,>
-#WWWWWWWWWWWWWWWWWWWWWWWW#    #,,,,,,,..,,,,,,..,,,,,,,#
-#WWWWWWWWWWWWWWWWWWWWWWWW#    #,,,,,,,..,,,,,,..,,,,,,,#
+#.....1.........2........#    #WWWWWWWWWWWWWWWWWWWWWWWW#
 #........................#    #,,,,,,,..,,,,,,..,,,,,,,#
-#......,,,,,,,,,,,,..G...#    #...G........G........G..#
-#......,,,,,,,,,,,,......#    #........................#
-#......,,,,,,,,,,,,......#    #........................#
-#.......................c#    #........................#
-#bb......................#    #b......................s#
-###########    ###########    #################    #####
+#.......................i#    <,,,,,,,..,,,,,,..,,,,,,,>
+#..,,,,,,,,,,,,,,,,,,,,..#    <,,,,,,,..,,,,,,..,,,,,,,>
+#..,,,,,,,,,,,,,,,,,,,,..#    <,,,,,,,..,,,1,,..,,,,,,,>
+#..,,,,,,,,,,,,,,,,,,,,..#    #,,,,,,,..,,,,,,..,,,,,,,#
+#..,,,,,,,,,,,,,,,,,,,,..#    #,,,,,,,..,,,,,,..,,,,,,,#
+#........................#    #,,,,,,,..,,,,,,..,,,,,,,#
+#WWWWWWWWWWWWWWWWWWWWWWWW#    #...G........G........G..#
+#WWWWWWWWWWWWWWWWWWWWWWWW#    #........................#
+#................G.......#    #........................#
+#........................#    #........................#
+#.......................c#    #b......................s#
+#bb......................#    #################    #####
 ```
 **Lugares do meio: Os Três Braseiros (apagar) e A Maré (limpar)**
 ```text
@@ -1364,7 +1364,7 @@ A pedra na corrente (`attack_2` de Egas) existe no boneco e o jogo **não a usa*
 As cinco, prontas a copiar. `caixa`: [x de, avanço de, x até, avanço até]; `leva`: [de que tanque, para qual]; `atras` = os grupos que esperam por esse fundo; `em` da comporta é o meio dela.
 ```json
 "salas": [
-{"id": "tanque", "nome": "Tanque da Entrada", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "grupos": [["ceifa", 10, -6.5, 11.6], ["feira", 12, 1.5, 11.8]], "vagas": [["milicia", 12], ["carroca", 12], ["milicia", 12]], "aguas": {"vagas_esperam": true, "tanques": [{"caixa": [-12, 5.6, 12, 8], "fundo": true, "cheio": true, "atras": [0, 1]}, {"caixa": [-6, 1.8, 6, 5.2]}], "comportas": [{"em": [8.4, 4.8], "leva": [0, 1], "uma_vez": true}]}, "lista_b": {"grupos": [["feira", 12, -6.5, 11.6], ["ceifa", 10, 1.5, 11.8]], "vagas": [["romaria", 12], ["milicia", 12], ["milicia", 12]]}, "pecas": [["esteio", -11.2, 14.6, 0.45, 0.3, 0.1, 2.2], ["esteio", 11.2, 11, 0.45, 0.3, 1.5, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["barril", -10.5, 0.7, 0.32, 0.32, 0, 0.8], ["caixote", 11.1, 1, 0.4, 0.4, 0.4, 1]]},
+{"id": "tanque", "nome": "Tanque da Entrada", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "raio_dos_grupos_m": 2.0, "grupos": [["ceifa", 10, -6.5, 13], ["feira", 12, 3, 13.2]], "vagas": [["milicia", 12], ["carroca", 12], ["milicia", 12]], "aguas": {"vagas_esperam": true, "tanques": [{"caixa": [-12, 4, 12, 6.2], "fundo": true, "cheio": true, "atras": [0, 1]}, {"caixa": [-9.5, 6.8, 9.5, 10.6]}], "comportas": [{"em": [4.5, 3.2], "leva": [0, 1], "uma_vez": true}]}, "lista_b": {"grupos": [["feira", 12, -6.5, 13], ["ceifa", 10, 3, 13.2]], "vagas": [["romaria", 12], ["milicia", 12], ["milicia", 12]]}, "pecas": [["esteio", -11.2, 14.6, 0.45, 0.3, 0.1, 2.2], ["esteio", 11.2, 11, 0.45, 0.3, 1.5, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["barril", -10.5, 0.7, 0.32, 0.32, 0, 0.8], ["caixote", 11.1, 1, 0.4, 0.4, 0.4, 1]]},
 {"id": "comportas", "nome": "Três Comportas", "largura": 24, "lado": -1, "bocas": true, "piso": "laje", "objetivo": "abrir", "diz": "Abra as três comportas", "grupos": [["feira", 10, 0, 8.6]], "aguas": {"tanques": [{"caixa": [-12, 12.3, 12, 14.5], "fundo": true, "cheio": true}, {"caixa": [-12, 5.5, -5, 11.7]}, {"caixa": [-3, 5.5, 3, 11.7]}, {"caixa": [5, 5.5, 12, 11.7]}], "comportas": [{"em": [-8.5, 4.4], "leva": [0, 1], "uma_vez": true}, {"em": [0, 4.4], "leva": [0, 2], "uma_vez": true}, {"em": [9.2, 4.4], "leva": [0, 3], "uma_vez": true}], "com": [["milicia", 10], ["romaria", 10], ["milicia", 12]], "seguem": [["carroca", 12], ["feira", 12]]}, "lista_b": {"grupos": [["ceifa", 10, 0, 8.6]], "aguas": {"com": [["carroca", 10], ["milicia", 10], ["milicia", 12]], "seguem": [["milicia", 12], ["romaria", 12]]}}, "pecas": [["esteio", -11.2, 17.3, 0.45, 0.3, 0, 2.2], ["esteio", 11.2, 17.3, 0.45, 0.3, 0, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["saco", 11.3, 0.8, 0.28, 0.28, 0.4, 0.6]]},
 {"id": "braseiros", "nome": "Os Três Braseiros", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "apagar", "diz": "Leve a água ao braseiro", "raio_dos_grupos_m": 1.9, "grupos": [["ceifa", 10, 0, 16]], "aguas": {"tanques": [{"caixa": [-10.5, 4, -2.5, 14], "cheio": true}, {"caixa": [2.5, 4, 10.5, 14]}], "comportas": [{"em": [0, 9], "leva": [0, 1]}]}, "braseiros": {"onde": [[6.5, 6.5], [-6.5, 9], [6.5, 11.5]], "apaga_s": 8, "com": [["milicia", 10], ["feira", 10], ["romaria", 10]], "seguem": [["milicia", 10], ["carroca", 10], ["milicia", 10]]}, "lista_b": {"grupos": [["feira", 10, 0, 16]], "braseiros": {"com": [["carroca", 10], ["milicia", 10], ["feira", 10]], "seguem": [["romaria", 10], ["milicia", 10], ["carroca", 10]]}}, "pecas": [["esteio", -11.4, 16.9, 0.45, 0.3, 0, 2.2], ["esteio", 11.4, 1, 0.45, 0.3, 0, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["lenha", -6, 17.3, 1, 0.5, 0, 1]]},
 {"id": "mare", "nome": "A Maré", "largura": 24, "lado": -1, "bocas": true, "piso": "laje", "objetivo": "limpar", "diz": "A água muda de lado", "raio_dos_grupos_m": 2.2, "grupos": [["milicia", 10, -3, 9.5], ["feira", 10, -5, 14.5], ["ceifa", 10, 5, 14.5]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12]], "aguas": {"tanques": [{"caixa": [-9, 2, 9, 7], "cheio": true}, {"caixa": [-9, 12, 9, 17]}], "comportas": [{"em": [0, 7.5], "leva": [0, 1], "a_cada_s": 14, "aviso_s": 3, "so_ela": true}]}, "lista_b": {"grupos": [["romaria", 10, -3, 9.5], ["ceifa", 10, -5, 14.5], ["feira", 10, 5, 14.5]], "vagas": [["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["esteio", -11.2, 15, 0.45, 0.3, 1.5, 2.2], ["esteio", 11.2, 15, 0.45, 0.3, 1.5, 2.2], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8], ["caixote", 11.1, 4, 0.4, 0.4, 0.4, 1]]},
@@ -1444,9 +1444,9 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 12 Normal
 
 **Pedido opcional ao Estúdio de Personagens:** um gesto de "pés presos" para Egas e Domingos (`encomendas.md`, K). Até lá, atolado vê-se pelo passo a metade e pelo sinal de descoberto que já existe. Nada espera por ele.
 
-### 9.12 Como ficou (passos 1 a 3 construídos; faltam 4 a 9)
+### 9.12 Como ficou (passos 1 a 6 construídos; faltam 7 a 9)
 
-Jogam-se o Tanque, as Três Comportas, os Braseiros e a Maré. A entrada tem `"escondida": true`: para quem joga, a Cisterna ainda não existe em lado nenhum. Testes, roteiros e `medir_masmorra` abrem-na.
+Joga-se inteira, da boca ao baú. A entrada continua com `"escondida": true` até o Diretor conferir: para quem joga, ainda não existe em lado nenhum. Testes, roteiros e `medir_masmorra` abrem-na.
 
 | O desenho dizia | Ficou | Porquê |
 |---|---|---|
@@ -1461,20 +1461,40 @@ Jogam-se o Tanque, as Três Comportas, os Braseiros e a Maré. A entrada tem `"e
 | Braseiro do carro | Taça larga e baixa, a 30 cm do chão | A lâmina tem 10 cm: numa taça alta a água não lhe chegava |
 | – | `roda_alta_m` 1,42: a altura do feixe de convite | É número, está nos dados |
 | Anda-se contra a roda como contra a candeia | Conta também ir a direito ao meio dela, e não só contra a face | Quem chegava pela quina escorregava ao longo dela e não a girava. Vale também para as candeias do Celeiro |
-| Sala 5 com o chefe | Sem ninguém: dá-se por vencida ao entrar, e o baú é dos de sempre (lado do gume) | Passos 5 e 6. É por isso que a entrada está escondida |
-| Molhado, Descarga, apagar o chão das elites | Por fazer | Passo 4 |
+| Água opaca e escura | Azul frio, com um mínimo de luz própria, fio de espuma à beira toda e brilho que passa devagar | Com a luz dos Braseiros e das Comportas lia-se como laje molhada |
+| Tanque: fundo a 5,6 m, raso de 12 × 3,4 m do lado de cá | Fundo de 4 a 6,2 m; raso de 19 × 3,8 m **logo do lado de lá**, entre ele e quem dorme (avanço 13) | Ninguém entrava na água: agora são 80 a 150 s somados por partida |
+| A ordem leva a água ao tanque onde ele está, ou ao mais perto | Ao tanque onde ele está; se está cá fora, ela **muda de lado** na mesma | Encostado à beira de um tanque cheio, "o mais perto" já tinha água e a ordem não fazia nada |
+| Ordem cortada a meio | Volta ao fim de 3 s (`cortada_s`) | Sem isso, um atordoamento dava 16 s de sossego |
+| Convite só para o Almotacé | Caído ele, a frase e a roda chamam pelo Cravo | O que sobra também atola |
+| Vida nos Tormentos por escrever | 3,4 / 2,1 / 2,2 / 1,85 / 1,55 | A proporção da Caseira. Por medir |
+| Molhado "como já existe" | Dá-o a água a quem lá pisa; a **Descarga** salta 2 vezes, a 4 m, com 30%, e cada um só a leva de segundo a segundo | – |
+| Chão das elites apaga-se | O círculo que a água alcança some, com vapor e som | – |
+| Repetido com 20 pontos a mais | Se ele firmou esse poder antes de escolher, o da tela sobe com ele | Firma-se primeiro: ficava só 10 acima |
+| Peça e Livro iguais | O Livro leva a força do que escolheu; **as peças velhas dele ficam como estavam** | É a peça nova que traz a força nova |
+| "1 Lendária, com um poder que você não tem" | Sem nenhum a faltar, lê-se "um poder seu, mais forte" | Prometia o que já não dava |
 
 **Base comum:** `TapaChao` (fardos e fundos: quem dorme atrás, encostar, tocar, acordar por cima, lembrar) e `EfeitoDeSala` (o desenho). O Celeiro passou a usá-las, e os testes dele não mudaram.
 
-**Medido** *(piloto, árvore de mandar, nível 12, 3 cidades, Normal, 4 partidas por sala, sem quedas; com 4 só serve de primeira ideia, a conta a sério é o passo 8)*
+**Medido** *(piloto, árvore de mandar, nível 12, 3 cidades, Normal; 8 partidas inteiras e 16 lutas do chefe de cada maneira; a conta a sério é o passo 8)*
 
 | Sala | Dura | Estimativa | Pior vida | Água |
 |---|---|---|---|---|
-| Tanque | 34 a 43 s | 45 a 60 | 50% | quase ninguém lhe entra |
-| Três Comportas | 78 a 89 s | 75 a 95 | 40% | 95 a 265 s de gente dentro, somados |
-| Braseiros | 58 a 79 s | 75 a 95 | 33% | 3 a 4 voltas da roda |
-| Maré | 55 a 64 s | 65 a 85 | 58% | 4 viradas |
+| Tanque | 42 a 51 s | 45 a 60 | 39% | 78 a 153 s de gente dentro, somados |
+| Três Comportas | 54 a 86 s | 75 a 95 | 25% | 142 a 336 s |
+| Braseiros | 54 a 86 s | 75 a 95 | 25% | 3 a 4 voltas da roda |
+| Maré | 54 a 86 s | 65 a 85 | 25% | 4 viradas |
+| Cisterna | 31 a 70 s | 40 a 70 | 61% | atola 2,6 vezes, ele manda 1,4 |
 
-- **Sai curta e fácil**, como 9.5 avisava. O Tanque é o primeiro a pedir a vaga a mais.
-- **No Tanque o piloto atravessa antes de eles chegarem**, e a luta faz-se do outro lado: o raso que se encheu fica para trás. Um jogador que recue usa-o; a ver com gente a sério.
+As três do meio trocam de ordem: o tempo e a vida são os do conjunto.
+- **Partida: 5 min 1 s a 5 min 31 s, sem nenhuma queda.** Curta e fácil, como 9.5 avisava: faltam-lhe as duas vagas.
+- **Chefe: 37 s em média** (27 a 70), e em metade das lutas menos de 31. Abaixo do alvo de 40 a 70.
+- **Dano a mais por atolar: 22%** nas partidas inteiras, 23% nas 16 lutas. Dentro dos 15 a 25 pedidos.
+
+| 16 lutas do chefe | Média | Mediana | Dano a mais |
+|---|---|---|---|
+| A usar a água | 36 s | 30 s | 23% |
+| Sem a procurar (atola por acaso) | 29 s | 28 s | 13% |
+| Sem a procurar, e atolar não o descobre | 33 s | 32 s | 0 |
+
+- **Usar a água não encurta a luta do piloto.** O que ganha em dano gasta a dar a volta ao tanque sem bater. O chefe tem pouca vida para isso se pagar: a ver no passo 8, com a vida dele e com os 7 s de descoberto.
 - **Peso** (fotos com 24 e mais de 40 de pé): até 104 desenhos, 190 mil triângulos, 137 MB deitado e 142 ao alto. Tetos: 150, 250 mil, 155.
