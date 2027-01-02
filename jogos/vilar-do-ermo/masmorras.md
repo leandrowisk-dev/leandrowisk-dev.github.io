@@ -1068,7 +1068,7 @@ No Normal não caía ninguém em 8 partidas, e a mediana era 4:58.
 
 **Em uma frase:** a água nunca some, só muda de lado, e ele decide quem luta com os pés nela.
 
-**Só desenho, de 2027-01-02: nada disto está construído nem foi jogado.** *(medido)* = número da 7.12; *(conta)* = tirado dos JSON, do código ou de um script; *(visto)* = lido no código de hoje; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras (partes 3, 4, 7 e 8). Onde diz **"o do Celeiro"**, lê-se o que estiver em `masmorras.json` no dia de construir: esses números estão a ser afinados noutro ramo e não se copiam daqui.
+**Construída e aberta ao jogador em 2027-01-02. O que segue é o desenho; 9.12 diz como ficou e manda sobre o resto.** *(medido)* = número da 7.12; *(conta)* = tirado dos JSON, do código ou de um script; *(visto)* = lido no código de hoje; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras (partes 3, 4, 7 e 8). Onde diz **"o do Celeiro"**, lê-se o que estiver em `masmorras.json` no dia de construir: esses números estão a ser afinados noutro ramo e não se copiam daqui.
 
 ### 9.1 O que muda
 
@@ -1463,9 +1463,50 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 12 Normal
 
 **Pedido opcional ao Estúdio de Personagens:** um gesto de "pés presos" para Egas e Domingos (`encomendas.md`, K). Até lá, atolado vê-se pelo passo a metade e pelo sinal de descoberto que já existe. Nada espera por ele.
 
-### 9.12 Como ficou (construída e equilibrada com o piloto; falta o resto do que 9.10 pede)
+### 9.12 Como ficou (aberta ao jogador; falta parte do que 9.10 pede)
 
-Joga-se inteira, da boca ao baú. A entrada continua com `"escondida": true` até o Diretor conferir: para quem joga, ainda não existe em lado nenhum. Testes, roteiros e `medir_masmorra` abrem-na.
+Joga-se inteira, da boca ao baú, e está no Mapa, em Missões e no Arraial do nível 12 em diante. O som entra por outro ramo.
+
+**Ao abrir** *(passo 7, 2027-01-02)*
+
+| O quê | Ficou | Porquê |
+|---|---|---|
+| Missões | Até haver vitória nela, ganha o empate e é a folha que se vê: "1 Lendária: poder que você não tem" | Regra de 9.6. A frase de antes partia-se e deixava "tem" sozinho numa linha |
+| Mapa | O nome de Pedralva passou 22 pontos para a direita | Tapava metade da marca da Cisterna |
+| Paletas | As cinco mais frias (Comportas, Braseiros, Maré e chefe mudaram; o Tanque ficou). Água em 206 a 212 graus de matiz nas cinco | Nos Braseiros e no chefe a luz de vela punha-a verde |
+| Musgo | 0 nas cinco salas, lodo das beiras em ardósia, e laje molhada ao pé das paredes altas | Era verde-azeitona, e o verde é a cor dele |
+| Pedra solta | A sombra do aviso assenta à altura da água | Estava a 5 cm do chão e a água tem 10 |
+| Regras da vez | **As três ficam.** 8 partidas de cada no Normal: pedra 6,1 min e 0 com queda; gente de mando 6,4 e 1; pressa 6,3 e 2 | Nenhuma prende, tapa ou alonga. A pedra é a mais mansa: ele sai dela, e quem está lento na água não |
+| Jogo salvo | Mesma versão. Vitórias, partidas a meio, vale, regras das outras e contas da Lendária iguais antes e depois | Provado em `teste_jogo_salvo_antes_dela_abre_e_fica_igual` |
+| Robô | Com a bolsa cheia queria ir ao mosteiro e ficava contra a parede, lá em baixo | `piloto_mundo.gd`; não era do jogo |
+
+**Listas A e B, sala a sala** (12 lutas de cada, Normal 12, mesmas sementes, sem regra, antes de acertar as elites)
+
+| | Tanque | Comportas | Braseiros | Maré | Chefe |
+|---|---|---|---|---|---|
+| A: mediana (s), com queda | 54, 0 | 104, 2 | 76, 1 | 70, 0 | 48, 0 |
+| B: mediana (s), com queda | 54, 0 | 98, 1 | 64, 0 | 68, 0 | 54, 0 |
+
+Nenhuma B é mais dura: ficaram como estavam no desenho.
+
+**Normal acertado** (elites **1/2/2/2/1**, e a vida do Almotacé de 6,0 para **5,4**, que com a elite a luta passava dos 70 s)
+
+| 24 partidas, quatro árvores, sementes 0 a 5, regra sorteada | Antes, 1/2/2/1/0 | 1/2/2/2/0 | **Ficou** |
+|---|---|---|---|
+| Acabam; com queda | 24; 7 (29%) | 24; 4 (17%) | **24; 8 (33%)** |
+| Mediana, min (pior) | 6,3 (9,1) | 6,4 (9,2) | **6,7 (10,1)** |
+| Chefe, mediana (s) | 57 | 54 | **55** (29 a 123) |
+| Quedas por lugar | 0/3/6/1/0 | 0/3/2/0/0 | **0/4/3/2/1** |
+| Experiência, mediana | 1533 | 1543 | **1547** |
+
+- **Por sala:** Comportas 5 das 10 quedas, Maré 3, Braseiros 1, chefe 1.
+- **2/2/2/2/1 deu 6 em 12 com queda** e duas delas na sala que ensina: não.
+- **O Tormento 1 ficou em 0/2/1/2/0.** Com 0/1/2/2/0 foram 8 em 12 com queda, e 10 das 15 quedas mudaram do lugar 2 para o 3: outra conta, pior. Continua concentrado no lugar 2.
+- **Peso:** com 24 e mais de 40 de pé, até 107 desenhos, 195 mil triângulos, 137 MB deitado e 142 ao alto; na tela de Firmar, 131 desenhos. Tetos: 150, 250 mil, 155.
+- **Feio, por resolver:** com 40 de pé em cima do tanque, ele e o aro quase desaparecem; o braseiro por acender ou já apagado lê-se como um buraco preto na água; a beira sul das salas acaba em preto liso.
+- **Não se voltou a medir** os Tormentos, o Fácil e o Difícil. A vida do Almotacé no Fácil é a do Normal, e desceu com ela.
+
+**Diferente do desenho**
 
 | O desenho dizia | Ficou | Porquê |
 |---|---|---|
@@ -1499,11 +1540,11 @@ Joga-se inteira, da boca ao baú. A entrada continua com `"escondida": true` at�
 | O quê | Antes | Ficou | Porquê |
 |---|---|---|---|
 | Vagas do Tanque e da Maré | 3 e 3 | 5 e 5 | Curta |
-| Elites por lugar: Normal | 0/1/1/1/0, um poder | **1/2/2/1/0, dois poderes** | 1/2/2/2/0 deu 4 em 8; 1/1/2/2/0, 3 em 23 |
+| Elites por lugar: Normal | 0/1/1/1/0, um poder | **1/2/2/1/0, dois poderes** (agora 1/2/2/2/1, ver em cima) | 1/2/2/2/0 deu 4 em 8; 1/1/2/2/0, 3 em 23 |
 | T1 / T2 / T3 | 0/1/1/1/0; 0/0/1/1/0 do T2 em diante; um poder | **0/2/1/2/0 / 0/1/1/2/0 / 0/1/1/0/0, dois poderes** | – |
 | Fácil e Difícil | como o Normal | 0/1/1/1/0, um poder, 24 em cena | – |
 | Em cena no Normal | 24 | 32 | Como no Celeiro |
-| Vida do Almotacé, N / D / T1 / T2 / T3 | 3,4 / 2,1 / 2,2 / 1,85 / 1,55 | 6,0 / 3,6 / 3,3 / 3,2 / 2,9 | 37 s no Normal |
+| Vida do Almotacé, N / D / T1 / T2 / T3 | 3,4 / 2,1 / 2,2 / 1,85 / 1,55 | 6,0 / 3,6 / 3,3 / 3,2 / 2,9 (Normal agora 5,4) | 37 s no Normal |
 | Os comuns pagam | 34% | 25% | Mais gente |
 | Rodas do chefe | a 5 e 18 m, fora dos tanques | **a 8 e 16,5 m, entre os tanques**, que ficam 50 cm mais perto | A volta era longa |
 | Água que ele leva | Como o acaso: 7 s, o dobro, à espera dos 18 s | **14 s, 2,5 vezes, sem esperar pelo relógio, e apanha até 1,8 m da beira** | Ver em baixo. O acaso ficou igual |

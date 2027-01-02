@@ -3272,8 +3272,8 @@
      1,
      2,
      2,
-     1,
-     0
+     2,
+     1
     ],
     "facil": [
      0,
@@ -4137,7 +4137,7 @@
       13
      ],
      "vida_vezes": {
-      "normal": 6.0,
+      "normal": 5.4,
       "dificil": 3.6,
       "tormento_1": 3.3,
       "tormento_2": 3.2,

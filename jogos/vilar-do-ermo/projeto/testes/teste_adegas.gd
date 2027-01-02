@@ -103,7 +103,7 @@ func teste_trocar_entre_as_duas_a_meio() -> void:
 ## Um baú por fechar trava as duas, e paga-se uma vez.
 func teste_um_bau_trava_as_duas() -> void:
 	await _abrir()
-	await vale_todo()
+	await vale_todo(12)  # o nível que abre todas
 	m = j.atividades.masmorra
 	j.heroi.masmorras["guardadas"]["galeria"] = {"qual": "galeria", "semente": 5, "regras": [], "sala": 1, "quedas": 0, "pagos": [], "bau": false}
 	await _entrar("adegas")

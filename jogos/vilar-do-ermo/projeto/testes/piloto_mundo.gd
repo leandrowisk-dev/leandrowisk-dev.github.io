@@ -192,6 +192,8 @@ func _alvo_da_ordem() -> String:
 func _seguir() -> Vector3:
 	if _pensa_caminho > 0.0:
 		return Vector3.ZERO
+	if j.atividades.masmorra.andando():  # lá em baixo não há marco nem mosteiro: com a bolsa cheia ia contra a parede
+		return super()
 	var f := j.frade
 	# exército: sem ele não se abre lenha nem se dobra; volta ao marco mais perto e espera o ossário
 	var quer := 0 if sem_ossario or not j.comecou else mini(3, j.contas_maximas)

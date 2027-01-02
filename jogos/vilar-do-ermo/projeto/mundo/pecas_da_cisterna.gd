@@ -4,7 +4,7 @@ extends RefCounted
 ## braseiros. A água, as tábuas e as rodas são da `AguaAVista`.
 
 const CANTARIA := Color(0.43, 0.44, 0.46)
-const LODO := Color(0.2, 0.22, 0.15)
+const LODO := Color(0.13, 0.145, 0.175)  # escuro e frio: o verde aqui é só o dele
 const FERRO := Color(0.17, 0.165, 0.175)
 
 
