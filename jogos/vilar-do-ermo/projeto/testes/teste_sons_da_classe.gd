@@ -87,7 +87,7 @@ func teste_uma_classe_nova_traz_os_seus() -> void:
 	var s := SonsDoJogo.new()
 	add_child(s)
 	var dele := _tocaram(_as_dele)
-	confere(dele.has("necromante/campainha") and dele.has("necromante/estalo_ossos") and dele.has("necromante/cova") and dele.has("necromante/trevas_prontas"), "o Necromante tem os dele: %s" % [dele])
+	confere(dele.has("necromante/campainha") and dele.has("necromante/caixa_de_ossos") and dele.has("necromante/mortos_correm") and dele.has("necromante/cova") and dele.has("necromante/trevas_prontas"), "o Necromante tem os dele: %s" % [dele])
 	s._de_novo.clear()
 	var comuns := _tocaram(_as_de_todos)
 	igual(comuns, ["critico", "nivel", "achado", "aviso", "tomado", "evento", "acende", "bau"], "os de todos")

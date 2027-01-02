@@ -126,7 +126,9 @@ func _passo_do_par(i: int, delta: float) -> void:
 				p.merge({"como": Roda.MUDA, "t": 0.0}, true)
 				_relogio = 0.0
 				_acordar_quem_la_dorme(p)
-				Eventos.no_lugar.emit("agua_muda", Regiao.em3(tanques[p["leva"][p["para"]]]["entrada"]))
+				var ele := Vector2(_ele().position.x, _ele().position.z)  # o som vem do ponto de cada tanque mais perto dele
+				Eventos.no_lugar.emit("agua_sobe", Regiao.em3(na_beira(p["leva"][p["para"]], ele)))
+				Eventos.no_lugar.emit("agua_desce", Regiao.em3(na_beira(p["leva"][1 - int(p["para"])], ele)))
 		Roda.MUDA:
 			p["foi"] = move_toward(float(p["foi"]), float(p["para"]), delta / float(r["enche_s"]))
 			_contar_os_niveis()
@@ -166,7 +168,7 @@ func girar(qual: int, sozinha := false) -> void:
 	for f in filas:
 		if pares.all(func(o: Dictionary) -> bool: return o["leva"][0] != f["tanque"] or o["como"] != Roda.PARADA):
 			f["acesa"] = true
-	Eventos.no_lugar.emit("roda_gira", Regiao.em3(rodas[p["rodas"][0]]["c"]))
+	Eventos.no_lugar.emit("mare_avisa" if sozinha else "roda_gira", Regiao.em3(rodas[p["rodas"][0]]["c"]))
 
 
 ## Todas as rodas que vazam este fundo.

@@ -96,13 +96,6 @@ def estalo_ossos():
     return somar(0.7, (0, 1.2 * ruido(0.3, 80, 900) * queda(0.3, 0.05)), (0, tom(70, 0.35) * queda(0.35, 0.08)), *lascas)
 
 
-def ordem():
-    """Avançar: duas batidas de báculo no chão e um sopro grave que sobe."""
-    batida = tom(120, 0.2) * queda(0.2, 0.04) + 0.6 * ruido(0.2, 200, 1400) * queda(0.2, 0.012)
-    t = tempo(0.5)
-    return somar(0.75, (0, batida), (0.13, 1.2 * batida), (0.15, 0.45 * tom(150 + 120 * t, 0.5) * queda(0.5, 0.18, 0.08)))
-
-
 def cortejo():
     """Muitos se erguem: três sinos graves e a terra toda."""
     terra = ruido(1.4, 50, 450) * queda(1.4, 0.35, 0.08)
@@ -273,8 +266,8 @@ def estrondo():
     seg = 2.6
     t = tempo(seg)
     acaso = np.random.default_rng(7)
-    fundo = 1.5 * tom(95 * np.exp(-t * 4) + 31, seg) * queda(seg, 0.42)
-    rasga = 1.3 * ruido(seg, 50, 1800) * queda(seg, 0.11) + 0.5 * ruido(seg, 50, 380) * queda(seg, 0.5, 0.02)
+    fundo = 1.1 * pele(seg, 190, 42, 9, 0.3, 4.0)  # saturado: sem isto só o ouvia quem tem fones
+    rasga = 1.9 * ruido(seg, 120, 1800) * queda(seg, 0.09, 0.001) + 0.5 * ruido(seg, 50, 380) * queda(seg, 0.5, 0.02)
     bancos = [(float(d), float(g) * (tom(150 + 160 * float(h), 0.12) * queda(0.12, 0.025) + 0.9 * ruido(0.12, 300, 2600) * queda(0.12, 0.014)))
               for d, g, h in zip(np.sort(acaso.random(16)) ** 1.6 * 0.42, acaso.uniform(0.35, 0.8, 16), acaso.random(16))]
     return somar(2.7, (0, fundo), (0, rasga), (0.02, 0.5 * sino(98, 2.5, 0.9)), *bancos)
@@ -537,11 +530,165 @@ def batida():
     return tambor()
 
 
+# --- Cisterna de Pedralva: água em pedra, ferro molhado, e o eco da abóbada já gravado em cada som (na web não há eco ao vivo) ---
+
+def borbulhas(seg, quantas, de, ate, forca=1.0):
+    """Ar que sobe na água: cada bolha é um assobio curto que sobe. `de` e `ate`: a altura delas no começo e no fim."""
+    s = np.zeros(len(tempo(seg)) + 1)
+    for onde in np.sort(base.acaso.random(quantas)):
+        f = (de + (ate - de) * onde) * 2 ** base.acaso.uniform(-0.7, 0.7)
+        b = base.acaso.uniform(0.3, 1.0) * tom(f * (1 + 2.5 * tempo(0.12)), 0.12) * queda(0.12, 7.0 / f, 0.002)
+        i = int(onde * (len(s) - len(b)))
+        s[i:i + len(b)] += b
+    return forca * s / np.abs(s).max()
+
+
+def na_abobada(x, a_mais=0.5, vol=0.35):
+    """O eco curto de uma cisterna, escuro, somado ao som."""
+    t = tempo(a_mais)
+    r = base.ruido(a_mais, 150, 1500) * 10 ** (-2.6 * t / a_mais) * np.minimum(t / 0.015, 1)
+    n = len(x) + len(r)
+    cauda = np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(r / np.sqrt((r ** 2).sum()), n), n)
+    return np.concatenate([x, np.zeros(len(r))]) + vol * cauda
+
+
+def agua_sobe():
+    """O tanque a encher: começa fundo, sobe de altura, e acaba numa onda contra a beira."""
+    t = tempo(1.7)
+    p = np.clip(t / 1.5, 0, 1)
+    corre = (1 - p) * ruido(1.7, 120, 600) + p * ruido(1.7, 350, 2200)
+    corpo = corre * p ** 0.7 * np.clip((1.7 - t) / 0.25, 0, 1)
+    onda = ruido(0.5, 250, 1600) * np.sin(np.pi * tempo(0.5) / 0.5) ** 2
+    return na_abobada(somar(1.95, (0, 0.8 * corpo), (0, 0.8 * borbulhas(1.6, 60, 260, 1100)), (1.42, 0.7 * onda)), 0.35, 0.3)
+
+
+def agua_desce():
+    """O tanque a vazar: abre de uma vez, desce de altura, e o ralo engole o resto aos goles."""
+    t = tempo(1.9)
+    p = np.clip(t / 1.5, 0, 1)
+    corre = (1 - p) * ruido(1.9, 300, 1800) + p * ruido(1.9, 100, 450)
+    corpo = corre * np.minimum(t / 0.05, 1) * (1 - 0.75 * p)
+    goles = [(1.12 + 0.17 * i, (0.45 - 0.06 * i) * tom(210 - 25 * i + 190 * tempo(0.14), 0.14) * np.sin(np.pi * tempo(0.14) / 0.14)) for i in range(5)]
+    return na_abobada(somar(2.0, (0, 0.8 * corpo * np.clip((1.75 - t) / 0.4, 0, 1)), (0, 0.6 * borbulhas(1.5, 45, 900, 220)), *goles), 0.35, 0.3)
+
+
+def comporta():
+    """A roda de ferro cede: quatro dentes, o ferro que geme, e a laje que sobe e para."""
+    t = tempo(0.62)
+    geme = np.tanh(2.5 * tom(196 - 50 * t + 9 * np.sin(2 * np.pi * 31 * t), 0.62)) * np.sin(np.pi * t / 0.62) ** 1.2
+    dentes = [(d, g * (barra(430 + 35 * i, 0.3, 0.035) + tabua(210, 0.3))) for i, (d, g) in enumerate(((0, 0.9), (0.13, 0.7), (0.27, 0.8), (0.42, 0.9)))]
+    return na_abobada(somar(1.0, *dentes, (0.05, 0.4 * geme), (0.3, 0.4 * ruido(0.45, 90, 700) * np.sin(np.pi * tempo(0.45) / 0.45)), (0.7, 0.9 * pele(0.3, 170, 62, 20, 0.05))), 0.4, 0.3)
+
+
+def mare_avisa():
+    """A água vem aí, e não foi ele. Três pancadas nos canos e um cano oco que enche: a altura sobe uma oitava, aos borbotões. Mais nada no jogo sobe assim."""
+    seg = 0.82
+    t = tempo(seg)
+    f = 165 * 2 ** (1.15 * (t / seg) ** 1.3)
+    cano = sum(a * tom(f * n, seg) for n, a in ((1, 1.0), (3, 0.5), (5, 0.22))) * (0.62 + 0.38 * np.sin(2 * np.pi * (9 * t + 5 * t * t)))
+    cano = cano * np.minimum(t / 0.08, 1) * (0.55 + 0.45 * t / seg) * np.clip((seg - t) / 0.06, 0, 1)
+    canos = [(0.11 * i, g * (barra(f_, 0.25, 0.03) + 0.7 * tabua(f_ * 0.5, 0.25))) for i, (f_, g) in enumerate(((640, 0.9), (560, 0.9), (480, 1.1)))]
+    return na_abobada(somar(1.15, *canos, (0.3, 0.75 * cano), (0.35, 0.3 * borbulhas(0.75, 24, 400, 1000))), 0.35, 0.3)
+
+
+def braseiro_acende():
+    """Uma taça larga de brasas que pega de uma vez."""
+    return na_abobada(somar(0.95, (0, 0.8 * pele(0.4, 150, 68, 16, 0.07)), (0, 1.1 * fogo(0.95, 0.1)), (0, 0.6 * ruido(0.3, 250, 1800) * queda(0.3, 0.06, 0.012))), 0.3, 0.25)
+
+
+def braseiro_apaga():
+    """Água em brasa: o estouro de vapor, o chiar que morre, e dois carvões que racham."""
+    t = tempo(1.5)
+    chia = ruido(1.5, 1400, 6000) * queda(1.5, 0.3, 0.012) * (0.8 + 0.2 * np.sign(np.sin(2 * np.pi * 23 * t + 3 * np.sin(2 * np.pi * 3.1 * t)))) * np.clip((1.5 - t) / 0.4, 0, 1)
+    return na_abobada(somar(1.55, (0, chia), (0, 0.5 * pele(0.3, 190, 75, 22, 0.05)), (0, 0.14 * borbulhas(0.9, 26, 700, 350)),
+                            (0.24, 0.5 * tabua(880, 0.06, 0.006)), (0.5, 0.35 * tabua(1060, 0.06, 0.006))), 0.35, 0.25)
+
+
+def _passo_na_agua(k):
+    """O pé entra, e a água fecha-se atrás dele."""
+    abre = ruido(0.3, 350, 2300 + 300 * k) * queda(0.3, 0.032 + 0.006 * k, 0.006)
+    fecha = ruido(0.2, 700, 3200) * np.sin(np.pi * tempo(0.2) / 0.2) ** 2
+    return somar(0.34, (0, abre), (0, 0.5 * tom(95 - 6 * k, 0.12) * queda(0.12, 0.022)), (0.03, 0.5 * borbulhas(0.26, 5 + k, 650 + 90 * k, 900)), (0.11 + 0.015 * k, 0.28 * fecha))
+
+
+def passo_na_agua_1():
+    return _passo_na_agua(0)
+
+
+def passo_na_agua_2():
+    return _passo_na_agua(1)
+
+
+def passo_na_agua_3():
+    return _passo_na_agua(2)
+
+
+def atola():
+    """Um homem de ferro enterra-se até ao joelho: a pancada na água, a armadura, e a lama que o agarra."""
+    chupa = [(0.38 + 0.15 * i, (0.6 - 0.12 * i) * tom(150 + 260 * tempo(0.12), 0.12) * np.sin(np.pi * tempo(0.12) / 0.12)) for i in range(3)]
+    return na_abobada(somar(0.9, (0, pele(0.5, 190, 52, 18, 0.08)), (0, 0.9 * ruido(0.5, 250, 2400) * queda(0.5, 0.07, 0.004)), (0.02, 0.45 * barra(310, 0.5, 0.06)),
+                            (0.09, 0.3 * barra(365, 0.4, 0.05)), (0.05, 0.5 * borbulhas(0.7, 22, 500, 250)), *chupa), 0.35, 0.3)
+
+
+def balanca():
+    """O Almotacé arma o golpe: os elos da balança correm um a um, e o prato vem, cada vez mais depressa, até ao acerto (0,72 s)."""
+    t = tempo(0.75)
+    vem = ruido(0.75, 160, 1100) * (np.clip(t / 0.68, 0, 1) ** 2.5) * np.clip((0.75 - t) / 0.06, 0, 1)
+    elos = [(float(d), (0.35 + 0.35 * d / 0.6) * barra(1150 + 170 * ((i * 3) % 5), 0.14, 0.016)) for i, d in enumerate(0.6 * np.linspace(0, 1, 9) ** 0.75)]
+    return somar(0.76, (0, 0.9 * vem), (0, 0.5 * tabua(260)), *elos)
+
+
+def tenaz_abre():
+    """O Cravo abre a tenaz: o eixo range e as pontas soltam-se."""
+    t = tempo(0.3)
+    range_ = np.tanh(3 * tom(310 + 260 * t + 14 * np.sin(2 * np.pi * 43 * t), 0.3)) * np.sin(np.pi * t / 0.3)
+    return somar(0.48, (0, 0.6 * tabua(330)), (0.02, 0.45 * range_), (0.26, 0.8 * barra(980, 0.2, 0.025)), (0.285, 0.5 * barra(1210, 0.18, 0.02)))
+
+
+def ferro_corre():
+    """O Almotacé vai correr: raspa o pé duas vezes, e as correntes do peito batem cada vez mais depressa."""
+    passos = [(d, g * (pele(0.16, 210, 80, 30, 0.028) + 0.5 * barra(520 + 30 * i, 0.16, 0.02))) for i, (d, g) in enumerate(((0.3, 0.55), (0.5, 0.7), (0.65, 0.85), (0.77, 1.0)))]
+    raspa = ruido(0.2, 250, 1500) * np.sin(np.pi * tempo(0.2) / 0.2) ** 0.8
+    return somar(0.94, (0, 0.55 * raspa), (0.2, 0.4 * raspa[: len(raspa) // 2]), *passos)
+
+
+# --- os mortos do Necromante: osso que rompe, e osso que corre ---
+
+def osso(f, seg=0.09, meia=0.01):
+    """Osso contra osso: oco, seco, sem nota que fique."""
+    return tom(f, seg) * queda(seg, meia, 0.0008) + 0.6 * tom(f * 1.83, seg) * queda(seg, meia * 0.6, 0.0008) + 0.5 * ruido(seg, 700, 3200) * queda(seg, 0.004, 0.0006)
+
+
+def caixa_de_ossos():
+    """Estalar: o chão racha, quatro pares de costelas rompem em fila e fecham-se com um estalo (0,3 s), e os cacos caem."""
+    chao = pele(0.45, 210, 48, 20, 0.07, 4.0) + 1.1 * ruido(0.45, 140, 1300) * queda(0.45, 0.04, 0.001)
+    rompem = [(0.022 * i, (0.55 + 0.05 * i) * osso(430 + 45 * i, 0.12, 0.016)) for i in range(8)]
+    verga = ruido(0.24, 500, 1900) * (np.sin(2 * np.pi * (26 * tempo(0.24) + 60 * tempo(0.24) ** 2)) > 0.3) * np.sin(np.pi * tempo(0.24) / 0.24)
+    fecha = [(0.3 + d, g * osso(f, 0.16, 0.022)) for d, g, f in ((0, 1.0, 360), (0.012, 0.8, 520), (0.03, 0.7, 690))]
+    cacos = [(0.46 + 0.045 * i + 0.012 * (i % 3), (0.34 - 0.035 * i) * osso(900 + 210 * ((i * 5) % 7), 0.06, 0.007)) for i in range(8)]
+    return somar(0.95, (0, chao), *rompem, (0.08, 0.35 * verga), *fecha, *cacos)
+
+
+def mortos_correm():
+    """Avançar: o báculo bate uma vez, e sete mortos descalços largam a correr, cada vez mais longe e mais depressa, até a terra levantar onde chegam."""
+    batida = pele(0.25, 200, 72, 24, 0.045) + 0.7 * tabua(240, 0.25, 0.018)
+    passos = []
+    for i in range(7):
+        for k in range(4):
+            la = (k + base.acaso.uniform(0.0, 0.7)) / 4
+            passos.append((0.04 + 0.03 * ((i * 5) % 8) + 0.42 * la ** 0.6, base.acaso.uniform(0.22, 0.42) * (pele(0.08, 230, 110, 40, 0.014) + 0.8 * osso(base.acaso.uniform(480, 1150), 0.08, 0.008)
+                          + 0.5 * ruido(0.08, 200, 1200) * queda(0.08, 0.014))))
+    t = tempo(0.4)
+    chega = ruido(0.4, 110, 900) * np.sin(np.pi * t / 0.4) ** 2
+    return somar(1.0, (0, batida), *passos, (0.5, 0.55 * chega))
+
+
 SONS = [golpe_1, golpe_2, golpe_3, golpe_ar, golpe_grave, dano, critico, toque, pronta, aviso, bau, build, beber, acende, evento, chefe, tomado, nivel, tormento, achado, peca, peca_magica, peca_rara, peca_lendaria,
         cura, estouro, vitoria, derrota, gelo_fecha, gelo_parte, malho, moedas, espanto, recusa, machado_preso, lenha, queda_corpo, alerta, tenaz, sino_rebate, reza, vestir, grito, grito_da_linha, mato, gente,
-        ferro, trincos, corno, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, arco, flecha, pa]
+        ferro, trincos, corno, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, arco, flecha, pa,
+        agua_sobe, agua_desce, comporta, mare_avisa, braseiro_acende, braseiro_apaga, passo_na_agua_1, passo_na_agua_2, passo_na_agua_3, atola, balanca, tenaz_abre, ferro_corre]
 # Os de cada classe vivem na pasta dela, e quem os chama é a ficha dela (`dados/classes/<id>.json`, `sons`).
-DA_CLASSE = {"sons/necromante": [campainha, erguer, ossos, estalo_ossos, cova, cortejo, colher, ordem, sopro_frio, chama_voa, vela_crava, vela_acende, vela, apagar, trevas_acendem, trevas_prontas, estrondo],
+DA_CLASSE = {"sons/necromante": [campainha, erguer, ossos, estalo_ossos, cova, cortejo, colher, caixa_de_ossos, mortos_correm, sopro_frio, chama_voa, vela_crava, vela_acende, vela, apagar, trevas_acendem, trevas_prontas, estrondo],
              "testes/classe_de_prova": [batida]}
 
 
@@ -819,8 +966,27 @@ def musica_ondas():
     return a.fechar(1.0, 0.5, 2200)
 
 
+def ambiente_cisterna():
+    """Não é música: uma abóbada com água. Um ar grave que respira, um fio que corre ao longe, e pingos que caem longe uns dos outros. 40 s até repetir."""
+    a = Anel(15, 67)
+    for c, lado in ((0, 0.9), (1, 0.9)):
+        a.seco[c] += a.chiado(70, 260) * (0.5 + 0.5 * a.onda(3)) * lado
+        a.seco[c] += 0.16 * a.chiado(500, 1500) * (0.2 + 0.8 * a.onda(2)) * a.onda(5)
+    onde = 0.7
+    while onde < 15 * COMPASSO - 0.4:
+        f = a.acaso.uniform(620, 1500)
+        t = np.arange(int(0.16 * TM)) / TM
+        pingo = np.sin(2 * np.pi * np.cumsum(f * (1 + 3.0 * t)) / TM) * np.exp(-t * f / 16) * np.clip(t / 0.002, 0, 1)
+        forca_, lado = a.acaso.uniform(0.5, 1.5), a.acaso.uniform(-0.9, 0.9)
+        a.por(onde, pingo, forca_, lado, 0.85)
+        if a.acaso.random() < 0.35:  # o segundo, mais miúdo, do mesmo sítio
+            a.por(onde + a.acaso.uniform(0.11, 0.19), pingo, forca_ * 0.45, lado, 0.85)
+        onde += a.acaso.uniform(0.9, 3.4)
+    return a.fechar(3.2, 1.3, 2400)
+
+
 # A força (LUFS) e a qualidade do ogg de cada uma. O volume no jogo está em `interface/musica_do_jogo.gd`.
-MUSICAS = {musica_calma: (-23.0, 1), musica_luta: (-20.0, 3), musica_chefe: (-19.0, 3), musica_ondas: (-22.0, 2)}
+MUSICAS = {musica_calma: (-23.0, 1), musica_luta: (-20.0, 3), musica_chefe: (-19.0, 3), musica_ondas: (-22.0, 2), ambiente_cisterna: (-28.0, 0)}
 
 
 def forca(caminho):

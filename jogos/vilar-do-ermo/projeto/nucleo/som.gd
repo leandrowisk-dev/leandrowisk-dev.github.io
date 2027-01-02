@@ -1,18 +1,22 @@
 extends Node
 ## Toca res://sons/<nome>.wav (ou .ogg). Varia um pouco o tom para não soar repetido.
 ## A música são laços que sobem e descem por cima uns dos outros; quem escolhe é `interface/musica_do_jogo.gd`.
+## O ambiente de um lugar (`ambiente_*`) é um laço igual, mas obedece ao volume dos efeitos: quem cala a música continua a ouvir onde está.
+
+## Cada som que sai, com o volume. Para contar e medir; quem joga não precisa dele.
+signal tocou(nome: String, volume_db: float)
 
 const VOZES := 12
 ## Quantas cópias do mesmo som podem soar juntas. A que passa disto toma o lugar da mais antiga: 40 inimigos não enchem as vozes de golpes.
 const IGUAIS := 4
 ## Os que avisam de um perigo (bote, flecha, ordem, nome, linha, pedra): outro som nunca os corta a meio.
-const AVISOS: Array[String] = ["dano", "alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato"]
+const AVISOS: Array[String] = ["dano", "alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato", "mare_avisa", "balanca", "tenaz_abre", "ferro_corre"]
 const MUSICA := &"Musica"
 const EFEITOS := &"Efeitos"
 ## Quatro golpes fortes juntos passavam do máximo e distorciam. Igual nos dois, para a música e os efeitos ficarem como estavam entre si.
 const FOLGA_DB := -5.0
 ## Quantos segundos tem o laço de cada música. O que o arquivo traz a mais é a entrada (ver `sons.py`).
-const LACOS := {"musica_calma": 160.0, "musica_luta": 64.0, "musica_chefe": 64.0, "musica_ondas": 64.0 / 3.0}
+const LACOS := {"musica_calma": 160.0, "musica_luta": 64.0, "musica_chefe": 64.0, "musica_ondas": 64.0 / 3.0, "ambiente_cisterna": 40.0}
 ## Meia amostra a mais: a Godot corta a fração, e sem isto a volta caía às vezes uma amostra ao lado.
 const MEIA_AMOSTRA := 0.5 / 32064.0
 ## Com o jogo parado a música fica ao fundo.
@@ -150,6 +154,7 @@ func tocar(nome: String, volume_db := 0.0, variacao := 0.08, tom := 1.0) -> void
 	voz.volume_db = volume_db
 	voz.pitch_scale = tom * randf_range(1.0 - variacao, 1.0 + variacao)
 	voz.play()
+	tocou.emit(nome, volume_db)
 
 
 ## A mais antiga que não esteja a meio de um aviso. Com avisos em todas, o som comum cala-se e o aviso ganha uma voz a mais,
@@ -181,7 +186,7 @@ func musica(nome: String, volume_db: float, em_s: float, de_s := -1.0, com := ""
 		return
 	if not _musicas.has(nome):
 		var nova := AudioStreamPlayer.new()
-		nova.bus = MUSICA
+		nova.bus = EFEITOS if nome.begins_with("ambiente") else MUSICA
 		nova.stream = som
 		# na web os outros sons são copiados para o navegador; a música, comprida, é lida aos poucos
 		nova.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
