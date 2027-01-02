@@ -192,7 +192,7 @@ func _apanhar(de: Vector2, ate: Vector2, feridos: Dictionary, a_todos: bool) -> 
 	var meia := float(r["meia_faixa"])
 	var forte := sala.forca_do_dano()
 	for c: Campones in luta.camponeses.duplicate():
-		if c.vivo() and not feridos.has(c.get_instance_id()) and _pega(c, de, ate, meia + float(c.ficha.get("raio", 0.0))):
+		if c.vivo() and not feridos.has(c.get_instance_id()) and _pega(c, de, ate, meia + sala.folga_da_pipa(c)):
 			feridos[c.get_instance_id()] = true
 			acertos += 1
 			sala.apanha_com_a_pipa(c)

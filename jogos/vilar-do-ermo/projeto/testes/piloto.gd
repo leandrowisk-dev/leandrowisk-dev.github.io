@@ -150,7 +150,7 @@ func _olhar_o_chao(delta: float) -> void:
 	_chao = aqui
 
 
-## Põe o chefe na frente das pipas, quando há. Falso = luta como se não as houvesse (para medir o que valem).
+## Empurra a pipa parada que aponta ao chefe. Ir de propósito à faixa esperar a solta foi medido, e ele perde mais a esperar do que ganha. Falso = luta como se não as houvesse (para medir o que valem).
 var usa_pipas := true
 
 
@@ -299,14 +299,13 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 	if usa_pipas and m.agora is SalaDaAdega and (m.agora as SalaDaAdega).abre() and (m.agora as SalaDaAdega).chefe():
 		var c := (m.agora as SalaDaAdega).chefe()
 		var pp := m.agora.pipas
-		for q in pp.paradas:  # há uma à mão e ele está do outro lado dela: empurra-a
+		for q in pp.paradas:  # há uma à mão, e ele está do outro lado dela: empurra-a
 			var pipa := Regiao.em3(q["c"])
-			if q["como"] == PipasDaMasmorra.Parada.DE_PE and f.position.distance_to(pipa) < 4.0 and pipa.distance_to(c.position) < 7.0 and (pipa - f.position).normalized().dot((c.position - pipa).normalized()) > 0.96:
+			if q["como"] != PipasDaMasmorra.Parada.DE_PE or f.position.distance_to(pipa) > 3.5 or pipa.distance_to(c.position) > 7.0 or pipa.distance_to(c.position) < 1.5:
+				continue
+			var para := (c.position - pipa).normalized()
+			if f.position.distance_to(pipa) < 3.5 and (pipa - f.position).normalized().dot(para) > 0.97:
 				return (pipa - f.position).normalized()
-		if pp.falta_para_a_solta() < 2.5 and c.na_luta():  # espera a próxima em cima da faixa: ele vem atrás, e fica nela
-			var z := pp.na_faixa_z()
-			if absf(f.position.z - z) > 0.5:
-				return _ate(Vector3(f.position.x, 0, z))
 	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
 		return _ate(m.alvo())
 	return Vector3.INF

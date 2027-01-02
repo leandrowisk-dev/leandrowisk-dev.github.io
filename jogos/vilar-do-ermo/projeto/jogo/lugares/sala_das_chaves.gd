@@ -86,7 +86,7 @@ func _conduzir(delta: float) -> void:
 		return
 	var d := corredora.position.distance_to(_pontos[_para])
 	if d < 0.5:
-		_descansa = float(_r()["descansa_s"])
+		_descansa = float(_r()["cansada_descansa_s" if _cansada() else "descansa_s"])
 		_correr(corredora.position)
 		return
 	if d < _perto - 0.3:
@@ -114,7 +114,11 @@ func _correr(ate: Vector3) -> void:
 
 
 func _velocidade() -> float:
-	return float(_r()["velocidade"]) * (float(_r()["cansada_vezes"]) if corre_ha >= float(_r()["cansa_a_s"]) else 1.0)
+	return float(_r()["velocidade"]) * (float(_r()["cansada_vezes"]) if _cansada() else 1.0)
+
+
+func _cansada() -> bool:
+	return corre_ha >= float(_r()["cansa_a_s"])
 
 
 func _mais_perto_dela() -> int:

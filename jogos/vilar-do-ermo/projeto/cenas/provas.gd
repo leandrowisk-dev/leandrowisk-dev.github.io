@@ -602,8 +602,20 @@ func sai_da_galeria() -> void:
 
 ## O pior caso de peso: 40 de pé lá dentro, mais do que a regra deixa.
 func galeria_com_quarenta() -> void:
-	(Dados.tabela("masmorras")["regra"]["em_cena"] as Dictionary)["normal"] = 40
+	var d: Dictionary = Dados.tabela("masmorras")
+	for de: Dictionary in [d] + Masmorra.todas().map(func(q: String) -> Dictionary: return d[q]):
+		if de.get("regra", {}).has("em_cena"):
+			(de["regra"]["em_cena"] as Dictionary)["normal"] = 40
 	j.horda.ritmo.por_teto(40)
+
+
+## Mais gente do que a sala traz, a entrar pelas bocas: para medir o peso com o teto cheio.
+func encher_a_sala(quantos: int) -> void:
+	var s := j.atividades.masmorra.agora
+	for k in ceili(quantos / 12.0):
+		var b := s.novo_grupo("cheia%d" % k, "milicia", 12, Vector2(s.planta["centro"].x, s.planta["centro"].z), false)
+		s.grupos.append(b)
+		b.despertar(true)
 
 
 ## À porta desta sala (a primeira é 1; ou o id dela, com as salas pela ordem da planta), com as de trás vencidas.

@@ -304,6 +304,11 @@ func forca_do_dano() -> float:
 	return 1.0 + float(Dados.tabela("mundo")["dificuldade"]["dano_por_forca"]) * (m.forca() - 1)
 
 
+## Quanto mais larga é a pipa para este.
+func folga_da_pipa(_c: Campones) -> float:
+	return 0.0
+
+
 ## Uma pipa apanhou este, antes de o ferir.
 func apanha_com_a_pipa(_c: Campones) -> void:
 	pass

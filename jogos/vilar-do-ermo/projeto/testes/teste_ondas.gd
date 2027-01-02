@@ -729,7 +729,7 @@ func teste_o_campo_em_volta_dorme() -> void:
 
 
 ## Saves das versões 2 a 12 chegam à 14 sem perder nada, e o que faltava em `armas_vistas` fica.
-func teste_saves_de_2_a_12_abrem_no_14() -> void:
+func teste_saves_de_2_a_12_abrem_no_15() -> void:
 	for nome in SAVES:
 		var cru: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/%s.json" % nome))
 		var lido := Guardar.migrar(cru.duplicate(true))

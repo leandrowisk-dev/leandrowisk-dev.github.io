@@ -1094,7 +1094,7 @@
   "regra": {
    "em_cena": {
     "normal": 24,
-    "tormento_2": 28
+    "tormento_2": 24
    },
    "poderes_da_elite": {
     "normal": 1,
@@ -1124,7 +1124,8 @@
     "primeiro_aviso_s": 2.0
    },
    "abre": {
-    "expoe_s": 3,
+    "folga_m": 0.6,
+    "expoe_s": 7,
     "expoe_vezes": 2,
     "outra_vez_s": 10
    }
@@ -1572,11 +1573,12 @@
     "chaves": {
      "quantas": 3,
      "quem": "vizinha",
-     "vida": 90,
-     "velocidade": 2.6,
+     "vida": 55,
+     "velocidade": 2.4,
      "descansa_s": 1.2,
-     "cansa_a_s": 20,
+     "cansa_a_s": 8,
      "cansada_vezes": 0.5,
+     "cansada_descansa_s": 4,
      "pontos": [
       [
        -9.5,
@@ -1606,29 +1608,29 @@
      "com": [
       [
        "milicia",
-       12
+       8
       ],
       [
        "carroca",
-       12
+       8
       ],
       [
        "romaria",
-       12
+       8
       ]
      ],
      "seguem": [
       [
        "romaria",
-       12
+       8
       ],
       [
        "milicia",
-       12
+       8
       ],
       [
        "feira",
-       12
+       8
       ]
      ]
     },
@@ -1665,29 +1667,29 @@
       "com": [
        [
         "carroca",
-        12
+        8
        ],
        [
         "romaria",
-        12
+        8
        ],
        [
         "milicia",
-        12
+        8
        ]
       ],
       "seguem": [
        [
         "milicia",
-        12
+        8
        ],
        [
         "feira",
-        12
+        8
        ],
        [
         "carroca",
-        12
+        8
        ]
       ]
      }

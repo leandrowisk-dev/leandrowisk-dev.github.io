@@ -31,6 +31,11 @@ func abre() -> bool:
 	return _descanso <= 0.0
 
 
+## Ele bate de longe, com o machado: quem o leva à faixa fica depois dela, e ele para à beira. Conta na mesma.
+func folga_da_pipa(c: Campones) -> float:
+	return float(pipas.r["abre"]["folga_m"]) if c.tipo == regra["chefe"]["quem"] else 0.0
+
+
 func apanha_com_a_pipa(c: Campones) -> void:
 	if c.tipo != regra["chefe"]["quem"] or not abre():
 		return
