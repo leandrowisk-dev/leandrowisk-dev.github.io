@@ -4,7 +4,7 @@ Fotos: `revisao/imagem/vale-antes-depois.jpg`, `luta-casal.jpg`, `luta-vilar.jpg
 
 ## Tom
 Gótico, sério, bonito e triste. Nada de sangue. O personagem lê primeiro: chão e parede mais escuros e menos saturados que o elenco. Prova: a foto de luta a preto e branco.
-Reservados para a leitura da luta, o cenário não os usa em mancha grande: laranja vivo do aviso de golpe e verde-água do anel do Venâncio.
+Reservados para a leitura da luta, o cenário não os usa em mancha grande: laranja vivo do aviso de golpe e a luz da classe (`cara.luz` na ficha; verde-água no Venâncio).
 
 ## Paletas
 Moram em `projeto/dados/locais.json`, em `imagem.paletas`. A do lugar cobre a da paisagem quando ele chega.
@@ -43,7 +43,7 @@ Fotos: `revisao/imagem/efeitos-antes-depois.jpg` e as sequências em `revisao/im
 | Osso (Estilhaço, Estalar, sangramento) | marfim | pó pardo, meio transparente | quase nenhuma |
 | Terra | castanho | castanho escuro | nenhuma |
 
-- **Habilidade reconhece-se pela forma:** lança (Estilhaço), galhos (Corrente), leque de cristais deitados (Sopro), gaiola de costelas (Estalar), mão que se fecha (Cova), covas e caveiras (Cortejo), mortos a correr e os sulcos deles (Avançar), fios de fogo que se esticam até à mão (Apagar), chama negra de beira larga a arder, depois de um instante de escuro (Ofício). Corpo escuro e beira clara fina; o clarão grande já não se usa. Ver "Habilidades em camadas" em `tecnica.md`.
+- **Habilidade reconhece-se pela forma:** lança (Estilhaço), galhos (Corrente), leque de cristais deitados (Sopro), gaiola de costelas (Estalar), mão que se fecha (Cova), covas e caveiras (Cortejo), mortos a correr (esqueletos dobrados, osso à vista e luz fria só do lado de cima e de trás, pano azul fundo) e os sulcos deles (Avançar), fios de fogo que se esticam até à mão (Apagar), chama negra de beira larga a arder, depois de um instante de escuro (Ofício). Corpo escuro e beira clara fina; o clarão grande já não se usa. Ver "Habilidades em camadas" em `tecnica.md`.
 - Osso é marfim frio, curvo, de cabeça redonda e escuro no pé: nunca reto nem cor de tábua.
 - Fogo da gente que arde é claro; fogo do estrondo é negro. Assim vê-se quem lá está.
 - Cada golpe tem três tempos: junta-se na arma, clarão curto no chão, resto. O que passa de 0,5 s fica no chão (queimado, geada, rachas) ou é fumo fino.
@@ -62,10 +62,18 @@ Um sombreador só, `projeto/arte/claridade.gdshader`; as malhas faz-as `claridad
 | "Vem cá" (lugares, eventos) | dois riscos na pedra e um feixe de pó | ouro; verde-folha quando está certo |
 | Grito, ordem, sino, ferro | frente de pó aceso que corre | bronze `#F2BD5C` |
 | Praça do dobre | risco na pedra | a luz da classe |
-| Golpe que vai cair, chão que fere | fio certo na borda da regra, frinchas de brasa que acendem à medida que enche | **laranja-vermelho, só aqui e no aro das elites** |
+| Golpe que vai cair, chão que fere | zona escurecida como carvão, fio quase branco entre duas linhas vermelhas na borda da regra, frinchas de brasa que acendem à medida que enche, a frente mais quente | **laranja-vermelho, só aqui e no aro das elites** |
 | Janelas | vidro em losangos de chumbo, candeia fora do meio, metade com cortina | âmbar; a luz dele quando tomada |
 
-Provas: `interface/construido/luzes-*.jpg`.
+| Aro do herói (qualquer classe) | fio fino de metal claro, chanfrado, aberto à frente, com uma seta para onde ele olha | metal marfim; rente ao chão, fraca, a luz da classe |
+| Aro de elite | ferro em brasa com quatro espinhos | laranja queimado |
+| Aro de chefe | dois fios e uma coroa de doze pontas, quatro maiores | o mesmo |
+
+- **Aros:** `aro_de_quem.gdshader`, um programa para os três. A forma diz quem é; a cor só confirma. O chanfro apanha o sol sempre do mesmo lado, vire-se quem se virar. Ficam no chão: o corpo tapa-os.
+- **Avisos:** o traço é um só, `AvisoNoChao.TRACO`; o `FardosAVista` usa o mesmo. Nos parâmetros dele não se repete nome de `uniform`: a Godot recusa.
+- **Ver tudo de uma vez:** roteiro `sinais` (aros com 1, 24 e 40; avisos na praça, na lama, na água, nas Adegas e sobre o Ofício; Avançar quadro a quadro). Provas `aros` e `avisos_parados` em `cenas/provas.gd`.
+
+Provas: `interface/construido/luzes-*.jpg`; `revisao/imagem/sinais-antes-depois.jpg`.
 
 ## Peças (triângulos por peça, contados ao montar o vale inteiro)
 Dentro de um lugar do campo sai a versão cheia; no resto do vale, a leve.

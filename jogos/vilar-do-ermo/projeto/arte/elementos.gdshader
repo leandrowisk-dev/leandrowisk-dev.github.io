@@ -124,6 +124,43 @@ float ate(vec2 q, vec2 a, vec2 b, float r) {  // distância a um bastão redondo
 	return length(q - a - d * clamp(dot(q - a, d) / dot(d, d), 0.0, 1.0)) - r;
 }
 
+// O esqueleto que corre: distância aos ossos da frente, aos de trás, ao crânio e ao pano. Tudo em alturas dele.
+vec4 esqueleto(vec2 q, float n2, vec2 testa, float salto) {
+	float passo = TIME * 17.0 + qual.y * 5.0;
+	vec2 anca = vec2(-0.13, 0.50 + salto);
+	vec2 peito = vec2(0.07, 0.73 + salto);
+	q += (vec2(n2, nevoa(q * 0.3 + qual.y)) - 0.5) * 0.035;  // gasto, e não recortado à tesoura
+	float cranio = min(length((q - testa) * vec2(0.84, 1.06)) - 0.070, max(length((q - testa - vec2(0.040, -0.052)) * vec2(0.95, 0.9)) - 0.050, q.x - testa.x - 0.078));
+	cranio = min(cranio, ate(q, testa + vec2(-0.005, -0.075), testa + vec2(0.070, -0.118), 0.016));  // o queixo, caído
+	float osso = min(ate(q, anca, peito, 0.020), ate(q, peito, testa, 0.018));
+	osso = min(osso, ate(q, anca - vec2(0.035, 0.0), anca + vec2(0.04, 0.02), 0.036));  // a bacia
+	for (float i = 0.0; i < 4.0; i++) {  // as costelas, do espinhaço para a frente
+		vec2 de = mix(anca, peito, 0.50 + 0.17 * i);
+		vec2 meio = de + vec2(0.085, -0.03);
+		osso = min(osso, min(ate(q, de, meio, 0.013), ate(q, meio, de + vec2(0.10, -0.085), 0.010)));
+	}
+	float atras = 9.0;  // a perna e o braço do outro lado, mais escuros
+	for (float i = 0.0; i < 2.0; i++) {
+		float c = passo + i * 3.1416;
+		float coxa = 0.25 + 0.95 * sin(c);
+		float canela = coxa - 0.25 - 1.25 * max(cos(c), 0.0);
+		vec2 joelho = anca + 0.235 * vec2(sin(coxa), -cos(coxa));
+		vec2 pe = joelho + 0.25 * vec2(sin(canela), -cos(canela));
+		float m = min(ate(q, anca, joelho, 0.027), min(ate(q, joelho, pe, 0.021), ate(q, pe, pe + 0.075 * vec2(cos(canela * 0.6), sin(canela * 0.6)), 0.017)));
+		m = min(m, length(q - joelho) - 0.034);
+		vec2 mao = peito + vec2(0.27 + 0.11 * sin(c), -0.06 - 0.10 * sin(c));
+		vec2 cotovelo = mix(peito, mao, 0.45) + vec2(-0.01, -0.085);
+		m = min(m, min(ate(q, peito, cotovelo, 0.021), ate(q, cotovelo, mao, 0.017)));
+		m = min(m, min(ate(q, mao, mao + vec2(0.06, 0.03), 0.010), ate(q, mao, mao + vec2(0.06, -0.025), 0.010)));
+		if (i < 0.5) osso = min(osso, m); else atras = m;
+	}
+	// o pano roto que lhe fica para trás
+	float rabo = clamp((0.05 - q.x) / 0.55, 0.0, 1.0);
+	float pano = abs(q.y - 0.66 - salto + 0.14 * rabo - 0.05 * sin(rabo * 7.0 - TIME * 16.0 + qual.y) * rabo) - 0.10 * (1.0 - rabo) + 0.42 * (n2 - 0.25) * rabo;
+	pano = max(max(pano, q.x - 0.05), -0.56 - q.x);
+	return vec4(osso, atras, cranio, pano);
+}
+
 void fragment() {
 	vec2 dx = dFdx(UV);
 	vec2 dy = dFdy(UV);
@@ -372,47 +409,38 @@ void fragment() {
 		cor = mix(escuro(qual.w) * 0.5, mix(paleta(qual.w, 0.35), claro(qual.w), beira), luz);
 		tapa = max(max(buraco * 0.96, bracos * 0.72), luz * 0.8) * qual.z;
 		soma = tapa;
-	} else if (f > 27.5) {  // vulto que corre, dobrado para a frente. y = semente (menos de zero: para a esquerda), z = quanto se vê, w = cor
-		vec2 q = vec2(p.x * sign(qual.y), p.y);
-		q.x = q.x * 1.05 + 0.1;
-		float n = nevoa(vec2(q.x * 0.05 + qual.y - TIME * 0.25, q.y * 0.09 + qual.y));
-		float n2 = nevoa(vec2(q.x * 0.13 + qual.y * 2.0 - TIME * 0.5, q.y * 0.2 - qual.y));
-		q += (vec2(n, n2) - 0.5) * 0.16 * smoothstep(0.55, -0.6, q.x);  // desfaz-se para trás
-		float passo = TIME * 19.0 + qual.y * 5.0;
-		float salto = 0.04 * abs(sin(passo));
-		vec2 anca = vec2(-0.13, 0.43 + salto);
-		vec2 peito = vec2(0.07, 0.68 + salto);
-		vec2 testa = vec2(0.25, 0.81 + salto);
-		float d = length((q - testa) * vec2(0.92, 1.1)) - 0.085;
-		d = min(d, length((q - testa - vec2(0.055, -0.055)) * vec2(1.0, 1.2)) - 0.05);  // o queixo
-		float cranio = d;
-		d = min(d, ate(q, peito + vec2(-0.02, 0.03), testa, 0.05));
-		d = min(d, ate(q, anca, peito, 0.088));  // as costas, curvadas
-		// o pano roto que lhe fica para trás
-		float rabo = clamp((0.02 - q.x) / 0.72, 0.0, 1.0);
-		float pano = abs(q.y - 0.56 - salto + 0.16 * rabo - 0.07 * sin(rabo * 7.0 - TIME * 16.0 + qual.y) * rabo) - 0.12 * (1.0 - rabo) + 0.5 * (n2 - 0.25) * rabo;
-		d = min(d, max(pano, q.x - 0.06));
-		for (float i = 0.0; i < 2.0; i++) {
-			float c = passo + i * 3.1416;
-			vec2 pe = vec2(-0.14 + 0.36 * cos(c), 0.04 + 0.18 * max(sin(c), 0.0));
-			vec2 joelho = mix(anca, pe, 0.5) + vec2(0.13, 0.04);
-			d = min(d, min(ate(q, anca, joelho, 0.055), ate(q, joelho, pe, 0.034)));
-			vec2 mao = vec2(0.40 + 0.22 * sin(c), 0.56 + 0.14 * cos(c));
-			vec2 cotovelo = mix(peito, mao, 0.5) + vec2(-0.06, -0.06);
-			d = min(d, min(ate(q, peito, cotovelo, 0.042), ate(q, cotovelo, mao, 0.026)));
-		}
-		float corpo = smoothstep(0.04, -0.025, d) * (0.84 + 0.35 * n2);
-		// luz de cima, baça, no crânio e no espinhaço: diz que é osso, sem o contornar
-		float costas = smoothstep(-0.07, -0.01, d) * corpo * smoothstep(0.6, 0.8, q.y) * smoothstep(-0.3, 0.1, q.x) * 0.35;
-		float osso = smoothstep(0.015, -0.015, cranio) * clamp(0.55 + (q.y - testa.y - 0.4 * (q.x - testa.x)) * 5.0, 0.12, 1.0);  // a caveira é o que se vê deles
-		float olho = smoothstep(0.036, 0.018, length(q - testa - vec2(0.045, -0.005)));
-		cor = mix(vec3(0.026, 0.023, 0.022), vec3(0.55, 0.54, 0.48), costas);
-		cor = mix(cor, vec3(0.95, 0.92, 0.82) * osso, smoothstep(0.015, -0.015, cranio));
-		cor = mix(cor, paleta(qual.w, 0.3) * 0.6, olho);
-		corpo *= smoothstep(0.02, 0.42, q.y + 0.5 * (n2 - 0.2)) * 0.35 + 0.65;  // da cinta para baixo perde-se no pó
-		cor = mix(vec3(0.05, 0.04, 0.032), cor, smoothstep(0.05, 0.45, q.y));
-		tapa = min(max(corpo * 0.9, smoothstep(0.015, -0.015, cranio) * 0.95), 1.0) * qual.z;
-		soma = tapa;
+	} else if (f > 27.5) {  // esqueleto que corre, dobrado para a frente. y = semente (menos de zero: para a esquerda), z = quanto se vê, w = cor
+		vec2 q = vec2(p.x * sign(qual.y) * mede.x / mede.y + 0.05, p.y);  // em alturas dele: as medidas não esticam com a folha
+		float n2 = nevoa(vec2(q.x * 0.16 + qual.y * 2.0 - TIME * 0.5, q.y * 0.2 - qual.y));
+		float salto = 0.025 * abs(sin(TIME * 17.0 + qual.y * 5.0));
+		vec2 testa = vec2(0.235, 0.855 + salto);
+		vec4 e = esqueleto(q, n2, testa, salto);
+		vec4 e2 = esqueleto(q + vec2(-0.006, 0.010), n2, testa, salto);
+		float osso = e.x;
+		float atras = e.y;
+		float cranio = e.z;
+		float d = min(min(osso, atras), min(cranio, e.w));
+		float para_a_luz = (min(min(e2.x, e2.y), min(e2.z, e2.w)) - d) / 0.0117;
+		vec3 fria = mix(vec3(0.50, 0.74, 1.0), claro(qual.w), 0.35);
+		float de_cima = clamp(0.50 + 0.62 * para_a_luz, 0.12, 1.0);  // a luz fria vem de cima e de trás: só um lado de cada osso a apanha
+		float corpo = smoothstep(0.026, 0.002, d);
+		cor = mix(vec3(0.07, 0.10, 0.15), fria * 0.34, smoothstep(0.25, 0.7, n2) * 0.8);  // o pano e a sombra: azul fundo, não preto
+		float e_osso = smoothstep(0.004, -0.008, min(osso, cranio));
+		cor = mix(cor, vec3(0.09, 0.12, 0.17) + fria * 0.26 * de_cima, smoothstep(0.004, -0.008, atras));
+		cor = mix(cor, mix(vec3(0.16, 0.19, 0.24), vec3(0.88, 0.94, 0.94), de_cima) * (0.72 + 0.6 * n2), e_osso);
+		float beira = smoothstep(0.018, 0.006, d) * smoothstep(-0.018, -0.002, d);  // o contorno de luz, só do lado de onde ela vem
+		cor = mix(cor, fria, beira * smoothstep(0.35, 0.85, de_cima) * 0.9);
+		float olho = smoothstep(0.036, 0.020, length((q - testa - vec2(0.036, -0.016)) * vec2(1.0, 0.85)));
+		float boca = smoothstep(0.012, 0.003, ate(q, testa + vec2(0.005, -0.083), testa + vec2(0.085, -0.098), 0.004));
+		cor = mix(cor, vec3(0.008, 0.010, 0.016), max(olho, boca));
+		cor += paleta(qual.w, 0.5) * 0.35 * smoothstep(0.026, 0.0, length(q - testa - vec2(0.040, -0.016)));  // a centelha lá no fundo
+		float halo = exp(-max(d, 0.0) * 24.0) * 0.30 * de_cima * smoothstep(1.0, 0.85, abs(p.x)) * smoothstep(1.0, 0.95, p.y);
+		float some = 0.45 + 0.55 * smoothstep(0.0, 0.16, q.y);  // os pés perdem-se no pó
+		tapa = corpo * 0.95 * some;
+		soma = tapa + halo * (1.0 - tapa);
+		cor = mix(fria, cor, corpo);
+		tapa = (tapa + halo * 0.35 * (1.0 - tapa)) * qual.z;
+		soma *= qual.z;
 	} else if (f > 25.5) {  // caveira: osso claro com um contorno escuro, e a alma a fugir-lhe por baixo. y = para que lado olha, z = quanto se vê, w = cor
 		vec2 q = vec2(v.x, -v.y);
 		q += (vec2(nevoa(q * 0.22 + qual.y * 0.3), nevoa(q.yx * 0.22 - qual.y * 0.2)) - 0.5) * (0.10 + 0.5 * (1.0 - qual.z));  // é fumo que tomou a forma, e desfaz-se

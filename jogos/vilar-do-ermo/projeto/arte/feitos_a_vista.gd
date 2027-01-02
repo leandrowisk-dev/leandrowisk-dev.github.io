@@ -426,7 +426,7 @@ func _corrida(v: Dictionary, chao: Array[Array], altas: Array[Array], pedras: Cr
 		if feito.length() > 0.4:  # o rasto: terra arrastada, ainda quente atrás deles
 			chao.append([comeca + feito * 0.5, Vector2(0.72 if i % 2 else 0.5, feito.length()), ElementosAVista.SULCO, s + i * 3.0, (1.0 - smoothstep(0.8, 1.5, t)) + 0.55 * maxf(1.0 - t / 0.55, 0.0), alma, atan2(d.x, d.z), null])
 		if corre < 1.0:
-			altas.append([agora, Vector2(1.5, 1.22) * (0.85 + 0.3 * _acaso(s, i + 4)), ElementosAVista.VULTO, para * (1.0 + s * 0.1 + i * 1.7), minf(corre * 6.0, 1.0) * (1.0 - smoothstep(0.82, 1.0, corre)), alma])
+			altas.append([agora, Vector2(1.9, 1.5) * (0.9 + 0.2 * _acaso(s, i + 4)), ElementosAVista.VULTO, para * (1.0 + s * 0.1 + i * 1.7), minf(corre * 6.0, 1.0) * (1.0 - smoothstep(0.82, 1.0, corre)), alma])
 		for k in 3:  # o pó fica onde o pé bateu
 			var la := (0.15 + 0.35 * k) * (0.8 + 0.4 * _acaso(s, i + 20))
 			var ha := t - sai - 0.42 * sqrt(la)

@@ -23,6 +23,7 @@ uniform sampler2D misturas : filter_linear_mipmap, repeat_enable;
 varying vec2 p;
 varying vec2 onde;
 varying flat vec4 qual;
+""" + AvisoNoChao.TRACO + """
 void vertex() {
 	qual = INSTANCE_CUSTOM;
 	p = VERTEX.xz;
@@ -33,24 +34,9 @@ void vertex() {
 void fragment() {
 	float r = length(p) / raio;
 	float dentro = step(r, 1.0) * (1.0 - qual.y * step(p.x, -meio_passo)) * (1.0 - qual.z * step(meio_passo, p.x));
-	vec3 larga = texture(misturas, onde * 0.13).rgb;
-	vec3 miuda = texture(misturas, onde * 0.41).rgb;
-	float d = (1.0 - r) * raio;
-	float cheio = min(qual.x, 1.0);
-	float arde = step(1.5, qual.x);
-	float linha = smoothstep(0.085, 0.05, d - 0.035 * miuda.g);
-	float brilho = exp(-d * 4.5);
-	float racha = 1.0 - smoothstep(0.0, 0.17, abs(miuda.g * 0.65 + larga.b * 0.35 - 0.5) * 1.5);
-	float ate = r + (larga.r - 0.5) * 0.05;
-	float ardeu = min(step(ate, cheio) + step(0.999, cheio), 1.0);
-	float frente = cheio < 0.999 ? smoothstep(0.22, 0.0, abs(ate - cheio) * raio) * step(0.001, cheio) : 0.0;
-	float pulsa = arde * (0.5 + 0.5 * sin(TIME * 9.0 + larga.r * 14.0));
-	vec3 quente = mix(cor.rgb, vec3(1.0, 0.8, 0.42), 0.6);
-	float a = mix(0.13 + 0.1 * miuda.r, 0.4 + 0.2 * miuda.r, ardeu);
-	a += racha * mix(0.1, 0.36, ardeu) + brilho * 0.3 + 0.1 * pulsa;
-	a = max(a, max(linha * 0.97, frente * 0.8));
-	ALBEDO = mix(cor.rgb * mix(0.62, 1.0, max(miuda.r, linha)), quente, clamp(racha * ardeu * (0.6 + 0.4 * pulsa) + linha * 0.22 + frente * 0.75, 0.0, 1.0));
-	ALPHA = min(a, 1.0) * qual.w * dentro;
+	vec4 c = traco(misturas, onde, cor.rgb, (1.0 - r) * raio, r, raio, min(qual.x, 1.0), step(1.5, qual.x));
+	ALBEDO = c.rgb;
+	ALPHA = c.a * qual.w * dentro;
 }"""
 
 var _palha: MultiMeshInstance3D
