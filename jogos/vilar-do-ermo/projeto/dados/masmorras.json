@@ -24,6 +24,31 @@
   "chefe": "o Cravo, ferreiro",
   "da": "armas, cabeça e braços",
   "promete": "1 Lendária, à escolha entre 3",
+  "regra": {
+   "elites_por_lugar": {
+    "normal": [
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "tormento_2": [
+     0,
+     0,
+     1,
+     1,
+     0
+    ],
+    "tormento_3": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
   "planta": {
    "lugares": [
     {
@@ -2094,14 +2119,37 @@
   },
   "regra": {
    "em_cena": {
-    "normal": 24,
-    "tormento_2": 24
+    "normal": 32,
+    "dificil": 24
+   },
+   "elites_por_lugar": {
+    "normal": [
+     1,
+     2,
+     2,
+     2,
+     0
+    ],
+    "dificil": [
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "tormento_3": [
+     0,
+     0,
+     1,
+     1,
+     0
+    ]
    },
    "poderes_da_elite": {
-    "normal": 1,
-    "tormento_2": 1
+    "normal": 2,
+    "dificil": 1
    },
-   "xp_dos_comuns": 0.34
+   "xp_dos_comuns": 0.28
   },
   "fardo": {
    "larg": 2.4,
@@ -2121,7 +2169,7 @@
    "lembra_s": 20,
    "abre": {
     "expoe_s": 7,
-    "expoe_vezes": 2,
+    "expoe_vezes": 2.5,
     "outra_vez_s": 10,
     "sai_m": 1.0
    }
@@ -2212,19 +2260,27 @@
     "vagas": [
      [
       "milicia",
-      12
+      14
      ],
      [
       "carroca",
-      12
+      14
      ],
      [
       "romaria",
-      12
+      14
      ],
      [
       "milicia",
-      12
+      14
+     ],
+     [
+      "feira",
+      14
+     ],
+     [
+      "carroca",
+      14
      ]
     ],
     "fardos": {
@@ -2290,19 +2346,27 @@
      "vagas": [
       [
        "romaria",
-       12
+       14
       ],
       [
        "milicia",
-       12
+       14
       ],
       [
        "carroca",
-       12
+       14
       ],
       [
        "milicia",
-       12
+       14
+      ],
+      [
+       "feira",
+       14
+      ],
+      [
+       "romaria",
+       14
       ]
      ]
     },
@@ -2419,21 +2483,21 @@
      "com": [
       [
        "milicia",
-       8
+       10
       ],
       [
        "carroca",
-       8
+       10
       ]
      ],
      "seguem": [
       [
        "romaria",
-       12
+       18
       ],
       [
        "milicia",
-       12
+       18
       ]
      ],
      "foge_s": 2.2
@@ -2491,21 +2555,21 @@
       "com": [
        [
         "carroca",
-        8
+        10
        ],
        [
         "feira",
-        8
+        10
        ]
       ],
       "seguem": [
        [
         "milicia",
-        12
+        18
        ],
        [
         "romaria",
-        12
+        18
        ]
       ]
      }
@@ -2624,31 +2688,45 @@
      "acende_a_m": 3.1,
      "chegam": [
       [
+       "ponto_1",
+       [
+        "feira",
+        12
+       ]
+      ],
+      [
        "fila_0",
        [
         "milicia",
-        10
+        12
        ]
       ],
       [
        "ponto_3",
        [
         "carroca",
-        10
+        12
+       ]
+      ],
+      [
+       "ponto_5",
+       [
+        "milicia",
+        12
        ]
       ],
       [
        "fila_1",
        [
         "romaria",
-        10
+        12
        ]
       ],
       [
        "fim",
        [
         "milicia",
-        10
+        12
        ]
       ]
      ]
@@ -2711,31 +2789,45 @@
      "carro": {
       "chegam": [
        [
+        "ponto_1",
+        [
+         "romaria",
+         12
+        ]
+       ],
+       [
         "fila_0",
         [
          "carroca",
-         10
+         12
         ]
        ],
        [
         "ponto_3",
         [
          "feira",
-         10
+         12
+        ]
+       ],
+       [
+        "ponto_5",
+        [
+         "carroca",
+         12
         ]
        ],
        [
         "fila_1",
         [
          "milicia",
-         10
+         12
         ]
        ],
        [
         "fim",
         [
          "carroca",
-         10
+         12
         ]
        ]
       ]
@@ -2804,11 +2896,15 @@
     "vagas": [
      [
       "romaria",
-      10
+      12
      ],
      [
       "milicia",
-      12
+      14
+     ],
+     [
+      "carroca",
+      14
      ]
     ],
     "fogo_atras": {
@@ -2816,12 +2912,12 @@
       {
        "de": 0,
        "ate": 5.5,
-       "aos_s": 26
+       "aos_s": 23
       },
       {
        "de": 5.5,
        "ate": 11.9,
-       "aos_s": 54
+       "aos_s": 51
       }
      ],
      "aviso_s": 3,
@@ -2886,11 +2982,15 @@
      "vagas": [
       [
        "milicia",
-       10
+       12
       ],
       [
        "carroca",
-       12
+       14
+      ],
+      [
+       "romaria",
+       14
       ]
      ]
     },
@@ -2941,10 +3041,11 @@
       14
      ],
      "vida_vezes": {
-      "normal": 14.0,
-      "tormento_1": 10.4,
-      "tormento_2": 9.8,
-      "tormento_3": 8.7
+      "normal": 21.0,
+      "dificil": 13.0,
+      "tormento_1": 13.5,
+      "tormento_2": 11.5,
+      "tormento_3": 9.6
      },
      "ajudantes": [
       "milicia",

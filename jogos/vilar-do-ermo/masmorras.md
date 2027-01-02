@@ -588,14 +588,15 @@ Piloto: quatro árvores, duas partidas por árvore e dificuldade; níveis 8 e 10
 
 - "Antes" são as sementes 0 a 3 e "depois" as 0 a 5. Nas mesmas 16 partidas do Tormento 2: Galeria de 11 para 4 com queda, Adegas de 13 para 4. Aos 20 min a partida corta-se e conta como não acabada.
 - **Tentado e desfeito:** menos atacantes ao mesmo tempo na Galeria (2 no Tormento 2, 1 no 3, em vez de 3). No Tormento 3, nas mesmas 19 partidas, 10 com queda contra 11: não resolve.
-- **Fora do alvo:** a **Galeria no Tormento 3** (63%; o alvo é até 40%), com o lugar 4 a fazer 16 de 28 quedas. Por tentar: uma elite a menos no lugar 4, só no Tormento 3.
+- **Fora do alvo:** a **Galeria no Tormento 3** (63%; o alvo é até 40%), com o lugar 4 a fazer 16 de 28 quedas. *Resolvido depois, em baixo.*
 - Chave acima de 30 s: 15% no Tormento 2 e 18% no 3. Não se mexeu.
+- **Galeria no Tormento 3, resolvida:** nenhuma elite fixa nas salas (`galeria.regra.elites_por_lugar.tormento_3`); ficam as da regra `gente_de_mando`. Em 24 partidas: 8 com queda (33%, eram 15), 24 acabam, mediana 9,4 min (pior 17,1), o Cravo em 69 s, quedas por lugar 0 / 3 / 4 / 3 / 2. Tirar só a do lugar 4 não chegou: 6 de 8 com queda, contra 7 de 8 nas mesmas partidas. Sem `gente_de_mando`, a Galeria do Tormento 3 não tem elite nenhuma.
 
 ## 8. A TERCEIRA: Celeiro do Casal
 
 **Em uma frase:** ele abre o caminho pegando fogo aos fardos, e escolhe a hora, porque o mesmo fogo que abre a parede queima quem estiver ao pé, ele ou os outros.
 
-**Joga-se inteira: feitos os passos 1 a 6 de 8.9; falta medir e ajustar** (o que ficou diferente está no fim de 8.11). Desenho de 2027-01-02. *(medido)* = número das Adegas ou da Galeria; *(conta)* = tirado dele, dos JSON ou de um script; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras duas (partes 3, 4 e 7).
+**Joga-se inteira e está medida** (8.12: os números de agora são os de lá e os de `masmorras.json`; os de 8.3 a 8.8 são os do desenho). Desenho de 2027-01-02. *(medido)* = número das Adegas ou da Galeria; *(conta)* = tirado dele, dos JSON ou de um script; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras duas (partes 3, 4 e 7).
 
 ### 8.1 O que muda
 
@@ -1008,3 +1009,36 @@ Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 10 Normal
 | A Caseira faz o gesto 3 vezes em 4,5 s | Repete-o enquanto dura a barra | O gesto dela não cabe certo três vezes; a barra é que conta |
 | Nada sobre golpes que a façam tropeçar | Enquanto vai e chama não tropeça; atordoada, a barra para | Sete lacaios calavam-na sem fogo, ou esticavam o chamado para 12 s |
 | "Depois não se muda" por baixo dos cartões | Por baixo do título | No celular deitado não cabe mais uma linha com o botão |
+
+### 8.12 Como ficou, e o que se mediu *(2027-01-02)*
+
+No Normal não caía ninguém em 8 partidas, e a mediana era 4:58.
+
+| O quê | Desenho | Ficou | Porquê |
+|---|---|---|---|
+| Vagas da Eira | 4 de 12 | 6 de 14 | Curta |
+| Currais: entram ao abrir / depois | 8 / 12 | 10 / 18 | Fácil |
+| Carro: chegam | 4 grupos de 10 | 6 de 12 (mais em `ponto_1` e `ponto_5`) | Curto |
+| Costas: vagas; relógio | 10 e 12; 26 e 54 s | 12, 14 e 14; 23 e 51 s | Fácil |
+| Elites no Normal, lugares 1 a 5 | 0/1/1/1/0, um poder | **1/2/2/2/0, dois poderes** | Foi o que trouxe as quedas: só com mais gente, ou mais atacantes, ninguém caiu em 48 partidas |
+| Em cena no Normal | 24 | 32 | Idem |
+| Elites do Difícil em diante | 0/1/1/1/0; 0/0/1/1/0 do Tormento 2 | 0/1/1/1/0; 0/0/1/1/0 só no 3; um poder | Com as do Normal, o Difícil tinha queda em 4 de 4 |
+| Vida da Caseira, Normal / Difícil / T1 / T2 / T3 | 14 / 14 / 10,4 / 9,8 / 8,7 | 21 / 13 / 13,5 / 11,5 / 9,6 | Perto do mínimo: 38 s no Normal e 35 no T1, na medida a meio |
+| Descoberta, leva | 2 vezes | 2,5 vezes | O fogo valia 12 a 13% |
+| Os comuns pagam | 34% | 28% | Mais gente, a mesma experiência |
+
+`da_faixa` aceita agora uma linha para qualquer dificuldade acima do Normal; sem ela, usa a de baixo.
+
+| Piloto, regra sorteada | 10 Normal | 10 Difícil | 14 T1 | 20 T2 | 26 T3 |
+|---|---|---|---|---|---|
+| Partidas, e acabam | 24, todas | 8, todas | 16, todas | 16, todas | 16, todas |
+| Com queda | 7 (29%) | 3 | 2 (12%) | 1 (6%) | 2 (12%) |
+| Mediana, min (pior) | 7,2 (9,3) | 7,7 (10,2) | 7,4 (10,2) | 7,4 (16,6) | 8,1 (13,7) |
+| Caseira, mediana (s) | 64 | 60 | 51 | 53 | 45 |
+| Quedas por lugar | 0/5/1/1/0 | 0/2/1/0/0 | 0/0/0/2/0 | 0/0/3/0/0 | 0/0/1/1/0 |
+| Chamados calados pelo fogo | 69 de 73 | – | 41 de 45 | 33 de 40 | 35 de 39 |
+| Experiência, mediana | 1470 | – | 1917 | 2296 | 2626 |
+
+- **O fogo na Caseira:** 63 s com ele e 80 s sem, **21% mais depressa**, em 16 lutas de cada no Normal, mesmas sementes (o critério 4 pede 64).
+- **Por resolver:** os Tormentos saem mais leves do que o Normal (6 a 12% contra 29%), porque as elites do Normal têm dois poderes e são mais. Entre T1, T2 e T3 a diferença não se vê com 16 partidas.
+- **Gente parada:** numa partida do T3 um Ajudante ficou 49 s à espera longe dele, no Fogo nas Costas; a sala acabou à mesma.

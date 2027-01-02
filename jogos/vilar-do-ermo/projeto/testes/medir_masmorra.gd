@@ -29,7 +29,7 @@ func _ready() -> void:
 
 
 func _mudar(o_que: String) -> void:
-	for m in o_que.split(","):
+	for m in RegEx.create_from_string(",(?=[a-z_]+\\.)").sub(o_que, ";", true).split(";"):  # o valor pode ser uma lista
 		var campos := m.get_slice("=", 0).split(".")
 		var em: Variant = Dados.tabela("masmorras")
 		for c in campos.slice(0, -1):
