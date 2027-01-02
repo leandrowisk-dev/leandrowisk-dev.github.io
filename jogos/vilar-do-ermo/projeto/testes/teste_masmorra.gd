@@ -341,6 +341,18 @@ func teste_ordem_lado_e_listas() -> void:
 	confere(var_to_str(dela) == antes, "a tabela não muda")
 
 
+func teste_cada_tormento_usa_a_sua_faixa_ou_a_de_baixo() -> void:
+	await _abrir()
+	var m := j.atividades.masmorra
+	for par: Array in [["facil", "a", 1], ["normal", "a", 1], ["dificil", "a", 1], ["tormento_1", "a", 1], ["tormento_2", "b", 1], ["tormento_3", "b", 2]]:
+		j.dificuldade = par[0]
+		igual(m.da_faixa({"normal": "a", "tormento_2": "b"}), par[1], "%s: a que não está lá usa a de baixo" % par[0])
+		igual(int(m.da_faixa(m.regra()["regras_da_vez"])), par[2], "%s: quantas regras da vez" % par[0])
+	j.dificuldade = "tormento_1"
+	igual(m.da_faixa({"normal": "a", "dificil": "b", "tormento_2": "c"}), "b", "o Tormento 1 usa a do Difícil, se não tem a sua")
+	await _fechar()
+
+
 func teste_nunca_a_mesma_ordem_nem_a_mesma_regra() -> void:
 	var s := RandomNumberGenerator.new()
 	s.seed = 4
