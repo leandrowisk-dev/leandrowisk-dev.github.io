@@ -268,6 +268,21 @@ func teste_atirar_da_porta_comeca_a_sala() -> void:
 	await _fechar()
 
 
+## Uma corredeira ficou atrás da porta fechada, no Carro das Brasas: ele à espera dela, e a partida sem fim.
+func teste_a_porta_nao_fecha_inimigo_la_fora() -> void:
+	await _na_sala(4)
+	j.frade.position = m.entra() + Vector3(0, 0, -3.0)
+	var c := (m.agora as SalaDaForja).chefe()
+	c.position = m.entra() + Vector3(0, 0, 3.0)
+	j.terreno.fechadas.erase("sul_4")
+	m.fechar_porta("sul_4")
+	confere(m.por_fechar == "sul_4" and not j.terreno.fechadas.has("sul_4"), "com um inimigo na passagem, a porta espera")
+	c.position = m.entra() + Vector3(0, 0, -5.0)
+	m.fechar_porta("sul_4")
+	confere(m.por_fechar == "" and j.terreno.fechadas.has("sul_4"), "entrou: fecha-se")
+	await _fechar()
+
+
 func teste_la_dentro_atacam_mais() -> void:
 	await _abrir()
 	await vale_todo()

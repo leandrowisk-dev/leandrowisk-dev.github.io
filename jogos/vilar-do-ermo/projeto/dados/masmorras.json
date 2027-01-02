@@ -2145,9 +2145,16 @@
      1,
      0
     ],
+    "tormento_1": [
+     0,
+     1,
+     2,
+     2,
+     0
+    ],
     "tormento_3": [
      0,
-     0,
+     1,
      1,
      1,
      0
@@ -2156,7 +2163,8 @@
    "poderes_da_elite": {
     "normal": 2,
     "facil": 1,
-    "dificil": 1
+    "dificil": 1,
+    "tormento_1": 2
    },
    "xp_dos_comuns": 0.28
   },
@@ -3054,7 +3062,7 @@
       "dificil": 13.0,
       "tormento_1": 13.5,
       "tormento_2": 11.5,
-      "tormento_3": 9.6
+      "tormento_3": 10.6
      },
      "ajudantes": [
       "milicia",

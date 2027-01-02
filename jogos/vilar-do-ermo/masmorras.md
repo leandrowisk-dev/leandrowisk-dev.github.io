@@ -1022,12 +1022,14 @@ No Normal não caía ninguém em 8 partidas, e a mediana era 4:58.
 | Costas: vagas; relógio | 10 e 12; 26 e 54 s | 12, 14 e 14; 23 e 51 s | Fácil |
 | Elites no Normal, lugares 1 a 5 | 0/1/1/1/0, um poder | **1/2/2/2/0, dois poderes** | Foi o que trouxe as quedas: só com mais gente, ou mais atacantes, ninguém caiu em 48 partidas |
 | Em cena no Normal | 24 | 32 | Idem |
-| Elites do Difícil em diante | 0/1/1/1/0; 0/0/1/1/0 do Tormento 2 | 0/1/1/1/0; 0/0/1/1/0 só no 3; um poder | Com as do Normal, o Difícil tinha queda em 4 de 4 |
-| Vida da Caseira, Normal / Difícil / T1 / T2 / T3 | 14 / 14 / 10,4 / 9,8 / 8,7 | 21 / 13 / 13,5 / 11,5 / 9,6 | Perto do mínimo: 38 s no Normal e 35 no T1, na medida a meio |
+| Elites do Difícil em diante | 0/1/1/1/0; 0/0/1/1/0 do Tormento 2 | Difícil 0/1/1/1/0, um poder; **T1 e T2 0/1/2/2/0, T3 0/1/1/1/0, dois poderes** | Com as do Normal, o Difícil tinha queda em 4 de 4; com um poder, os Tormentos saíam mais leves do que o Normal |
+| Vida da Caseira, Normal / Difícil / T1 / T2 / T3 | 14 / 14 / 10,4 / 9,8 / 8,7 | 21 / 13 / 13,5 / 11,5 / 10,6 | Perto do mínimo: 38 s no Normal e 35 no T1, na medida a meio |
 | Descoberta, leva | 2 vezes | 2,5 vezes | O fogo valia 12 a 13% |
 | Os comuns pagam | 34% | 28% | Mais gente, a mesma experiência |
 
 `da_faixa` aceita agora uma linha para qualquer dificuldade acima do Normal; sem ela, usa a de baixo.
+
+*(A tabela seguinte é a medida antes do acerto dos Tormentos; o Normal e o Difícil não mudaram de números.)*
 
 | Piloto, regra sorteada | 10 Normal | 10 Difícil | 14 T1 | 20 T2 | 26 T3 |
 |---|---|---|---|---|---|
@@ -1040,10 +1042,27 @@ No Normal não caía ninguém em 8 partidas, e a mediana era 4:58.
 | Experiência, mediana | 1470 | – | 1917 | 2296 | 2626 |
 
 - **O fogo na Caseira:** 63 s com ele e 80 s sem, **21% mais depressa**, em 16 lutas de cada no Normal, mesmas sementes (o critério 4 pede 64).
-- **Por resolver:** os Tormentos saem mais leves do que o Normal (6 a 12% contra 29%), porque as elites do Normal têm dois poderes e são mais. Entre T1, T2 e T3 a diferença não se vê com 16 partidas.
-- **Gente parada:** numa partida do T3 um Ajudante ficou 49 s à espera longe dele, no Fogo nas Costas; a sala acabou à mesma.
 
-**No Fácil** (acrescentado na junção, por medir): a mesma linha do Difícil, uma elite por lugar do meio com um poder e 24 em cena. Sem ela herdava as duas elites do Normal.
+**Tormentos acertados** *(2027-01-02, quatro árvores, sementes 0 a 5, regra sorteada; já com a porta emendada)*
+
+| | 10 Fácil | 14 T1 | 20 T2 | 26 T3 |
+|---|---|---|---|---|
+| Partidas; acabam em 20 min | 8; 8 | 24; 24 | 24; **23** | 24; 24 |
+| Com queda, antes | por medir | 2 de 16 (12%) | 1 de 16 (6%) | 2 de 16 (12%) |
+| **Com queda, depois** | **0 de 8** | **6 (25%)** | **8 (33%)** | **6 (25%)** |
+| Mediana, min (pior) | 5,5 (6,9) | 7,6 (14,3) | 8,8 (20, cortada) | 9,3 (13,5) |
+| Caseira, mediana (s) | 52 | 48 | 52 | 54 |
+| Quedas por lugar, todas | 0 | 0/6/1/4/0 | 0/6/10/4/0 | 3/1/0/3/0 |
+| Chamados calados pelo fogo | – | 55 de 58 | 51 de 57 | 62 de 68 |
+| Experiência, mediana | 1420 | 1952 | 2320 | 2639 |
+
+- **O que trouxe as quedas foi o segundo poder, não a elite a mais:** no T1, 0/2/2/2/0 com um poder deu 0 quedas em 8; com dois, 5 em 12, quase metade nos Currais. No T2, 0/1/1/2/0 deu 7 em 24, mas 10 das 16 quedas nas Costas. No T3, 0/1/2/1/0 deu 8 em 18.
+- **Fica no limite:** no T1 os Currais fazem 6 das 11 quedas (55%); no T2 o Carro faz 10 das 20, e 8 delas são de uma só partida.
+- **Por resolver, o Carro no T2 com `gente_de_mando`:** são três elites. Uma partida da árvore `aguenta` passou dos 20 min; com mais tempo acabou aos 30, com 10 quedas no Carro, 22 min nele. É duro, não está preso, e largar a regra à terceira queda não lhe bastou.
+- **A porta fechava inimigos do lado de fora (emendado):** quando a luta começava na passagem, `fechar_porta` trazia os lacaios para dentro e deixava lá o inimigo. Com um vivo lá fora a sala não se vencia: numa partida do T1 ficou parada 15 min no Carro. Agora a porta espera que ele entre (`teste_a_porta_nao_fecha_inimigo_la_fora`).
+- **Gente parada, por explicar:** antes, no T3, um Ajudante ficou 49 s longe dele nas Costas. Depois da emenda da porta ainda houve outro, 46 s na boca do lado dos Currais (x −13,7), também no T3; a sala acabou à mesma. Não é a porta, ou não é só ela.
+
+**No Fácil:** a mesma linha do Difícil, uma elite por lugar do meio com um poder e 24 em cena. Medido: nenhuma queda em 8, mais leve do que o Normal.
 
 ## 9. A QUARTA: Cisterna de Pedralva
 

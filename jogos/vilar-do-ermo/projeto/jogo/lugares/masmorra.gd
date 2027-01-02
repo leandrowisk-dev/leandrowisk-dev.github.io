@@ -402,11 +402,12 @@ func abrir_porta(qual_porta: String) -> void:
 
 
 ## Fecha-se com ele e os dele do lado de dentro. A sala pode começar com ele ainda na passagem, a atirar da porta: então espera por ele,
-## senão ficava de fora e a partida não acabava.
+## senão ficava de fora e a partida não acabava. Também espera por quem o foi buscar à passagem: fechado lá fora, a sala não se vencia.
 func fechar_porta(qual_porta: String) -> void:
 	var s: Vector2 = galeria.salas[sala]["sul"]
 	var h := luta.heroi_perto(centro)
-	por_fechar = qual_porta if h.position.z > s.y - 1.2 else ""
+	var de_fora := luta.camponeses.any(func(c: Campones) -> bool: return c.vivo() and c.position.z > s.y - 0.8)
+	por_fechar = qual_porta if de_fora or h.position.z > s.y - 1.2 else ""
 	if por_fechar != "":
 		return
 	for l in luta.lacaios:
