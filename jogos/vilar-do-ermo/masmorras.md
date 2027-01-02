@@ -199,7 +199,7 @@ Cada uma com o mesmo motor, **um objetivo novo** e outro chefe, para cada uma se
 | Ordem | Masmorra | Objetivo novo | Chefe e o que dá |
 |---|---|---|---|
 | 2 | **Adegas de Vilar**: desenho completo na parte 7 | Apanhar quem corre com a chave; esvaziar os tonéis | Estêvão e Constança (`estevao`): peças de **defesa** |
-| 3 | **Celeiro do Casal** | Abrir caminho entre fardos a arder | A Caseira: Lendária de um **encaixe** à escolha |
+| 3 | **Celeiro do Casal**: desenho completo na parte 8 | Abrir caminho entre fardos a arder | A Caseira: Lendária de um **encaixe** à escolha |
 | 4 | **Cisterna de Pedralva** | Abrir três comportas; a água baixa e mostra o caminho | Almotacé e Cravo (`almotace`): um **poder que falta**, à escolha entre 3 |
 
 A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém, só diz o que corrigir. Com duas abertas, a folha de Missões mostra a que tem a Lendária mais perto; empatadas, a que ele não fez por último.
@@ -566,3 +566,399 @@ Piloto: quatro árvores, duas partidas por árvore e dificuldade; níveis 8 e 10
 - **Classe de prova** (sem lacaios nem corpos, nível 10): acabou com a Pá e com a Varinha, 2 de 4 partidas cada dentro de 40 min, com muitas quedas.
 - **Galeria, na mesma máquina e no mesmo dia:** 6,0 a 7,4 min no nível 10 Normal; no Tormento 2 tem queda em 5 de 8. O Tormento 2 é duro nas duas.
 - **Peso com 40 de pé:** 102 desenhos, 173 mil triângulos, 138 MB de vídeo. Página, perto de 0,05 MB a mais.
+
+## 8. A TERCEIRA: Celeiro do Casal
+
+**Em uma frase:** ele abre o caminho pegando fogo aos fardos, e escolhe a hora, porque o mesmo fogo que abre a parede queima quem estiver ao pé, ele ou os outros.
+
+**Por construir.** Desenho de 2027-01-02. *(medido)* = número das Adegas ou da Galeria; *(conta)* = tirado dele, dos JSON ou de um script; *(estimativa)* = palpite a medir. O que aqui não se diz é igual às outras duas (partes 3, 4 e 7).
+
+### 8.1 O que muda
+
+| | Galeria | Adegas | Celeiro |
+|---|---|---|---|
+| O lugar | Pedra que cai | Pipas que rolam | **Paredes de fardos** que ardem e viram chão livre |
+| Quem decide a hora | A sala | Metade a sala, metade ele | **Ele**: nada se abre sem ele, salvo numa sala |
+| Como se luta | Ficar e aguentar | Escolher o lado | **Escolher quando deixa vir o grupo seguinte**, e fazê-lo passar pelo fogo |
+| Objetivos novos | – | Esvaziar, apanhar | **Escolher** (2 currais de 3), **acompanhar** (o carro), **avançar** (o fogo atrás) |
+| Chefe | Um | Dupla | **Uma que se interrompe** |
+| Lendária | 1 de 3, ataque | 1 de 3, defesa | **Ele diz o encaixe** |
+
+**Três erros da 7.12, tratados no desenho**
+
+| Erro medido | O que se faz aqui |
+|---|---|
+| Salas com gente demais: o Corredor das Chaves fazia quase metade das quedas | Cada sala começa com **56 a 73 pessoas** (as de lá ficaram com 73 a 106) e nunca dois grupos novos ao mesmo tempo sem ser ele a abrir. Nos Tormentos, 24 em cena desde o primeiro dia |
+| A chave demorava: uma em quatro passava de 30 s | Nenhum objetivo foge nem depende da sorte. O que ele faz tem sítio fixo, e dois têm relógio próprio |
+| Truque do chefe acertado só por acaso (12%) | A Caseira **vai a um sítio marcado e fica lá 4,5 s**. É um convite de tempos a tempos, não uma pontaria |
+
+**Onde e quando**
+- **Boca:** no **Moinho do Passadiço** (138, 87), que já é do Casal do Souto: `lugar: "moinho_do_passadico"`, `c: [-6.8, 2.2]`, `giro: 0`. Fica a 10 m da mó do compasso e a 1,6 m do carro parado *(conta; ver em foto no passo 1)*. O Casal é uma cidade e não está em `locais`; lugar novo mudaria o sorteio do vale.
+- **Nível 10**, sem pedir cidade nem as outras masmorras. Força, 1 + cidades, de 1 a 3.
+- Com o moinho a andar não se entra (`espera_pelo_lugar`, como na Carvoaria).
+
+### 8.2 O fardo
+
+Uma regra só, em todas as salas.
+
+| | |
+|---|---|
+| **O que é** | Um troço de 2,4 × 1,0 m e 1,0 m de alto: não tapa ninguém. Fecha o chão. Os tiros passam por cima |
+| **Fila** | Troços encostados, de 1 a 10. O fogo corre por ela; não salta para outra fila |
+| **Candeia** | Um troço de cada fila tem uma candeia acesa em cima, com o feixe de convite. **Só por ali se acende** |
+| **Quem acende** | Ele, **andando contra a candeia 0,25 s**, ou com um golpe ou tiro dado nela sem inimigo ao alcance. Habilidade em área não acende: gastava-a sem querer. Lacaio também não |
+| **Aviso** | Fumo e o círculo laranja no chão a encher, **1,2 s**, raio **2,0 m**. É o mesmo desenho do chão que arde das elites |
+| **Corre** | O troço do lado entra em aviso **0,4 s** depois. Vê-se o fogo a andar |
+| **Arde** | **4 s**, a ferir quem está a 2,0 m do meio do troço. Enquanto arde continua a fechar o chão |
+| **Cinza** | Chão livre até ao fim da sala. Não volta |
+
+**Tempos de uma fila de 10 com a candeia ao meio** *(conta)*: o primeiro vão abre aos **5,2 s**; 0,4 s depois já tem 7 m; aos 7,2 s está toda em cinza.
+
+**Quanto fere**
+
+| Quem | Cada toque (um a cada 0,5 s) | Parado os 4 s |
+|---|---|---|
+| **Ele** | 5 × força × `dano_deles` da dificuldade: 8,6 em 154 de vida, **6%** | 45%. Da vida cheia nunca mata |
+| **Os outros** | 8 × força × `vida_deles` da dificuldade: 14. Palha 25% mais, casa 20% menos, como no resto do jogo | 110: cai toda a gente miúda e o Cepo; o Miliciano fica por um fio |
+| **Lacaio** | 6 × força | 82 |
+| **Elite e chefe** | O mesmo que os outros | Mal sentem |
+
+- Dois círculos por cima um do outro **não somam**: cada pessoa leva um toque de cada vez, e o relógio é dela.
+- Um toque fica abaixo dos 8,3% da vida que fazem tropeçar, em todas as dificuldades *(conta: 6,0 a 6,5%, sem armadura)*. Dá sempre para sair.
+- Ao contrário da pedra e da pipa, **cresce com a dificuldade**: com número fixo, nos Tormentos a arma dele deixava de valer.
+- Põe Queimadura em quem não tenha já uma mais forte. Os poderes de fogo de qualquer classe aproveitam-na.
+
+**Quem está atrás de uma fila**
+- **Dorme até ao primeiro troço cair em cinza.** Aí acorda e vem pelo vão, com os troços do lado ainda a arder: é esse o momento de queimar gente.
+- **Se algum acordar antes** (um tiro por cima), a fila **acende-se sozinha**, e eles esperam no lugar até abrir. Ninguém fica preso e ninguém se queima em massa contra uma parede fechada.
+- Quem dorme encostado apanha os primeiros toques. É o prêmio de abrir.
+- **Ninguém novo entra para trás de uma fila por abrir:** as vagas esperam.
+
+**Casos de borda**
+- Ele cai com a fila a arder: a sala recomeça com os fardos todos de pé.
+- Quem larga a arma e foge não é ferido (já é regra de `apanhar`).
+- A pedra da regra da vez espera enquanto houver aviso ou fogo a menos de 4 m dele: nunca dois avisos no mesmo chão.
+- 20 s sem inimigo acordado e com fila por abrir: a seta e a frase apontam a candeia.
+
+**Para as seis classes:** acender é andar, e fugir é andar. Nada pede lacaio, corpo, tiro nem golpe de perto. A cor do lugar é palha, madeira e laranja de fogo: nem verde, nem osso, nem caveira.
+
+### 8.3 As salas
+
+Mesmo terreno: 32 × 124 m, portas, bocas, passagens, 6 ordens, 2 lados, listas A e B. **Conferido por script** nas cinco: com as filas fechadas não se chega a quem está atrás; abertas, chega-se a tudo; obstáculos até 12% do chão; bocas e portas com 2 m livres ou mais.
+
+Plantas: 1 letra = 1 m, norte em cima, câmera do sul. `F` fardo, `L` fardo com a candeia, `1 2 3` e `A B C` grupos que dormem, `a` a `f` caminho do carro, `M` muro baixo, `X` chefe, `m C s b l` meda, carro, saco, barril, lenha, `< >` bocas.
+
+**Sala 1, Eira Fechada (limpar) e lugar do meio, Três Currais (escolher)**
+```text
+                              #####    #################
+                              #b........M......M.......#
+#################    #####    #.........M......M.......#
+#mmm....................b#    #.........M...C..M...B...#
+#mmm.....................#    #.........M......M.......#
+#mmm.....................#    #.........M......M.......#
+#........................#    #.........MFFLLFFMFFLLLFF#
+#.....1.......2..........#    #........................#
+#...................LLL..#    <........................>
+#........LLL.............#    <........................>
+#........................#    <...........1............>
+#........................#    #........................#
+#FFFFFFFFFFLLFFFFFFFFFFFF#    #........................#
+#........................#    #FFLLLFFM................#
+#........................#    #.......M................#
+#........................#    #.......M................#
+#........................#    #...A...M................#
+#s.....................l.#    #.......M................#
+#ss....................l.#    #.......M...............s#
+###########    ###########    #################    #####
+```
+**Lugares do meio: Carro das Brasas (acompanhar) e Fogo nas Costas (avançar)**
+```text
+#################    #####    #####    #################
+#mmm.....................#    #......................ss#
+#mmm.....................#    #........................#
+#......e.......f.3.......#    #...........3............#
+#........................#    #........................#
+#........................#    #........................#
+#FFFFFFFFFFFFFFFFFFFFFFFF#    #FFFFFFFFFFFFFFFFFFFLLLFF#
+#........................#    #........................#
+<........................>    <........................>
+<......d..2........c.....>    <.............2..........>
+<........................>    <........................>
+#........................#    #........................#
+#FFFFFFFFFFFFFFFFFFFFFFFF#    #FFLLLFFFFFFFFFFFFFFFFFFF#
+#........................#    #........................#
+#........................#    #........................#
+#...........a......b.....#    #........................#
+#...................1....#    #.......1................#
+#........................#    #........................#
+#b......................s#    #b.......................#
+#####    #################    #################    #####
+```
+**Sala 5, Celeiro da Caseira**
+```text
+##########################
+#mmm.......CCCC.......mmm#
+#mmm.......CCCC.......mmm#
+#mmm.......CCCC.......mmm#
+#......LLL......LLL......#
+#........................#
+#........................#
+#........................#
+#..LLL.......X......LLL..#
+#........................#
+#........................#
+#........................#
+<........................>
+<........................>
+<........................>
+#........................#
+#........................#
+#..LLL..............LLL..#
+#........................#
+#........................#
+#........................#
+#........................#
+#b......................s#
+#####    #################
+```
+
+| Sala | Ensina | Tensão | Respiro | Dura *(estimativa)* |
+|---|---|---|---|---|
+| **Eira Fechada** | Não há outra saída: é preciso acender, e recuar | Os dois grupos a vir pelo mesmo vão | A faixa da porta, até ele acender | 50 a 60 s |
+| **Três Currais** | Olhar, e escolher contra quem luta | O curral e o grupo das bocas, um de cada lado | Entre um curral e o outro, o tempo que quiser | 75 a 95 s |
+| **Carro das Brasas** | Lutar a andar | Cruzar o meio, entre as duas bocas | O carro parado à espera de a fila arder | 85 a 105 s |
+| **Fogo nas Costas** | Abrir cedo ou abrir tarde | Os 3 s em que o chão avisa | A faixa do fundo, onde já não arde nada | 70 a 90 s |
+| **Celeiro da Caseira** | Nada de novo | O segundo chamado | Os 7 s em que ela está descoberta | 40 a 60 s |
+
+As três do meio trocam de ordem. Se ele entrar na sala 1, já sabe acender; nenhuma das outras pede mais do que isso.
+
+**Eira Fechada.** Uma fila de parede a parede. Atrás, dois grupos; depois, quatro vagas pela porta norte, só com a fila aberta. Há **dois troços soltos**, cada um com a sua candeia, no meio do chão: não abrem nada, são para as vagas. Atrai-se o grupo, encosta-se, sai-se.
+
+**Três Currais.** Um grupo ao meio; três currais fechados, com gente à vista por cima dos fardos. A sala pede **dois**.
+
+| Curral | Quem | Bom para quem |
+|---|---|---|
+| **Muitos e fracos** | `feira` 14 | Bate em área |
+| **Poucos e duros** | `duros` 6, com a elite da sala | Bate forte num só; a elite larga peça |
+| **Lobos** | `matilha` 9 | Aguenta, ou bate depressa |
+
+- Por cima de cada candeia, um sinal que já existe e o nome; ao pé, a linha "Muitos e fracos".
+- Ao abrir cada um entram 8 pelas bocas; morto o curral, ou com 15 ou menos de pé, mais 12.
+- O terceiro fica a dormir e não conta. Se ele o acender, tem de o vencer: não há castigo nem prêmio.
+- No lugar 2 dos Tormentos 2 e 3 os duros vêm sem elite, como manda a regra da Galeria.
+- **Não é a mesma coisa para todos:** a escolha fecha-se se um par for 25% mais rápido do que os outros em todas as árvores do piloto (critério 6).
+
+**Carro das Brasas.** Um carro de palha com um braseiro atrás. Com ele a **3,5 m ou menos**, anda a **1,1 m/s** por um caminho fixo de 40 m, riscado no chão.
+- Aqui as filas não têm candeia: **é o carro que as acende**, ao chegar a 3,1 m. Para, espera a cinza (5,2 s) e segue. São perto de 46 s de caminho, no mínimo *(conta)*.
+- Ele longe ou caído: o carro para. Não anda para trás, não se parte, e os inimigos não o travam. Não fere ninguém nem fecha o chão.
+- Entra gente em quatro pontos: nas duas filas, a meio do cruzamento e no fim. Com mais de 15 de pé, o grupo espera na `fila`.
+- Lacaio não o faz andar. No fim, a sala acaba quando cair quem entrou.
+
+**Fogo nas Costas.** Duas filas cortam a sala em três faixas. A porta sul fecha-se, e o chão atrás dele vai arder.
+
+| Segundos de sala | O que acontece |
+|---|---|
+| 16 | A 1ª fila acende-se sozinha, se ele ainda não a abriu |
+| 23 a 26 | A faixa sul inteira avisa, a encher de sul para norte |
+| 26 a 36 | A faixa sul arde |
+| 44 | A 2ª fila acende-se sozinha |
+| 51 a 54, e 54 a 64 | O mesmo na faixa do meio |
+| Depois | Cinza. A faixa do fundo nunca arde |
+
+- **A decisão:** acender cedo dá mais tempo para sair e junta dois grupos; esperar luta com um de cada vez e sai à justa.
+- As candeias ficam em lados opostos: atravessa-se cada faixa de ponta a ponta.
+- Quando a faixa avisa, a fila da frente já abriu há quase 2 s, sempre *(conta: acende 10 s antes de o chão arder, abre aos 5,2 e acaba aos 8,4)*. A faixa arde com os mesmos toques do fardo, mas 10 s: quem ficar nela parado cai.
+- Os que ficam para trás ardem e pagam como mortos por ele. Não rende mais: cada um paga uma vez.
+- As vagas não entram com a faixa do meio em aviso ou a arder.
+- Quem limpa depressa não espera: morta a gente toda, a sala acaba, mesmo antes dos 64 s.
+
+**Elites:** uma por lugar do meio, no segundo grupo (nos Currais, com os duros); do Tormento 2 em diante, só nos lugares 3 e 4.
+
+### 8.4 O chefe: a Caseira
+
+**Ela tem corpo próprio:** Senhorinha Fagundes (`senhorinha-fagundes`), já no elenco e já no jogo como chefe do Casal e das Ondas (`caseira` em `rpg.json`). Nada se encomenda e nenhum gesto é novo: `walk`, `run`, `attack`, `call_group`, `hit`, `death`.
+
+- **O golpe dela:** acerta aos 0,67 s de animação; com o ritmo 0,8 dá **0,84 s** para reagir *(conta)*. Varre o que o chão mostra, a 1,9 m.
+- **O chamado.** 10 s depois de a luta começar, e 15 s depois de cada um acabar, ela larga a luta e corre, a 2,6 m/s, para o **monte de fardos de pé mais perto do jogador**, entre os que estão a 3 m dele ou mais. Encosta-se e chama: `call_group` **três vezes, 4,5 s**, com a barra de `Eventos.andamento` por cima.
+  - **Ele acende esse monte:** ela pega fogo, sai 1 m para fora do círculo, para o lado do meio da sala, e fica **descoberta 7 s**, a levar o dobro. Ninguém entra.
+  - **Ele não acende:** aos 4,5 s entram **6 `corrida`** pelas bocas, e ela volta à luta.
+- **Dá tempo** *(conta)*: o monte está a 9,7 m no pior caso. Correr 2,8 s + encostar 0,25 + aviso 1,2 = **4,3 s**, contra 4,5 s de chamado, sem contar o tempo que ela leva a lá chegar.
+- **Nunca é acaso:** o monte escolhido acende o feixe no segundo em que ela parte, e a frase diz "Ela vai chamar gente: fogo nos fardos".
+- **Enquanto chama, apanha como sempre.** Quem bate de longe pode só bater: perde o dobro, não a luta.
+- **Limites:** no máximo 4 chamados, logo 24 pessoas; seis montes, um por chamado, e sobram dois para gastar nos ajudantes. Um fardo que a apanhe fora do chamado também a abre. No máximo uma vez a cada 10 s. Sem montes, ela chama onde está.
+- **Aos 50% de vida** o chamado seguinte vem logo, em vez do reforço de sempre (`chama_grupo_com_vida`): há uma maneira de chamar, não duas.
+- Começa com 12 de guarda. Acaba quando caem ela e os que entraram.
+- **Não corre atrás dele:** não investe, no Casal nem aqui. Mas cada chamado trá-la para o lado do jogador.
+
+**Vida** *(conta, nível 10, força 3)*: 30 × 5 × 14 × 1,51 = **3.170**. Nas Adegas, 3.400 caíram em 60 s, 57 por segundo *(medido)*. Sem usar o fogo: 56 s. Lá, uma abertura tirou 7 s, e duas ou mais perto de 25% *(medido)*; aqui cabem duas ou três: **perto de 42 s**. Nos Tormentos 1 a 3: 10,4 / 9,8 / 8,7, a mesma descida do Cepo. **Alvo: 40 a 70 s.**
+
+**Para morrer** *(conta, nível 10, força 3, sem peças nem poção)*: o golpe dela tira perto de 32 em 154 de vida: **cinco** golpes. É mais leve do que o Cepo; o aperto vem da guarda e de quem ela chama.
+
+### 8.5 Números de partida
+
+| Sala | Gente | Adegas, para comparar *(medido)* |
+|---|---|---|
+| Eira | 70 | Rampa: 82 em 54 s |
+| Currais | 65 a 73, conforme os que abre | Chaves: 73 em 89 s |
+| Carro | 71, e 46 s de caminho no mínimo | Tonéis: 84 em 86 s, com 48 s parados |
+| Costas | 56, com relógio | Ladeira: 106 em 87 s |
+| Celeiro | 12 a 36 | Cepo: 22 em 60 s |
+| **Total** | **perto de 285** | 367 |
+
+- **Tempo** *(estimativa)*: 5 min 20 s a 6 min 50 s de luta, mais 20 a 30 s de passagens: **6 a 7 min e meio** no Normal. O relógio e o caminho seguram o mínimo; a pouca gente segura o máximo.
+- **Experiência:** são menos pessoas, e por isso os comuns pagam **34%** e não 27%. Dá perto de 1.500, como as outras (1.520 nas Adegas) *(conta)*. Nenhuma é a melhor para subir de nível.
+- **Laços com limite:** 4 chamados, 4 grupos do carro, 2 currais, cada fardo arde uma vez, um toque a cada 0,5 s por pessoa.
+
+**Se sair fora do alvo, por esta ordem:**
+
+| Saiu | Mexe-se em | Não se mexe em |
+|---|---|---|
+| Mais de 35% com queda | 1. Uma vaga a menos na sala das quedas. 2. Os 8 das bocas nos Currais passam a 6. 3. Vida da Caseira | Vida dos comuns; aviso do fogo |
+| Menos de 20% | 1. Duas pessoas a mais por vaga. 2. Relógio das Costas 3 s mais curto | Dano do fogo nele |
+| Menos de 6 min | Uma vaga na Eira, outra no Carro | – |
+| Mais de 10 min | O carro a 1,3 m/s | – |
+
+Nos Tormentos parte-se do que as Adegas tiverem nesse dia (hoje: 24 em cena, elite com um poder, 3 atacantes a mais). O Tormento 2 está a ser afinado noutro ramo: o que lá ficar decidido para as duas vale aqui.
+
+### 8.6 Prêmio: a Lendária de um encaixe
+
+| | Galeria | Adegas | **Celeiro** |
+|---|---|---|---|
+| Lendária | 1 de 3 | 1 de 3 | **Ele diz o encaixe; 1 de 2** |
+| De onde | Arma, cabeça, braços | Peito, pernas, pés | **Qualquer dos seis** |
+| Quando | 1ª vitória e a cada 3 | Igual | 1ª vitória e a cada **4** |
+| A Rara de cada vitória | Do lado do chefe | Do lado do chefe | **Do encaixe em que ele veste menos Poder** |
+
+- **Porquê 4 e 2:** acertar em cheio tem de custar, senão as outras duas deixavam de servir. Quem tem metade do corpo fraca vai à Galeria ou às Adegas; quem tem **uma** peça má vem aqui.
+- Firmar, ouro, Ferro e experiência do baú: iguais, com a mesma reserva de pontos.
+- Os dois poderes são diferentes, e primeiro os que ele ainda não tem. O Poder é o da dificuldade.
+
+**Em toque** (três telas, uma de cada vez):
+1. **Firmar um poder**, como nas outras.
+2. **"Para onde vai a Lendária?"** Seis cartões, três por linha: o nome do encaixe, a peça que ele veste e "No corpo: Poder 32". O mais fraco leva a fita **"O mais fraco"**. Tocar marca o cartão; o botão **Escolher** confirma. Por baixo: "Depois não se muda".
+3. **"Leve uma das duas"**, a tela das peças de hoje, só com dois cartões.
+
+- **Não se volta atrás** da 3 para a 2: senão via as doze peças e escolhia entre todas.
+- **Fechar o jogo** em qualquer das telas e abrir: volta à mesma, com as mesmas duas peças. Cada tela guarda antes de se fechar.
+- Nada vestido num encaixe: "Nada no corpo", e esse leva a fita.
+
+**Missões e Mapa:** a folha diz "1 Lendária, no encaixe que você escolher"; depois "Faltam 3 vitórias". Entra na escolha da melhor masmorra como as outras.
+
+### 8.7 O que é dado e o que é código
+
+**Só dados** (`livro/dados/comum/jogo/`, e daí para `projeto/dados/`): a entrada `celeiro` em `masmorras.json`, com a `planta` da Galeria copiada e as salas de 8.8; a receita `duros` em `horda.json`, com `peso` 0 para não sair no campo; cinco paletas `galeria_<id>` em `locais.json`, quentes, com luz de fim de tarde a entrar pelas frestas.
+
+**Código que muda** (Galeria e Adegas têm de ficar iguais):
+
+| Onde | O quê |
+|---|---|
+| `galeria.gd` | `_por_os_fardos`: um troço, uma tranqueira, pelo caminho de `_por_as_pipas` |
+| `sorte_da_masmorra.gd` | `_virar` vira também `fardos.filas` (`de` e `ate`), `currais.sao[].em` e `carro.caminho` |
+| `sala_da_masmorra.gd` | Quatro linhas no `match`; os fardos ao lado das pipas; quem está `atras` espera; `vagas_esperam`; `raio_dos_grupos_m`; a pedra espera pelo fogo |
+| `masmorra.gd`, `jornada.gd` | `golpe_no_vazio` chama também os fardos. **`abalar` não** |
+| `campones.gd` | `chamar_em(ponto)`: vai, chama e volta, sem tocar na vida |
+| `despojos.gd`, `premios.gd` | Rara do encaixe mais fraco; prêmio pendente `{"encaixe": true}`; `Premios.do_encaixe(...)`, duas peças |
+| `escolha.gd`, `principal.gd` | `abrir_encaixe` passa a aceitar título, fita e confirmar, e a tela seguinte |
+| `metas.gd`, `textos_da_masmorra.gd` | O que se promete passa a dado (`promete`) |
+| `sons_do_jogo.gd` | Nomes novos para sons que há: acender `acende`, correr `sopro`, cinza `lenha`, carro `mo_passa`, chamado `corno` |
+| `piloto.gd`, `medir_masmorra.gd` | O que está em 8.9 |
+
+**Código novo:** `fardos_da_masmorra.gd` (a regra inteira: filas, aviso, fogo, toques, cinza, faixa que arde), `fardos_a_vista.gd` (o desenho), `sala_dos_currais.gd`, `sala_do_carro.gd`, `sala_do_fogo_atras.gd`, `sala_da_caseira.gd` (herda da Forja).
+
+**Cuidados, vistos no código:**
+- **Uma fila de 10 não pode ser 10 nós:** `CoisasDaMasmorra` faz um nó por coisa, e 20 fardos com sombra seriam 40 desenhos. Uma `MultiMesh` para os fardos, outra para a cinza, outra para os círculos, as chamas numa só malha. **Até 10 desenhos a mais por sala**, 5 mil triângulos.
+- **Tranqueira fechada pesa no caminho, não o tapa:** quem está acordado do outro lado anda contra ela. Por isso a regra de esperarem no lugar.
+- Cada `abrir` e `fechar` limpa os caminhos lembrados. São até 10 em 4 s: juntar os do mesmo quadro e medir o pico.
+- `por_estado` troca a Queimadura que lá está pela nova. Comparar com `golpe_da_queima()` antes, como os lacaios já fazem.
+- `correr_ate` põe a vida em **1**, e quem corre não apanha estados. Para a Caseira não serve tal como está.
+- `Escolha.abrir_pecas` com duas peças que tenham elemento escreve "Brasa ou geada?". Duas armas do Celeiro caíam nisso.
+- As elites `brasa` marcam o chão com o mesmo laranja. Está certo: para ele a resposta é a mesma, sair. Mas os toques delas contam à parte.
+- As pipas guardam a sala por referência fraca para se largarem da memória. Os fardos fazem igual.
+
+**Save:** nada muda de versão: as vitórias e as partidas guardadas já aceitam uma masmorra nova *(visto em `_masmorras_de`)*. Só o prêmio pendente ganha um campo, e um save sem ele abre como hoje.
+
+**Cenário, tudo por código, nenhuma imagem nem som novo:** fardo e candeia novos, de `Pedreiro`; `meda`, `carro`, `saco`, `barril`, `lenha` e `muro_baixo` já existem. Paredes `r_madeira`, chão `cascalho` (terra batida) e `laje` no fim. **Página: até 0,05 MB a mais** *(estimativa)*.
+
+### 8.8 Dados das salas
+
+As cinco, prontas a copiar. `filas`: `de` e `ate` são o meio do primeiro e do último troço, [x, avanço]; `candeia` e `ponta` contam de 0; `atras` = os grupos que esperam por essa fila.
+```json
+"salas": [
+{"id": "eira", "nome": "Eira Fechada", "largura": 24, "lado": 1, "bocas": false, "piso": "cascalho", "objetivo": "limpar", "diz": "Limpe a sala", "grupos": [["ceifa", 10, -6.5, 11.6], ["feira", 12, 1.5, 11.8]], "vagas": [["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12]], "fardos": {"vagas_esperam": true, "filas": [{"de": [-10.8, 6], "ate": [10.8, 6], "quantos": 10, "candeia": 4, "atras": [0, 1]}, {"de": [-2.6, 9.6], "ate": [-2.6, 9.6], "quantos": 1, "candeia": 0}, {"de": [8.4, 10.4], "ate": [8.4, 10.4], "quantos": 1, "candeia": 0}]}, "lista_b": {"grupos": [["feira", 12, -6.5, 11.6], ["ceifa", 10, 1.5, 11.8]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["meda", -10.6, 14.6, 0.9, 0.9, 0, 1.6], ["saco", -11.2, 1.0, 0.28, 0.28, 0, 0.6], ["saco", -10.5, 0.8, 0.28, 0.28, 0.7, 0.6], ["lenha", 10.6, 1.0, 1.0, 0.5, 0, 1.0], ["barril", 11.3, 15.2, 0.32, 0.32, 0, 0.8]]},
+{"id": "currais", "nome": "Três Currais", "largura": 24, "lado": -1, "bocas": true, "piso": "cascalho", "objetivo": "escolher", "diz": "Abra dois currais", "grupos": [["feira", 10, -1, 8.6]], "currais": {"abrir": 2, "raio_m": 2.0, "sao": [{"fila": 0, "em": [-8.4, 2.4], "gente": ["feira", 14], "nome": "Muitos e fracos", "sinal": "s_grupo"}, {"fila": 1, "em": [8.4, 15.4], "gente": ["duros", 6], "elite": true, "nome": "Poucos e duros", "sinal": "s_coroa"}, {"fila": 2, "em": [1, 15.4], "gente": ["matilha", 9], "nome": "Lobos", "sinal": "s_laminas"}], "com": [["milicia", 8], ["carroca", 8]], "seguem": [["romaria", 12], ["milicia", 12]]}, "fardos": {"filas": [{"de": [-10.8, 5.3], "ate": [-6, 5.3], "quantos": 3, "candeia": 1}, {"de": [6, 12.7], "ate": [10.8, 12.7], "quantos": 3, "candeia": 1}, {"de": [-1.4, 12.7], "ate": [3.4, 12.7], "quantos": 3, "candeia": 1}]}, "lista_b": {"grupos": [["ceifa", 10, -1, 8.6]], "currais": {"com": [["carroca", 8], ["feira", 8]], "seguem": [["milicia", 12], ["romaria", 12]]}}, "pecas": [["muro_baixo", -4.6, 2.9, 2.9, 0.22, 1.5708, 0.7], ["muro_baixo", 4.8, 15.1, 2.9, 0.22, 1.5708, 0.7], ["muro_baixo", -2.8, 15.1, 2.9, 0.22, 1.5708, 0.7], ["saco", 11.2, 0.9, 0.28, 0.28, 0.4, 0.6], ["barril", -11.2, 17.2, 0.32, 0.32, 0, 0.8]]},
+{"id": "carro", "nome": "Carro das Brasas", "largura": 24, "lado": 1, "bocas": true, "piso": "cascalho", "objetivo": "acompanhar", "diz": "Fique junto do carro", "raio_dos_grupos_m": 2.0, "grupos": [["ceifa", 9, 7.5, 2.8], ["romaria", 12, -3, 9.4], ["feira", 10, 4.5, 15.6]], "carro": {"caminho": [[-1, 3.2], [6, 3.2], [6, 9.9], [-6, 9.9], [-6, 15.4], [2.5, 15.4]], "junto_m": 3.5, "velocidade": 1.1, "acende_a_m": 3.1, "chegam": [["fila_0", ["milicia", 10]], ["ponto_3", ["carroca", 10]], ["fila_1", ["romaria", 10]], ["fim", ["milicia", 10]]]}, "fardos": {"filas": [{"de": [-10.8, 6.2], "ate": [10.8, 6.2], "quantos": 10, "ponta": 7, "atras": [1]}, {"de": [-10.8, 12.9], "ate": [10.8, 12.9], "quantos": 10, "ponta": 2, "atras": [2]}]}, "lista_b": {"grupos": [["feira", 9, 7.5, 2.8], ["ceifa", 12, -3, 9.4], ["romaria", 10, 4.5, 15.6]], "carro": {"chegam": [["fila_0", ["carroca", 10]], ["ponto_3", ["feira", 10]], ["fila_1", ["milicia", 10]], ["fim", ["carroca", 10]]]}}, "pecas": [["meda", -10.6, 16.8, 0.8, 0.8, 0, 1.4], ["saco", 11.2, 0.9, 0.28, 0.28, 0, 0.6], ["barril", -11.2, 0.9, 0.32, 0.32, 0, 0.8]]},
+{"id": "costas", "nome": "Fogo nas Costas", "largura": 24, "lado": -1, "bocas": true, "piso": "cascalho", "objetivo": "avancar", "diz": "Siga em frente: o fogo vem atrás", "raio_dos_grupos_m": 2.0, "grupos": [["milicia", 12, -5, 2.9], ["feira", 12, 1, 9.2], ["ceifa", 10, -1, 15.6]], "vagas": [["romaria", 10], ["milicia", 12]], "fogo_atras": {"faixas": [{"de": 0, "ate": 5.5, "aos_s": 26}, {"de": 5.5, "ate": 11.9, "aos_s": 54}], "aviso_s": 3, "dura_s": 10, "abre_antes_s": 10}, "fardos": {"filas": [{"de": [-10.8, 6], "ate": [10.8, 6], "quantos": 10, "candeia": 1, "atras": [1]}, {"de": [-10.8, 12.4], "ate": [10.8, 12.4], "quantos": 10, "candeia": 8, "atras": [2]}]}, "lista_b": {"grupos": [["romaria", 12, -5, 2.9], ["ceifa", 12, 1, 9.2], ["feira", 10, -1, 15.6]], "vagas": [["milicia", 10], ["carroca", 12]]}, "pecas": [["saco", 11.2, 17.1, 0.28, 0.28, 0, 0.6], ["saco", 10.5, 17.3, 0.28, 0.28, 0.7, 0.6], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8]]},
+{"id": "celeiro", "nome": "Celeiro da Caseira", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "chefe_do_celeiro", "diz": "Derrube a Caseira", "grupos": [], "chefe": {"quem": "caseira", "em": [0, 14], "vida_vezes": {"normal": 14.0, "tormento_1": 10.4, "tormento_2": 9.8, "tormento_3": 8.7}, "ajudantes": ["milicia", 12]}, "chamado": {"primeiro_s": 10, "a_cada_s": 15, "no_maximo": 4, "velocidade": 2.6, "longe_dele_m": 3, "dura_s": 4.5, "gestos": 3, "traz": ["corrida", 6]}, "fardos": {"filas": [{"de": [-8.6, 5.6], "ate": [-8.6, 5.6], "quantos": 1, "candeia": 0}, {"de": [8.6, 5.6], "ate": [8.6, 5.6], "quantos": 1, "candeia": 0}, {"de": [-8.6, 14.4], "ate": [-8.6, 14.4], "quantos": 1, "candeia": 0}, {"de": [8.6, 14.4], "ate": [8.6, 14.4], "quantos": 1, "candeia": 0}, {"de": [-4.4, 18.4], "ate": [-4.4, 18.4], "quantos": 1, "candeia": 0}, {"de": [4.4, 18.4], "ate": [4.4, 18.4], "quantos": 1, "candeia": 0}]}, "lista_b": {"chefe": {"ajudantes": ["carroca", 10]}}, "pecas": [["carro", 0, 20.9, 1.6, 0.9, 0, 1.2], ["meda", -10.7, 20.7, 0.9, 0.9, 0, 1.6], ["meda", 10.7, 20.7, 0.9, 0.9, 0, 1.6], ["saco", 11.2, 0.9, 0.28, 0.28, 0, 0.6], ["barril", -11.3, 0.8, 0.32, 0.32, 0, 0.8]]}
+]
+```
+O resto da entrada `celeiro` (`planta`: copiar a da `galeria`, sem mudar nada):
+```json
+"nome": "Celeiro do Casal", "botao": "Celeiro", "artigo": "o", "de": "do celeiro", "em": "no celeiro",
+"venceu": "O celeiro é seu", "vencida": "Celeiro vencido", "resta": "No Moinho, ainda por fazer",
+"lugar": "moinho_do_passadico", "nivel": 10, "espera_pelo_lugar": true,
+"boca": {"c": [-6.8, 2.2], "giro": 0, "frente_m": 2.3, "alcance_m": 2.6},
+"chefe": "a Caseira", "da": "no encaixe que você escolher", "promete": "1 Lendária, no encaixe que você escolher",
+"parede": {"material": "r_madeira", "cor": [0.46, 0.36, 0.25]},
+"premio": {"lendaria": {"a_cada": 4, "encaixe": "escolhe", "escolhe_1_de": 2}, "peca_em": "mais_fraco"},
+"regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}, "xp_dos_comuns": 0.34},
+"fardo": {
+ "larg": 2.4, "meia_funda": 0.5, "alto": 1.0, "empurra_s": 0.25, "encosta_m": 0.45,
+ "aviso_s": 1.2, "corre_s": 0.4, "arde_s": 4, "raio_m": 2.0, "bate_a_cada_s": 0.5,
+ "dano": 5, "dano_em_lacaio": 6, "dano_em_inimigo": 8, "pedra_espera_a_m": 4, "lembra_s": 20,
+ "abre": {"expoe_s": 7, "expoe_vezes": 2, "outra_vez_s": 10, "sai_m": 1.0}
+}
+```
+Em `horda.json`, `receitas`:
+```json
+"duros": {"quantos": [6, 6], "peso": 0, "onde": [], "escudo": ["cepo", "miliciano", "fornada", "miliciano"], "fraco": {"ajudante": 1}}
+```
+
+### 8.9 Passos de construção
+
+Cada um acaba com `testar.py` sem falha e as outras duas masmorras a passar nos seus testes.
+
+1. **O fardo, só com a Eira.** Entrada `celeiro`, boca, fila, candeia, aviso, fogo, cinza, quem espera atrás. Fotos no celular com 24 e 40 de pé, e conta de desenhos. **Prova o maior risco: se o fogo não se lê, para-se aqui.**
+2. **Três Currais e Fogo nas Costas**: só usam o que o passo 1 já faz, mais a faixa que arde.
+3. **O Carro.**
+4. **A Caseira**, com o piloto a saber ir ao monte dela.
+5. **Baú: o encaixe em toque**, a Rara do mais fraco, fechar e reabrir em cada tela. **Joga-se inteira: o usuário joga aqui.**
+6. **Missões, Mapa, paletas, sons, regras da vez, listas B.**
+7. **Medir e ajustar**, pela ordem de 8.5. Até três rodadas.
+
+**O piloto aprende:** sair do círculo e da faixa; acender a candeia quando já não há ninguém acordado, e antes do relógio nas Costas; escolher dois currais, à sorte ou por pedido (`--currais=0,2`); andar com o carro; ir ao monte da Caseira enquanto ela chama. E uma opção para **não** usar o fogo no chefe, para medir o que ele vale.
+
+### 8.10 Está pronta quando
+
+Piloto: quatro árvores, seis sementes, 24 partidas por faixa; níveis 10 Normal, 14 T1, 20 T2, 26 T3, com a regra da vez sorteada.
+
+1. Da porta ao baú, mediana de **6 a 10 min** em todas as faixas, e ao menos 20 das 24 partidas lá dentro.
+2. Acabam **24 de 24**; entre **20% e 35%** têm queda, também nos três Tormentos; nenhuma sala faz mais de metade das quedas da faixa, com ao menos 10 para contar.
+3. A Caseira cai em **40 a 70 s** (mediana de cada faixa).
+4. **O truque não é sorte:** o piloto que tenta acerta **7 em cada 10 chamados** ou mais, no Normal e no Tormento 2; e acaba a luta **20% mais depressa** do que o que não tenta, em 64 lutas de cada, mesmas sementes.
+5. Sem nunca acender um monte, a Caseira também cai.
+6. Nos Currais, nenhum par é o mais rápido nas **quatro** árvores por mais de 25%, e cada curral está no melhor par de ao menos uma.
+7. **200 sementes** sem luta: com as filas abertas há caminho da porta a tudo; ninguém dorme dentro de peça ou fardo, nem fora do seu curral. As 36 combinações, com A e B, jogam-se até ao fim com teto de 40, 24 e 14.
+8. **Ninguém preso:** em 24 partidas, ninguém acordado fica mais de 10 s atrás de uma fila de pé, e nenhuma vaga entra para trás de uma.
+9. Um herói parado ao lado de um fardo perde **até 50%** da vida e fica de pé; um que anda ao ver o aviso não leva nenhum toque, em 20 de 20. Nas Costas, um que só anda de candeia em candeia chega ao fundo sem levar fogo, em 20 de 20.
+10. Cem filas acesas: todas acabam em cinza, nenhuma por uma habilidade em área nem por um lacaio.
+11. A **classe de prova** (sem lacaios nem corpos, com habilidades) acaba as cinco salas, uma vez com golpe de perto e outra de longe.
+12. A Lendária sai sempre do encaixe tocado; fechar o jogo em cada uma das três telas e reabrir dá as mesmas peças e paga **uma vez só**.
+13. Galeria e Adegas não mudaram: mesmos testes, e tempo por sala dentro da faixa medida. `assinatura()` do vale igual.
+14. Página até 49 MB, com **até 0,05 MB** a mais; até **120 desenhos**, 180 mil triângulos e 145 MB de vídeo com 40 de pé e uma fila inteira a arder; nenhum quadro acima de 50 ms quando a fila abre.
+15. Fotos num ecrã de 6 polegadas com 24 e 40 de pé: vê-se ele, a candeia, o aviso e o que já é cinza. Três pessoas que nunca a viram, ou o usuário sozinho, apontam a candeia em menos de 5 s.
+16. **O que manda:** o usuário acende uma fila de propósito para queimar gente, sem ninguém lhe dizer.
+
+### 8.11 Riscos
+
+| Risco | Como se vê | O que se faz |
+|---|---|---|
+| **Laranja a mais:** fardo claro, fogo, aviso e elite das Brasas ao mesmo tempo | Fotos do passo 1 | Escurecer a palha, nunca o aviso. Depois, chamas só nos troços, sem encher o círculo |
+| O vão é um funil, e quem fica à boca dele ganha sem risco | A Eira sem quedas e em menos de 40 s | Candeia mais perto do meio e `corre_s` a 0,25: a parede cai quase toda de uma vez |
+| O fogo mata os grupos sozinho | Mais de 40% dos comuns caem a arder | `dano_em_inimigo` de 8 para 6. Não mexer no tempo |
+| Lacaios ficam a arder: o Necromante perde o exército e a culpa não é dele | Mais de metade dos lacaios mortos pelo fogo | Ensinar-lhes a contornar o círculo; se não bastar, `dano_em_lacaio` a 3 |
+| O carro aborrece, como a chave | A sala acima de 105 s, ou o usuário suspira | 1,3 m/s; depois, cortar o último troço do caminho |
+| O relógio das Costas mete medo a quem é novo | Mais de metade das quedas lá, no Normal | Primeira faixa aos 32 s, segunda aos 64 |
+| Os 46 s do carro e o relógio dão o mesmo tempo a fortes e fracos | Partidas todas entre 6 e 7 min | Está certo para esta masmorra. Não copiar para a quarta |
+| Encaixe à escolha mata as outras duas | O usuário só joga esta | `a_cada` de 4 para 5; nunca baixar as outras |
+| A boca do Moinho choca com a mó ou com o rio | Foto do passo 1 | Passar para o outro lado do terreiro, no mesmo lugar |
+| Página no teto: 48,7 hoje | Critério 14 | Tirar as paletas próprias e usar duas para as cinco salas |
