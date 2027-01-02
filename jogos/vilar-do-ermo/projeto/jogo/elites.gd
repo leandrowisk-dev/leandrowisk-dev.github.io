@@ -90,6 +90,17 @@ func _passo_das_areas(delta: float) -> void:
 			areas.erase(a)
 
 
+## A água chegou aqui: o chão que arde apaga-se, e o que só avisava já não pega. Devolve onde eram.
+func apagar_em(molha: Callable) -> Array[Vector3]:
+	var eram: Array[Vector3] = []
+	for a in areas.duplicate():
+		if a["que"] == "brasa" and molha.call(a["onde"]):
+			areas.erase(a)
+			eram.append(a["onde"])
+			Eventos.area_apagou.emit(a["n"])
+	return eram
+
+
 func _ferir_na(a: Dictionary) -> void:
 	var de: Campones = (a["de"] as WeakRef).get_ref()
 	for quem: Lutador in palco.herois() + palco.mortos():

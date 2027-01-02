@@ -156,6 +156,8 @@ signal curou(quem: Array[Node3D])
 signal elite_chegou(quem: Node3D)
 signal area_anunciada(n: int, que: String, onde: Vector3, raio: float, aviso_s: float, dura_s: float)
 signal area_rebentou(onde: Vector3, raio: float)
+## Uma só, antes do tempo.
+signal area_apagou(n: int)
 signal areas_apagadas
 signal muro_anunciado(n: int, pontos: Array[Vector3], raio: float, aviso_s: float, dura_s: float)
 signal muro_subiu(onde: Vector3)

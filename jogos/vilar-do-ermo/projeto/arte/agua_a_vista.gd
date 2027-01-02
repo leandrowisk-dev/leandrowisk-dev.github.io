@@ -106,6 +106,9 @@ func _process(_delta: float) -> void:
 				rodas += 1
 		for l in a.lumes:
 			_um_braseiro(l)
+		for v in a.vapores:
+			for k in 7:
+				_fumo((v["c"] as Vector3) + Vector3(0.9 * sin(k * 2.4), 0.1, 0.8 * cos(k * 1.9)), float(v["t"]) * 0.9, k * 0.21, 0.8 * (1.0 - float(v["t"]) / AguaDaMasmorra.VAPOR_S))
 	_quem_la_anda(quais)
 	_agua.multimesh.visible_instance_count = _k
 	_tabuas.multimesh.visible_instance_count = tabuas
@@ -189,11 +192,14 @@ func _quem_la_anda(quais: Array[AguaDaMasmorra]) -> void:
 	gente.append_array(luta.camponeses)
 	gente.append_array(luta.lacaios)
 	gente.append(luta.frade)
+	# muitos anéis juntos eram um tapete: de uns doze para cima ficam mais finos, e sem a onda que sai
+	var dentro := gente.filter(func(g: Lutador) -> bool: return is_instance_valid(g) and g.vivo() and quais.any(func(a: AguaDaMasmorra) -> bool: return a.molha(g.position))).size()
+	var cheio := smoothstep(8.0, 20.0, float(dentro))
 	for g in gente:
 		if not is_instance_valid(g) or not g.vivo():
 			continue
 		for a in quais:
 			if a.molha(g.position):
-				var larga := 1.15 if g == luta.frade else 1.0
-				_lamina(Rect2(Vector2(g.position.x, g.position.z) - Vector2.ONE * larga / 2.0, Vector2.ONE * larga), float(a.r["alto_m"]) + 0.006, Color(0, 0, 0, Peca.ESPUMA), Color(0, 0, fposmod(g.get_instance_id() * 0.37, 1.0), 1))
+				var larga := 1.15 if g == luta.frade else (2.1 if g is Campones and (g as Campones).exposto() else 1.0)  # quem atolou revolve a água toda
+				_lamina(Rect2(Vector2(g.position.x, g.position.z) - Vector2.ONE * larga / 2.0, Vector2.ONE * larga), float(a.r["alto_m"]) + 0.006, Color(0, 0, 0, Peca.ESPUMA), Color(0, 0.0 if g == luta.frade else cheio, fposmod(g.get_instance_id() * 0.37, 1.0), 1))
 				break

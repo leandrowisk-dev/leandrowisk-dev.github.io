@@ -668,11 +668,15 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	var na_lamina := descoberto() or de_costas()
 	var na_guarda := coberto()
 	var antes := vida
+	var bruto := quanto
+	var leva_choque := elemento == "raio" and com != "descarga" and estados.molhado > 0.0
 	if elemento != "":
 		quanto = maxi(roundi(quanto * Estados.vezes(elemento, tipo, com)), 1)
 	if not super(quanto, de, elemento, com):
 		return false
 	partida.dano_na_vila(antes - vida, de)
+	if leva_choque:
+		partida.descarregar(self, bruto, de)
 	if vivo():
 		var pega := estados.acertar(elemento, com) if cabe < 0 or not de_elite() else ""  # a queima passaria do teto
 		if pega != "":
@@ -907,10 +911,20 @@ func _ajustar_o_passo() -> void:
 		_vagar = novo
 
 
+## Molhado: o raio salta dele, a queima fere metade. Sem nada que se veja além da água de onde saiu.
+func molhar() -> void:
+	estados.molhado = maxf(estados.molhado, float(Dados.tabela("elementos")["molhado"]["dura_s"]))
+
+
+## Quando pode voltar a levar uma Descarga.
+var descarga_s := 0.0
+
+
 ## Os pés na água, renovado enquanto lá estiver. Em quem é de elite não passa pelos estados: a Lentidão enchia-lhe a barra de atordoar.
 func molhar_os_pes(segundos: float, lento: float) -> void:
 	agua_s = segundos
 	_na_agua = lento
+	molhar()
 	if de_elite():
 		_ajustar_o_passo()
 	else:
@@ -921,6 +935,7 @@ func molhar_os_pes(segundos: float, lento: float) -> void:
 func _passar_os_estados(delta: float) -> void:
 	provocado = maxf(provocado - delta, 0.0)
 	_marca_s = maxf(_marca_s - delta, 0.0)
+	descarga_s = maxf(descarga_s - delta, 0.0)
 	_cede_s = maxf(_cede_s - delta, 0.0)
 	_exposto_s = maxf(_exposto_s - delta, 0.0)
 	_gelo_partiu = maxf(_gelo_partiu - delta, 0.0)

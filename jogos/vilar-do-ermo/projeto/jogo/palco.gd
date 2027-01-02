@@ -253,6 +253,11 @@ func passo_do_chao(_quem: Lutador) -> float:
 	return 1.0
 
 
+## O raio apanhou alguém Molhado: salta para outros Molhados.
+func descarregar(_de: Lutador, _golpe: int, _autor: Lutador) -> void:
+	pass
+
+
 ## Que altura de água tem este aos pés. Só numa masmorra com tanques.
 func agua_aos_pes(_quem: Lutador) -> float:
 	return 0.0

@@ -1299,6 +1299,18 @@ func depois_do_golpe(c: Campones, antes: Dictionary, de: Comando, autor: Lutador
 		de.heroi.registro.aconteceu("critico", {"com": com, "alvo": c, "onde": c.global_position})
 
 
+## Descarga: o raio em quem está Molhado salta para os Molhados mais perto. Quem recebe o salto não o passa, e só leva um de cada vez.
+func descarregar(de: Lutador, golpe: int, autor: Lutador) -> void:
+	var r: Dictionary = Dados.tabela("elementos")["descarga"]
+	var perto := _em_volta_de(de.global_position, float(r["a_m"]), de as Campones).filter(func(c: Campones) -> bool: return c.estados.molhado > 0.0 and c.descarga_s <= 0.0)
+	perto.sort_custom(func(a: Campones, b: Campones) -> bool: return a.distancia(de) < b.distancia(de))
+	var alto := Vector3(0, LaminaFria.ALTURA, 0)
+	for c: Campones in perto.slice(0, int(r["saltos"])):
+		c.descarga_s = float(r["a_cada_s"])
+		Eventos.corrente_saltou.emit(de.global_position + alto, c.global_position + alto)
+		c.apanhar(maxi(roundi(golpe * float(r["parte"])), 1), autor, "raio", "descarga")
+
+
 # --- a vila manda e chama ---
 
 func ordenar(quem: Lutador, regra: Dictionary) -> void:

@@ -23,7 +23,7 @@ var _relogio := 0.0
 func _ready() -> void:
 	name = "ElitesAVista"
 	for i in AREAS:
-		_areas.append({"no": _chapa(malha_da_roda()), "t": INF, "aviso": 1.0, "dura": 0.0})
+		_areas.append({"no": _chapa(malha_da_roda()), "t": INF, "aviso": 1.0, "dura": 0.0, "n": -1})
 	for i in MUROS:
 		var no := Node3D.new()
 		add_child(no)
@@ -36,6 +36,10 @@ func _ready() -> void:
 		m.set_shader_parameter("cheio", 1.0)
 		_fios.append(f)
 	Eventos.area_anunciada.connect(_area)
+	Eventos.area_apagou.connect(func(n: int) -> void:
+		for a in _areas:
+			if a["n"] == n:
+				a.merge({"aviso": minf(a["t"], a["aviso"]), "dura": maxf(a["t"] - a["aviso"], 0.0)}, true))
 	Eventos.areas_apagadas.connect(descansar)
 	Eventos.muro_anunciado.connect(_muro)
 	Eventos.elo_mudou.connect(func(quem: Node3D, com: Array) -> void:
@@ -79,11 +83,11 @@ static func _estaca(pai: Node3D, semente: int) -> void:
 	p.entregar(pai)
 
 
-func _area(_n: int, _que: String, onde: Vector3, raio: float, aviso: float, dura: float) -> void:
+func _area(n: int, _que: String, onde: Vector3, raio: float, aviso: float, dura: float) -> void:
 	show()
 	var a: Dictionary = _areas.pop_front()
 	_areas.append(a)
-	a.merge({"t": 0.0, "aviso": aviso, "dura": dura}, true)
+	a.merge({"t": 0.0, "aviso": aviso, "dura": dura, "n": n}, true)
 	var no: MeshInstance3D = a["no"]
 	no.position = onde + Vector3(0, 0.05, 0)
 	no.scale = Vector3(raio, 1, raio)

@@ -23,6 +23,7 @@
   "travas": ["atordoamento", "congelamento"], "parar_de_novo_s": 6.0, "pose_no_gelo": {"em_anim_s": 0.14, "ritmo": 2.5}, "correr_a_partir_de": 0.5,
   "chefe": {"barra_segundos": 6.0, "cheia_dura_s": 3.0, "cada_vez_vezes": 1.5, "enfraquece_dura_vezes": 0.5},
   "molhado": {"dura_s": 4.0, "queimadura_vezes": 0.5},
+  "descarga": {"saltos": 2, "a_m": 4.0, "parte": 0.3, "a_cada_s": 1.0},
   "derrete": ["lentidao", "congelamento"],
   "sangra_com": ["estilhaco"], "poe_por_si": ["sopro", "apagar", "brasa_funda", "lacaio", "fardo"], "sem_preco": ["sopro", "lacaio", "fardo"],
   "gelo_parte": {"com": ["estalar", "carga", "pancada"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0},

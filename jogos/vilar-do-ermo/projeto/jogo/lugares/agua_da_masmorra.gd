@@ -15,6 +15,13 @@ var pares: Array[Dictionary] = []
 var rodas: Array[Dictionary] = []
 ## O lume dos braseiros, só para se ver: {c: Vector3, arde (0 a 1), chia, fumega}. Quem o diz é a sala.
 var lumes: Array[Dictionary] = []
+## O vapor do chão que a água apagou: {c: Vector3, t}.
+var vapores: Array[Dictionary] = []
+const VAPOR_S := 1.4
+## Só do chefe e do par dele: {id: {dentro, espera}}.
+var _atolar: Dictionary = {}
+## Para medir: vezes que o ferro atolou.
+var atolados := 0
 ## As que mudam sozinhas: há quanto tempo há luta desde a última vez.
 var _relogio := 0.0
 var _molha := 0.0
@@ -88,6 +95,7 @@ func passo(delta: float) -> void:
 		_passo_do_par(i, delta)
 	_ver_atras()
 	_atrasar(delta)
+	_passo_de_atolar(delta)
 	_contar_o_sossego(delta)
 
 
@@ -150,6 +158,7 @@ func girar(qual: int, sozinha := false) -> void:
 	if p["como"] != Roda.PARADA:
 		return
 	p.merge({"como": Roda.AVISA, "t": 0.0, "para": 0 if float(p["foi"]) > 0.5 else 1}, true)
+	p["sozinha"] = sozinha
 	if sozinha:
 		sozinhas += 1
 	else:
@@ -223,11 +232,48 @@ func _atrasar(delta: float) -> void:
 	if _molha > 0.0:
 		return
 	_molha = float(r["renova_s"])
+	for onde in sala.luta.elites.apagar_em(molha):
+		vapores.append({"c": onde, "t": 0.0})
+		Eventos.no_lugar.emit("fogo_na_agua", onde)
 	var ferro: Array = Dados.tabela("elementos")["materia"]["ferro"]["quem"]
 	for c: Campones in sala.luta.camponeses:
 		if c.vivo() and molha(c.position):
 			dentro_s += float(r["renova_s"])
 			c.molhar_os_pes(float(r["renova_s"]) * 2.0, float(r["lento_ferro"] if c.tipo in ferro else r["lento"]))
+
+
+## O ferro atola: o chefe ou o par dele, com tanto tempo seguido num raso cheio, fica descoberto. Cada um tem o seu relógio.
+func _passo_de_atolar(delta: float) -> void:
+	for v in vapores:
+		v["t"] = float(v["t"]) + delta
+	vapores = vapores.filter(func(v: Dictionary) -> bool: return float(v["t"]) < VAPOR_S)
+	var a: Dictionary = r["atola"]
+	for c: Campones in sala.luta.camponeses:
+		if c.tipo not in a["quem"]:
+			continue
+		var q: Dictionary = _atolar.get_or_add(c.get_instance_id(), {"dentro": 0.0, "espera": 0.0})
+		q["espera"] = maxf(float(q["espera"]) - delta, 0.0)
+		q["dentro"] = float(q["dentro"]) + delta if c.vivo() and c.na_luta() and molha(c.position) else 0.0
+		if float(q["dentro"]) >= float(a["dentro_s"]) and float(q["espera"]) <= 0.0:
+			q["espera"] = float(a["outra_vez_s"])
+			atolados += 1
+			c.expor(float(a["expoe_s"]), float(a["expoe_vezes"]))
+			Eventos.no_lugar.emit("atola", c.position)
+
+
+## A água vai mudar, ou está a mudar, sem ser por ele?
+func sozinha_vem() -> bool:
+	return pares.any(func(p: Dictionary) -> bool: return p.get("sozinha", false) and p["como"] in [Roda.AVISA, Roda.MUDA])
+
+
+## Este, se entrar agora na água, atola?
+func pode_atolar(c: Campones) -> bool:
+	return c.tipo in r["atola"]["quem"] and float((_atolar.get(c.get_instance_id(), {}) as Dictionary).get("espera", 0.0)) <= 0.0
+
+
+## Um raso que não está cheio, por baixo destes pés. -1 = nenhum.
+func raso_de(onde: Vector3) -> int:
+	return tanques.find_custom(func(q: Dictionary) -> bool: return not q["fundo"] and _na_caixa_do_tanque(q, onde))
 
 
 # --- o que a sala e quem joga perguntam ---

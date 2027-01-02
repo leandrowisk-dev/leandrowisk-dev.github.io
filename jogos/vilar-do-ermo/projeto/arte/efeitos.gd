@@ -479,6 +479,9 @@ func _no_lugar(que: String, onde: Vector3) -> void:
 	match que:
 		"cova_certa", "laje", "veio_racha", "compasso_certo":
 			_soltar("alma" if que != "veio_racha" else "terra", onde + Vector3(0, 0.4, 0))
+		"atola":
+			_soltar("terra", onde + Vector3(0, 0.2, 0))
+			camera.tremer(float(_r["tremor_queda"]))
 		"vela_apaga":
 			_soltar("alma", onde)
 		"cova_errada", "compasso_errado":
