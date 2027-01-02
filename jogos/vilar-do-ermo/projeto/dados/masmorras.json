@@ -3233,6 +3233,7 @@
   },
   "chefe": "o Almotacé e o Cravo",
   "da": "um poder que falta",
+  "da_sem_falta": "um poder seu, mais forte",
   "promete": "1 Lendária, com um poder que você não tem",
   "parede": {
    "material": "r_cantaria",
@@ -3248,7 +3249,8 @@
     "poder": "falta",
     "escolhe_1_de": 3,
     "servem_ja": 1,
-    "repetido_mais": 20
+    "repetido_mais": 20,
+    "tudo_no_maximo_ferro": 12
    },
    "peca_em": "sem_poder"
   },
@@ -3362,18 +3364,19 @@
     "piso": "laje",
     "objetivo": "limpar",
     "diz": "Limpe a sala",
+    "raio_dos_grupos_m": 2.0,
     "grupos": [
      [
       "ceifa",
       10,
       -6.5,
-      11.6
+      13
      ],
      [
       "feira",
       12,
-      1.5,
-      11.8
+      3,
+      13.2
      ]
     ],
     "vagas": [
@@ -3396,9 +3399,9 @@
       {
        "caixa": [
         -12,
-        5.6,
+        4,
         12,
-        8
+        6.2
        ],
        "fundo": true,
        "cheio": true,
@@ -3409,18 +3412,18 @@
       },
       {
        "caixa": [
-        -6,
-        1.8,
-        6,
-        5.2
+        -9.5,
+        6.8,
+        9.5,
+        10.6
        ]
       }
      ],
      "comportas": [
       {
        "em": [
-        8.4,
-        4.8
+        4.5,
+        3.2
        ],
        "leva": [
         0,
@@ -3436,13 +3439,13 @@
        "feira",
        12,
        -6.5,
-       11.6
+       13
       ],
       [
        "ceifa",
        10,
-       1.5,
-       11.8
+       3,
+       13.2
       ]
      ],
      "vagas": [
@@ -4045,7 +4048,11 @@
       13
      ],
      "vida_vezes": {
-      "normal": 3.4
+      "normal": 3.4,
+      "dificil": 2.1,
+      "tormento_1": 2.2,
+      "tormento_2": 1.85,
+      "tormento_3": 1.55
      },
      "ajudantes": [
       "milicia",
@@ -4060,7 +4067,8 @@
      "desde_vida": 0.66,
      "a_cada_s": 16,
      "no_fim_com_vida": 0.33,
-     "no_fim_a_cada_s": 10
+     "no_fim_a_cada_s": 10,
+     "cortada_s": 3
     },
     "aguas": {
      "tanques": [
