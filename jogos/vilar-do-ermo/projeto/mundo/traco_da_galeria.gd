@@ -30,11 +30,11 @@ const FUNDO := {
 	"carro": {"luz": Vector3(0.56, 0.47, 0.41), "musgo": 0.0},
 	"costas": {"luz": Vector3(0.55, 0.45, 0.4), "musgo": 0.0},
 	"celeiro": {"luz": Vector3(0.62, 0.52, 0.44), "musgo": 0.0},
-	"tanque": {"luz": Vector3(0.56, 0.58, 0.64), "musgo": 0.35},
-	"comportas": {"luz": Vector3(0.58, 0.58, 0.64), "musgo": 0.35},
-	"braseiros": {"luz": Vector3(0.55, 0.53, 0.57), "musgo": 0.25},
-	"mare": {"luz": Vector3(0.58, 0.62, 0.7), "musgo": 0.45},
-	"cisterna": {"luz": Vector3(0.54, 0.53, 0.57), "musgo": 0.35},
+	"tanque": {"luz": Vector3(0.56, 0.58, 0.64), "musgo": 0.0},
+	"comportas": {"luz": Vector3(0.57, 0.59, 0.66), "musgo": 0.0},
+	"braseiros": {"luz": Vector3(0.53, 0.54, 0.61), "musgo": 0.0},
+	"mare": {"luz": Vector3(0.58, 0.62, 0.7), "musgo": 0.0},
+	"cisterna": {"luz": Vector3(0.53, 0.54, 0.62), "musgo": 0.0},
 	"": {"luz": Vector3(0.34, 0.32, 0.33), "musgo": 0.0}}
 
 var g: Galeria
@@ -424,6 +424,9 @@ func _tanques() -> void:
 			(s["molhados"] as Array).append([c.get_center(), c.size / 2.0 - Vector2(0.3, 0.3), 0.55])
 	for q: Dictionary in s["rodas"]:
 		_por("comporta", q["c"], float(q["giro"]), CISTERNA)
+	# ao pé das paredes a laje escorre: pedra molhada, e não musgo, que aqui o verde se confundia com o dele
+	(s["molhados"] as Array).append([Vector2(r.position.x + 0.9, r.get_center().y), Vector2(0.9, r.size.y / 2.0), 0.5])
+	(s["molhados"] as Array).append([Vector2(r.get_center().x, r.position.y + 0.9), Vector2(r.size.x / 2.0, 0.9), 0.5])
 
 
 func _tanque() -> void:

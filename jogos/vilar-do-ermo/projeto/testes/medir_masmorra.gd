@@ -73,7 +73,7 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 	piloto.usa_agua = op["foge_da_roda"] == ""
 	if op["foge_da_roda"] == "2":
 		Dados.tabela("masmorras")["cisterna"]["agua"]["atola"]["expoe_vezes"] = 1.0
-	Dados.tabela("masmorras")[op["masmorra"]]["escondida"] = false
+	(Dados.tabela("masmorras")[op["masmorra"]] as Dictionary).erase("escondida")
 	m.escolher(op["masmorra"])
 	m.forca_de_prova = int(op["conquistas"]) + 1
 	piloto.usa_pipas = op["foge_da_pipa"] == ""

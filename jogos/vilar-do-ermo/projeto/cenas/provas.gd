@@ -609,10 +609,9 @@ func acende_fila(qual: int) -> void:
 	fardos.acender(int(qual))
 
 
-## A Cisterna ainda está escondida para quem joga: os roteiros abrem-na.
-func abre_a_cisterna() -> void:
-	Dados.tabela("masmorras")["cisterna"]["escondida"] = false
-	j.heroi.nivel = maxi(j.heroi.nivel, int(Dados.tabela("masmorras")["cisterna"]["nivel"]))
+## Ele no nível que esta masmorra pede, se ainda lá não chegou.
+func no_nivel_da(qual: String) -> void:
+	j.heroi.nivel = maxi(j.heroi.nivel, int(Dados.tabela("masmorras")[qual]["nivel"]))
 
 
 ## Encosta-se a esta roda e gira-a.

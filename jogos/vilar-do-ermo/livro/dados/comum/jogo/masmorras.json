@@ -99,12 +99,11 @@
   ]
  },
  "cisterna": {
-  "escondida": true,
   "nome": "Cisterna de Pedralva", "botao": "Cisterna", "artigo": "a", "de": "da cisterna", "em": "na cisterna",
   "venceu": "A cisterna é sua", "vencida": "Cisterna vencida", "resta": "No Arraial, ainda por fazer",
   "lugar": "arraial_da_vigia", "nivel": 12, "espera_pelo_lugar": true,
   "boca": {"c": [7.2, 6.4], "giro": 0, "frente_m": 2.3, "alcance_m": 2.6},
-  "chefe": "o Almotacé e o Cravo", "da": "um poder que falta", "da_sem_falta": "um poder seu, mais forte", "promete": "1 Lendária, com um poder que você não tem",
+  "chefe": "o Almotacé e o Cravo", "da": "um poder que falta", "da_sem_falta": "um poder seu, mais forte", "promete": "1 Lendária: poder que você não tem",
   "parede": {"material": "r_cantaria", "cor": [0.36, 0.38, 0.40]},
   "premio": {"lendaria": {"a_cada": 3, "poder": "falta", "escolhe_1_de": 3, "servem_ja": 1, "repetido_mais": 20, "tudo_no_maximo_ferro": 12}, "peca_em": "sem_poder"},
   "regra": {"em_cena": {"normal": 32, "facil": 24, "dificil": 24}, "elites_por_lugar": {"normal": [1, 2, 2, 1, 0], "facil": [0, 1, 1, 1, 0], "dificil": [0, 1, 1, 1, 0], "tormento_1": [0, 2, 1, 2, 0], "tormento_2": [0, 1, 1, 2, 0], "tormento_3": [0, 1, 1, 0, 0]}, "poderes_da_elite": {"normal": 2, "facil": 1, "dificil": 1, "tormento_1": 2}, "xp_dos_comuns": 0.25},

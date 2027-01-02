@@ -1,7 +1,7 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "prova", "com": ["vale_todo"]},
-  {"chamar": "prova", "com": ["abre_a_cisterna"]},
+  {"chamar": "prova", "com": ["no_nivel_da", "cisterna"]},
   {"chamar": "prova", "com": ["na_boca", "cisterna"]},
   {"chamar": "prova", "com": ["na_sala", "mare"]},
   {"chamar": "prova", "com": ["intocavel", true]},

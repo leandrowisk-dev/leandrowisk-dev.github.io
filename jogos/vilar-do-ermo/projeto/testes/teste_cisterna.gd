@@ -1,6 +1,6 @@
 extends CasoDeMasmorra
-## A Cisterna de Pedralva (masmorras.md, parte 9): a água e as rodas, o Tanque, as Três Comportas, os Braseiros e a Maré. A entrada ainda
-## está escondida; aqui abre-se, e volta a esconder-se no fim de cada teste.
+## A Cisterna de Pedralva (masmorras.md, parte 9): a água e as rodas, o Tanque, as Três Comportas, os Braseiros e a Maré, e
+## o que muda para quem já tinha um jogo salvo antes de ela existir.
 
 
 func _init() -> void:
@@ -9,16 +9,6 @@ func _init() -> void:
 
 func m_dados() -> Dictionary:
 	return Dados.tabela("masmorras")["cisterna"]
-
-
-func _abrir(com := {}) -> void:
-	m_dados()["escondida"] = false
-	await super(com)
-
-
-func _fechar() -> void:
-	await super()
-	m_dados()["escondida"] = true
 
 
 func _sala_de(id: String) -> int:
@@ -61,20 +51,77 @@ func _no_meio(tanque: int) -> Vector3:
 
 # --- a entrada ---
 
-func teste_escondida_nao_existe_para_quem_joga() -> void:
-	confere(m_dados()["escondida"], "o dado esconde-a")
-	confere("cisterna" not in Masmorra.todas(), "não está na lista de que saem o Mapa, Missões, a boca e os sinais")
-	await super._abrir()
+func teste_escondida_nao_existe_e_aberta_esta_em_todo_o_lado() -> void:
+	await _abrir()
 	j.heroi.nivel = 30
 	m = j.atividades.masmorra
+	m_dados()["escondida"] = true  # o campo continua a servir para a próxima que se construa
+	confere("cisterna" not in Masmorra.todas() and m.a_melhor() != "cisterna", "escondida, não está na lista de que saem o Mapa, Missões, a boca e os sinais")
 	m.escolher("cisterna")
-	igual(m.qual, "galeria", "não se escolhe")
-	confere(m.a_melhor() != "cisterna", "nem se propõe")
-	var arraial: Dictionary = j.regiao.locais.lista[j.regiao.locais.lista.find_custom(func(l: Dictionary) -> bool: return l["id"] == "arraial_da_vigia")]
-	j.levar_para(Regiao.em3(Planta.para_fora(arraial, Vector2(7.2, 8.7))))
-	await _passos(4)
-	confere(not m.na_boca() and j.uso_aqui() != "Cisterna", "e a boca não chama: %s" % j.uso_aqui())
-	await super._fechar()
+	igual(m.qual, "galeria", "nem se escolhe")
+	m_dados().erase("escondida")
+	igual(Masmorra.todas(), ["galeria", "adegas", "celeiro", "cisterna"] as Array[String], "as quatro, e ela no fim: a primeira da lista tem o sinal sem nome")
+	igual([Masmorra.sinal_de("cisterna"), Masmorra.do_sinal("masmorra:cisterna")], ["masmorra:cisterna", "cisterna"], "o sinal vai e volta")
+	await _fechar()
+
+
+func teste_missoes_e_mapa_dizem_a_cisterna() -> void:
+	await _abrir()
+	m = j.atividades.masmorra
+	for q: String in ["galeria", "adegas", "celeiro"]:
+		j.heroi.masmorras["vitorias"][q] = 1
+	j.heroi.nivel = 11
+	confere(not TextosDaMasmorra.no_mapa(m).has("arraial_da_vigia") and Metas._masmorra(j)["masmorra"] != qual, "no 11 ainda não")
+	j.heroi.nivel = 12
+	var meta := Metas._masmorra(j)
+	igual([meta["nome"], meta["leva"], meta["botao"], meta["feitos"], meta["de"]], ["Vencer a Cisterna de Pedralva", "masmorra:cisterna", "Jogar", 0, 1], "a folha de Missões")
+	var mapa: Dictionary = TextosDaMasmorra.no_mapa(m)
+	igual(mapa.size(), 4, "uma marca por masmorra, cada uma no seu lugar")
+	var dela_no_mapa: Dictionary = mapa["arraial_da_vigia"]
+	igual([dela_no_mapa["nome"], dela_no_mapa["regras"], dela_no_mapa["linhas"][1][1]], ["Cisterna de Pedralva", [], "1 Lendária: poder que você não tem"], "o cartão do Mapa; na primeira visita não há regra da vez")
+	j.heroi.masmorras["vitorias"][qual] = 1
+	j.heroi.masmorras["ultima"] = qual
+	igual(TextosDaMasmorra.no_mapa(m)["arraial_da_vigia"]["linhas"][1][1], "Lendária daqui a 3 vitórias", "vencida, a conta recomeça")
+	confere(Metas.cumprida(j, meta), "e a missão cumpre-se")
+	await _fechar()
+
+
+# --- quem já tinha um jogo salvo ---
+
+## O mesmo herói com a Cisterna ainda escondida, e depois com ela aberta: nada do que era dele muda.
+func teste_jogo_salvo_antes_dela_abre_e_fica_igual() -> void:
+	var d := Guardar.migrar(JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")))
+	var h: Dictionary = (d["herois"] as Dictionary).values()[0]
+	h["nivel"] = 14
+	h["masmorras"] = {"vitorias": {"galeria": 4.0, "adegas": 2.0, "celeiro": 1.0}, "firmeza": 10.0, "ultima_regra": "pressa", "ultima_ordem": 3.0, "ultima": "adegas",
+		"partida": {"qual": "celeiro", "semente": 77.0, "regras": ["pedra_solta"], "sala": 3.0, "quedas": 1.0, "quedas_aqui": 0.0, "ofereceu": false, "ordem": 4.0, "espelho": true, "listas": 9.0, "pagos": ["a:1"], "bau": false, "pontos": 0.0},
+		"guardadas": {"galeria": {"qual": "galeria", "semente": 5.0, "regras": ["pressa"], "sala": 2.0, "quedas": 0.0, "ordem": 1.0, "espelho": false, "listas": 3.0, "pagos": [], "bau": false}}}
+	var texto := JSON.stringify(d)
+	var viu := []
+	for escondida: bool in [true, false]:
+		if escondida:
+			m_dados()["escondida"] = true
+		else:
+			m_dados().erase("escondida")
+		await _abrir({"salvo": Guardar.migrar(JSON.parse_string(texto))})
+		m = j.atividades.masmorra
+		igual([m.qual, j.heroi.nivel, j.frade.position.distance_to(m.frente()) < 2.0], ["celeiro", 14, true], "abre à boca da que tinha a meio")
+		viu.append(JSON.stringify([j.heroi.masmorras, j.regiao.assinatura(), m.regras("galeria"), m.regras("adegas"), m.faltam_para_a_lendaria("galeria"), m.faltam_para_a_lendaria("adegas"), m.faltam_para_a_lendaria("celeiro")]))
+		if not escondida:
+			igual([m.aberta(qual), m.vitorias(qual), m.partida(qual), m.regras(qual)], [true, 0, {}, []], "a Cisterna está aberta e por estrear")
+			igual(Metas._masmorra(j)["masmorra"], qual, "e passa a ser a de Missões: a Lendária está a uma vitória, e dá o poder que lhe falta")
+			j._masmorra_pedida = qual  # entrar nela não perde as outras duas
+			m.escolher(qual)
+			j._entrar_na_masmorra()
+			await _passos(2)
+			igual([m.qual, int(m.partida("celeiro")["sala"]), int(m.partida("galeria")["sala"])], [qual, 3, 2], "as duas que tinha a meio esperam por ele")
+			var de_novo: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+			await _fechar()
+			await _abrir({"salvo": de_novo})
+			m = j.atividades.masmorra
+			igual([m.qual, int(m.partida("celeiro")["sala"]), int(m.partida("galeria")["sala"])], [qual, 3, 2], "e gravar e abrir lá dentro também")
+		await _fechar()
+	igual(viu[1], viu[0], "vitórias, partidas, vale, regras e contas iguais às de antes")
 
 
 func teste_aberta_entra_se_pelo_arraial_no_nivel_doze() -> void:

@@ -3218,7 +3218,6 @@
   ]
  },
  "cisterna": {
-  "escondida": true,
   "nome": "Cisterna de Pedralva",
   "botao": "Cisterna",
   "artigo": "a",
@@ -3242,7 +3241,7 @@
   "chefe": "o Almotacé e o Cravo",
   "da": "um poder que falta",
   "da_sem_falta": "um poder seu, mais forte",
-  "promete": "1 Lendária, com um poder que você não tem",
+  "promete": "1 Lendária: poder que você não tem",
   "parede": {
    "material": "r_cantaria",
    "cor": [
