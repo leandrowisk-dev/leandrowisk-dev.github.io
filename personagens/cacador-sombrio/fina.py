@@ -88,33 +88,54 @@ def gibao():
 
 
 # --------------------------------------------------------------------------
-# Bota: 0,300 de comprido, biqueira redonda, sola de 0,0125 de canto boleado
+# Bota: 0,300 de comprido, biqueira redonda, cano liso, sola de 0,008 rente ao couro, sem salto
 # --------------------------------------------------------------------------
 PE = [(198, 23, 44, 42, 30), (199, -16, 54, 54, 35), (199, -72, 46, 48, 40), (198, -124, 36, 38, 44), (196, -166, 29, 30, 43), (193, -196, 24, 24, 36)]
+PEITO = [(-232, 27), (-196, 34), (-160, 43), (-120, 54), (-90, 74), (-62, 98), (-38, 116), (0, 114), (30, 84), (60, 66)]      # y, altura do couro acima da sola
+SOLA = 8.                                                             # grossura à vista (mm); o chão fica em z -12,5
+
+
+def _cano():
+    """Raio do cano à volta do eixo da perna: lido do corpo e alisado. A grelha do corpo, usada a direito, deixava o couro aos quadrados."""
+    c = Corpo(10)
+    an, z = np.linspace(-np.pi, np.pi, 72, endpoint=False), np.arange(70., 492., 6.)
+    r = np.arange(24., 112., 1.)
+    A, Z, R = np.meshgrid(an, z, r, indexing="ij")
+    h = c.h(np.stack([199 + R * np.sin(A), -20 - R * np.cos(A), Z], -1).reshape(-1, 3).astype(np.float32)).reshape(A.shape)
+    fora = h > (6.0 + 4 * liso(330, 200, z))[None, :, None]
+    k = np.where(fora.any(-1), fora.argmax(-1), len(r) - 1)
+    from scipy import ndimage as ndi
+    return ndi.gaussian_filter(r[k], (2.2, 2.6), mode=("wrap", "nearest"))
 
 
 @peca
 def bota():
-    c = Corpo(10)
+    from scipy import ndimage as ndi
+    from scipy.interpolate import PchipInterpolator
+    R = _cano()
     pl = lambda P: haste(np.stack([P[:, 0], P[:, 1], 0 * P[:, 2] + 26], 1), [(p[0], p[1], 26, 60, p[4]) for p in PE], ref=(0, 0, 1))  # noqa: E731
 
     def corpo_(P):
-        z = P[:, 2]
-        d = haste(P, PE, ref=(0, 0, 1), quina=2.3)
-        d = smin(d, smax(pl(P) + 5, np.abs(z - 8) - 9, 8), 22)
-        g = np.maximum(np.maximum(c.h(P) - 7.5 - 4 * liso(330, 200, z), 62 - z), 8 - P[:, 0])
-        h = smin(g, d, 36) - 5.5 * Ve._fole(P) - .8 * ruido(P, (110, 110, 260), 95) + 1.5
-        return h
+        x, y, z = P[:, 0] - 199, P[:, 1] + 20, P[:, 2]
+        a = (np.arctan2(x, -y) / (2 * np.pi) + .5) * 72
+        ra = ndi.map_coordinates(R, [a, np.clip((z - 70) / 6, 7.5, len(R[0]) - 1)], order=1, mode="grid-wrap")
+        cano = np.hypot(x, y) - ra * (1 - .16 * liso(70, 0, z))
+        la = np.interp(-P[:, 1], [-q[1] for q in PE], [q[4] for q in PE]) - 2.2
+        t = PchipInterpolator(*np.array(PEITO).T)(np.clip(P[:, 1], -232, 60))
+        q = np.clip(1 + (pl(P) + 2.2) / la, 0, None)
+        pe = ((q ** 2.5 + (np.maximum(z + 12.5 - SOLA, 0) / t) ** 2.5) ** (1 / 2.5) - 1) * np.minimum(la, t)
+        mole = gauss(z - 196 - .35 * y + 4 * np.sin(x / 17), 11) * liso(-.2, .9, y / (np.hypot(x, y) + 1e-6)) + .8 * gauss(z - 226 + .45 * y, 12) * liso(.1, .9, x / (np.hypot(x, y) + 1e-6))
+        return smin(cano, pe, 20) - 5.0 * Ve._fole(P) - 2.6 * mole
 
     def f(P):
         z = P[:, 2]
-        d = smax(smax(corpo_(P), z - 470, 3), 1 - z, 2)
-        sola = smax(pl(P) - .4, np.abs(z + 5.5) - 7.0, 5)            # canto boleado
-        return smin(d, sola, 2.0).astype(np.float32)
+        d = smax(smax(corpo_(P), z - 470, 3), SOLA - 14 - z, 2)
+        sola = smax(pl(P) - .4, np.abs(z + 12.5 - SOLA / 2) - SOLA / 2, 4)      # canto boleado
+        return smin(d, sola, 1.5).astype(np.float32)
 
     def quina(P):
         z = P[:, 2]
-        return np.maximum(.45 * liso(.55, .95, Ve._fole(P)), .6 * gauss(z - 2, 3.5)), ((z > 466)).astype(np.float32)
+        return np.maximum(.45 * liso(.55, .95, Ve._fole(P)), .6 * gauss(z + 12.5 - SOLA, 3.0)), ((z > 466)).astype(np.float32)
     return f, quina, (95, -260, -20), (300, 110, 490), 2.1
 
 

@@ -108,6 +108,12 @@ def pinta(ps, m, todas):
             x = t * 3
             col = K_[0] * np.clip(1 - x, 0, 1) + K_[1] * np.clip(1 - np.abs(x - 1), 0, 1) + K_[2] * np.clip(1 - np.abs(x - 2), 0, 1) + K_[3] * np.clip(x - 2, 0, 1)
             emi[q], cor[q] = col * ACESO[p.nome], col * .45
+    q = ids == Re.IDS.index("pele")
+    if q.any():                                                       # 44 anos: testa, pálpebras e olheiras
+        import rosto
+        su, ol = (x[:, None] for x in rosto.sombra(P[q].astype(float)))
+        c = cor[q] * (1 - .22 * ol * (1 - hx("#8A6A72") / hx("#A67B67") * .6))
+        cor[q] = c * (1 - .38 * su)
     f = ids == 0
     if f.any():                                                       # os intervalos da planta levam a cor do vizinho
         from scipy import ndimage as ndi

@@ -1,6 +1,7 @@
 """O relevo das formas finas passado para as malhas do jogo, texel a texel: normal, e as máscaras de que a tinta precisa.
 
-    m = assa(partes, encaixe, versao)   -> {"normal" h x w x 3, "id" h x w, "P" posição em descanso, "tela" planta da capa, "quina" beira gasta, "cheio"}
+    m = assa(partes, encaixe, versao)   -> {"normal" h x w x 3, "id" h x w, "P" posição em descanso, "tela" planta da capa, "quina" beira gasta, "cheio",
+                                            "zona" h2 x w2 (0 = vazio, i = `zonas[i - 1]`), "zonas" nomes das peças, "beira" metros até à beira aberta da peça}
 """
 
 import bpy
@@ -62,6 +63,20 @@ def da_fina(fina, P, N, longe):
     return unit(N * (1 - k) + k * unit(n + N * 1e-9))
 
 
+def ate_a_beira(p, P, teto=.08):
+    """Distância (m) de cada ponto à beira aberta da sua peça: é por aqui que correm os pespontos."""
+    from scipy.spatial import cKDTree
+    _, g = np.unique(np.round(p.V, 5), axis=0, return_inverse=True)
+    e, f = planta._arestas(g.ravel()[p.F])
+    b = e[f[:, 1] < 0]
+    if not len(b):
+        return np.full(len(P), teto)
+    V = np.zeros((g.max() + 1, 3))
+    V[g.ravel()] = p.V
+    X = np.vstack([V[b[:, 0]] * (1 - t) + V[b[:, 1]] * t for t in np.linspace(0, 1, 9)])
+    return np.minimum(cKDTree(X).query(P)[0], teto)
+
+
 def assa(partes, encaixe, versao):
     w, h = planta.quadro(encaixe, versao)
     k2 = 2
@@ -73,10 +88,11 @@ def assa(partes, encaixe, versao):
         pinta_triangulos(p.UV, W, H, dono, Ba, k0)
         ini.append(k0)
         k0 += len(p.F)
-    out = dict(normal=np.zeros((H, W, 3), np.float32), id=np.zeros((H, W), np.uint8), P=np.zeros((H, W, 3), np.float32), tela=np.zeros((H, W, 2), np.float32), n0=np.zeros((H, W, 3), np.float32), quina=np.zeros((H, W), np.float32))
+    out = dict(normal=np.zeros((H, W, 3), np.float32), id=np.zeros((H, W), np.uint8), P=np.zeros((H, W, 3), np.float32), tela=np.zeros((H, W, 2), np.float32), n0=np.zeros((H, W, 3), np.float32), quina=np.zeros((H, W), np.float32),
+               zona=np.zeros((H, W), np.uint8), beira=np.zeros((H, W), np.float32))
     out["normal"][:] = (0, 0, 1)
     m = bpy.data.materials.new("_t")
-    for p, a in zip(feitas, ini):
+    for nz, (p, a) in enumerate(zip(feitas, ini)):
         q = (dono >= a) & (dono < a + len(p.F))
         if not q.any():
             continue
@@ -88,6 +104,9 @@ def assa(partes, encaixe, versao):
         n = n0
         if p.fina is not None:
             n = da_fina(p.fina, P, n0, .016 if p.cor == "ardosia" else .012)
+        if p.cor == "pele":
+            import rosto
+            n = rosto.normal(P, n)
         t = unit(t - n0 * (t * n0).sum(1, keepdims=True))
         bi = np.cross(n0, t) * S[f][:, :1]
         x = np.stack([(n * t).sum(1), (n * bi).sum(1), np.clip((n * n0).sum(1), .2, 1)], -1)
@@ -97,6 +116,8 @@ def assa(partes, encaixe, versao):
         out["id"][q] = IDS.index(p.cor)
         out["P"][q] = P
         out["tela"][q] = tela
+        out["zona"][q] = nz + 1
+        out["beira"][q] = ate_a_beira(p, P)
         if p.fina is not None and len(p.fina) > 2:
             d, i = _arv(p.fina[0]).query(P, k=4)
             out["quina"][q] = (p.fina[2][i] * (d[:, :1] < .012)).mean(1)
@@ -106,5 +127,5 @@ def assa(partes, encaixe, versao):
     for k in out:
         out[k] = out[k][tuple(i)]                                     # as beiras transbordam: sem costuras na redução
     media = lambda x: x.reshape(h, k2, w, k2, -1).mean((1, 3))  # noqa: E731
-    r = dict(normal=unit(media(out["normal"])), id=out["id"][::k2, ::k2], P=out["P"], tela=out["tela"], ids=out["id"], cheio=media(cheio.astype(np.float32))[..., 0], n0=out["n0"], quina=out["quina"])
+    r = dict(normal=unit(media(out["normal"])), id=out["id"][::k2, ::k2], P=out["P"], tela=out["tela"], ids=out["id"], cheio=media(cheio.astype(np.float32))[..., 0], n0=out["n0"], quina=out["quina"], zona=np.where(cheio, out["zona"], 0), zonas=[p.nome for p in feitas], beira=out["beira"])
     return r

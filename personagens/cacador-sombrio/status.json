@@ -20,15 +20,21 @@
     },
     "modelador": {
       "inicio": "2027-01-02T02:04:58+00:00",
-      "estado": "correcao",
-      "nota": "Retoques na forma antes da pintura"
+      "estado": "concluido",
+      "nota": "Forma retocada, pronta para pintar",
+      "fim": "2027-01-02T17:07:32+00:00"
     },
     "aprovacao": {
       "inicio": "2027-01-02T05:57:55+00:00",
       "estado": "pendente",
       "nota": "Forma aprovada"
+    },
+    "materiais": {
+      "inicio": "2027-01-02T17:07:32+00:00",
+      "estado": "em_andamento",
+      "nota": "A pintar couro, lã e metal"
     }
   },
-  "atualizado": "2027-01-02T13:58:00+00:00",
+  "atualizado": "2027-01-02T17:07:32+00:00",
   "rodada": 3
 }

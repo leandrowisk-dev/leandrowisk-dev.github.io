@@ -16,14 +16,31 @@ from base import Placa, forma, liso, unit
 
 LARGA = [(.33, .165), (.55, .150), (.80, .136), (1.02, .124), (1.14, .120), (1.24, .130), (1.45, .165), (1.60, .160), (1.70, .160)]      # altura, meia largura
 RACHA, ABRE, VAO, BARRA = 1.10, .97, .010, .33
-VIRA = (.058, .044)                                                   # quanto pano se vira para fora na beira da racha, em baixo: aba esquerda, direita
+VIRA = {-1: (.064, .070), 1: (.050, .058)}                             # por aba: pano que se vira para fora, e meia abertura na barra
 PONTA, TAM = 1.29, .62                                                # marca: altura da ponta, escala do desenho
-PREGAS = [(.080, .0115, .014), (.110, .015, .016), (.140, .0125, .014)]    # a partir do meio (caem em cima das colunas da malha), fundo, meia largura
+PREGAS = {-1: [(.079, .0150, .020, .93, .3), (.112, .0085, .012, 1.16, 2.1), (.142, .0125, .017, 1.02, 4.0)],      # por aba: a partir do meio, fundo, meia largura, onde morre em baixo, fase
+          1: [(.085, .0095, .014, 1.12, 1.2), (.109, .0150, .020, .95, 5.1), (.143, .0080, .011, 1.20, 3.3)]}
 
 
 def meia(z):
     from scipy.interpolate import PchipInterpolator
     return PchipInterpolator(*np.array(LARGA).T)(np.clip(z, .33, 1.70))
+
+
+def rolo(z, k):
+    """Largura de pano virado na beira da racha da aba k: cresce até ao joelho e volta a fechar na ponta, que enrola."""
+    return VIRA[k][0] * liso(ABRE, .50, z) ** .8 * (1 - .70 * liso(.52, .335, z))
+
+
+def dobra(z, k):
+    """Meia abertura: onde a beira virada faz a dobra."""
+    return VAO * liso(ABRE, .80, z) + (VIRA[k][1] - VAO) * liso(ABRE + .02, .38, z) ** .85
+
+
+def barra(u, k):
+    """Altura da barra ao longo da aba (u = 0 na racha, 1 na beira de fora)."""
+    f = .6 if k < 0 else 3.4
+    return BARRA + .0075 * (1 + np.sin(2 * np.pi * 1.15 * np.asarray(u, float) + f)) + .012 * liso(.72, 1, u)
 
 
 def marca(x, z):
@@ -80,7 +97,7 @@ def _faz():
         for i in range(len(G)):
             z = al[i]
             t = liso(.05, .16, s[i])                                   # em cima dos ombros fica como nasceu
-            dentro = VAO * liso(ABRE, BARRA, z) ** .9 if i >= fe else 0.
+            dentro = max(dobra(z, lado) - rolo(z, lado), .002 * liso(ABRE, .90, z)) if i >= fe else 0.
             x = G[i, :, 0] * lado
             x0, x1 = (x[-1], x[0]) if lado < 0 else (x[0], x[-1])
             hi = np.quantile(x, .97)
@@ -99,12 +116,14 @@ def _faz():
     N = _normal(np.stack([ndi.gaussian_filter(G[..., q], (4, 8), mode="nearest") for q in range(3)], -1))
     h = 0 * S
     for k_ in (-1, 1):
-        for x0, fundo, la in PREGAS:
+        for x0, fundo, la, morre, fase in PREGAS[k_]:
             z = G[..., 2]
+            x0 = x0 + .006 * np.sin(z * 13 + fase)                     # nem direitas, nem iguais, nem do mesmo comprido
+            fundo = fundo * (.78 + .22 * np.sin(z * 17 + 2 * fase))
             ap = meia(np.clip(z, 1.0, 1.6)) / .165                     # apertam para a cintura
             x = np.abs(G[..., 0]) - x0 * ap
             lg = la * (.55 + .45 * ap)
-            h = np.maximum(h, (np.sign(G[..., 0]) == k_) * fundo * np.exp(-np.abs(x / lg) ** 1.8) * liso(.94, 1.12, z))
+            h = np.maximum(h, (np.sign(G[..., 0]) == k_) * fundo * np.exp(-np.abs(x / lg) ** 1.8) * liso(morre, morre + .20, z))
     h = h * liso(.012, .030, d) * liso(-.02, .05, S)
     G = G + h[..., None] * N
     # folga: 0,013 ao gibão e aos cintos, 0,030 às pernas; para baixo só volta a encostar devagar
@@ -132,7 +151,7 @@ def _faz():
 
 def capa():
     if "capa" not in Fi.MEMO:
-        r = C.guardar("mod_capa", _faz, LARGA, PREGAS, RACHA, ABRE, VAO, BARRA, PONTA, TAM, Ca.MARCA, VERSAO)
+        r = C.guardar("mod_capa", _faz, LARGA, PREGAS, RACHA, ABRE, VAO, BARRA, VIRA, PONTA, TAM, Ca.MARCA, VERSAO)
         Ee, Ww, be, bw, s, fe = r
         fe = int(fe[0])
         Ee, Ww = Ee.copy(), Ww.copy()
@@ -140,15 +159,19 @@ def capa():
         for G, b, j in ((Ee, be, -1), (Ww, bw, 0)):
             G[fe:, j] = np.c_[b[fe:, 0], G[fe:, j, 1], b[fe:, 2]]
             # a beira da racha vira-se para fora e mostra o forro
-            a0 = VIRA[0 if j == 0 else 1] * liso(ABRE, .42, G[:, j, 2]) ** .8
+            a0 = rolo(G[:, j, 2], 1 if j == 0 else -1)
             N = _normal(np.stack([ndi.gaussian_filter(G[..., q], (3, 3), mode="nearest") for q in range(3)], -1))
             vinco[1 if j == 0 else -1] = a0, a0 / np.linalg.norm(np.diff(G, axis=1), axis=-1).sum(1)
-            G[:] = K.vira(G * 1000, N, 1 if j else 0, a0 * 1000, alto=11.) / 1000
+            G[:] = K.vira(G * 1000, N, 1 if j else 0, a0 * 1000, alto=13.) / 1000
+            k = 1 if j == 0 else -1                                    # a barra ondula, sempre para fora das pernas
+            u = np.abs(np.linspace(0, 1, G.shape[1]) - (j != 0))
+            t = liso(.56, .345, G[..., 2])
+            G[..., 1] += t * .010 * (1 + np.sin(2 * np.pi * 1.35 * u + (1.0 if k < 0 else 4.2))) + .010 * t ** 2 * liso(.35, 0, u)
         Fi.MEMO["capa"] = dict(E=Ee, W=Ww, s=s, fenda=fe, vinco=vinco)
     return Fi.MEMO["capa"]
 
 
-VERSAO = 4
+VERSAO = 5
 
 
 def placa_capa():
@@ -185,7 +208,20 @@ def _folga_da_frente(V, N, F, q):
     fr = liso(1.9, 1.4, np.abs(ang(V)))                               # só à frente; atrás já passa por fora
     k = 1 + np.maximum(al - r, 0) * liso(1.630, 1.655, V[:, 2]) * fr / r
     V = V * np.c_[k, k, np.ones(len(V))] + np.c_[0 * k, (k - 1) * .06, 0 * k]
+    # duas dobras moles à volta do pescoço: quando a cabeça sobe ainda há pano
+    t = ang(V)
+    fo = ((.0070, .026, .006, .4), (.0060, .054, .009, 2.6))
+    cai = alto_da_gola(t, V[:, 2].max()) - V[:, 2]
+    a = sum(f * np.exp(-((cai - d - o * np.sin(t + fa)) / .0085) ** 2) for f, d, o, fa in fo) - .0028 * np.exp(-((cai - .040) / .007) ** 2)
+    a = a * (.55 + .45 * np.cos(t)) + .25 * np.maximum(a, 0)
+    k = 1 + a / np.hypot(V[:, 0], V[:, 1] + .06)
+    V = V * np.c_[k, k, np.ones(len(V))] + np.c_[0 * k, (k - 1) * .06, 0 * k]
     return V, unit(C.normais(V.astype(np.float32), F)), F, q
+
+
+def alto_da_gola(t, zmax):
+    """Linha de cima da gola: à frente fica pelo queixo, e nunca a direito."""
+    return zmax - .004 - .019 * (.5 + .5 * np.cos(t)) ** .8 - .0045 * (1 + np.sin(2 * t + .9)) - .0025 * (1 + np.sin(5 * t + 2.0))
 
 
 def gola():

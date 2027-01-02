@@ -36,7 +36,7 @@ Metros; frente = -Y, esquerda dele = +X, sola em z 0, T-pose. **As cotas são co
 | **Axila esquerda** (usuário) | hoje há um rasgão. Gibão, sovaco e manga são **uma malha soldada**, sem beira aberta; igual à direita |
 | **Frente da capa** | sai a lapela larga e o volume no ombro esquerdo; fica só a língua chata que já está em `lingua` |
 | **Capuz** | folga de 0,012 a 0,020 ao crânio; **0,030 no máximo**, ponta incluída. Largura máxima 0,215 |
-| **Botas** (minha) | no código têm uns 0,33, com a sola em cunha. Passam a **0,300**, biqueira redonda, sola de 0,0125 com canto boleado |
+| **Botas** (minha) | no código têm uns 0,33, com a sola em cunha. Passam a **0,300**, biqueira redonda, sola de 0,0125 com canto boleado, 0,008 à vista e sem salto |
 | **Carcela e gola** (minha) | as beiras roídas do gibão à frente e da gola do capuz ficam limpas |
 
 ## 3. Peças, de dentro para fora
@@ -59,9 +59,9 @@ Espessura = o que se vê na beira virada. "Rígida" = todos os vértices com o m
 | 4 | **Tira do cinto** | ponta do estreito: cai de (-0,11; -0,17; 1,04) a z 0,88; largura 0,042 | 0,006 | couro_castanho | `sec_tira` | 120 | 40 |
 | 5 | **Capa** | seção 4 | 0,004 | couro_negro, prata por dentro | `Spine2`, `sec_capa_*` | 2300 | 860 |
 | 5 | **Marca** | seção 4 | vivo saliente 0,006 | couro_negro, luar | `Spine2`, rígida | 160 | 40 |
-| 6 | **Língua e correia** | seção 4 | 0,006 | prata, couro_castanho, ferro | pesos do peitoral | 300 | 100 |
+| 6 | **Língua e correia** | seção 4 | 0,006 | prata, couro_castanho, ferro | língua: pesos da manga que tem por baixo; correia: pesos do peitoral | 300 | 100 |
 | 6 | **Broche** | chapa de sete lados, 0,130 × 0,110, centro (+0,060; 1,451); aro de ferro de 0,015; corte de 0,100 × 0,030 a 38° | 0,013 | ferro, chifre, luar | `Spine2`, rígido | 360 | 120 |
-| 7 | **Ombreira direita** | três lâminas, x -0,10 a -0,345, a de cima por fora; correia por baixo do braço | 0,006 | couro_negro, ferro, couro_castanho | 1 e 2 `sec_ombro_D`; 3 `RightArm`; rígidas | 1000 | 340 |
+| 7 | **Ombreira direita** | três lâminas, x -0,10 a -0,345, a de cima por fora; correia por baixo do braço | 0,006 | couro_negro, ferro, couro_castanho | 1 e 2 `sec_ombro_D`; 3 `RightArm`; rígidas, menos a ponta da 1 que entra na gola, que segue a clavícula (`RightShoulder`) | 1000 | 340 |
 | 8 | **Meia máscara** | do meio do nariz ao queixo, duas metades com nervura ao centro | 0,004 | couro_castanho | `Head` | 320 | 110 |
 | 9 | **Capuz e gola** | capuz até z 1,90; ponta curta tombada na nuca; gola deitada por cima da capa, da língua e da ombreira | 0,005 | couro_negro | `Head`, `Neck`, `Spine2`, `sec_capuz` | 1500 | 460 |
 | | **Total** | | | | | **17 640** | **5950** |
@@ -105,7 +105,7 @@ O claro da frente é a língua, mais o forro que se vê entre as pernas. O ombro
 
 | Ossos | Pai | Cabeça em descanso | Máximo, a partir do descanso |
 |---|---|---|---|
-| `sec_capa_M` (cintura, abas ainda juntas) | `Spine2` | (0; 0,13; 1,26) | fora 30°, dentro 5°, lado 6° |
+| `sec_capa_M` (cintura, abas ainda juntas) | `Spine2` | (0; 0,13; 1,26) | fora 30°, dentro 5° (**a rolar, 30°**), lado 6° |
 | `sec_capa_E1`, `D1` | `sec_capa_M` | (±0,07; 0,14; 1,10) | fora 60°, lado 15° para fora e 3° para o meio; dentro, regra 2 |
 | `sec_capa_E2`, `D2` | `E1`, `D1` | (±0,08; 0,16; 0,84) | fora 60°, dentro 20°, lado 8° |
 | `sec_capa_E3`, `D3` | `E2`, `D2` | (±0,08; 0,17; 0,58) | fora 75°, dentro 25°, lado 8° |
@@ -121,7 +121,7 @@ O claro da frente é a língua, mais o forro que se vê entre as pernas. O ombro
 3. **Rolar:** as abas colam às nádegas e à barriga das pernas, a 0,01 a 0,03, no máximo 20° de lado. Abrem outra vez só com os dois pés no chão, em 0,2 s.
 4. Folga de descanso da capa: 0,012 ao gibão e aos cintos, 0,03 às pernas.
 
-**Cabeça:** somando pescoço e cabeça, virar 50°, baixar 20°, levantar 25°, tombar 15°. O capuz roda com a cabeça; a gola fica com o tronco; a dobra entre os dois esconde a torção. Os olhos ficam sempre destapados, de frente.
+**Cabeça:** somando pescoço e cabeça, virar 50°, baixar 20°, levantar 25°, tombar 15°. O capuz roda com a cabeça, e o alto da gola com ele; a aba da gola fica com o tronco e, onde pousa na ombreira, com a clavícula direita. Duas dobras moles à volta do pescoço dão pano para olhar para cima. Os olhos ficam sempre destapados, de frente.
 
 ## 6. Cores
 | Chave | Hex | Uso | Aspereza; metal |
@@ -169,12 +169,14 @@ Cada arma tem desenho próprio mais tarde. **Nenhum coldre, aljava ou arma entra
 
 | Arma | Mãos | Espaço na anca |
 |---|---|---|
-| **Arco** | arco na esquerda, a direita puxa; nunca vai às costas | **direita:** aljava chata de 0,45 × 0,10 × 0,05, boca em (-0,23; 0,04; 1,06), 20° para trás; penas até z 1,22 |
-| **Adagas duplas** | uma em cada | **as duas:** bainhas de 0,30 × 0,05 × 0,03, boca em (±0,22; 0,02; 1,05) |
-| **Besta de mão** | direita; a esquerda carrega | **direita:** coldre de 0,30 × 0,16 × 0,07, boca em (-0,23; 0,02; 1,04); **esquerda:** bolsa de virotes de 0,10 × 0,12 × 0,04 |
-| **Armadilhas** | a direita arma, a esquerda firma | **esquerda:** duas fechadas, Ø 0,18, juntas 0,06 de grosso, centro (0,24; 0,05; 0,98) |
+| **Arco** | arco na esquerda, a direita puxa; nunca vai às costas | **direita:** aljava chata de 0,45 × 0,10 × 0,05, boca em (-0,27; 0,04; 1,06), 20° para trás; penas até z 1,22 |
+| **Adagas duplas** | uma em cada | **as duas:** bainhas de 0,30 × 0,05 × 0,03, boca em (±0,245; 0,02; 1,05) |
+| **Besta de mão** | direita; a esquerda carrega | **direita:** coldre de 0,30 × 0,16 × 0,07, boca em (-0,25; 0,02; 1,04); **esquerda:** bolsa de virotes de 0,10 × 0,12 × 0,04, boca em (+0,25; 0,02; 1,04) |
+| **Armadilhas** | a direita arma, a esquerda firma | **esquerda:** duas fechadas, Ø 0,18, juntas 0,06 de grosso, centro (0,26; 0,05; 0,98) |
 
 O suporte fica por fora do cinto e ao lado da capa, a 0,02 ou mais da beira dela e a 0,03 do braço caído. A tira do cinto cai à frente dele.
+
+As bocas ficaram 0,02 a 0,04 mais para fora do que na primeira versão, para a capa passar por dentro.
 
 ## 9. Critérios de aceite
 1. **Ficheiro:** uma malha, um material opaco, 62 ossos com estes nomes, até 4 influências; altura 1,90 ± 0,02; cheia até 17 800 triângulos, leve até 6000. Sem arma no GLB.

@@ -95,8 +95,34 @@ def ficheiro(v):
     print(f"1 {v}: {len(ma)} malha, {len(ma[0].material_slots)} material, {len(arm.data.bones)} ossos, {inf} influências, {len(ma[0].data.polygons)} triângulos, altura {np.ptp(V[:, 2]):.4f}, z mínimo {V[:, 2].min():.4f}")
 
 
+def uv(v):
+    """Texels onde caem duas peças ou duas ilhas; os lados D de braços, pernas e pés partilham de propósito o UV do E."""
+    import planta
+    for q in M.ENCAIXES:
+        ps, _, med = M.ler(q + "_assada", v)
+        w, h = planta.quadro(q, v)
+        w, h = w * 2, h * 2
+        n = np.zeros((h, w), np.int32)
+        for p in ps:
+            if p.par:
+                continue
+            for a, b, c in p.UV * [w, h]:
+                d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+                lo, hi = np.floor(np.min([a, b, c], 0)).astype(int), np.ceil(np.max([a, b, c], 0)).astype(int)
+                if abs(d) < 1e-9:
+                    continue
+                x, y = np.meshgrid(np.arange(lo[0], hi[0]) + .5, np.arange(lo[1], hi[1]) + .5)
+                s, t = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / d, ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / d
+                k = (s > 1e-4) & (t > 1e-4) & (s + t < 1 - 1e-4)
+                n[np.clip(y[k].astype(int), 0, h - 1), np.clip(x[k].astype(int), 0, w - 1)] += 1
+        fora = min(p.UV.min() for p in ps), max(p.UV.max() for p in ps)
+        ras = [p.nome for p in ps if not p.par and p.nome not in ("capa_fora", "capa_dentro") and planta._rasgos(p).max() > 0]      # a capa tem costura a meio das costas
+        print(f"9 {v} {q}: {med['ilhas']} ilhas, rasgadas {ras}, UV sobreposto {(n > 1).sum() / (n > 0).sum() * 100:.2f}%, limites {fora[0]:.3f} a {fora[1]:.3f}, píxeis por metro {med['px_por_metro']}")
+
+
 def main(v):
     ficheiro(v)
+    uv(v)
     e = E.Esqueleto()
     ps, cheia = M.tudo(v), M.tudo("cheia")
 
@@ -132,17 +158,19 @@ def main(v):
         P = pontos(m)
         print(f"7 {n}: ombreira atravessa", ", ".join(f"{q} {troca(P0, A0[q], P, junta(ps, m, k)):.1f}" for q, k, _ in alvo), "mm")
     import provas
-    for n in ("desenho", "corrida_e", "corrida_d"):
+    def ate(C, X):                                                    # caixa: eixos pelos cantos
+        o, ax = X[0], np.array([X[4] - X[0], X[2] - X[0], X[1] - X[0]])
+        l = np.linalg.norm(ax, axis=1)
+        q = (C - o) @ (ax / l[:, None]).T
+        return np.linalg.norm(np.maximum(np.maximum(-q, q - l), 0), axis=1).min() * 1000
+    for n in ("desenho", "parada", "corrida_e", "corrida_d"):
         m = em(n)
         C = amostra(*junta(ps, m, ("capa_",)), .012)
+        G, Fg = junta(ps, m, ("gibao", "luva", "punho", "bracal"), faces=lambda t: (np.abs(t[:, :, 0]) > .36).all(1))
+        G = amostra(G, Fg, .012)
         for conj in provas.CAIXAS:
-            d = []
-            for X in provas.caixa_da_arma(conj, e):                    # caixa: eixos pelos cantos
-                o, ax = X[0], np.array([X[4] - X[0], X[2] - X[0], X[1] - X[0]])
-                l = np.linalg.norm(ax, axis=1)
-                q = (C - o) @ (ax / l[:, None]).T
-                d.append(np.linalg.norm(np.maximum(np.maximum(-q, q - l), 0), axis=1).min())
-            print(f"8b {n}, {conj}: arma a {min(d) * 1000:.0f} mm da capa")
+            X = provas.caixa_da_arma(conj, e)
+            print(f"8b {n}, {conj}: arma a {min(ate(C, x) for x in X):.0f} mm da capa, {min(ate(G, x) for x in X):.0f} mm dos braços")
     m = em("punhos")
     for l, s in (("Left", "E"), ("Right", "D")):
         H, K_ = junta(ps, m, ("luva_" + s,))

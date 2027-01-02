@@ -4,6 +4,7 @@ Partes com planta própria (`Parte.T`: as folhas da capa) entram direitas. As ou
 der, com um corte por trás se for tubo, e em mais pedaços se saírem dobradas. Braços, pernas e pés: o lado direito usa o UV do esquerdo.
 """
 import math
+from types import SimpleNamespace
 
 import bpy
 import numpy as np
@@ -13,11 +14,11 @@ from scipy.sparse.csgraph import connected_components, dijkstra
 QUADRO = {"corpo": (1024, 1024), "peito": (1024, 1024), "capa": (1024, 1024), "bracos": (1024, 512), "pernas": (512, 512), "pes": (512, 512)}
 LUGAR = {"corpo": (0, 0), "peito": (1024, 0), "capa": (0, 1024), "bracos": (1024, 1024), "pernas": (1024, 1536), "pes": (1536, 1536)}   # no quadro de 2048, a contar de cima
 # fatia da área do quadro por grupo de partes (o começo do nome); o que falta reparte-se pela área
-FATIA = {"corpo": {"cara": .30, "olho": .012, "sobrancelha": .006, "mascara": .14, "capuz": .28},
-         "peito": {"peitoral": .17, "broche": .05, "ombreira": .16, "cinto": .10, "fivela": .04, "lingua": .04, "correia": .05, "gola_la": .03},
+FATIA = {"corpo": {"cara": .22, "olho": .010, "sobrancelha": .005, "mascara": .11, "capuz": .42},
+         "peito": {"peitoral": .17, "broche": .035, "ombreira": .12, "cinto": .085, "fivela": .03, "lingua": .03, "correia": .035, "gola_la": .008},
          "capa": {"marca": .10}}
-PESO = {"fivela": 1.2}
-COSTURA = {"bracos": (0, .2, -1), "pernas": (-.8, 1, 0), "pes": (-1, .6, 0)}
+PESO = {"fivela": 1.2, "capa_dentro": .72}
+COSTURA = {"manga": (0, .3, -1), "bracos": (0, .2, -1), "pernas": (-.8, 1, 0), "pes": (-1, .6, 0)}
 
 
 def quadro(encaixe, versao):
@@ -120,10 +121,11 @@ def _corte_de_tubo(p):
     voltas = sorted(voltas, key=lambda v: -np.ptp(p.V[v], axis=0).sum())[:2]
     if len(voltas) < 2:
         return set()
-    c = p.V.mean(0)
+    c = p.V[np.unique(p.F)].mean(0)
     d = COSTURA.get(p.encaixe, (0, 1, 0))
     lado = (p.V - c) @ (np.array(d, float) / np.linalg.norm(d))
-    lado = (lado.max() - lado) / (np.ptp(lado) + 1e-9)
+    us = np.unique(p.F)
+    lado = np.clip((lado[us].max() - lado) / (np.ptp(lado[us]) + 1e-9), 0, 1)
     L = np.linalg.norm(p.V[e[:, 0]] - p.V[e[:, 1]], axis=1) * (.15 + lado[e].mean(1) ** 2) + 1e-6
     G = coo_matrix((np.r_[L, L], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr()
     D, P = dijkstra(G, indices=voltas[0], return_predecessors=True)
@@ -155,16 +157,46 @@ def _desdobra(Q):
     me.uv_layers.new(name="UVMap")
     for e in me.edges:
         e.use_seam = tuple(sorted(e.vertices)) in marca
-    U = _edita(ob, lambda: bpy.ops.uv.unwrap(method="MINIMUM_STRETCH", margin=0, iterations=80, fill_holes=True))
+    U = []
+    for m, tapa, mais in (("MINIMUM_STRETCH", True, dict(iterations=80)), ("MINIMUM_STRETCH", False, dict(iterations=80)), ("ANGLE_BASED", True, {}), ("ANGLE_BASED", False, {}), ("CONFORMAL", False, {})):
+        U.append(np.nan_to_num(_edita(ob, lambda: bpy.ops.uv.unwrap(method=m, margin=0, fill_holes=tapa, **mais), fica=True)))  # noqa: B023
+    bpy.data.objects.remove(ob, do_unlink=True)
+    bpy.data.meshes.remove(me)
     a = 0
     for p in Q:
-        u = np.nan_to_num(U[a:a + len(p.F)])
-        a += len(p.F)
-        p.U = u
         p.ilha = _bocados(p.F, lambda e, f: (p.rot[f[:, 0]] != p.rot[f[:, 1]]) | np.array([tuple(x) in p.corte for x in e.tolist()], bool))
+        ns = []
+        for u in U:
+            p.U = u[a:a + len(p.F)]
+            ns.append(_estica(p) + 100 * (_rasgos(p) > 0))
+        m = np.argmin(ns, 0)                                          # cada ilha fica com o método que menos a deforma
+        p.U = np.stack([u[a:a + len(p.F)] for u in U])[m[p.ilha], np.arange(len(p.F))]
+        a += len(p.F)
 
 
-def _edita(ob, faz):
+def _estica(p):
+    """Deformação de cada ilha: 1 = nenhuma; conta o que estica, o que encolhe e as faces viradas."""
+    A = p.V[p.F]
+    x, y = A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]
+    l = np.linalg.norm(x, axis=1) + 1e-12
+    a = (x * y).sum(1) / l
+    h = np.linalg.norm(np.cross(x, y), axis=1) / l + 1e-12
+    u, w = p.U[:, 1] - p.U[:, 0], p.U[:, 2] - p.U[:, 0]
+    J = np.stack([u / l[:, None], (w - u * (a / l)[:, None]) / h[:, None]], -1)
+    ar, det = l * h / 2, np.linalg.det(J)
+    out = np.full(p.ilha.max() + 1, 1e6)
+    for i in range(len(out)):
+        q = p.ilha == i
+        k = np.sqrt(np.abs(det[q] * ar[q]).sum() / ar[q].sum())
+        if k < 1e-9:
+            continue
+        s = np.maximum(np.linalg.svd(J[q] / k, compute_uv=False), 1e-3)
+        sinal = np.sign((det[q] * ar[q]).sum())
+        out[i] = (((s ** 2).sum(1) + (1 / s ** 2).sum(1)).clip(0, 400) * ar[q]).sum() / ar[q].sum() / 4 + 40 * ar[q][det[q] * sinal < 0].sum() / ar[q].sum()
+    return out
+
+
+def _edita(ob, faz, fica=False):
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
@@ -176,8 +208,9 @@ def _edita(ob, faz):
     me = ob.data
     f = np.empty(len(me.loops) * 2, np.float32)
     me.uv_layers[0].data.foreach_get("uv", f)
-    bpy.data.objects.remove(ob, do_unlink=True)
-    bpy.data.meshes.remove(me)
+    if not fica:
+        bpy.data.objects.remove(ob, do_unlink=True)
+        bpy.data.meshes.remove(me)
     return f.reshape(-1, 3, 2).astype(float)
 
 
@@ -199,8 +232,43 @@ def _tapada(u, lado=220):
     return (vezes > 1).sum() / max((vezes > 0).sum(), 1)
 
 
+def _rasgos(p):
+    """Por ilha, a parte das arestas de dentro em que os dois lados não coincidem: o Blender devolve triângulos soltos quando não consegue abrir."""
+    e, f = _arestas(p.F)
+    q = (f[:, 1] >= 0) & (p.ilha[f[:, 0]] == p.ilha[f[:, 1]])
+    q &= np.array([tuple(x) not in p.corte for x in e.tolist()], bool)
+    e, f = e[q], f[q]
+    canto = lambda g, v: p.U[g, (p.F[g] == v[:, None]).argmax(1)]  # noqa: E731
+    esc = np.sqrt(np.abs(area2(p.U)).mean()) + 1e-12
+    mal = np.maximum(*(np.linalg.norm(canto(f[:, 0], e[:, k]) - canto(f[:, 1], e[:, k]), axis=1) for k in (0, 1))) > .02 * esc
+    n = p.ilha.max() + 1
+    return np.bincount(p.ilha[f[:, 0]], mal, n) / np.maximum(np.bincount(p.ilha[f[:, 0]], minlength=n), 1)
+
+
+def _alfaiate(p):
+    """Cortes de alfaiate. Gibão: duas frentes, costas e cada manga, com uma costura por baixo. Luva: palma e dorso. Devolve (ilhas, arestas cortadas)."""
+    c = p.V[p.F].mean(1)
+    if p.nome == "gibao":
+        r = np.where(np.abs(c[:, 0]) > .245, np.where(c[:, 0] > 0, 2, 3), np.where(c[:, 1] > -.025, 1, np.where(c[:, 0] > -.014, 0, 4)))      # a frente abre ao meio, debaixo da carcela
+        for _ in range(3):                                            # alisa a linha do corte
+            e, f = _arestas(p.F)
+            f = f[f[:, 1] >= 0]
+            v = np.zeros((len(r), 5))
+            for a, b in (f.T, f.T[::-1]):
+                np.add.at(v, (a, r[b]), 1)
+            k = (v.max(1) >= 2) & (v[np.arange(len(r)), r] == 0) | (v.max(1) == 3)
+            r = np.where(k, v.argmax(1), r)
+        rot, corte = _bocados(p.F, lambda e, f: r[f[:, 0]] != r[f[:, 1]]), set()
+        for m in (2, 3):                                              # cada manga é um tubo: abre-se por baixo, do sovaco ao punho
+            maior = np.bincount(rot[r == m]).argmax()
+            corte |= _corte_de_tubo(SimpleNamespace(V=p.V, F=p.F[rot == maior], encaixe="manga"))
+        return rot, corte
+    return _rotulos(p, *_direcoes(p)), set()
+
+
 def _maus(p):
-    """Ilhas dobradas, esmagadas ou esticadas."""
+    """Ilhas rasgadas, dobradas, esmagadas ou esticadas."""
+    ras = _rasgos(p)
     a3, a2 = area3(p.V, p.F) + 1e-15, area2(p.U)
     mau = []
     for i in range(p.ilha.max() + 1):
@@ -208,9 +276,25 @@ def _maus(p):
         w = np.abs(a2[q])
         e = math.sqrt(w.sum() / a3[q].sum()) + 1e-15
         r = np.sqrt(w / a3[q]) / e
-        if q.sum() > 2 and (min(w[a2[q] > 0].sum(), w[a2[q] < 0].sum()) / max(w.sum(), 1e-15) > .012 or a3[q][(r < .55) | (r > 1.7)].sum() / a3[q].sum() > .10 or w.sum() < 1e-14 or _tapada(p.U[q]) > .006):
+        if q.sum() > 1 and ras[i] > 0:
+            mau.append(i)
+        elif q.sum() > 2 and (min(w[a2[q] > 0].sum(), w[a2[q] < 0].sum()) / max(w.sum(), 1e-15) > .012 or a3[q][(r < .55) | (r > 1.7)].sum() / a3[q].sum() > (.20 if p.nome == "gibao" else .10) or w.sum() < 1e-14 or _tapada(p.U[q]) > .006):
             mau.append(i)
     return mau
+
+
+def _solta_viradas(p):
+    """Poucas faces viradas por cima das vizinhas (a dobra de uma beira) passam a ilha própria. Diz se mudou alguma."""
+    a2, r, n = area2(p.U), p.ilha.copy(), p.ilha.max() + 1
+    for i in range(n):
+        q = p.ilha == i
+        v = q & (a2 * np.sign(a2[q].sum()) < 0)
+        if v.any() and np.abs(a2[v]).sum() < .15 * np.abs(a2[q]).sum():
+            r[v] += n
+    if r.max() < n:
+        return False
+    p.rot = _bocados(p.F, lambda e, f: (r[f[:, 0]] != r[f[:, 1]]) | np.array([tuple(x) in p.corte for x in e.tolist()], bool))
+    return True
 
 
 def _parte(p, i, *mais):
@@ -241,6 +325,11 @@ def abre(partes):
             c = _bocados(p.F)
             p.ilha = c
             continue
+        if p.nome == "gibao" or p.nome.startswith("luva"):
+            p.rot, p.corte = _alfaiate(p)
+            p.repartida = True
+            falta.append(p)
+            continue
         p.rot = _bocados(p.F)
         n = np.cross(p.V[p.F[:, 1]] - p.V[p.F[:, 0]], p.V[p.F[:, 2]] - p.V[p.F[:, 0]])
         if np.linalg.norm(n.sum(0)) < .30 * np.linalg.norm(n, axis=1).sum():
@@ -252,6 +341,10 @@ def abre(partes):
         _desdobra(falta)
         maus = []
         for p in falta:
+            if getattr(p, "solta", 0) < 3 and _solta_viradas(p):
+                p.solta = getattr(p, "solta", 0) + 1
+                maus.append(p)
+                continue
             m = _maus(p)
             if not m or volta == (11 if p.nome[:3] in ("luv", "car", "gol", "gib") else 8):
                 continue
@@ -265,7 +358,7 @@ def abre(partes):
                 D, lim = _direcoes(p)
                 p.rot = _rotulos(p, D, lim)
             else:
-                p.corte = set()
+                p.corte = p.corte if p.nome == "gibao" else set()     # as mangas precisam da sua costura
                 p.rot = p.ilha.copy()
                 _parte(p, *m)
         falta = maus

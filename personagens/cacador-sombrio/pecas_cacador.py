@@ -169,6 +169,19 @@ def afasta(p, cobre, folga=.005, alcance=.016, vezes=3, teto=.016):
             d = np.minimum(d, teto - ja)
             ja += d
             V = V - vn * d[:, None]
+    # onde o encolher dobrou a malha, os vértices voltam para o meio dos vizinhos
+    for _ in range(12):
+        m = (unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])) * fn).sum(1) < .15
+        if not m.any():
+            break
+        so, n = np.zeros_like(V), np.zeros(len(V))
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            for x, y in ((F[:, a], F[:, b]), (F[:, b], F[:, a])):
+                np.add.at(so, x, V[y])
+                np.add.at(n, x, 1)
+        k = np.setdiff1d(np.unique(F[m]), np.flatnonzero(ja == 0))     # só mexe no que já tinha encolhido
+        V = V.copy()
+        V[k] = .4 * V[k] + .6 * so[k] / n[k][:, None]
     p.V = V
     p.normais()
     return p
@@ -215,6 +228,10 @@ def sobrancelhas(V, F, ol):
     return r
 
 
+def GOLA():
+    return vs(36, 18), vs(9, 5)                                       # colunas, linhas
+
+
 def _gola(nc, nl):
     """Gola em linhas certas, do alto à beira, com um lábio para dentro em cada ponta: a beira de cima sai a direito."""
     V, N, F, q = Fi.forma_("gola")
@@ -223,26 +240,34 @@ def _gola(nc, nl):
     D = V - O
     te, fi = np.arctan2(D[:, 0], -D[:, 1]), np.arctan2(D[:, 2], np.hypot(D[:, 0], D[:, 1]))
     th = np.linspace(-math.pi, math.pi, nc, endpoint=False)
-    lim = np.array([[np.quantile(fi[np.abs(np.angle(np.exp(1j * (te - t)))) < math.pi / nc], k) for k in (.003, .997)] for t in th])
-    alto = V[:, 2].max() - .004
+    lim = np.array([np.quantile(fi[np.abs(np.angle(np.exp(1j * (te - t)))) < math.pi / nc], .003) for t in th])
+    topo = Cf.alto_da_gola(th, V[:, 2].max())
+    fundo = np.array([V[np.abs(np.angle(np.exp(1j * (te - t)))) < math.pi / nc, 2].min() for t in th])
+    cabe = ndi.gaussian_filter1d(np.clip((topo - fundo - .022) / .070, .4, 1), 1, mode="wrap")      # nos ombros o pescoço da gola é mais curto
+    desce = vs((0, .012, .026, .040, .055, .070), (0, .026, .054))     # as linhas do pescoço caem na crista e no fundo das dobras
     X = []
-    for t, (lo, hi) in zip(th, ndi.gaussian_filter1d(lim, .7, axis=0, mode="wrap")):
+    for t, lo, al, ca in zip(th, ndi.gaussian_filter1d(lim, .7, mode="wrap"), topo, cabe):
         d = A3(math.sin(t), -math.cos(t), 0)
-        for g in np.linspace(0, 1, nl) ** .9:
-            for recuo in range(14):                                    # a beira pode fugir ao raio: recua até acertar
-                f = hi + (lo - hi) * np.clip(g, .015 * (recuo + 1), 1 - .015 * (recuo + 1))
+        for q_ in desce:
+            z = al - q_ * ca
+            for _ in range(25):                                       # a beira pode fugir ao raio: desce até acertar
+                h = b.ray_cast(Vector(A3(0, O[1], z) + d * .30), Vector(-d), .28)[0]
+                if h is not None:
+                    break
+                z -= .003
+            X.append(np.array(h) * [1, 1, 0] + [0, 0, al - q_ * ca])
+        hi = math.atan2(X[-1][2] - O[2], math.hypot(X[-1][0], X[-1][1] - O[1]))
+        for g in np.linspace(0, 1, nl - len(desce) + 1)[1:]:
+            for recuo in range(45):
+                f = hi + (lo - hi) * (g - .02 * recuo * g)
                 u = d * math.cos(f) + A3(0, 0, math.sin(f))
                 h = b.ray_cast(Vector(O + u * .40), Vector(-u), .36)[0]
                 if h is not None:
                     break
-            p = np.array(h)
-            if g == 0:
-                p = p * [1, 1, 0] + [0, 0, alto - .019 * (.5 + .5 * math.cos(t)) ** .8]      # à frente fica pelo queixo
-            X.append(p)
+            X.append(np.array(h))
     X = np.array(X).reshape(nc, nl, 3)
-    X[:, 0, :2] = X[:, 0, :2] * .4 + X[:, 1, :2] * .6 if nl > 6 else X[:, 0, :2]
+    k = len(desce)                                                    # o tubo do pescoço sem covas de uma coluna só
     dd = np.stack([np.sin(th), -np.cos(th), 0 * th], 1)
-    k = max(2, nl // 2)                                                # o tubo do pescoço sem covas de uma coluna só
     r = np.hypot(X[:, :k, 0], X[:, :k, 1] - O[1])
     r2 = ndi.gaussian_filter1d(r, .8, axis=0, mode="wrap")
     X[:, :k, :2] = dd[:, None, :2] * r2[..., None] + O[:2]
@@ -285,22 +310,52 @@ def capuz(e):
     P = rente(e, P, .029)
     t = .9 * liso(1.845, 1.76, P[:, 2])
     r.append(Parte("capuz_ponta", "corpo", "couro_capuz", P, T, {"Head": 1 - t, "sec_capuz": t}, f, 60))
-    P, T, f = _gola(vs(36, 18), vs(8, 5))
+    P, T, f = _gola(*GOLA())
     t = .7 * liso(1.60, 1.69, P[:, 2])
-    h = liso(1.625, 1.680, P[:, 2])              # o alto roda com a cabeça: assim nem o queixo nem o capuz o furam
-    r.append(Parte("capuz_gola", "corpo", "couro_capuz", P, T, {"Head": h, "Neck": t * (1 - h), "Spine2": (1 - t) * (1 - h)}, f, 60))
+    o = .85 * liso(-.09, -.17, P[:, 0]) * liso(1.625, 1.60, P[:, 2])   # a aba pousada na ombreira sobe com o ombro direito
+    h = liso(1.625, 1.680, P[:, 2])                                    # o alto roda com a cabeça: assim nem o queixo nem o capuz o furam
+    r.append(Parte("capuz_gola", "corpo", "couro_capuz", P, T, {"Head": h, "Neck": t * (1 - h), "Spine2": (1 - t) * (1 - h) * (1 - o), "RightShoulder": (1 - t) * (1 - h) * o}, f, 60))
     return r
+
+
+def encosta(P, T, cara_, folga=.0016):
+    """A beira de cima da máscara pousa na pele. Devolve a máscara e os pontos dessa beira."""
+    from planta import _arestas
+    e, f = _arestas(T)
+    b = BVHTree.FromPolygons(cara_.V.tolist(), cara_.F.tolist())
+    viva = e[f[:, 1] < 0]
+    i = np.unique(viva)
+    i = i[(P[i, 2] > 1.715) & (P[i, 1] < -.07)]
+    P, antes = P.copy(), P.copy()
+    for k in i:
+        c, n, *_ = b.find_nearest(Vector(P[k]), .03)
+        if c is not None:
+            P[k] = np.array(c) + np.array(n) * folga
+    viz = {}
+    for a, c in e.tolist():                                            # a linha a seguir acompanha em parte
+        for x, y in ((a, c), (c, a)):
+            if y in i and x not in i:
+                viz.setdefault(x, []).append(P[y] - antes[y])
+    for x, q in viz.items():
+        P[x] += np.mean(q, 0) * .45
+    V = viva[np.isin(viva, i).all(1)]
+    return P, np.vstack([P[V[:, 0]] * (1 - w) + P[V[:, 1]] * w for w in (0, .25, .5, .75, 1)])
 
 
 def corpo(e):
     P, T, f = tirada("mascara", vs(320, 110), guarda=lambda V: .4 + .4 * np.exp(-(V[:, 0] / .012) ** 2))
     P = P + np.c_[0 * P[:, :1], .016 * liso(1.706, 1.672, P[:, 2]), 0 * P[:, :1]]      # o queixo recolhe por trás da gola
     ca = cara(e)
-    afasta(ca[0], [(P, T)], .005, teto=.024)
-    b, c = BVHTree.FromPolygons(P.tolist(), T.tolist()), ca[0]         # a pele que a máscara tapa sai
+    c = ca[0]
+    V0 = c.V.copy()
+    P, beira = encosta(P, T, c)
+    afasta(c, [(P, T)], .005, teto=.024)
+    b = BVHTree.FromPolygons(P.tolist(), T.tolist())                   # a pele que a máscara tapa sai; a da beira fica, e fecha a fresta
+    d = np.min([np.linalg.norm(V0 - q, axis=1) for q in beira], 0)
     tapa = np.array([b.ray_cast(Vector(v + [0, .035, 0]), Vector((0, -1, 0)), .07)[0] is not None for v in c.V])
-    c.F = c.F[~tapa[c.F].all(1)]
-    c.V[tapa] += [0, .009, 0]                                          # e a que fica meio tapada recua: a asa do nariz furava a máscara
+    c.V[tapa] += [0, .009, 0]                                          # a que fica meio tapada recua: a asa do nariz furava a máscara
+    c.V = V0 + (c.V - V0) * liso(.004, .012, d)[:, None]
+    c.F = c.F[~(tapa & (d > .013))[c.F].all(1)]
     c.normais()
     return ca + [Parte("mascara", "corpo", "couro_castanho", P, T, rija("Head"), f, 50)] + capuz(e)
 
@@ -346,14 +401,23 @@ def pesos_peito(e, P):
     return do_corpo(e, P, 24, .05, ("Spine1", "Spine2"))
 
 
+def ombro_redondo(V):
+    """A lã fazia um bico por cima do ombro esquerdo: com a mão na anca via-se um canto."""
+    d = np.array([0, .91, .41])                                        # com a mão na anca o braço roda: é a parte de trás que fica em cima
+    w = np.exp(-((V[:, 0] - .268) / .036) ** 2) * liso(.030, .068, (V - [0, -.020, 1.527]) @ d)
+    V = V - .018 * w[:, None] * d
+    return V
+
+
 def tronco(e):
     def g(V):
         ax = np.abs(V[:, 0])
-        sov = np.exp(-(((ax - .225) / .07) ** 2 + ((V[:, 2] - 1.50) / .13) ** 4))
+        sov = np.exp(-(((ax - .225) / np.where(V[:, 0] > .225, .10, .07)) ** 2 + ((V[:, 2] - 1.50) / .13) ** 4))
         cot = np.exp(-((ax - .501) / .07) ** 2)
         tapado = (np.abs(V[:, 0]) < .15) * (V[:, 1] < -.05) * (V[:, 2] > 1.2) * (V[:, 2] < 1.5)
         return np.clip(.36 + .55 * sov + .22 * cot + .15 * liso(1.0, .9, V[:, 2]) - .35 * tapado, 0, 1)
     P, T, f = tirada("gibao", vs(2850, 800), None, 1, g)
+    P, f = ombro_redondo(P), (ombro_redondo(f[0]), *f[1:])
     k = liso(1.600, 1.635, P[:, 2]) * (np.abs(P[:, 0]) < .12)          # o colarinho fica por dentro da gola do capuz
     P = (P + [0, .03, 0]) * np.c_[1 - .12 * k, 1 - .12 * k, 0 * k + 1] - [0, .03, 0]
     P[:, 2] = np.where(P[:, 2] > 1.625, 1.625 + .15 * (P[:, 2] - 1.625), P[:, 2])
@@ -487,19 +551,18 @@ def ombreira(e):
         P, T, f = tirada(f"ombro_{k}", n, None, -1)
         W = rija(o)
         if k == 0:                                                    # a ponta que entra na gola fica com a clavícula: rija, subia 40 mm e furava a gola
-            t = liso(-.150, -.255, P[:, 0])
+            t = liso(-.175, -.265, P[:, 0])
             W = {o: t, "RightShoulder": 1 - t}
         r.append(Parte(f"ombreira_{k}", "peito", "couro_negro", P, T, W, f, 50))
         if k == 0:
-            V, _, F, _ = Fi.forma_("gola")
-            afasta(r[-1], [(V, F)], .010, .014)                       # folga para a gola, que passa por cima
+            afasta(r[-1], [_gola(*GOLA())[:2]], .010, .020, teto=.020)      # folga para a gola do jogo, que passa por cima
     if vs(1, 0):
         p = Ve.rebites_ombreira()
         for i in range(4):                                            # os dois de dentro ficam debaixo da gola
             V = p.V[i * 120:(i + 1) * 120] * [-1, 1, 1] / 1000.
             N = p.N[i * 120:(i + 1) * 120] * [-1, 1, 1]
             c = E.sobe(V.mean(0))
-            t = float(liso(-.150, -.255, c[0])) if i < 2 else 1.
+            t = float(liso(-.175, -.265, c[0])) if i < 2 else 1.
             r.append(Parte(f"ombreira_cravo_{i}", "peito", "ferro", *cravo(c - unit(N.mean(0)) * .002, unit(N.mean(0)), .0085, .006, 6), {"sec_ombro_D": t, "RightShoulder": 1 - t}, None, 50))
     q = np.linspace(-2.5, 2.5, vs(12, 7))
     c = E.sobe(A3(-.288, -.020, 1.486))
@@ -547,14 +610,15 @@ def capa(e):
     s, fe = c["s"], c["fenda"]
     U = np.array(vs(np.linspace(0, 1, 13), [0, .25, .5, .583, .667, .75, .833, 1.]))
     nc = len(U)
-    n1, n2 = vs(11, 6), vs(16, 9)
-    L = np.r_[np.linspace(s[0], s[fe], n1, endpoint=False), np.linspace(s[fe], s[-1], n2 + 1)]
+    n1, n2 = vs(11, 6), vs(18, 9)
+    L = np.r_[np.linspace(s[0], s[fe], n1, endpoint=False), s[fe] + (s[-1] - s[fe]) * (1 - (1 - np.linspace(0, 1, n2 + 1)) ** 1.3)]      # mais linhas na ponta, que enrola
     nr = len(L)
     metades, finas = {}, {}
     for k, G in ((-1, c["E"]), (1, c["W"])):
         N = Cf._normal(G)
         z = G[..., 2]
-        corta = np.array([np.interp(-Cf.BARRA, -np.minimum.accumulate(z[:, j]), s) for j in range(G.shape[1])])      # barra a direito pelo chão
+        ub = np.linspace(0, 1, G.shape[1]) if k > 0 else np.linspace(1, 0, G.shape[1])
+        corta = np.array([np.interp(-Cf.barra(ub[j], k), -np.minimum.accumulate(z[:, j]), s) for j in range(G.shape[1])])
         corta = ndi.gaussian_filter1d(corta, 2, mode="nearest")
         u = np.linspace(0, 1, G.shape[1]) if k > 0 else np.linspace(1, 0, G.shape[1])
         lis = np.stack([ndi.gaussian_filter(G[..., q], (2.0, vs(1.2, 2.4)), mode="nearest") for q in range(3)], -1)
@@ -565,6 +629,8 @@ def capa(e):
             j = np.interp(uu, u[o], np.arange(len(u))[o])
             i = li / (s[1] - s[0])
             return np.stack([ndi.map_coordinates(A[..., q], [i, j], order=1, mode="nearest") for q in range(3)], -1)
+        # a malha corta as curvas da forma fina: na cintura afasta-se um pouco, mais na leve; a marca não mexe
+        lis[..., 1] += vs(.003, .011) * liso(.90, 1.02, z) * liso(1.27, 1.17, z)
         LL, UU = np.meshgrid(L, U, indexing="ij")
         # uma coluna segue o vinco da beira virada
         kc = vs(3, 1)
@@ -576,7 +642,7 @@ def capa(e):
         LL = np.where(LL > s[fe], s[fe] + (LL - s[fe]) * (fim - s[fe]) / (s[-1] - s[fe]), LL)
         metades[k] = em(lis, UU.ravel(), LL.ravel()).reshape(nr, nc, 3), em(N, UU.ravel(), LL.ravel()).reshape(nr, nc, 3), UU, LL
         D = np.stack([ndi.zoom(G[..., q], (4, 2), order=3, mode="nearest", grid_mode=False) for q in range(3)], -1)
-        finas[k] = D.reshape(-1, 3), Cf._normal(D).reshape(-1, 3), crista(D)
+        finas[k] = D.reshape(-1, 3), Cf._normal(D).reshape(-1, 3), crista(D, k)
     fina = np.vstack([finas[k][0] for k in (-1, 1)]), np.vstack([finas[k][1] for k in (-1, 1)])
     fina = (*fina, np.concatenate([finas[k][2] for k in (-1, 1)]))
     r = []
@@ -609,7 +675,7 @@ def capa(e):
         F = g[F]
         if sinal < 0:
             plan = plan * [-1, 1]
-        r.append(Parte(nome, "capa", cor, V, F, W, fina if sinal > 0 else (fina[0], -fina[1], -fina[2]), 80, plan))
+        r.append(Parte(nome, "capa", cor, V, F, W, fina if sinal > 0 else (fina[0], -fina[1], np.where(fina[2] > 1.5, 2., -fina[2])), 80, plan))
     # a espessura: uma tira à volta da parte que tem forro
     V, F, W = [], [], {}
     i0 = n1 - 1
@@ -629,14 +695,15 @@ def capa(e):
     return r + marca(r[0])
 
 
-def crista(G):
+def crista(G, k):
     """Onde o pano sai para fora (+), o fundo da prega (-) e a beira gasta (2)."""
     M = np.stack([ndi.gaussian_filter(G[..., k], (28, 14), mode="nearest") for k in range(3)], -1)
     c = np.clip(((G - M) * Cf._normal(G)).sum(-1) / .006, -1, 1)
     l = np.cumsum(np.linalg.norm(np.diff(G, axis=1, prepend=G[:, :1]), axis=-1), 1)
     beira = np.minimum(l, l[:, -1:] - l)
     beira = np.where((G[..., 2] > 1.10) & (np.abs(G[..., 0]) < .09), 1., beira)
-    beira = np.minimum(beira, G[..., 2] - Cf.BARRA)
+    u = np.linspace(0, 1, G.shape[1])
+    beira = np.minimum(beira, G[..., 2] - Cf.barra(u if k > 0 else 1 - u, k))
     return np.where(beira < .0065, 2., c).ravel()
 
 
@@ -688,7 +755,7 @@ def bracos(e):
     for k, l, L in LADOS:
         V, N, F, q = Fi.forma_("luva")
         g = np.clip(.30 + .45 * liso(.84, .90, V[:, 0]), 0, 1)
-        P, T, f = tirada("luva", vs(1200, 450), None, k, lambda V, g=g: g)
+        P, T, f = tirada("luva", vs(1150, 450), None, k, lambda V, g=g: g)
         r.append(Parte("luva_" + l, "bracos", "couro_castanho", P, T, do_corpo(e, P, 4, .006), f, 75))
     P, T, f = tirada("punho", vs(180, 70), None, -1)
     r.append(Parte("punho", "bracos", "couro_castanho", P, T, rija("RightForeArm"), f, 60))
@@ -711,7 +778,7 @@ def pernas(e):
     r = []
     for k, l, L in LADOS:
         so = ("Hips", L + "UpLeg", L + "Leg")
-        P, T, f = tirada("calca", vs(350, 150), None, k, lambda V: np.clip(.35 + .35 * np.exp(-((V[:, 2] - .56) / .07) ** 2), 0, 1))
+        P, T, f = tirada("calca", vs(330, 150), None, k, lambda V: np.clip(.35 + .35 * np.exp(-((V[:, 2] - .56) / .07) ** 2), 0, 1))
         r.append(Parte("calca_" + l, "pernas", "calca", P, T, rija("Hips"), f, 75))
         P, T, f = tirada("coxote", vs(200, 60), None, k)
         r.append(Parte("coxote_" + l, "pernas", "couro_negro", P, T, rija("Hips"), f, 55))
@@ -737,7 +804,7 @@ def pes(e):
     for k, l, L in LADOS:
         P, T, f = tirada("bota", vs(470, 140), None, k)
         r.append(Parte("bota_" + l, "pes", "couro_castanho", P, T, _pesos_bota(P, L), f, 50))
-        P, T, f = tirada("dobra", vs(170, 54), None, k)
+        P, T, f = tirada("dobra", vs(150, 54), None, k)
         r.append(Parte("bota_dobra_" + l, "pes", "couro_claro", P, T, rija(L + "Leg"), f, 60))
         # correia do tornozelo: desce do peito do pé para o calcanhar
         V, _, F, _ = Fi.forma_("bota")
@@ -755,16 +822,17 @@ def pes(e):
             X.append(li)
         X = np.array(X)
         d = unit(X.mean(1) - c)
-        pf = vs([(0, -.001), (0, .0042), (1, .0042), (1, -.001)], [(0, .003), (1, .003)])
+        pf = vs([(0, .0005), (0, .0060), (1, .0060), (1, .0005)], [(0, .0045), (1, .0045)])
         Y = np.stack([X[:, i] + d * a for i, a in pf], 1).reshape(-1, 3)
         m = len(pf)
         i, j = np.meshgrid(np.arange(n), np.arange(m - 1), indexing="ij")
         f = _tri(np.stack([i * m + j, i * m + j + 1, (i + 1) % n * m + j + 1, (i + 1) % n * m + j], -1))
         f = para_fora(Y, f, np.repeat(c[None], len(f), 0) * [1, 1, 0] + Y[f].mean(1) * [0, 0, 1])
         Y, f = (Y * [k, 1, 1], f if k > 0 else f[:, ::-1])
+        afasta(r[-2], [(Y, f)], .002, .008)
         r.append(Parte("bota_correia_" + l, "pes", "couro_castanho", Y, f, _pesos_bota(Y, L), None, 50))
         if vs(1, 0):
-            o = X[0].mean(0) + A3(1, 0, 0) * .0045
+            o = X[0].mean(0) + A3(1, 0, 0) * .0063
             V, f = fivela(o, A3(1, 0, 0), (0, 1, tomba), .038, .0032)
             V, f = V * [k, 1, 1], f if k > 0 else f[:, ::-1]
             w = {o_: float(x[0]) for o_, x in _pesos_bota(V.mean(0)[None], L).items()}

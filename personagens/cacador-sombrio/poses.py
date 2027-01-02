@@ -106,7 +106,7 @@ def pano(e, vento=0., cola=False, arranca=None):
         P = c.poe(e.matrizes())
         d = montar.distancia_com_sinal(b, P, .60 if cola else .12, T)
         fura = np.maximum(FOLGA - d, 0) * 1000
-        chao = np.maximum(.012 - P[:, 2], 0) * 1000
+        chao = np.maximum(.016 - P[:, 2], 0) * 1000
         k = (fura ** 2).sum() * .008 + (np.maximum(fura - 8, 0) ** 2).sum() * .12 + (chao ** 2).sum() * .1 * (not cola) + (np.maximum(fura - 7, 0) ** 2).sum() * 4 * cola
         m, e1, e2, e3, el, d1, d2, d3, dl = x
         for a1, a2, a3, l in ((e1, e2, e3, el), (d1, d2, d3, dl)):

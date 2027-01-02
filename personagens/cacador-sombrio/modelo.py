@@ -66,12 +66,44 @@ def assa(versao, quais):
 
 
 def pinta(versao, quais):
-    """Cores simples por peça: a pintura final é do setor de materiais."""
-    import cores_simples
+    """Com `pintura.py` na pasta, pinta o setor de materiais; sem ela, ficam as cores simples por peça. A mesma função: pinta(partes, mapas, todas)."""
+    import importlib
+    tinta = importlib.import_module("pintura" if (E.AQUI / "pintura.py").exists() else "cores_simples")
     for q in quais:
         ps, m, _ = ler(q + "_assada", versao)
-        guarda(q + "_pintada", versao, cores_simples.pinta(ps, m, tudo(versao)))
+        guarda(q + "_pintada", versao, tinta.pinta(ps, m, tudo(versao)))
         print(f"[{versao}/{q}] com cor", flush=True)
+
+
+def zonas(versao):
+    """O mapa de zonas do atlas: uma cor chapada por peça, com os nomes num `.json`. É a planta para quem pinta."""
+    import colorsys
+    import json
+    import numpy as np
+    import planta
+    from PIL import Image
+    k = 1 if versao == "cheia" else 2
+    X = np.zeros((2048 // k, 2048 // k, 3), np.uint8)
+    lista, n = {}, 0
+    for q in ENCAIXES:
+        ps, m, med = ler(q + "_assada", versao)
+        x0, y0 = (c // k for c in planta.LUGAR[q])
+        z = m["zona"][::2, ::2]
+        da = {p.nome: p for p in ps}
+        for i, nome in enumerate(m["zonas"]):
+            c = tuple(int(255 * v + .5) for v in colorsys.hsv_to_rgb(n * .381966 % 1, (.55, .85, .7)[n % 3], (.95, .7, .5)[n // 3 % 3]))
+            n += 1
+            w = z == i + 1
+            X[y0:y0 + z.shape[0], x0:x0 + z.shape[1]][w] = c
+            y, x = np.nonzero(w)
+            lista[nome] = dict(cor="#%02X%02X%02X" % c, encaixe=q, materia=da[nome].cor, caixa_px=[int(v) for v in (x.min() + x0, y.min() + y0, x.max() + x0 + 1, y.max() + y0 + 1)] if len(x) else None,
+                               tambem=[p.nome for p in ps if p.par == nome])
+    pasta = E.AQUI / "pintura"
+    pasta.mkdir(exist_ok=True)
+    f = "" if versao == "cheia" else "_leve"
+    Image.fromarray(X).save(pasta / f"zonas{f}.png", optimize=True)
+    (pasta / f"zonas{f}.json").write_text("{\n" + ",\n".join(f'  "{a}": {json.dumps(b, ensure_ascii=False)}' for a, b in lista.items()) + "\n}\n")
+    print(f"[{versao}] {n} zonas", flush=True)
 
 
 def exporta(e, versao):
@@ -107,6 +139,7 @@ def main():
             print(ver, "total", sum(len(p.F) for q in ENCAIXES if (TRAB / ver / f"{q}.pkl").exists() for p in ler(q, ver)), flush=True)
         if v.assa is not None:
             assa(ver, v.assa or ENCAIXES)
+            zonas(ver)
         if v.pinta is not None:
             pinta(ver, v.pinta or ENCAIXES)
         if v.exporta:
