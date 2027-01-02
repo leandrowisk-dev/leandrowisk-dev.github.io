@@ -1,22 +1,15 @@
 class_name FardosDaMasmorra
-extends RefCounted
+extends TapaChao
 ## As paredes de fardos do Celeiro (masmorras.md, 8.2). Cada troço fecha o chão; a fila só se acende pela candeia, e o fogo corre de troço
 ## em troço: avisa, arde a ferir quem está ao pé, e vira cinza, que é chão livre. Quem dorme atrás de uma fila espera que ela abra.
 ## Só regra: quem desenha é `FardosAVista`.
 
 enum Troco { DE_PE, AVISA, ARDE, CINZA }
 
-## A sala guarda os fardos; se eles a guardassem a ela, nenhum dos dois se largava da memória.
-var sala: SalaDaMasmorra:
-	get:
-		return _sala.get_ref()
-var _sala: WeakRef
-## O campo `fardo` da masmorra.
-var r: Dictionary = {}
 ## {id, c: Vector2, giro, fila, candeia, como, t, vai, encosta}: t = há quanto está assim; vai = quanto falta para o fogo lhe chegar (< 0 = não vem).
 var trocos: Array[Dictionary] = []
-## {trocos: [índices], candeia: índice em `trocos` ou -1, ponta: o troço por onde pega (o da candeia, se a tem), atras: [Bando], aberta, acesa}
-var filas: Array[Dictionary] = []
+## `filas` = {trocos: [índices], candeia: índice em `trocos` ou -1, ponta: o troço por onde pega (o da candeia, se a tem), atras: [Bando], aberta, acesa}
+
 ## O chão que arde inteiro: {caixa: Rect2, como, t, aviso_s, dura_s}. Quem diz quando é a sala.
 ## Lume que só se vê, não fere: o braseiro do carro.
 var lumes: Array[Vector3] = []
@@ -31,13 +24,38 @@ var caidos := 0
 ## Cada pessoa tem o seu relógio: dois círculos um por cima do outro não somam.
 var _toque := {}
 var _agora := 0.0
-## Há quanto tempo não há ninguém acordado, com uma fila por abrir.
-var _quieto := 0.0
 
 
 func _init(da_sala: SalaDaMasmorra) -> void:
-	_sala = weakref(da_sala)
-	r = da_sala.m.dela()["fardo"]
+	super(da_sala, "fardo")
+
+
+func atras_da_regra() -> Array:
+	return (sala.regra.get("fardos", {}) as Dictionary).get("filas", []).map(func(f: Dictionary) -> Array: return f.get("atras", []))
+
+
+func vagas_esperam() -> bool:
+	return (sala.regra.get("fardos", {}) as Dictionary).get("vagas_esperam", false)
+
+
+func tem_sinal(f: Dictionary) -> bool:
+	return int(f["candeia"]) >= 0
+
+
+func sinal_de(f: Dictionary) -> Vector3:
+	return candeia_de(f)
+
+
+func candeia_de(f: Dictionary) -> Vector3:
+	return Regiao.em3(trocos[f["candeia"]]["c"])
+
+
+func frase_de_lembrar() -> String:
+	return "Ande contra a candeia: os fardos pegam fogo"
+
+
+func _meia() -> Vector2:
+	return Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"]))
 
 
 ## Antes de a gente tomar os postos: todos de pé, e o chão fechado.
@@ -55,31 +73,6 @@ func preparar() -> void:
 		filas.append(fila)
 
 
-## Estes ficam atrás da fila: não o ouvem, e só vêm quando ela abrir.
-func prender(qual: int, b: Bando) -> void:
-	(filas[qual]["atras"] as Array[Bando]).append(b)
-	b.acorda_a = 0.0
-
-
-## Dorme atrás de uma fila por abrir?
-func prende(b: Bando) -> bool:
-	return filas.any(func(f: Dictionary) -> bool: return not f["aberta"] and b in f["atras"])
-
-
-## Quantos dormem, à vista, atrás de filas por abrir.
-func presos() -> int:
-	var total := 0
-	for f in filas:
-		if not f["aberta"]:
-			total += (f["atras"] as Array).reduce(func(t: int, b: Bando) -> int: return t + (b.vivos.size() if b.fase != Bando.Fase.VENCIDO else 0), 0)
-	return total
-
-
-## Esta pessoa dorme atrás de uma fila por abrir?
-func esconde(c: Campones) -> bool:
-	return filas.any(func(f: Dictionary) -> bool: return not f["aberta"] and (f["atras"] as Array).any(func(b: Bando) -> bool: return c in b.vivos))
-
-
 ## A sala acabou: o que ardia é cinza, e o que sobrou de pé fica ali, sem dono.
 func largar() -> void:
 	for q in trocos:
@@ -90,17 +83,9 @@ func largar() -> void:
 	for f in faixas:
 		if f["como"] in [Troco.AVISA, Troco.ARDE]:
 			f.merge({"como": Troco.CINZA, "t": 0.0}, true)
+	super()
 	for f in filas:
-		(f["atras"] as Array).clear()
 		f["candeia"] = -1
-
-
-func _terreno() -> TerrenoMundo:
-	return sala.luta.terreno as TerrenoMundo
-
-
-func _ele() -> Frade:
-	return sala.luta.heroi_perto(sala.planta["centro"]) as Frade
 
 
 func passo(delta: float) -> void:
@@ -111,8 +96,7 @@ func passo(delta: float) -> void:
 		_passo_da_faixa(f, delta)
 	_ver_atras()
 	_ferir()
-	var quieto := not por_abrir().is_empty() and not sala.luta.camponeses.any(func(c: Campones) -> bool: return c.na_luta())
-	_quieto = _quieto + delta if quieto else 0.0
+	_contar_o_sossego(delta)
 
 
 # --- acender e correr ---
@@ -126,7 +110,8 @@ func _passo_do_troco(i: int, delta: float) -> void:
 				if float(q["vai"]) < 0.0:
 					_avisar(i)
 			elif q["candeia"]:
-				_encostar(i, delta)
+				if _encostou(q, delta):
+					acender(int(q["fila"]))
 		Troco.AVISA:
 			q["t"] = float(q["t"]) + delta
 			if float(q["t"]) >= float(r["aviso_s"]):
@@ -161,41 +146,13 @@ func _virar_cinza(q: Dictionary) -> void:
 	_terreno().abrir(q["id"])
 
 
-## Andar contra a candeia um quarto de segundo é pegar-lhe fogo. Passar rente, ou de costas, não.
-func _encostar(i: int, delta: float) -> void:
-	var q := trocos[i]
-	var f := _ele()
-	var de := Vector2(f.position.x, f.position.z)
-	var anda := Vector2(f.direcao.x, f.direcao.z)
-	var encosta := f.vivo() and not f.preso() and _ate_a_caixa(q, de) <= float(r["encosta_m"]) and anda.length() > 0.1 and anda.normalized().dot(_para_a_caixa(q, de)) > 0.7
-	q["encosta"] = float(q["encosta"]) + delta if encosta else 0.0
-	if float(q["encosta"]) >= float(r["empurra_s"]):
-		acender(int(q["fila"]))
-
-
-func _ate_a_caixa(q: Dictionary, p: Vector2) -> float:
-	return p.distance_to(_na_caixa(q, p))
-
-
-func _na_caixa(q: Dictionary, p: Vector2) -> Vector2:
-	var meia := Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"]))
-	return (q["c"] as Vector2) + (p - (q["c"] as Vector2)).rotated(float(q["giro"])).clamp(-meia, meia).rotated(-float(q["giro"]))
-
-
-## Para que lado fica o fardo: um troço é largo, e o meio dele pode estar quase de lado.
-func _para_a_caixa(q: Dictionary, p: Vector2) -> Vector2:
-	var d := _na_caixa(q, p) - p
-	return d.normalized() if d.length() > 0.01 else ((q["c"] as Vector2) - p).normalized()
-
-
 ## Um golpe ou um tiro dele que não apanhou ninguém passou por aqui. Habilidade que pega à volta não chega cá, nem lacaio.
 func tocar(de: Vector3, ate: Vector3, raio: float) -> void:
 	for f in filas:
 		if int(f["candeia"]) < 0 or f["acesa"]:
 			continue
 		var q := trocos[f["candeia"]]
-		var p := Geometry2D.get_closest_point_to_segment(q["c"], Vector2(de.x, de.z), Vector2(ate.x, ate.z))
-		if _ate_a_caixa(q, p) <= raio:
+		if _passou(q, de, ate, raio):
 			acender(int(q["fila"]))
 
 
@@ -228,35 +185,6 @@ func _passo_da_faixa(f: Dictionary, delta: float) -> void:
 		Eventos.no_lugar.emit("faixa_arde", _ele().position)
 	elif f["como"] == Troco.ARDE and float(f["t"]) >= float(f["dura_s"]):
 		f.merge({"como": Troco.CINZA, "t": 0.0}, true)
-
-
-# --- quem está atrás ---
-
-## Um tiro por cima acordou-os: a fila acende-se sozinha, e eles esperam no lugar até ela abrir.
-func _ver_atras() -> void:
-	for i in filas.size():
-		var f := filas[i]
-		if f["aberta"]:
-			continue
-		for b: Bando in f["atras"]:
-			if b.fase != Bando.Fase.ACORDADO:
-				continue
-			acender(i, true)
-			for c in b.vivos:
-				if not c.parado:
-					c.esperar_a_fila()
-
-
-func _soltar(f: Dictionary) -> void:
-	for b: Bando in f["atras"]:
-		b.acorda_a = float(sala.m.regra()["acorda_a_m"])
-		for c in b.vivos:
-			c.guardado = false
-			if c.parado:
-				c.parado = false
-				if c.vivo():
-					c.lutar()
-		b.perceber(true)
 
 
 # --- o fogo ---
@@ -338,32 +266,6 @@ func perigo_em(onde: Vector3, folga := 0.0) -> Dictionary:
 	if k >= 0:  # sai-se sempre para norte, por onde a fila abriu
 		return {"fila": filas.size() + k, "onde": onde + Vector3(0, 0, 1.0), "arde": faixas[k]["como"] == Troco.ARDE}
 	return {}
-
-
-## A fila a acender a seguir, das que têm gente atrás e ainda não se passam. Vazio = nenhuma.
-func por_abrir() -> Dictionary:
-	return sala.a_que_chama(filas.filter(func(f: Dictionary) -> bool: return not f["aberta"] and int(f["candeia"]) >= 0 and not (f["atras"] as Array).is_empty()))
-
-
-func candeia_de(f: Dictionary) -> Vector3:
-	return Regiao.em3(trocos[f["candeia"]]["c"])
-
-
-## Onde está a candeia que ele tem de acender agora. INF = há quem lute, ou não falta abrir nada.
-func convida() -> Vector3:
-	var f := por_abrir() if _quieto > 0.0 else {}
-	return candeia_de(f) if not f.is_empty() and not f["acesa"] else Vector3.INF
-
-
-## A candeia da fila que já arde e ainda não abriu, sem ninguém de pé. INF = nenhuma.
-func a_abrir() -> Vector3:
-	var f := por_abrir() if _quieto > 0.0 else {}
-	return candeia_de(f) if not f.is_empty() and f["acesa"] else Vector3.INF
-
-
-## Ele anda ali há muito tempo sem perceber que a fila se acende.
-func lembra() -> bool:
-	return _quieto >= float(r["lembra_s"]) and convida() != Vector3.INF
 
 
 func marcas() -> Array[Dictionary]:

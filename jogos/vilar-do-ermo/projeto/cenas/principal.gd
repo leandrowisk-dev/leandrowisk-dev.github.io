@@ -230,6 +230,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	hud.heroi = partida.heroi
 	add_child(partida)
 	efeitos.fardos.masmorra = partida.atividades.masmorra
+	efeitos.agua.masmorra = partida.atividades.masmorra
 	gente = GenteDoMosteiro.new(partida)
 	gente.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(gente)
@@ -2054,7 +2055,44 @@ func _algum_fardo(como: int) -> bool:
 ## Quantas filas desta sala já se passam.
 func filas_abertas() -> int:
 	var s := partida.atividades.masmorra.agora
-	return s.fardos.filas.filter(func(f: Dictionary) -> bool: return f["aberta"]).size() if s and s.fardos else 0
+	return s.tapa.filas.filter(func(f: Dictionary) -> bool: return f["aberta"]).size() if s and s.tapa else 0
+
+
+## A água de alguma roda está em aviso? E a mudar de tanque?
+func agua_avisa() -> bool:
+	return _alguma_agua(AguaDaMasmorra.Roda.AVISA)
+
+
+func agua_muda() -> bool:
+	return _alguma_agua(AguaDaMasmorra.Roda.MUDA)
+
+
+func _alguma_agua(como: int) -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.agua != null and s.agua.pares.any(func(p: Dictionary) -> bool: return p["como"] == como)
+
+
+## Em que tanque desta sala está a água que vai e vem (a contar de 0). -1 = aqui não há.
+func agua_no_tanque() -> int:
+	var s := partida.atividades.masmorra.agora
+	return s.agua.pares[0]["leva"][roundi(s.agua.pares[0]["foi"])] if s and s.agua else -1
+
+
+## Quantas vezes se girou uma roda nesta sala, e quantas a água mudou sozinha.
+func rodas_giradas() -> int:
+	var s := partida.atividades.masmorra.agora
+	return s.agua.giradas if s and s.agua else 0
+
+
+func mares() -> int:
+	var s := partida.atividades.masmorra.agora
+	return s.agua.sozinhas if s and s.agua else 0
+
+
+## Os pés dele estão na água?
+func na_agua() -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.agua != null and s.agua.molha(partida.frade.position)
 
 
 func masmorra_quedas() -> int:

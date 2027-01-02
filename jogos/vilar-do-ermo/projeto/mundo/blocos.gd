@@ -17,7 +17,7 @@ const FOTO := Vector2i(64, 64)
 const VIGIA_A := 4.0
 const SOLTA_S := 0.25
 ## Os materiais que sabem da corrupção, do evento e da cor do sítio (cada um lê só o que tem).
-const DO_MUNDO: Array[String] = ["casario", "chao", "folhagem", "ar", "agua"]
+const DO_MUNDO: Array[String] = ["casario", "chao", "folhagem", "ar", "agua", "agua_parada"]
 
 enum Fase { PECAS, CHAO, PELE, RENTE, MALHAS }
 
@@ -57,7 +57,7 @@ func _init(da_regiao: Regiao, a_mancha: Corrupcao) -> void:
 	_foto_baixas = ImageTexture.create_from_image(_baixas)
 	_ler_regiao()
 	var relevo := Relevo.camadas()
-	for nome: String in ["casario", "chao", "folhagem", "vau", "ar"]:
+	for nome: String in ["casario", "chao", "folhagem", "vau", "ar", "agua_parada"]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://mundo/sombreadores/%s.gdshader" % nome)
 		m.set_shader_parameter("relevo", relevo)
@@ -327,9 +327,14 @@ func tingir(qual: String, valor: Variant) -> void:
 ## Os que recebem a luz dos efeitos (`LumesNoMundo`).
 func com_luz() -> Array[ShaderMaterial]:
 	var saida: Array[ShaderMaterial] = []
-	for nome: String in ["chao", "casario", "folhagem"]:
+	for nome: String in ["chao", "casario", "folhagem", "agua_parada"]:
 		saida.append(_tinta[nome])
 	return saida
+
+
+## A dos tanques da Cisterna: quem a desenha é `AguaAVista`, mas a luz e a cor do sítio vêm daqui.
+func tinta_da_agua() -> ShaderMaterial:
+	return _tinta["agua_parada"]
 
 
 func amostra(tinta: String, onde: Vector3) -> Node3D:

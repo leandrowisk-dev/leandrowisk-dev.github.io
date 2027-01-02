@@ -219,7 +219,7 @@ func _da_gente(chao: Array[Array], altas: Array[Array], agora: float) -> void:
 					altas.append([onde + Vector3(sin(fase + i * 2.1 + f * 3.0) * 0.38, 0.7 + 1.9 * f, cos(fase * 1.3 + i * 2.6) * 0.3), Vector2.ONE * 0.13, TrevasAVista.FAGULHA, fase, (1.0 - f) * minf(f * 6.0, 1.0), 0.0])
 				var g := fposmod(agora * 0.62 + fase * 0.21, 1.0)
 				altas.append([onde + Vector3(0.15 * g, 1.2 + 1.0 * g, 0) * vezes, Vector2.ONE * (0.8 + 0.7 * g), HabilidadesAVista.FUMO, fase, (1.0 - g) * minf(g * 5.0, 1.0) * 0.7, 1.0])
-		if c.estados.esta("lentidao"):
+		if c.estados.esta("lentidao") and c.agua_s <= 0.0:  # quem só tem os pés na água não leva gelo
 			pele = maxi(pele, 3) if pele == 0 else pele
 			var quanto := clampf(c.estados.resta("lentidao") * 2.5, 0.0, 1.0)
 			chao.append([onde + Vector3(0, 0.05, 0), Vector2.ONE * 1.7 * vezes, GEADA, fase, 0.9 * quanto, 1.0])

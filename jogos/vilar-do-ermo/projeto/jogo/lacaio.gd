@@ -228,7 +228,7 @@ func _pensar(delta: float) -> void:
 		var perto := comando.heroi.muda("erguer_junto")
 		_junto = not perto.is_empty() and distancia(dono) <= float(perto["perto_m"])
 	ritmo_ataque = float(_r["ritmo_ataque"]) * (1.0 + float(comando.heroi.muda("mortos_depressa").get("lacaio_ritmo_pct", 0.0)) / 100.0)
-	velocidade = float(_r["velocidade"]) * (float(comando.ordem["velocidade"]) if comando.avancando() else 1.0)
+	velocidade = float(_r["velocidade"]) * (float(comando.ordem["velocidade"]) if comando.avancando() else 1.0) * partida.passo_do_chao(self)
 	if not despede.is_empty() and dura < float(despede["corre_s"]):
 		velocidade *= float(despede["corre_vezes"])
 	if not is_instance_valid(alvo):  # voltou para casa: some de cena sem morrer

@@ -248,6 +248,16 @@ func sossego_s() -> float:
 	return 0.0
 
 
+## Que parte do passo deixa o chão onde está este herói ou este lacaio. Só a água de uma masmorra tira alguma.
+func passo_do_chao(_quem: Lutador) -> float:
+	return 1.0
+
+
+## Que altura de água tem este aos pés. Só numa masmorra com tanques.
+func agua_aos_pes(_quem: Lutador) -> float:
+	return 0.0
+
+
 ## Metros por segundo com o direcional todo para a frente.
 func passada() -> float:
 	return float(heroi.da_classe()["corpo"]["velocidade_correr"])

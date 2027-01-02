@@ -10,6 +10,8 @@ const FORJA := Vector3(1.75, 0.8, 0.44)
 const ADEGA := {"oque": "da_adega"}
 ## O fim da tarde, pelas frestas do celeiro.
 const TARDE := Vector3(1.3, 0.95, 0.56)
+const CISTERNA := {"oque": "da_cisterna"}
+const LUAR := Vector3(0.66, 0.84, 1.0)
 const DIA := Vector3(0.62, 0.78, 1.0)
 ## A penumbra de cada sala e quanto musgo lá cresce. As passagens são as mais escuras.
 const FUNDO := {
@@ -28,6 +30,11 @@ const FUNDO := {
 	"carro": {"luz": Vector3(0.56, 0.47, 0.41), "musgo": 0.0},
 	"costas": {"luz": Vector3(0.55, 0.45, 0.4), "musgo": 0.0},
 	"celeiro": {"luz": Vector3(0.62, 0.52, 0.44), "musgo": 0.0},
+	"tanque": {"luz": Vector3(0.5, 0.52, 0.58), "musgo": 0.35},
+	"comportas": {"luz": Vector3(0.5, 0.5, 0.56), "musgo": 0.35},
+	"braseiros": {"luz": Vector3(0.48, 0.46, 0.5), "musgo": 0.25},
+	"mare": {"luz": Vector3(0.48, 0.52, 0.6), "musgo": 0.45},
+	"cisterna": {"luz": Vector3(0.54, 0.53, 0.57), "musgo": 0.35},
 	"": {"luz": Vector3(0.34, 0.32, 0.33), "musgo": 0.0}}
 
 var g: Galeria
@@ -307,7 +314,7 @@ func _arcadas() -> void:
 				n += 1
 				if n % 2 == 0:
 					_candeia_na_parede(norte, de + passo * i)
-				if i < vaos and (i % 2 == 0 or s["id"] == "toneis") and not (norte and s["id"] == "adega"):
+				if i < vaos and not g.regra.has("agua") and (i % 2 == 0 or s["id"] == "toneis") and not (norte and s["id"] == "adega"):
 					_por("pipas_de_topo", _na_parede(norte, de + passo * (i + 0.5), 0.0), _giro(norte), ADEGA.merged({"quantas": 2, "raio": 0.52}))
 
 
@@ -393,3 +400,58 @@ func _costas() -> void:
 
 func _celeiro() -> void:
 	_luz(_na_parede(true, r.size.x / 2.0, 1.2), 8.0, VELA * 0.6)
+
+
+# --- a cisterna ---
+
+## As beiras de cantaria dos tanques, a obra de cada comporta, e a pedra molhada lá dentro.
+func _tanques() -> void:
+	for q: Dictionary in s["tanques"]:
+		var c: Rect2 = q["caixa"]
+		for norte_sul: bool in [true, false]:
+			for fim: bool in [false, true]:
+				var linha := (c.end if fim else c.position).y if norte_sul else (c.end if fim else c.position).x
+				var parede := (r.end if fim else r.position).y if norte_sul else (r.end if fim else r.position).x
+				if absf(linha - parede) < 0.3:  # ali já é a parede da sala
+					continue
+				var comp := c.size.x if norte_sul else c.size.y
+				var n := ceili(comp / 3.0)
+				for i in n:
+					var ao_longo := (i + 0.5) * comp / n
+					var onde := Vector2(c.position.x + ao_longo, linha + (0.14 if fim else -0.14)) if norte_sul else Vector2(linha + (0.14 if fim else -0.14), c.position.y + ao_longo)
+					_por("beira", onde, 0.0 if norte_sul else PI / 2.0, CISTERNA.merged({"comp": comp / n}))
+		if q["fundo"]:  # um raso vazio tem de se ler seco: molhado, parecia já cheio
+			(s["molhados"] as Array).append([c.get_center(), c.size / 2.0 - Vector2(0.3, 0.3), 0.55])
+	for q: Dictionary in s["rodas"]:
+		_por("comporta", q["c"], float(q["giro"]), CISTERNA)
+
+
+func _tanque() -> void:
+	_tanques()
+	var de: Vector2 = s["sul"]
+	s["feixes"] = [[de + Vector2(-0.3, 0.2), 1.3, 0.16]]
+	_luz(de + Vector2(0, 0.4), 6.5, DIA * 0.9)
+	_luz(r.get_center(), 9.0, LUAR * 0.3)
+
+
+func _comportas() -> void:
+	_tanques()
+	_luz(r.get_center(), 10.0, LUAR * 0.28)
+
+
+func _braseiros() -> void:
+	_tanques()
+	_luz(r.get_center(), 9.0, LUAR * 0.22)
+
+
+func _mare() -> void:
+	_tanques()
+	s["feixes"] = [[r.get_center() + Vector2(-4.0, -3.0), 1.0, 0.16], [r.get_center() + Vector2(3.5, 5.5), 0.8, 0.14]]
+	_luz(r.get_center() + Vector2(-4.0, -3.0), 5.5, LUAR * 0.8)
+	_luz(r.get_center() + Vector2(3.5, 5.5), 5.0, LUAR * 0.7)
+
+
+func _cisterna() -> void:
+	_tanques()
+	_luz(_na_parede(true, r.size.x / 2.0, 1.2), 8.0, VELA * 0.5)
+	_luz(r.get_center(), 9.0, LUAR * 0.3)

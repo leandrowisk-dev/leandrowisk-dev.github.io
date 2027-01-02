@@ -1,5 +1,5 @@
 class_name FardosAVista
-extends Node3D
+extends EfeitoDeSala
 ## As filas de fardos do Celeiro, vistas: a palha, a candeia, o chão que avisa e arde, as chamas e a cinza. Uma malha repetida para cada
 ## coisa: vinte troços custam os mesmos quatro desenhos de um. Só mostra o que `Masmorra.fardos()` diz.
 
@@ -10,7 +10,6 @@ const PALHA := Color(0.52, 0.385, 0.215)
 const QUEIMADA := Color(0.17, 0.12, 0.1)
 ## Quanto tempo o chão leva a apagar-se.
 const APAGA_S := 0.45
-const QUEIMADO := 4.0
 
 static var _sombreador: WeakRef
 ## Os mesmos traços do `AvisoNoChao`, para muitos círculos num desenho só. INSTANCE_CUSTOM = (quanto encheu, e acima de 1 arde; se há fogo
@@ -54,18 +53,16 @@ void fragment() {
 	ALPHA = min(a, 1.0) * qual.w * dentro;
 }"""
 
-## De onde vêm os fardos. Nulo fora do vale.
-var masmorra: Masmorra
-var ensaio := false
 var _palha: MultiMeshInstance3D
 var _candeias: MultiMeshInstance3D
 var _chao: MultiMeshInstance3D
-var _fogo: MultiMeshInstance3D
 ## O chão inteiro de uma faixa, a avisar ou a arder. Nunca há duas ao mesmo tempo.
 var _faixa := MeshInstance3D.new()
 var _medida := Vector2.ZERO
-var _n := 0
-var _lumes: Array[Array] = []
+
+
+func _init() -> void:
+	super(CHAMAS)
 
 
 func _ready() -> void:
@@ -76,35 +73,14 @@ func _ready() -> void:
 	var roda := PlaneMesh.new()
 	roda.size = Vector2.ONE * 2.0 * float(Dados.tabela("masmorras")["celeiro"]["fardo"]["raio_m"])
 	_chao = _muitos(roda, tinta_do_chao(), CABEM, false, true)
-	var folha := QuadMesh.new()
-	folha.center_offset = Vector3(0, 0.5, 0)
-	_fogo = _muitos(folha, ElementosAVista.tinta(), CHAMAS, false, true)
+	_acender_as_chamas()
 	_faixa.material_override = AvisoNoChao.tinta()
 	_faixa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_faixa.extra_cull_margin = 50.0
 	_faixa.rotation.y = PI  # enche de sul para norte
 	_faixa.hide()
 	add_child(_faixa)
-	process_priority = 11
-	add_to_group(ElementosAVista.DEITAM_LUZ)
-	hide()
-
-
-func _muitos(malha: Mesh, tinta: Material, cabem: int, com_cor: bool, com_dados: bool) -> MultiMeshInstance3D:
-	var m := MultiMesh.new()
-	m.transform_format = MultiMesh.TRANSFORM_3D
-	m.use_colors = com_cor
-	m.use_custom_data = com_dados
-	m.mesh = malha
-	m.instance_count = cabem
-	m.visible_instance_count = 0
-	var no := MultiMeshInstance3D.new()
-	no.multimesh = m
-	no.material_override = tinta
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	no.extra_cull_margin = 500.0
-	add_child(no)
-	return no
+	super()
 
 
 static func tinta_do_chao() -> ShaderMaterial:
@@ -161,8 +137,7 @@ static func _malha_da_candeia() -> Mesh:
 # --- o ensaio ---
 
 func ensaiar(onde: Vector3) -> void:
-	ensaio = true
-	_n = 0
+	super(onde)
 	_palha.multimesh.set_instance_transform(0, Transform3D(Basis.IDENTITY, onde))
 	_palha.multimesh.set_instance_color(0, Color.WHITE)
 	_candeias.multimesh.set_instance_transform(0, Transform3D(Basis.IDENTITY, onde + Vector3(0, 1, 0)))
@@ -176,9 +151,8 @@ func ensaiar(onde: Vector3) -> void:
 
 
 func descansar() -> void:
-	ensaio = false
 	_faixa.hide()
-	hide()
+	super()
 
 
 # --- a cada quadro ---
@@ -333,25 +307,3 @@ func _o_fogo(r: Dictionary, q: Dictionary, i: int, agora: float) -> void:
 				_lumes.append([c + Vector3(0, 0.9, 0), 6.5, PancadasAVista.LUZ[0.0], 1.15 * forca * ElementosAVista.treme(agora, i)])
 		_:
 			_fumo(c + Vector3(0, 0.1, 0), agora, i * 1.7, 0.5 * clampf(1.6 - t, 0.0, 1.0))
-
-
-func _chama(pe: Vector3, tam: Vector2, fase: float, forca := 1.0) -> void:
-	_por(pe, Vector2(maxf(tam.x * 1.7, tam.y * 0.62), tam.y * 1.45), ElementosAVista.FOGO, fase, forca, 1.0)
-
-
-func _fumo(pe: Vector3, agora: float, fase: float, forca: float) -> void:
-	var g := fposmod(agora * 0.55 + fase, 1.0)
-	_por(pe + Vector3(0.2 * g, 1.1 * g, 0), Vector2.ONE * (0.8 + 0.9 * g), HabilidadesAVista.FUMO, fase, (1.0 - g) * minf(g * 5.0, 1.0) * forca, 1.0)
-
-
-func _por(onde: Vector3, tam: Vector2, forma: float, fase: float, forca: float, mais: float) -> void:
-	if _n >= CHAMAS or forca <= 0.0:
-		return
-	_fogo.multimesh.set_instance_transform(_n, Transform3D(Basis.from_scale(Vector3(tam.x, tam.y, tam.x * 0.62 if forma == QUEIMADO else 1.0)), onde))
-	_fogo.multimesh.set_instance_custom_data(_n, Color(forma, fase, forca, mais))
-	_n += 1
-
-
-## A luz que o fogo deita no chão e na gente: quem a junta é `ElementosAVista`.
-func luzes() -> Array[Array]:
-	return _lumes if visible else ([] as Array[Array])

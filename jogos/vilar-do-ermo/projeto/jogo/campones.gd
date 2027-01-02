@@ -101,6 +101,9 @@ var _de_costas_olha := Vector3.ZERO
 var estados: Estados
 ## O ritmo e a passada dele agora, por causa da Lentidão.
 var _vagar := 1.0
+## Ainda tem os pés na água (Cisterna): até quando, e que parte do passo ela lhe tira.
+var agua_s := 0.0
+var _na_agua := 0.0
 ## Chamado pelo Cerco: por este tempo só ataca lacaio.
 var provocado := 0.0
 ## Quem o provocou, se foi um só (a Besta). Sem ele, vai ao morto mais perto.
@@ -898,10 +901,20 @@ var cabe := -1
 
 
 func _ajustar_o_passo() -> void:
-	var novo := estados.passo_vezes()
+	var novo := minf(estados.passo_vezes(), 1.0 - _na_agua if agua_s > 0.0 else 1.0)
 	if novo != _vagar:
 		ritmo_ataque *= novo / _vagar
 		_vagar = novo
+
+
+## Os pés na água, renovado enquanto lá estiver. Em quem é de elite não passa pelos estados: a Lentidão enchia-lhe a barra de atordoar.
+func molhar_os_pes(segundos: float, lento: float) -> void:
+	agua_s = segundos
+	_na_agua = lento
+	if de_elite():
+		_ajustar_o_passo()
+	else:
+		por_estado("lentidao", 0, null, segundos, lento * 100.0)
 
 
 ## O tempo dos estados. A queima tira vida sem tropeço nem pausa: só o número e a queda.
@@ -912,6 +925,9 @@ func _passar_os_estados(delta: float) -> void:
 	_exposto_s = maxf(_exposto_s - delta, 0.0)
 	_gelo_partiu = maxf(_gelo_partiu - delta, 0.0)
 	_certo_s = maxf(_certo_s - delta, 0.0)
+	if agua_s > 0.0:
+		agua_s = maxf(agua_s - delta, 0.0)
+		_ajustar_o_passo()
 	if not _cravada.is_empty():
 		_cravada["resta"] = float(_cravada["resta"]) - delta
 		if float(_cravada["resta"]) <= 0.0:

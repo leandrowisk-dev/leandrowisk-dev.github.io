@@ -73,7 +73,7 @@ func _cavar(p: Dictionary, arrumadas: Array[Dictionary]) -> void:
 		var de := float(r["avanco"][0])
 		var ate := float(r["avanco"][1])
 		var larg := float(r["largura"])
-		var s := {"n": n, "id": r["id"], "nome": r["nome"], "regra": r, "meio_sul": _no_mundo(meio, de), "bocas": [] as Array[Vector3], "fogos": [] as Array[Dictionary], "feixes": [], "aguas": []}
+		var s := {"n": n, "id": r["id"], "nome": r["nome"], "regra": r, "meio_sul": _no_mundo(meio, de), "bocas": [] as Array[Vector3], "fogos": [] as Array[Dictionary], "feixes": [], "aguas": [], "molhados": []}
 		s["caixa"] = Rect2(_no_mundo(meio - larg / 2.0, ate), Vector2(larg, ate - de))
 		s["centro"] = em3((s["caixa"] as Rect2).get_center())
 		s["sul"] = _no_mundo(meio + float(r["sul"]), de)
@@ -116,6 +116,7 @@ func _erguer(_p: Dictionary) -> void:
 		_por_os_montes(s)
 		_por_as_pipas(s)
 		_por_os_fardos(s)
+		_por_as_aguas(s)
 		for q: Array in s["regra"].get("toneis", {}).get("onde", []):
 			terreno.por_redondo(na_sala(s["n"], q[0], q[1]), float(s["regra"]["toneis"]["raio_m"]))
 		_por_local(s)
@@ -200,6 +201,32 @@ func _por_os_fardos(s: Dictionary) -> void:
 		(s["fardos"] as Array[Dictionary]).append({"trocos": trocos, "candeia": int(f.get("candeia", -1)), "ponta": int(f.get("ponta", maxi(int(f.get("candeia", 0)), 0)))})
 
 
+## Os tanques e as rodas. Um fundo cheio fecha o chão e é baixo, que um tiro passa-lhe por cima; a roda é um corpo que fica sempre. As
+## beiras, os regos e os braseiros são pedra assente nos blocos; a água, as tábuas e as rodas são da `AguaAVista`.
+func _por_as_aguas(s: Dictionary) -> void:
+	s["tanques"] = [] as Array[Dictionary]
+	s["rodas"] = [] as Array[Dictionary]
+	var r: Dictionary = s["regra"].get("aguas", {})
+	for q: Dictionary in r.get("tanques", []):
+		var c: Array = q["caixa"]
+		var de := na_sala(s["n"], c[0], c[3])
+		var caixa := Rect2(de, na_sala(s["n"], c[2], c[1]) - de)
+		var id := "tanque_%d_%d" % [s["n"], (s["tanques"] as Array).size()]
+		(s["tanques"] as Array[Dictionary]).append({"id": id, "caixa": caixa, "fundo": q.get("fundo", false), "cheio": q.get("cheio", false), "atras": q.get("atras", [])})
+		if q.get("fundo", false):
+			terreno.por_tranqueira(id, caixa.get_center(), caixa.size / 2.0, 0.0)
+			terreno.baixas[id] = true
+	for q: Dictionary in r.get("comportas", []):
+		var meia: Array = regra["agua"]["meia"]
+		var id := "roda_%d_%d" % [s["n"], (s["rodas"] as Array).size()]
+		var c := na_sala(s["n"], q["em"][0], q["em"][1])
+		(s["rodas"] as Array[Dictionary]).append({"id": id, "c": c, "giro": 0.0, "leva": q["leva"]})
+		terreno.por_tranqueira(id, c, Vector2(float(meia[0]), float(meia[1])), 0.0)
+		terreno.baixas[id] = true
+	for p: Array in s["regra"].get("braseiros", {}).get("onde", []):
+		pecas.append({"oque": "da_cisterna", "que": "braseiro", "c": na_sala(s["n"], p[0], p[1]), "meia": Vector2(0.32, 0.32), "redondo": true, "giro": 0.0, "alto": 0.7, "solido": true, "semente": _s.randi()})
+
+
 ## Cada sala é um lugar do campo para quem desenha: chão, luz e ar.
 func _por_local(s: Dictionary) -> void:
 	var r: Rect2 = s["caixa"]
@@ -220,6 +247,8 @@ func _por_aguas(s: Dictionary) -> void:
 		if l["id"] == s["id"]:
 			for q: Array in s["aguas"]:
 				(l["manchas"] as Array).append({"canal": 2, "c": q[0], "meia": q[1], "giro": _s.randf(), "alem": 1.3, "forca": q[2], "redondo": true})
+			for q: Array in s["molhados"]:
+				(l["manchas"] as Array).append({"canal": 2, "c": q[0], "meia": q[1], "giro": 0.0, "alem": 0.3, "forca": q[2], "redondo": false})
 
 
 func _blocos_com_rocha() -> Array[Vector2i]:

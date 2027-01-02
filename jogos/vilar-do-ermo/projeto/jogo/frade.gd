@@ -1417,7 +1417,7 @@ func _pensar(delta: float) -> void:
 	if direcao.length() < float(_controle["zona_morta"]) or partida.acabou():
 		direcao = Vector3.ZERO
 	direcao = direcao.normalized()
-	velocidade *= comando.heroi.vezes("velocidade_ao_andar_pct")
+	velocidade *= comando.heroi.vezes("velocidade_ao_andar_pct") * partida.passo_do_chao(self)
 	_passo_da_esquiva(delta)
 	_seguir_o_passo(delta)
 	_passo_dos_conjuntos(delta)
@@ -1456,7 +1456,7 @@ func _insistir() -> void:
 			var d := terreno.rumo(position, alvo.position) - position if terreno else alvo.position - position
 			d.y = 0.0
 			direcao = d.normalized()
-			velocidade = float(_r["velocidade_correr"]) * comando.heroi.vezes("velocidade_ao_andar_pct")
+			velocidade = float(_r["velocidade_correr"]) * comando.heroi.vezes("velocidade_ao_andar_pct") * partida.passo_do_chao(self)
 			return
 	_tentar("atacar")
 

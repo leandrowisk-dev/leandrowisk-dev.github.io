@@ -609,6 +609,28 @@ func acende_fila(qual: int) -> void:
 	fardos.acender(int(qual))
 
 
+## A Cisterna ainda está escondida para quem joga: os roteiros abrem-na.
+func abre_a_cisterna() -> void:
+	Dados.tabela("masmorras")["cisterna"]["escondida"] = false
+	j.heroi.nivel = maxi(j.heroi.nivel, int(Dados.tabela("masmorras")["cisterna"]["nivel"]))
+
+
+## Encosta-se a esta roda e gira-a.
+func gira_a_roda(qual: int) -> void:
+	var a := j.atividades.masmorra.agora.agua
+	j.levar_para(Regiao.em3(a.rodas[int(qual)]["c"]) + Vector3(0, 0, 1.0))
+	j.frade.olhar_para(j.frade.position + Vector3.FORWARD)
+	a.girar(a.rodas[int(qual)]["par"])
+
+
+## Mudar a água já, sem aviso nem espera: cada par fica com ela em `lado` (0 ou 1).
+func agua_em(lado: int) -> void:
+	var a := j.atividades.masmorra.agora.agua
+	for p in a.pares:
+		p.merge({"foi": float(lado), "para": int(lado)}, true)
+	a._contar_os_niveis()
+
+
 ## Com ele ao lado, e sem que o larguem: o carro anda sem piloto.
 func com_o_carro() -> void:
 	var s := j.atividades.masmorra.agora as SalaDoCarro

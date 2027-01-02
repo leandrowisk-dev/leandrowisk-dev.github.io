@@ -411,6 +411,14 @@ func _sentir_o_chao(c: Vector2) -> void:
 		Eventos.uso_mudou.emit(agora)
 
 
+func passo_do_chao(quem: Lutador) -> float:
+	return atividades.masmorra.passada_em(quem.position, e_heroi(quem)) if atividades else 1.0
+
+
+func agua_aos_pes(quem: Lutador) -> float:
+	return atividades.masmorra.agua_em(quem.position) if atividades else 0.0
+
+
 func passada() -> float:
 	var andar: Dictionary = _m["andar"]
 	if sem_luta < float(andar["estrada_sem_combate_s"]):
@@ -768,7 +776,7 @@ func golpe_no_vazio(onde: Vector3) -> void:
 	if not t.is_empty():
 		ferir_tranqueira(t["id"], heroi.dano(), true)
 	atividades.masmorra.tocar_pipa(onde, 0.6)
-	atividades.masmorra.tocar_fardo(frade.position, onde, 0.3)
+	atividades.masmorra.tocar_sinal(frade.position, onde, 0.3)
 
 
 func _abrir_tranqueira(id: String) -> void:

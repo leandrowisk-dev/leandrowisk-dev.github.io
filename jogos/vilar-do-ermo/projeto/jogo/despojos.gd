@@ -86,15 +86,16 @@ func bau_da_masmorra(regra: Dictionary, forca: int, com_lendaria: bool) -> void:
 	_dar_xp(float(regra["xp"]) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * float(luta.medida()["experiencia"]), onde)
 	_dar_ouro(Precos.da_queda("evento", forca, luta.medida(), h) * float(regra["eventos"]), onde, false)
 	h.ganhar_ferro(int(regra["ferro"]))
-	var fraco: bool = regra.get("peca_em", "") == "mais_fraco"
-	var dele: Array = [Premios.mais_fraco(h)] if fraco else Dados.tabela("poderes")["vai_em"][regra["lendaria"]["lado"]]
+	var fraco: bool = regra.get("peca_em", "") in ["mais_fraco", "sem_poder"]  # a Cisterna ainda não tem o baú dela (masmorras.md, 9.9, passo 6): até lá dá como as outras
+	var lado: String = regra["lendaria"].get("lado", "gume")
+	var dele: Array = [Premios.mais_fraco(h)] if fraco else Dados.tabela("poderes")["vai_em"][lado]
 	_entregar(sortear(regra["peca"], dele[luta.sorte.randi() % dele.size()]))  # do lado do chefe, como a Lendária, ou de onde ele está pior
 	if com_lendaria:
 		var poder := Itens.poder_do_premio(h.nivel, luta.dificuldade)
 		if regra["lendaria"].get("encaixe", "") == "escolhe":  # guarda-se o Poder de agora: a escolha pode ficar para outro dia
 			pendente = {"encaixe": true, "poder": poder, "quantas": int(regra["lendaria"]["escolhe_1_de"])}
 		else:
-			pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, poder, h.ja_tomou.size(), regra["lendaria"]["lado"])}
+			pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, poder, h.ja_tomou.size(), lado)}
 	h.mudou.emit()
 
 

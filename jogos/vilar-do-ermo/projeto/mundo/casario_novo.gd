@@ -74,6 +74,10 @@ func _novo_da_adega(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	PecasDaAdega.fazer(self, p, q, t)
 
 
+func _novo_da_cisterna(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	PecasDaCisterna.fazer(self, p, q, t)
+
+
 func _novo_zorra(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	PecasDaGaleria.zorra(self, p, q, t)
 

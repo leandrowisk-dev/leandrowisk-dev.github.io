@@ -167,6 +167,13 @@ func _fardos() -> FardosDaMasmorra:
 	return s.fardos if s else null
 
 
+func _tapa() -> TapaChao:
+	if not partida is Jornada or not (partida as Jornada).atividades.masmorra.andando():
+		return null
+	var s := (partida as Jornada).atividades.masmorra.agora
+	return s.tapa if s else null
+
+
 ## Empurra a pipa parada que aponta ao chefe. Ir de propósito à faixa esperar a solta foi medido, e ele perde mais a esperar do que ganha. Falso = luta como se não as houvesse (para medir o que valem).
 var usa_pipas := true
 
@@ -339,6 +346,10 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 		var abre := m.agora.fardos.a_abrir()
 		if abre != Vector3.INF:  # já arde: espera fora do círculo, do lado de cá
 			return Vector3.BACK if f.position.z < abre.z + 3.2 and f.position.z > abre.z else Vector3.ZERO
+	if m.agora.agua and m.fase == Masmorra.Fase.SALA:
+		var roda := _da_agua(f, m.agora)
+		if roda != Vector3.INF:
+			return roda
 	if m.agora is SalaDoCarro and not (m.agora as SalaDoCarro).chegou():  # anda com ele; quem o aperta vem ter com ele
 		var s := m.agora as SalaDoCarro
 		if f.position.distance_to(Regiao.em3(s.onde)) > float(s.regra["carro"]["junto_m"]) - 1.0:
@@ -366,6 +377,36 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
 		return _ate(m.alvo())
 	return Vector3.INF
+
+
+## Usa as rodas de propósito. Falso = só gira a que lhe abre o chão (para medir o que a água vale).
+var usa_agua := true
+
+
+## Na Cisterna: gira a roda que falta, e não fica a lutar com os pés na água. INF = segue o costume.
+func _da_agua(f: Frade, s: SalaDaMasmorra) -> Vector3:
+	var a := s.agua
+	var roda := a.convida()
+	if roda != Vector3.INF:
+		return _para_a_candeia(f, roda)
+	if usa_agua and a.molha(f.position):
+		var seco := _seco_mais_perto(f.position, a)
+		if seco != Vector3.INF:
+			return _ate(seco)
+	return Vector3.INF
+
+
+## Meio metro para lá da beira mais perto do raso onde ele está.
+func _seco_mais_perto(de: Vector3, a: AguaDaMasmorra) -> Vector3:
+	var melhor := Vector3.INF
+	for q in a.tanques:
+		var c := (q["caixa"] as Rect2).grow(0.7)
+		if q["fundo"] or float(q["nivel"]) < 0.5 or not c.has_point(Vector2(de.x, de.z)):
+			continue
+		for p: Vector3 in [Vector3(c.position.x, 0, de.z), Vector3(c.end.x, 0, de.z), Vector3(de.x, 0, c.position.y), Vector3(de.x, 0, c.end.y)]:
+			if partida.terreno.livre(p, 0.35) and (melhor == Vector3.INF or p.distance_to(de) < melhor.distance_to(de)):
+				melhor = p
+	return melhor
 
 
 ## Nas Costas: acende as filas mal limpa a gente da frente (ou com tantos ainda de pé), sem esperar pelo relógio. -1 = só quando não há ninguém.
@@ -597,8 +638,8 @@ func _leva_a_chave(c: Campones) -> bool:
 
 ## Quem dorme atrás de uma fila por abrir não se ataca: primeiro abre-se.
 func _serve(c: Campones) -> bool:
-	var fardos := _fardos()
-	return fardos == null or not fardos.esconde(c)
+	var tapa := _tapa()
+	return tapa == null or not tapa.esconde(c)
 
 
 func _mais_perto() -> Campones:

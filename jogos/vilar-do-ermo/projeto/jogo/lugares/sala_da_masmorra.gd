@@ -21,6 +21,10 @@ var _falta_pedra := 0.0
 var pipas: PipasDaMasmorra
 ## As filas de fardos desta sala; nulo numa masmorra que não as tem.
 var fardos: FardosDaMasmorra
+## Os tanques e as rodas desta sala; nulo numa masmorra que não os tem.
+var agua: AguaDaMasmorra
+## O que aqui fecha o chão e se abre: um dos dois de cima, ou nada.
+var tapa: TapaChao
 var _grupos_feitos := 0
 var _faltam_elites := 0
 
@@ -66,6 +70,11 @@ static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 	if da_masmorra.dela().has("fardo"):
 		s.fardos = FardosDaMasmorra.new(s)
 		s.fardos.preparar()
+		s.tapa = s.fardos
+	if r.has("aguas"):
+		s.agua = AguaDaMasmorra.new(s)
+		s.agua.preparar()
+		s.tapa = s.agua
 	return s
 
 
@@ -74,10 +83,10 @@ func preparar() -> void:
 	for g: Array in regra["grupos"]:
 		var c := m.galeria.na_sala(n, float(g[2]), float(g[3]))
 		grupos.append(novo_grupo(str(grupos.size()), g[0], int(g[1]), c))
-	var filas_da_regra: Array = regra.get("fardos", {}).get("filas", [])
-	for i in filas_da_regra.size():
-		for qual: float in filas_da_regra[i].get("atras", []):
-			fardos.prender(i, grupos[int(qual)])
+	var atras := tapa.atras_da_regra() if tapa else []
+	for i in atras.size():
+		for qual: float in atras[i]:
+			tapa.prender(i, grupos[int(qual)])
 	fila = (regra.get("vagas", []) as Array).duplicate()
 	_mais_grupos()
 	_por_a_dormir()
@@ -160,19 +169,19 @@ func passo(delta: float, sem_luta: float) -> void:
 	_passo_da_pedra(delta)
 	if pipas:
 		pipas.passo(delta)
-	if fardos:
-		fardos.passo(delta)
+	if tapa:
+		tapa.passo(delta)
 
 
 ## Dorme quem cabe, se ainda ninguém o vê. Quem não coube entra pelas bocas, acordado, quando houver lugar para todo o grupo.
 func _por_a_dormir() -> void:
 	for b in grupos:
 		if b.fase == Bando.Fase.ACORDADO and b.por_entrar() > 0:
-			_abrir_a_boca()  # os que não couberam atrás dos fardos vêm por ali
+			_abrir_a_boca()  # os que não couberam atrás dos fardos, ou do tanque, vêm por ali
 		if b.fase != Bando.Fase.LONGE:
 			continue
 		var cabem := luta.teto_de_vivos() - luta.camponeses.size() - luta.vagas_reservadas
-		var preso := fardos != null and fardos.prende(b)
+		var preso := tapa != null and tapa.prende(b)
 		if preso:  # atrás de uma fila por abrir não entra ninguém: ou já lá estão, ou vêm das bocas quando ela abrir
 			if m.fase == Masmorra.Fase.PASSAGEM:
 				_montar_preso(b)
@@ -186,10 +195,10 @@ func _por_a_dormir() -> void:
 			b.despertar(true)
 
 
-## Quem dorme atrás dos fardos vê-se todo; numa máquina que não dá para tantos, vê-se um bocado de cada grupo e o resto vem das bocas.
+## Quem dorme atrás dos fardos, ou do tanque, vê-se todo; numa máquina que não dá para tantos, vê-se um bocado de cada grupo e o resto vem das bocas.
 func _montar_preso(b: Bando) -> void:
 	var cabem := (luta as Jornada).horda.teto(false) - luta.camponeses.size()
-	var outros := grupos.filter(func(o: Bando) -> bool: return o.fase == Bando.Fase.LONGE and fardos.prende(o))
+	var outros := grupos.filter(func(o: Bando) -> bool: return o.fase == Bando.Fase.LONGE and tapa.prende(o))
 	var todos: int = outros.reduce(func(t: int, o: Bando) -> int: return t + o.restam(), 0)
 	if cabem > 0:
 		b.montar(b.restam() if todos <= cabem else mini(ceili(cabem / float(outros.size())), b.restam()))
@@ -214,13 +223,13 @@ func _chamar_os_ultimos() -> void:
 	if restam() > int(m.regra()["ultimos"]):
 		return
 	for b in grupos:
-		if b.fase == Bando.Fase.DORMINDO and not (fardos and fardos.prende(b)):
+		if b.fase == Bando.Fase.DORMINDO and not (tapa and tapa.prende(b)):
 			b.perceber(true)
 
 
 ## Ninguém novo entra para trás de uma fila por abrir.
 func _vagas_podem() -> bool:
-	return fardos == null or not regra["fardos"].get("vagas_esperam", false) or fardos.por_abrir().is_empty()
+	return tapa == null or not tapa.vagas_esperam() or tapa.por_abrir().is_empty()
 
 
 func _entra_a_vaga(q: Array) -> void:
@@ -255,15 +264,15 @@ func feita() -> bool:
 
 
 func frase() -> String:
-	if fardos and fardos.lembra():
-		return "Ande contra a candeia: os fardos pegam fogo"
+	if tapa and tapa.lembra():
+		return tapa.frase_de_lembrar()
 	return "%s: faltam %d" % [regra["diz"], restam() + por_vir()]
 
 
 func alvo() -> Vector3:
-	var candeia := fardos.convida() if fardos else Vector3.INF
-	if candeia != Vector3.INF:
-		return candeia
+	var sinal := tapa.convida() if tapa else Vector3.INF
+	if sinal != Vector3.INF:
+		return sinal
 	var melhor := Vector3.INF
 	var de := luta.heroi_perto(planta["centro"]).position
 	for b in _contam():
@@ -277,7 +286,7 @@ func alvo() -> Vector3:
 
 ## Das filas por abrir com gente atrás, a que chama por ele: a mais a sul. Vazio = nenhuma.
 func a_que_chama(quais: Array[Dictionary]) -> Dictionary:
-	return quais.reduce(func(a: Dictionary, f: Dictionary) -> Dictionary: return f if fardos.candeia_de(f).z > fardos.candeia_de(a).z else a, quais[0]) if not quais.is_empty() else {}
+	return quais.reduce(func(a: Dictionary, f: Dictionary) -> Dictionary: return f if tapa.sinal_de(f).z > tapa.sinal_de(a).z else a, quais[0]) if not quais.is_empty() else {}
 
 
 ## O que se escreve por cima de uma coisa da sala: {c, nome, sinal}.
@@ -299,7 +308,12 @@ func reforcar(_quem: Lutador) -> bool:
 
 
 func marcas() -> Array[Dictionary]:
-	return fardos.marcas() if fardos else ([] as Array[Dictionary])
+	return tapa.marcas() if tapa else ([] as Array[Dictionary])
+
+
+## O feixe da roda deste par chama por ele? Aqui, quando ainda falta abrir um fundo.
+func convida_a_roda(qual: int) -> bool:
+	return agua.tanques[agua.pares[qual]["leva"][0]]["fundo"]
 
 
 ## O que se vê e muda: {que, c, giro, ha, ...}. Quem desenha é `CoisasDaMasmorra`.
@@ -406,8 +420,8 @@ func largar() -> void:
 	pedra = {}
 	if pipas:
 		pipas.largar()
-	if fardos:
-		fardos.largar()
+	if tapa:
+		tapa.largar()
 	for b in grupos:
 		b.dormir_de_novo()
 	grupos.clear()

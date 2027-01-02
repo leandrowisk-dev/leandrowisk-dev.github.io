@@ -9,11 +9,13 @@ const DE_ELITE := Color(1.0, 0.42, 0.12, 0.85)
 
 static var _malhas: Dictionary = {}
 var _dono: Lutador
+var _partida: Palco
 
 
 static func por(dono: Lutador) -> AroDeQuem:
 	var a := criar(dono is Frade, dono is Campones and (dono as Campones).ficha.get("chefe", false))
 	a._dono = dono
+	a._partida = dono.get("partida")
 	dono.add_child(a)
 	return a
 
@@ -62,3 +64,4 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _dono:
 		visible = _dono.vivo()
+		position.y = 0.05 + _partida.agua_aos_pes(_dono)  # num tanque cheio o aro boia, senão a água tapava-o

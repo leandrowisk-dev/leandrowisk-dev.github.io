@@ -200,7 +200,10 @@ func _mostrar_estados(camera: Camera3D) -> void:
 		if c == null or not c.vivo() or not c.is_inside_tree() or c.estados.vazio() and c.estados.barra <= 0.0:
 			_marcados.erase(id)
 			continue
-		var ids := c.estados.ids().slice(0, 3)
+		var ids := c.estados.ids()
+		if c.agua_s > 0.0:  # a água já se vê nos pés dele: um floco em cada um de quarenta era só ruído
+			ids.erase("lentidao")
+		ids = ids.slice(0, 3)
 		var onde := camera.unproject_position(c.global_position + Vector3(0, 2.05, 0)) - Vector2(ids.size() * ICONE / 2.0, ICONE)
 		for i in ids.size():
 			Caras.por(self, "estado-" + ids[i], Rect2(onde + Vector2(i * ICONE, 0), Vector2(ICONE, ICONE)))

@@ -135,6 +135,7 @@ const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento
 const NO_LUGAR := {"cova_acende": ["acende", -5.0], "cova_certa": ["pronta", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["acende", -7.0],
 	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "monte_apanha": ["machado_preso", -9.0], "monte_quebra": ["lenha", 1.0], "comporta": ["lenha", -2.0], "tonel_seco": ["pronta", 0.0], "chave_vem": ["corno", -4.0], "chave_cai": ["pronta", 1.0], "pipa_treme": ["machado_preso", -7.0], "pipa_avisa": ["pedrisco", -1.0], "pipa_rola": ["pedrisco", 1.0], "pipa_rebenta": ["lenha", 1.0], "fardo_acende": ["acende", 0.0], "fardo_corre": ["sopro", -11.0], "fardo_arde": ["sopro", 0.0], "fardo_cinza": ["lenha", -10.0], "caseira_vai": ["grito", -3.0], "caseira_chama": ["corno", -3.0], "carro_anda": ["mo_passa", -9.0], "faixa_avisa": ["pedrisco", -1.0], "faixa_arde": ["sopro", 1.0], "marca_passa": ["mo_passa", -5.0],
+	"roda_gira": ["mo_passa", -4.0], "agua_muda": ["sopro", -5.0], "fundo_abre": ["pedra_arrasta", -4.0], "roda_para": ["machado_preso", -12.0], "braseiro_acende": ["acende", -2.0], "braseiro_chia": ["sopro", -2.0], "braseiro_apaga": ["pronta", 0.0],
 	"compasso_certo": ["pronta", 0.0], "compasso_errado": ["recusa", -2.0]}
 
 

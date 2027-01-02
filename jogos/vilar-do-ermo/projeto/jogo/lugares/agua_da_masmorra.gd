@@ -1,0 +1,262 @@
+class_name AguaDaMasmorra
+extends TapaChao
+## A água da Cisterna (masmorras.md, 9.2): cada comporta liga dois tanques, e a água está num ou no outro. Um raso cheio atrasa quem lhe
+## anda dentro; um fundo cheio fecha o chão, só esvazia, e depois não volta a fechar. Não tira vida a ninguém.
+## Só regra: quem desenha é `AguaAVista`.
+
+enum Roda { PARADA, AVISA, MUDA, DESCANSA, GIRADA }
+
+## {id, caixa: Rect2 do mundo, fundo, nivel (0 a 1), entrada: Vector2 (por onde a água entra), fila: índice ou -1}
+var tanques: Array[Dictionary] = []
+## Dois tanques ligados: {leva: [de, para], foi (0 = a água está no primeiro, 1 = no segundo), para (para onde vai agora, 0 ou 1),
+## uma_vez, so_ela, a_cada_s, aviso_s, como, t, rodas: [índices]}
+var pares: Array[Dictionary] = []
+## {id, c: Vector2, giro, par, encosta, volta: quanto já rodou}
+var rodas: Array[Dictionary] = []
+## As que mudam sozinhas: há quanto tempo há luta desde a última vez.
+var _relogio := 0.0
+var _molha := 0.0
+## Para medir: vezes que ele girou, vezes que a água mudou sozinha, e segundos que outros passaram dentro dela.
+var giradas := 0
+var sozinhas := 0
+var dentro_s := 0.0
+
+
+func _init(da_sala: SalaDaMasmorra) -> void:
+	super(da_sala, "agua")
+
+
+func atras_da_regra() -> Array:
+	return tanques.filter(func(q: Dictionary) -> bool: return q["fundo"]).map(func(q: Dictionary) -> Array: return q["atras"])
+
+
+func vagas_esperam() -> bool:
+	return sala.regra["aguas"].get("vagas_esperam", false)
+
+
+func frase_de_lembrar() -> String:
+	return "Ande contra a roda: a água muda de lugar"
+
+
+func _meia() -> Vector2:
+	return Vector2(float(r["meia"][0]), float(r["meia"][1]))
+
+
+## Antes de a gente tomar os postos: os fundos cheios, e o chão fechado.
+func preparar() -> void:
+	var da_regra: Dictionary = sala.regra["aguas"]
+	for q: Dictionary in sala.planta["tanques"]:
+		var fila := -1
+		if q["fundo"]:
+			fila = filas.size()
+			filas.append({"atras": [] as Array[Bando], "aberta": false, "acesa": false, "tanque": tanques.size()})
+			_terreno().fechar(q["id"])
+		tanques.append({"id": q["id"], "caixa": q["caixa"], "fundo": q["fundo"], "nivel": 1.0 if q["cheio"] else 0.0, "entrada": (q["caixa"] as Rect2).get_center(), "fila": fila, "atras": q["atras"]})
+	for q: Dictionary in sala.planta["rodas"]:
+		var diz: Dictionary = da_regra["comportas"][rodas.size()]
+		var leva := [int(diz["leva"][0]), int(diz["leva"][1])]
+		var qual := pares.find_custom(func(p: Dictionary) -> bool: return p["leva"] == leva)
+		if qual < 0:
+			qual = pares.size()
+			var foi := 0.0 if float(tanques[leva[0]]["nivel"]) > 0.5 else 1.0
+			pares.append({"leva": leva, "foi": foi, "para": int(foi), "uma_vez": diz.get("uma_vez", false), "so_ela": diz.get("so_ela", false), "a_cada_s": float(diz.get("a_cada_s", 0.0)),
+				"aviso_s": float(diz.get("aviso_s", r["aviso_s"])), "como": Roda.PARADA, "t": 0.0, "rodas": [] as Array[int]})
+			for k: int in leva:
+				tanques[k]["entrada"] = na_beira(k, q["c"])
+		(pares[qual]["rodas"] as Array[int]).append(rodas.size())
+		rodas.append({"id": q["id"], "c": q["c"], "giro": q["giro"], "par": qual, "encosta": 0.0, "volta": 0.0})
+
+
+## O ponto da beira deste tanque mais perto daqui.
+func na_beira(qual: int, de: Vector2) -> Vector2:
+	var c: Rect2 = tanques[qual]["caixa"]
+	return de.clamp(c.position, c.end)
+
+
+func passo(delta: float) -> void:
+	var luta_se := sala.m.fase == Masmorra.Fase.SALA and sala.luta.camponeses.any(func(c: Campones) -> bool: return c.na_luta())
+	if luta_se:
+		_relogio += delta
+	for i in pares.size():
+		_passo_do_par(i, delta)
+	_ver_atras()
+	_atrasar(delta)
+	_contar_o_sossego(delta)
+
+
+## A sala acabou: a água fica onde está, e o que ia a caminho acaba de chegar.
+func largar() -> void:
+	for p in pares:
+		if p["como"] in [Roda.AVISA, Roda.MUDA]:
+			p["foi"] = float(p["para"])
+		p["como"] = Roda.GIRADA
+	_contar_os_niveis()
+	super()
+
+
+# --- girar ---
+
+func _passo_do_par(i: int, delta: float) -> void:
+	var p := pares[i]
+	p["t"] = float(p["t"]) + delta
+	match int(p["como"]):
+		Roda.PARADA:
+			if float(p["a_cada_s"]) > 0.0 and _relogio >= float(p["a_cada_s"]) - float(p["aviso_s"]):
+				girar(i, true)
+			for k: int in p["rodas"] if pode(i) else []:
+				if p["como"] == Roda.PARADA and _encostou(rodas[k], delta):
+					girar(i)
+		Roda.AVISA:
+			if float(p["t"]) >= float(p["aviso_s"]):
+				p.merge({"como": Roda.MUDA, "t": 0.0}, true)
+				_relogio = 0.0
+				_acordar_quem_la_dorme(p)
+				Eventos.no_lugar.emit("agua_muda", Regiao.em3(tanques[p["leva"][p["para"]]]["entrada"]))
+		Roda.MUDA:
+			p["foi"] = move_toward(float(p["foi"]), float(p["para"]), delta / float(r["enche_s"]))
+			_contar_os_niveis()
+			if float(p["foi"]) == float(p["para"]):
+				p.merge({"como": Roda.GIRADA if p["uma_vez"] else Roda.DESCANSA, "t": 0.0}, true)
+		Roda.DESCANSA:
+			if float(p["t"]) >= float(r["descansa_s"]):
+				p.merge({"como": Roda.PARADA, "t": 0.0}, true)
+				if not p["so_ela"]:
+					Eventos.no_lugar.emit("roda_para", Regiao.em3(rodas[p["rodas"][0]]["c"]))
+	if int(p["como"]) in [Roda.AVISA, Roda.MUDA, Roda.DESCANSA]:
+		for k: int in p["rodas"]:
+			rodas[k]["volta"] = float(rodas[k]["volta"]) + delta * ritmo_da_roda(p) * (1.0 if p["para"] == 1 else -1.0)
+
+
+## Voltas por segundo: depressa a mudar, a morrer no descanso.
+func ritmo_da_roda(p: Dictionary) -> float:
+	return 0.55 if p["como"] != Roda.DESCANSA else 0.55 * (1.0 - float(p["t"]) / float(r["descansa_s"]))
+
+
+## Esta obedece-lhe agora?
+func pode(qual: int) -> bool:
+	return pares[qual]["como"] == Roda.PARADA and not pares[qual]["so_ela"]
+
+
+## A água deste par muda de lado, com o aviso antes.
+func girar(qual: int, sozinha := false) -> void:
+	var p := pares[qual]
+	if p["como"] != Roda.PARADA:
+		return
+	p.merge({"como": Roda.AVISA, "t": 0.0, "para": 0 if float(p["foi"]) > 0.5 else 1}, true)
+	if sozinha:
+		sozinhas += 1
+	else:
+		giradas += 1
+	for f in filas:
+		if pares.all(func(o: Dictionary) -> bool: return o["leva"][0] != f["tanque"] or o["como"] != Roda.PARADA):
+			f["acesa"] = true
+	Eventos.no_lugar.emit("roda_gira", Regiao.em3(rodas[p["rodas"][0]]["c"]))
+
+
+## Todas as rodas que vazam este fundo.
+func acender(qual: int, sozinha := false) -> void:
+	for i in pares.size():
+		if pares[i]["leva"][0] == filas[qual]["tanque"]:
+			girar(i, sozinha)
+
+
+func tocar(de: Vector3, ate: Vector3, raio: float) -> void:
+	for q in rodas:
+		if pode(q["par"]) and _passou(q, de, ate, raio):
+			girar(q["par"])
+
+
+## Um fundo perde uma parte por cada comporta que o vaza; vazio, abre-se e fica aberto.
+func _contar_os_niveis() -> void:
+	for i in tanques.size():
+		var q := tanques[i]
+		var vazam := pares.filter(func(p: Dictionary) -> bool: return p["leva"][0] == i)
+		var enchem := pares.filter(func(p: Dictionary) -> bool: return p["leva"][1] == i)
+		var foi: float = vazam.reduce(func(t: float, p: Dictionary) -> float: return t + float(p["foi"]), 0.0)
+		q["nivel"] = clampf(1.0 - foi / vazam.size() if enchem.is_empty() else float(enchem[0]["foi"]), 0.0, 1.0)
+		if q["fundo"] and float(q["nivel"]) < 0.001 and not filas[q["fila"]]["aberta"]:
+			q["nivel"] = 0.0
+			filas[q["fila"]]["aberta"] = true
+			_terreno().abrir(q["id"])
+			Eventos.no_lugar.emit("fundo_abre", Regiao.em3((q["caixa"] as Rect2).get_center()))
+			_soltar(filas[q["fila"]])
+
+
+# --- quem está dentro ---
+
+func _acordar_quem_la_dorme(p: Dictionary) -> void:
+	var enche := tanques[p["leva"][p["para"]]]
+	for b in sala.grupos:
+		if b.fase == Bando.Fase.DORMINDO and b.vivos.any(func(c: Campones) -> bool: return _na_caixa_do_tanque(enche, c.position)):
+			b.perceber(true)
+
+
+static func _na_caixa_do_tanque(q: Dictionary, onde: Vector3) -> bool:
+	return (q["caixa"] as Rect2).has_point(Vector2(onde.x, onde.z))
+
+
+## Os pés estão num raso cheio?
+func molha(onde: Vector3) -> bool:
+	return tanques.any(func(q: Dictionary) -> bool: return not q["fundo"] and float(q["nivel"]) >= 0.5 and _na_caixa_do_tanque(q, onde))
+
+
+## Até onde a água sobe nas pernas, aqui.
+func altura_em(onde: Vector3) -> float:
+	return float(r["alto_m"]) if tanques.any(func(q: Dictionary) -> bool: return not q["fundo"] and float(q["nivel"]) > 0.3 and _na_caixa_do_tanque(q, onde)) else 0.0
+
+
+## O que sobra da passada de quem é dele, aqui.
+func passada_em(onde: Vector3, e_ele: bool) -> float:
+	return 1.0 - float(r["ele_lento"] if e_ele else r["lacaio_lento"]) if molha(onde) else 1.0
+
+
+## Aos outros, a Lentidão de sempre, renovada enquanto lá estiverem; quem veste ferro atola mais.
+func _atrasar(delta: float) -> void:
+	_molha -= delta
+	if _molha > 0.0:
+		return
+	_molha = float(r["renova_s"])
+	var ferro: Array = Dados.tabela("elementos")["materia"]["ferro"]["quem"]
+	for c: Campones in sala.luta.camponeses:
+		if c.vivo() and molha(c.position):
+			dentro_s += float(r["renova_s"])
+			c.molhar_os_pes(float(r["renova_s"]) * 2.0, float(r["lento_ferro"] if c.tipo in ferro else r["lento"]))
+
+
+# --- o que a sala e quem joga perguntam ---
+
+func tem_sinal(f: Dictionary) -> bool:
+	return rodas.any(func(q: Dictionary) -> bool: return pares[q["par"]]["leva"][0] == f["tanque"])
+
+
+## A roda por girar mais perto dele, das que vazam este fundo; todas giradas, a mais perto.
+func sinal_de(f: Dictionary) -> Vector3:
+	var de := Vector2(_ele().position.x, _ele().position.z)
+	var melhor := Vector2.INF
+	var nota := INF
+	for q in rodas:
+		if pares[q["par"]]["leva"][0] != f["tanque"]:
+			continue
+		var n := de.distance_to(q["c"]) + (0.0 if pares[q["par"]]["como"] == Roda.PARADA else 1000.0)
+		if n < nota:
+			nota = n
+			melhor = q["c"]
+	return Regiao.em3(melhor)
+
+
+## A água deste par está, ou vai ficar, neste tanque?
+func vai_para(qual: int, tanque: int) -> bool:
+	return pares[qual]["leva"][pares[qual]["para"]] == tanque
+
+
+## Algum tanque vai encher daqui a pouco, ou está a encher?
+func muda() -> bool:
+	return pares.any(func(p: Dictionary) -> bool: return p["como"] in [Roda.AVISA, Roda.MUDA])
+
+
+func marcas() -> Array[Dictionary]:
+	var saida: Array[Dictionary] = []
+	for q in rodas:
+		if pode(q["par"]):
+			saida.append({"c": Regiao.em3(q["c"]), "y": float(r["roda_alta_m"]), "raio": 0.34, "cor": Atividade.CONVITE, "alto": 5.0 if sala.convida_a_roda(q["par"]) else 2.2})
+	return saida
