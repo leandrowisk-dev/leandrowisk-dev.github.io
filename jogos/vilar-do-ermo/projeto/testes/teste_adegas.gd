@@ -536,3 +536,99 @@ func teste_chaves_acaba_e_cada_uma_vem_a_seu_tempo() -> void:
 	igual(await _limpar_a_sala(260.0), true, "acaba: %s" % m.frase())
 	igual([s.apanhadas, s.duraram.size()], [3, 3], "as três")
 	await _fechar()
+
+
+# --- o chefe e o baú ---
+
+func teste_o_cepo_e_a_restolha() -> void:
+	await _na_sala(4)
+	var s := m.agora as SalaDaAdega
+	await _passos(3)
+	var cepo := s.chefe()
+	var dela: Campones = j.camponeses.filter(func(c: Campones) -> bool: return c.tipo == "constanca")[0]
+	confere(absf(cepo.vida_maxima / float(dela.vida_maxima) - 4.0) < 0.1 and cepo.vida_maxima > 2400 and cepo.vida_maxima < 3000, "ele quatro vezes a vida dela: %d e %d" % [cepo.vida_maxima, dela.vida_maxima])
+	await _pisar_a_sala()
+	# uma pipa abre-o; outra logo a seguir, não
+	var q: Dictionary = s.pipas.paradas[0]
+	s.pipas._apanhar(Vector2(cepo.position.x - 1, cepo.position.z), Vector2(cepo.position.x, cepo.position.z), q["feridos"], false)
+	confere(cepo.exposto() and s.acertos == 1 and s.frase() == "Está aberto: bata!", "descoberto: %s" % s.frase())
+	s.pipas._apanhar(Vector2(cepo.position.x - 1, cepo.position.z), Vector2(cepo.position.x, cepo.position.z), {}, false)
+	igual(s.acertos, 1, "a segunda não conta")
+	var aberto := 0
+	while cepo.exposto() and aberto < 400:
+		await _passos(1)
+		aberto += 1
+	confere(aberto >= 170 and aberto <= 185, "três segundos: %d" % aberto)
+	# uma pedra da regra da vez não o abre
+	s._descanso = 0.0
+	igual([s._apanha_com_a_pedra(cepo), cepo.exposto(), s.da_pedra()], [true, false, {}], "a pedra não o abre, e sem a regra não cai")
+	# aos 50% chama oito, uma vez
+	var antes := s.restam()
+	cepo.estados.tem.clear()
+	cepo.vida = cepo.vida_maxima / 2 + 1
+	cepo.apanhar(5, j.frade)
+	confere(await _ate(func() -> bool: return s.restam() >= antes + m.gente(8), 8.0), "chamou oito: %d e %d" % [antes, s.restam()])
+	# cai ele: ela bate mais seguido, a seta vai para ela, e a sala não acabou
+	var pausa := dela.pausa_vezes
+	await _matar([cepo])
+	await _passos(3)
+	igual(dela.pausa_vezes, pausa * 0.5, "ela enfurece")
+	await _matar(j.camponeses.filter(func(c: Campones) -> bool: return c.tipo != "constanca"))
+	confere(not s.feita() and s.frase() == "Falta a Restolha", "falta ela: %s" % s.frase())
+	confere(await _ate(func() -> bool:
+		for c: Campones in j.camponeses.duplicate():
+			if c.tipo != "constanca" and c.vivo():
+				c.apanhar(9999999, j.frade)
+		return s.restam() == 1, 12.0), "só ela: %d" % s.restam())
+	confere(m.alvo().distance_to(dela.position) < 0.5, "a seta aponta para ela")
+	await _fechar()
+
+
+## Critério 11: o que o baú dá é do lado do chefe, nas duas.
+func teste_a_lendaria_e_a_rara_sao_do_lado_do_chefe() -> void:
+	await _abrir()
+	await vale_todo()
+	m = j.atividades.masmorra
+	for par: Array in [["galeria", ["arma", "cabeca", "bracos"]], ["adegas", ["peito", "pernas", "pes"]]]:
+		m.escolher(par[0])
+		var raras := {}
+		for k in 40:
+			j.heroi.bolsa.clear()
+			j.heroi.bau.clear()
+			j.despojos.pendente = {}
+			j.despojos_da_masmorra(m.premio(), 3, k % 4 == 0)
+			confere(j.heroi.bolsa.size() == 1 and j.heroi.bolsa[0]["encaixe"] in par[1] and j.heroi.bolsa[0]["raridade"] in ["raro", "lendario"], "%s: Rara %s" % [par[0], j.heroi.bolsa.map(func(q: Dictionary) -> String: return q["encaixe"] + " " + q["raridade"])])
+			raras[j.heroi.bolsa[0]["encaixe"]] = true
+			if k % 4 == 0:
+				var tres: Array = j.despojos.pendente["itens"]
+				confere(tres.size() == 3 and tres.all(func(q: Dictionary) -> bool: return q["encaixe"] in par[1]), "%s: Lendárias %s" % [par[0], tres.map(func(q: Dictionary) -> String: return q["encaixe"])])
+		igual(raras.size(), 3, "%s: os três encaixes saem" % par[0])
+	j.despojos.pendente = {}
+	await _fechar()
+
+
+## Critério 4: nada depende de pipa.
+func teste_sem_pipas_as_cinco_salas_acabam() -> void:
+	for n in 5:
+		await _na_sala(n)
+		m.agora.pipas.largar()
+		m.agora.regra.erase("solta")
+		await _pisar_a_sala()
+		var acabou := await _limpar_a_sala(240.0)
+		confere(acabou, "sala %d acaba sem pipas: %s" % [n + 1, m.frase() if m.andando() else ""])
+		await _fechar()
+
+
+func teste_partida_inteira_das_adegas() -> void:
+	await _na_galeria()
+	while m.andando():
+		await _pisar_a_sala()
+		if not await _limpar_a_sala(260.0):
+			confere(false, "a sala %d não acabou: %s" % [m.sala + 1, m.frase()])
+			break
+		if m.fase == Masmorra.Fase.VITORIA:
+			igual(m.frase(), "As adegas são suas", "vencida")
+			await _ate(func() -> bool: return not m.andando(), 6.0)
+	igual([m.vitorias("adegas"), m.vitorias("galeria"), m.deve()], [1, 0, true], "conta para as Adegas")
+	confere(j.despojos.pendente.has("itens"), "e a primeira dá Lendária")
+	await _fechar()

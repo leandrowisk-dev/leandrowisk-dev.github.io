@@ -1922,6 +1922,138 @@
       0
      ]
     ]
+   },
+   {
+    "id": "adega",
+    "nome": "Adega do Cepo",
+    "largura": 24,
+    "lado": 1,
+    "bocas": true,
+    "piso": "laje",
+    "objetivo": "chefe_da_adega",
+    "diz": "Ponha o Cepo na frente da pipa",
+    "grupos": [],
+    "chefe": {
+     "quem": "estevao",
+     "em": [
+      0,
+      14
+     ],
+     "vida_vezes": {
+      "normal": 5.0,
+      "tormento_1": 3.7,
+      "tormento_2": 3.5,
+      "tormento_3": 3.1
+     },
+     "ajudantes": [
+      "milicia",
+      12
+     ],
+     "chama": [
+      "corrida",
+      8
+     ]
+    },
+    "solta": {
+     "a_cada_s": 7
+    },
+    "pipas": {
+     "onde": [
+      [
+       -7,
+       5.6,
+       0
+      ],
+      [
+       7,
+       5.6,
+       0
+      ],
+      [
+       -7.5,
+       16,
+       0
+      ],
+      [
+       7.5,
+       16,
+       0
+      ]
+     ]
+    },
+    "lista_b": {
+     "chefe": {
+      "ajudantes": [
+       "carroca",
+       10
+      ]
+     }
+    },
+    "pecas": [
+     [
+      "estante",
+      0,
+      21.2,
+      4.0,
+      0.6,
+      0,
+      1.1
+     ],
+     [
+      "barril",
+      -10.9,
+      20.7,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "barril",
+      -10.1,
+      21.1,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "barril",
+      10.9,
+      20.7,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "caixote",
+      10,
+      21,
+      0.4,
+      0.4,
+      0.5,
+      1
+     ],
+     [
+      "esteio",
+      -11.2,
+      14,
+      0.45,
+      0.3,
+      1.5,
+      2.2
+     ],
+     [
+      "esteio",
+      11.2,
+      14,
+      0.45,
+      0.3,
+      1.5,
+      2.2
+     ]
+    ]
    }
   ]
  },

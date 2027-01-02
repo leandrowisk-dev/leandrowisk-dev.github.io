@@ -270,6 +270,11 @@ func na_faixa_z() -> float:
 	return _ponta(1.0).y
 
 
+## Quanto falta para a próxima avisar.
+func falta_para_a_solta() -> float:
+	return INF if _da_sala().is_empty() or not solta.is_empty() else maxf(_falta, 0.0)
+
+
 ## Ainda não passou por este ponto?
 func ainda_vem(onde: Vector3) -> bool:
 	return not solta.is_empty() and (onde.x - onde_vai().x) * float(solta["lado"]) > -0.8

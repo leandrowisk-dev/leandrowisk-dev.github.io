@@ -675,6 +675,15 @@ func pedra_no_chefe() -> void:
 	s.pedra = {"c": s.chefe().position, "t": 0.9}
 
 
+## Uma pipa empurrada já a chegar ao Cepo.
+func pipa_no_chefe() -> void:
+	var s := j.atividades.masmorra.agora as SalaDaAdega
+	var q: Dictionary = s.pipas.paradas[0]
+	q["c"] = Vector2(s.chefe().position.x - 2.4, s.chefe().position.z)
+	s.pipas._empurrar(q)
+	q["rumo"] = Vector2.RIGHT
+
+
 func poderes_no_livro(quantos: int) -> void:
 	for id: String in Poderes.itens().keys().slice(0, int(quantos)):
 		j.heroi.livro[id] = 0.35 + 0.05 * (j.heroi.livro.size() % 8)

@@ -19,11 +19,16 @@ func preparar() -> void:
 	b.formar(gente, sorte)
 	b.repartir_o_premio(float(r["ajudantes"][1]))
 	_so_metade(b)
-	b.por(r["quem"], em)
-	_chefe = b.membros.size() - 1
-	b.membros[_chefe]["vida_vezes"] = float(r["vida_vezes"].get(m.luta.dificuldade, r["vida_vezes"]["normal"]))  # nos Tormentos a vida dele já sobe com o grau
+	_chefe = b.membros.size()
+	_por_os_chefes(b, em)
+	for q in b.membros.slice(_chefe):
+		q["vida_vezes"] = float(r["vida_vezes"].get(m.luta.dificuldade, r["vida_vezes"]["normal"]))  # nos Tormentos a vida dele já sobe com o grau
 	grupos.append(b)
 	_por_a_dormir()
+
+
+func _por_os_chefes(b: Bando, em: Vector2) -> void:
+	b.por(regra["chefe"]["quem"], em)
 
 
 func chefe() -> Campones:
@@ -60,7 +65,7 @@ func _apanha_com_a_pedra(c: Campones) -> bool:
 	return true
 
 
-## Ele chamou: quatro pelas bocas, e só enquanto está de pé.
+## Ele chamou: vem gente pelas bocas, e só enquanto está de pé.
 func reforcar(quem: Lutador) -> bool:
 	if quem != chefe():
 		return false
