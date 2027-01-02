@@ -226,9 +226,7 @@ func teste_quem_a_pipa_apanha_tropeca_e_o_vinho_prende() -> void:
 	await _na_sala(0)
 	await _pisar_a_sala()
 	m.bandos().clear()
-	for c: Campones in j.camponeses.duplicate():
-		c.queue_free()
-	j.camponeses.clear()
+	_ninguem()
 	var pp := m.agora.pipas
 	var q: Dictionary = pp.paradas[2]
 	var onde: Vector2 = q["c"]
@@ -327,4 +325,123 @@ func teste_ninguem_dorme_dentro_de_uma_pipa() -> void:
 				for q in b.membros:
 					confere(j.terreno.livre(Regiao.em3(q["c"]), 0.3), "sala %d: posto de %s em %s" % [sala, q["tipo"], q["c"]])
 			j._sair_da_masmorra()
+	await _fechar()
+
+
+# --- a pipa solta ---
+
+## Na Ladeira (`n`), sozinho, com a sala começada e uma pessoa longe que não morre nem ataca, para haver luta.
+func _na_ladeira() -> Campones:
+	await _na_sala(_qual_sala("ladeira"), {"vale": false})
+	await _pisar_a_sala()
+	m.bandos().clear()
+	m.agora.fila.clear()
+	_ninguem()
+	for l in j.lacaios.duplicate():
+		l.queue_free()
+	j.lacaios.clear()
+	var longe := _boneco("ajudante", m.centro_da_sala() + Vector3(-10, 0, -8))
+	longe.vida = 99999
+	longe.vida_maxima = 99999
+	for k in 20:
+		var outro := _boneco("ajudante", m.centro_da_sala() + Vector3(-9 + k * 0.4, 0, -7.5))
+		outro.vida = 99999
+	(j.frade as Frade).protegido = false
+	return longe
+
+
+## Ninguém em cena, e um bando que dorme longe para a sala não acabar.
+func _ninguem() -> void:
+	for c: Campones in j.camponeses.duplicate():
+		c.queue_free()
+	j.camponeses.clear()
+	var b := m.agora.novo_bando("so_para_a_sala_nao_acabar", Vector2(m.centro_da_sala().x, m.centro_da_sala().z))
+	for i in 12:
+		b.por("ajudante", Vector2(b.posto.x, b.posto.z))
+	b.fase = Bando.Fase.DORMINDO
+	m.bandos().append(b)
+
+
+func _qual_sala(id: String) -> int:
+	var salas: Array = Dados.tabela("masmorras")["adegas"]["salas"]
+	return range(salas.size()).filter(func(i: int) -> bool: return salas[i]["id"] == id)[0]
+
+
+func _curar() -> void:
+	j.frade.vida = j.frade.vida_maxima
+
+
+## Critério 8: parado na faixa leva uma; quem anda ao ver o aviso, do meio da faixa, não leva nenhuma.
+func teste_a_solta_fere_uma_vez_e_de_quem_anda_nenhuma() -> void:
+	await _na_ladeira()
+	var pp := m.agora.pipas
+	var z := pp.na_faixa_z()
+	var lados := {}
+	var avisos: Array[float] = []
+	for vez in 23:
+		var anda := vez >= 3
+		j.frade.position = Vector3(m.centro_da_sala().x + (vez % 5 - 2) * 3.0, 0, z)
+		_curar()
+		var antes := pp.nele
+		confere(await _ate(func() -> bool:
+			j.frade.position = Vector3(j.frade.position.x, 0, z)
+			return not pp.solta.is_empty(), 12.0), "veio a %d" % vez)
+		avisos.append(pp.solta["aviso"])
+		lados[pp.solta["lado"]] = int(lados.get(pp.solta["lado"], 0)) + 1
+		await _passos(18)  # o tempo de a ver
+		while not pp.solta.is_empty():
+			j.frade.direcao = Vector3.BACK if anda and absf(j.frade.position.z - z) < 1.2 else Vector3.ZERO
+			await _passos(1)
+		j.frade.direcao = Vector3.ZERO
+		if anda:
+			igual(pp.nele - antes, 0, "a andar, nenhuma (%d)" % vez)
+		else:
+			igual(pp.nele - antes, 1, "parado, uma (%d)" % vez)
+			confere(j.frade.vida > j.frade.vida_maxima * 0.5 and j.frade.vida < j.frade.vida_maxima, "dói e não mata: %d de %d" % [j.frade.vida, j.frade.vida_maxima])
+	igual(avisos.slice(0, 3), [2.0, 1.2, 1.2], "a primeira avisa 2 s")
+	confere(absi(int(lados.get(1.0, 0)) - int(lados.get(-1.0, 0))) <= 1, "ora de um lado, ora do outro: %s" % lados)
+	await _fechar()
+
+
+func teste_a_solta_fere_todos_e_espera_por_quem_entra() -> void:
+	await _na_ladeira()
+	var pp := m.agora.pipas
+	var z := pp.na_faixa_z()
+	var c := _boneco("ajudante", Vector3(m.centro_da_sala().x, 0, z))
+	c.vida_maxima = 9000
+	c.vida = 9000
+	j.nascer_do_marco(Vector3(m.centro_da_sala().x + 2, 0, z))
+	var l := j.lacaios[-1]
+	l.pronto = true
+	l.vida_maxima = 9000
+	l.vida = 9000
+	j.frade.position = m.entra()
+	await _ate(func() -> bool: return pp.rolando(), 12.0)
+	while not pp.solta.is_empty():
+		if c.vida == 9000:
+			c.position = Vector3(m.centro_da_sala().x, 0, z)
+		if l.vida == 9000:
+			l.position = Vector3(m.centro_da_sala().x + 2, 0, z)
+		await _passos(1)
+	confere(c.vida < 9000 and l.vida < 9000 and l.vida >= 9000 - 60, "apanha os outros e os dele: %d %d" % [c.vida, l.vida])
+	# com alguém a entrar pela boca, não sai
+	var boca: Vector3 = (m.agora.planta["bocas"] as Array[Vector3])[0]
+	for i in 60 * 10:
+		c.position = boca
+		await _passos(1)
+		if not pp.solta.is_empty():
+			break
+	confere(pp.solta.is_empty(), "espera por quem entra")
+	c.queue_free()
+	j.camponeses.erase(c)
+	confere(await _ate(func() -> bool: return not pp.solta.is_empty(), 2.0), "e sai logo que a boca fica livre")
+	await _fechar()
+
+
+func teste_sem_luta_nao_ha_solta() -> void:
+	await _na_ladeira()
+	_ninguem()
+	var pp := m.agora.pipas
+	await _passos(60 * 12)
+	igual(pp.soltas, 0, "nenhuma")
 	await _fechar()

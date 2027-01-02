@@ -262,4 +262,13 @@ func coisas() -> Array[Dictionary]:
 
 ## Está na faixa de uma solta que avisa ou rola? Para quem foge (o piloto) e para quem quer lá pôr alguém.
 func na_faixa(onde: Vector3, folga := 0.0) -> bool:
-	return not solta.is_empty() and absf(onde.z - _ponta(1.0).y) <= float(r["meia_faixa"]) + folga
+	return not solta.is_empty() and absf(onde.z - na_faixa_z()) <= float(r["meia_faixa"]) + folga
+
+
+func na_faixa_z() -> float:
+	return _ponta(1.0).y
+
+
+## Ainda não passou por este ponto?
+func ainda_vem(onde: Vector3) -> bool:
+	return not solta.is_empty() and (onde.x - onde_vai().x) * float(solta["lado"]) > -0.8

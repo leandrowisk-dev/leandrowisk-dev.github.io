@@ -139,7 +139,26 @@ func _olhar_o_chao(delta: float) -> void:
 		v[0] += delta
 		v[4] = {"n": n, "onde": partida.perigo["c"], "raio": partida.perigo["raio"]}
 		aqui[n] = v
+	# a faixa por onde vem uma pipa solta: sai-se para cima ou para baixo
+	var pipas := _pipas()
+	if pipas and pipas.na_faixa(p, 0.3) and pipas.ainda_vem(p):
+		var n := -1 - absi(hash([pipas, pipas.soltas]))
+		var v: Array = _chao.get(n, [0.0, _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO, 0.0, {}])
+		v[0] += delta
+		v[4] = {"n": n, "onde": Vector3(p.x, 0, pipas.na_faixa_z()), "raio": 1.0}
+		aqui[n] = v
 	_chao = aqui
+
+
+## Põe o chefe na frente das pipas, quando há. Falso = luta como se não as houvesse (para medir o que valem).
+var usa_pipas := true
+
+
+func _pipas() -> PipasDaMasmorra:
+	if not partida is Jornada or not (partida as Jornada).atividades.masmorra.andando():
+		return null
+	var s := (partida as Jornada).atividades.masmorra.agora
+	return s.pipas if s else null
 
 
 ## Quem viu o aviso sai a tempo; quem não viu dá por ele quando já arde. Pelo lado mais curto que não dê noutra área nem numa parede.
