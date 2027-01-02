@@ -20,16 +20,15 @@
     },
     "modelador": {
       "inicio": "2027-01-02T02:04:58+00:00",
-      "estado": "concluido",
-      "nota": "Forma pronta, falta o seu sim",
-      "fim": "2027-01-02T05:57:55+00:00"
+      "estado": "correcao",
+      "nota": "Retoques na forma antes da pintura"
     },
     "aprovacao": {
       "inicio": "2027-01-02T05:57:55+00:00",
-      "estado": "em_andamento",
-      "nota": "À espera do seu sim para a forma"
+      "estado": "pendente",
+      "nota": "Forma aprovada"
     }
   },
-  "atualizado": "2027-01-02T05:57:55+00:00",
-  "rodada": 2
+  "atualizado": "2027-01-02T13:58:00+00:00",
+  "rodada": 3
 }
