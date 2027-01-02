@@ -25,6 +25,8 @@ var _elites: Array[WeakRef] = []
 var tapado := Callable()
 ## O medidor das Ondas, no alto da tela (Rect2 vazio = não está).
 var no_alto := Callable()
+## O nome do lugar e a tarefa, no canto (Rect2 vazio = nada escrito).
+var da_tarefa := Callable()
 
 
 ## Quanto falta de uma atividade: {onde, parte, cor, t}
@@ -151,6 +153,7 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 	var de_quem := Vector2.ZERO
 	var perto := ELITE_A
 	var alto := _alto()
+	var tarefa: Rect2 = da_tarefa.call() if da_tarefa.is_valid() else Rect2()
 	for w: WeakRef in _elites.duplicate():
 		var c: Campones = w.get_ref()
 		if c == null or not c.vivo() or not c.is_inside_tree():
@@ -164,6 +167,8 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 		if alto.grow(12.0).has_point(p):
 			continue
 		var barra := Rect2(p - Vector2(66, 4), Vector2(132, 8))
+		if tarefa.intersects(barra.grow(2.0)):
+			continue
 		draw_rect(barra.grow(2.0), Color(0.05, 0.03, 0.03, 0.9))
 		draw_rect(Rect2(barra.position, Vector2(barra.size.x * c.vida / c.vida_maxima, barra.size.y)), ELITE)
 		if longe < perto:
@@ -175,7 +180,8 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 	# só o nome da mais perto, e nunca por cima de uma frase do jogo: dois textos juntos não se leem
 	var escala := 23.0 / LETRA * Estilo.letra
 	var largo := fonte.get_string_size(com_nome.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x * escala
-	if tapado.is_valid() and (tapado.call() as Rect2).intersects(Rect2(de_quem - Vector2(largo / 2.0, 14.0 + LETRA * escala), Vector2(largo, LETRA * escala + 8.0))):
+	var do_nome := Rect2(de_quem - Vector2(largo / 2.0, 14.0 + LETRA * escala), Vector2(largo, LETRA * escala + 8.0))
+	if tarefa.intersects(do_nome) or tapado.is_valid() and (tapado.call() as Rect2).intersects(do_nome):
 		return
 	draw_set_transform(de_quem - Vector2(0, 14), 0.0, Vector2.ONE * escala)
 	draw_string_outline(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, 8, Color(0.05, 0.03, 0.03, 0.95))

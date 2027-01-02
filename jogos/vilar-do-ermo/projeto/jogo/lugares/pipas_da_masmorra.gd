@@ -6,7 +6,11 @@ extends RefCounted
 
 enum Parada { DE_PE, TREME, ROLA, FOI }
 
-var sala: SalaDaMasmorra
+## A sala guarda as pipas; se as pipas a guardassem a ela, nenhuma das duas se largava, e sobrava uma por sala jogada.
+var sala: SalaDaMasmorra:
+	get:
+		return _sala.get_ref()
+var _sala: WeakRef
 ## O campo `pipa` da masmorra.
 var r: Dictionary = {}
 ## {id, c: Vector2, giro, como, encosta, treme, rumo: Vector2, andou, feridos}
@@ -26,7 +30,7 @@ var _molha := 0.0
 
 
 func _init(da_sala: SalaDaMasmorra) -> void:
-	sala = da_sala
+	_sala = weakref(da_sala)
 	r = da_sala.m.dela()["pipa"]
 
 

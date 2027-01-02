@@ -66,6 +66,7 @@ var _conselho := Estilo.rotulo("", 31)
 const CONTORNO := 11
 var _onde := Estilo.nome("", 27)
 var _objetivo := Estilo.rotulo("", 23)
+var _area_da_tarefa := Rect2()
 ## Quadros por segundo, para quem os pediu nas Opções.
 var _quadros := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
 var _numeros := Numeros.new()
@@ -100,6 +101,7 @@ func _ready() -> void:
 	_jogo.add_child(_numeros)  # por baixo dos botões
 	_numeros.tapado = _onde_se_le
 	_numeros.no_alto = _barra_do_alto
+	_numeros.da_tarefa = _onde_esta_a_tarefa
 	_jogo.add_child(_chefe)
 	_jogo.add_child(_medidor_do_evento)
 	_jogo.add_child(_medidor_das_ondas)
@@ -434,6 +436,10 @@ func _barra_do_alto() -> Rect2:
 	return _medidor_das_ondas.get_global_rect() if _medidor_das_ondas.visible else Rect2()
 
 
+func _onde_esta_a_tarefa() -> Rect2:
+	return _area_da_tarefa if _objetivo.is_visible_in_tree() else Rect2()
+
+
 ## O aviso que está na tela agora.
 func conselho() -> String:
 	return _conselho.text if _conselho.modulate.a > 0.5 else ""
@@ -456,6 +462,13 @@ func _por_o_objetivo() -> void:
 			l.size.x = larg
 			l.position.x = _do_livro.position.x - 16.0 - larg
 	_objetivo.position.y = _onde.position.y + 34.0 * Estilo.letra
+	# só onde há letra: a coluna é mais larga do que o texto, e ao lado dele ainda cabe um nome
+	var de_lado := 0.0
+	for l: Label in [_onde, _objetivo]:
+		if l.text != "":
+			de_lado = maxf(de_lado, l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+	de_lado = minf(de_lado, larg)
+	_area_da_tarefa = Rect2(_onde.position + Vector2(larg - de_lado, 0), Vector2(de_lado, _objetivo.position.y + maxi(_objetivo.get_line_count(), 1) * _objetivo.get_line_height() - _onde.position.y)).grow(6.0) if de_lado > 0.0 else Rect2()
 
 
 func dizer_objetivo(texto: String) -> void:
