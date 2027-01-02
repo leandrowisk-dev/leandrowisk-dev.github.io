@@ -22,6 +22,8 @@ func por(onde: Vector3, raio: float, cor: Color, forca: float) -> void:
 	if forca <= 0.01:
 		return
 	for l in _todos:
+		if float(l[3]) < 0.0:
+			continue
 		var c: Color = l[2]
 		if (l[0] as Vector3).distance_squared_to(onde) < JUNTA_M * JUNTA_M and (c.r > c.b) == (cor.r > cor.b):
 			var peso := forca / (float(l[3]) + forca)
@@ -33,12 +35,18 @@ func por(onde: Vector3, raio: float, cor: Color, forca: float) -> void:
 	_todos.append([onde, raio, cor, forca])
 
 
+## O contrário: tira luz ao mundo em volta. É uma luz de força negativa, e por isso não põe folha nenhuma por cima da tela.
+func escurecer(onde: Vector3, raio: float, quanto: float) -> void:
+	if quanto > 0.01:
+		_todos.append([onde, raio, Color(1.0, 0.96, 0.86), -quanto])
+
+
 ## Os quatro mais fortes vão para a placa.
 func mandar(tintas: Array[ShaderMaterial]) -> void:
 	if _todos.is_empty() and not _aceso:
 		return
 	_aceso = not _todos.is_empty()
-	_todos.sort_custom(func(a: Array, b: Array) -> bool: return float(a[3]) * float(a[1]) > float(b[3]) * float(b[1]))
+	_todos.sort_custom(func(a: Array, b: Array) -> bool: return absf(a[3]) * float(a[1]) > absf(b[3]) * float(b[1]))
 	var onde := _apagado.duplicate()
 	var cor := _apagado.duplicate()
 	for i in mini(_todos.size(), CABEM):

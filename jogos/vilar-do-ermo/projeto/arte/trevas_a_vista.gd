@@ -18,14 +18,20 @@ const GIRA_POR_S := 0.55
 const ACENDE_S := 0.35
 
 ## O estrondo, em segundos desde a última vela: as sete colunas, a coroa que corre até onde a última fere, as brasas, e o chão que esfria.
-const COLUNA_S := 0.75
-const COLUNA_M := Vector2(1.7, 5.4)
+const COLUNA_S := 0.95
+const COLUNA_M := Vector2(1.9, 4.6)
+## Nenhuma do tamanho da outra: uma sobe muito acima das mais.
+const ALTURAS: Array[float] = [1.5, 0.6, 1.05, 0.45, 1.25, 0.75, 0.5]
+## Quanto escurece o mundo no silêncio, antes do estrondo.
+const ESCURO := 0.5
+## `mais` da coluna: lume negro. O Ofício apaga, e o que dele rebenta é escuro, com a beira a arder.
+const NEGRO := 2.0
 ## As da frente, entre a câmera e ele, são mais baixas: não o tapam, nem a quem lhe bate.
 const A_DA_FRENTE := 0.42
 const COROA_S := 0.34
 const COROA_APAGA_S := 0.24
 const LINGUAS := 26
-const LINGUA_M := 2.1
+const LINGUA_M := 2.0
 const PEGA_S := 0.45
 const FAGULHAS := 56
 const QUEIMADO_S := 3.4
@@ -120,15 +126,25 @@ func pecas() -> Array[Array]:
 		var acesa := 1.0 if i < _acesas else 0.0
 		if i == _acesas:  # a que acabou de se apagar ainda fumega
 			acesa = maxf(_pulso - (1.0 - FUMO_S * 2.6), 0.0)
+		if _calado > 0.0 and _fim < 0.0:  # o lume que havia em volta recolhe-se para ele
+			var g := fposmod(_t * 2.6 + i * 0.37, 1.0)
+			saida.append([c + Vector3(sin(angulo * 2.0), 0, cos(angulo * 2.0)) * 4.5 * (1.0 - g * g) + Vector3(0, 0.3 + 1.0 * g, 0), Vector2.ONE * 0.2, FAGULHA, 0.0, g, 0.0])
 		saida.append([c + Vector3(sin(angulo) * RODA_M, PE_M, cos(angulo) * RODA_M), TAMANHO * nasce, VELA, i * 1.7, acesa * (1.0 - 0.45 * _calado)])
 	return saida
+
+
+## Quanto o mundo está às escuras, e onde: cresce no silêncio e rebenta com o estrondo.
+func escuro() -> Array:
+	if _quantas <= 0 or _calado <= 0.0 or _fim >= 0.0 or not is_instance_valid(_quem) or not _quem.is_inside_tree():
+		return []
+	return [_quem.global_position, 17.0, ESCURO * smoothstep(0.0, 1.0, _calado)]
 
 
 ## O que as velas e o estrondo deitam de luz em volta: [onde, raio, cor, força].
 func luzes(agora: float) -> Array[Array]:
 	var saida: Array[Array] = []
 	if _fim >= 0.0 and _fim < COLUNA_S:
-		saida.append([_onde + Vector3(0, 1.0, 0), _raio_da_ultima * 1.7, PancadasAVista.LUZ[0.0], 2.0 * (1.0 - _fim / COLUNA_S)])
+		saida.append([_onde + Vector3(0, 1.0, 0), _raio_da_ultima * 1.5, PancadasAVista.LUZ[0.0], 1.9 * pow(1.0 - _fim / COLUNA_S, 1.4)])
 	if _quantas > 0 and is_instance_valid(_quem) and _quem.is_inside_tree():
 		saida.append([_quem.global_position + Vector3(0, 0.9, 0), 4.2, PancadasAVista.LUZ[0.0], (0.35 + 0.09 * _acesas + 0.5 * _pulso) * (1.0 - 0.8 * _calado) * ElementosAVista.treme(agora, 0.0)])
 	return saida
@@ -147,26 +163,26 @@ func _do_estrondo(saida: Array[Array]) -> void:
 	# a luz no chão é de `luzes()`: mais uma folha do tamanho da tela era o que mais pesava aqui
 	var apaga := 1.0 - clampf((t - COROA_S) / COROA_APAGA_S, 0.0, 1.0)
 	if apaga > 0.0:
-		saida.append([_onde + Vector3(0, 0.1, 0), Vector2.ONE * 2.1 * correu, ONDA, t * 3.0, apaga])
+		saida.append([_onde + Vector3(0, 0.1, 0), Vector2.ONE * 2.1 * correu, ElementosAVista.ANEL, _giro, apaga, PancadasAVista.FOGO])
 	var altas: Array[Array] = []
 	if apaga > 0.0:
 		for i in LINGUAS:
 			var a := TAU * (i + 0.35 * sin(i * 2.4)) / LINGUAS
-			var alto := LINGUA_M * (0.75 + 0.45 * absf(sin(i * 1.9))) * clampf(t / 0.08, 0.3, 1.0)
-			altas.append([_onde + Vector3(sin(a), 0, cos(a)) * correu, Vector2(TAU * correu / LINGUAS * 1.5 + 0.25, alto), COLUNA, i * 3.1, apaga])
+			var quanto := 0.4 + 1.1 * pow(fposmod(sin(i * 12.99) * 43758.5, 1.0), 2.0)
+			altas.append([_onde + Vector3(sin(a), 0, cos(a)) * correu * (0.94 + 0.06 * sin(i * 5.0)), Vector2(0.9 + 0.5 * quanto, LINGUA_M * quanto * clampf(t / 0.08, 0.3, 1.0)), COLUNA, i * 3.1, apaga, NEGRO])
+	var camera := get_viewport().get_camera_3d()
+	var para_a_camera := camera.global_basis.z if camera else Vector3.BACK
 	for p in _pegos:  # a coroa chega e a pessoa arde de alto a baixo
 		var desde := t - _quando_chega(p[1])
 		if desde >= 0.0 and desde < PEGA_S:
-			altas.append([p[0], Vector2(1.5, 2.9) * (0.7 + 0.3 * minf(desde / 0.08, 1.0)), COLUNA, float(p[1]) * 5.0, 1.0 - desde / PEGA_S])
-	var camera := get_viewport().get_camera_3d()
-	var para_a_camera := camera.global_basis.z if camera else Vector3.BACK
+			altas.append([(p[0] as Vector3) - para_a_camera * 0.5, Vector2(1.3, 1.7) * (0.7 + 0.3 * minf(desde / 0.08, 1.0)), COLUNA, float(p[1]) * 5.0, 1.0 - desde / PEGA_S, NEGRO])
 	if t < COLUNA_S:
 		var sobe := 1.0 - pow(1.0 - minf(t / 0.13, 1.0), 2.0)
 		for i in 7:
 			var a := TAU * i / 7.0 + _giro
 			var lado := Vector3(sin(a), 0, cos(a))
 			var frente := smoothstep(-0.2, 0.5, lado.dot(para_a_camera))
-			altas.append([_onde + lado * (RODA_M + 0.9 * t), Vector2(COLUNA_M.x, COLUNA_M.y * lerpf(1.0, A_DA_FRENTE, frente) * (0.35 + 0.65 * sobe)), COLUNA, i * 5.3, 1.0 - pow(t / COLUNA_S, 2.0)])
+			altas.append([_onde + lado * (RODA_M + 0.9 * t), Vector2(COLUNA_M.x * (0.6 + 0.4 * ALTURAS[i]), COLUNA_M.y * ALTURAS[i] * lerpf(1.0, A_DA_FRENTE, frente) * (0.25 + 0.75 * sobe) * (1.0 + 0.25 * t)), COLUNA, i * 5.3, 1.0 - pow(t / COLUNA_S, 1.7), NEGRO])
 	altas.sort_custom(func(x: Array, y: Array) -> bool: return (x[0] as Vector3).dot(para_a_camera) < (y[0] as Vector3).dot(para_a_camera))
 	saida.append_array(altas)
 	for i in FAGULHAS:

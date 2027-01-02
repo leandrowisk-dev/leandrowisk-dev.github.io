@@ -1,13 +1,14 @@
 extends Node
 ## Filma um golpe quadro a quadro no jogo inteiro, sempre com a mesma gente, o mesmo lugar e a mesma câmera (para antes e depois):
-##   xvfb-run godot --path projeto --rendering-driver opengl3 --fixed-fps 60 res://testes/golpe_forte/filmar.tscn -- pasta=/tmp/a familia=gadanha_de_feno
+##   xvfb-run godot --path projeto --rendering-driver opengl3 --fixed-fps 60 res://testes/golpe_forte/filmar.tscn -- pasta=/tmp/a familia=pa_de_cova
 ## `lugar=longe` = gente a 4 a 7 m, para as armas que atiram; `lugar=encostado` = uma a 1,25 m, para o cabo; `golpes=4` = bate quatro vezes seguidas; `de=lacaio` ou `de=estilhaco`, `estalar`… = em vez
 ## da arma dele, três lacaios ou a habilidade. `antes=1` tira o `a_vista` da arma: fica a fita de sempre. `elemento=fogo`, `cheia=40` (quantos em volta), `em=casa|campo|x,avanco`,
+## `corpos=3` = corpos no chão (o primeiro no meio deles); `arde=1` = já todos a arder; `mortos=4` = lacaios de pé; `solta=90` = pede outra vez a habilidade neste quadro; `jpg=1` = fotos leves; `cada=2` = uma foto em cada dois quadros;
 ## `quadros=50`, `salta=12` (não fotografa os primeiros), `pula=27-70` (nem estes), `ponta=1` (sem fotos: por
 ## onde anda a ponta da arma, para escolher os `sentidos`; corre com --headless), `perto=9` (metros da câmera), `avisos=1` (um golpe deles a avisar no chão). No fim diz onde o dano entrou e o peso do pior quadro.
 
-const FAMILIA := "gadanha_de_feno"
-var _com := {"familia": FAMILIA, "elemento": "", "cheia": "0", "quadros": "54", "em": "", "golpes": "1", "lugar": "perto", "de": "dele", "salta": "0", "pula": "0-0"}
+const FAMILIA := "baculo"
+var _com := {"familia": FAMILIA, "elemento": "", "cheia": "0", "quadros": "54", "em": "", "golpes": "1", "lugar": "perto", "de": "dele", "salta": "0", "pula": "0-0", "corpos": "0", "mortos": "0", "solta": "-1", "cada": "1"}
 var _jogo: Node
 var _passo := Callable()
 
@@ -50,7 +51,16 @@ func _ready() -> void:
 	if _com.has("perto"):
 		_jogo.get("camera").set("distancia", float(_com["perto"]))
 	_jogo.get("camera").call("saltar")
+	for i in int(_com["corpos"]):
+		var onde: Vector3 = [Vector3(0.1, 0, -2.7), Vector3(-2.3, 0, -0.9), Vector3(2.4, 0, -0.6), Vector3(-1.0, 0, 2.3), Vector3(1.9, 0, 2.0)][i % 5]
+		p.meu.contas_maximas = 0  # senão erguem-se sozinhos antes da hora
+		(_jogo.call("_boneco", "restolha", f.position + onde) as Campones).apanhar(9999, null)
+	if int(_com["mortos"]) > 0:
+		_jogo.call("dar_exercito", int(_com["mortos"]))
+		await _esperar(100)
 	await _esperar(45)
+	if _com.has("arde"):
+		_jogo.call("por_estados", "queimadura", "queimadura")
 	if _com.has("avisos"):
 		p.camponeses[3].agir("attack", 0.35)
 		Eventos.golpe_anunciado.emit(p.camponeses[3], 2.4, 0.5, 1.0)
@@ -65,11 +75,18 @@ func _ready() -> void:
 		await _esperar(100)
 	elif _com["de"] != "dele":
 		_jogo.call("levar", [_com["de"]], [])
+		if int(_com["corpos"]) > 0:
+			p.meu.contas_maximas = 0
+			await _esperar(90)
+			p.meu.contas_maximas = 8
 		f.pedir(_com["de"])
 	else:
 		f.pedir("atacar")
 	process_priority = 1000  # a foto é depois de todos terem posto o que é deste quadro
 	_passo = func() -> void:
+		if q[0] == int(_com["solta"]):
+			_jogo.call("repor_tudo")
+			f.pedir(_com["de"])
 		if int(_com["golpes"]) > 1 and q[0] % 6 == 0 and q[0] < int(_com["quadros"]) - 40:
 			f.pedir("atacar")
 		if _com.has("ponta"):
@@ -78,13 +95,17 @@ func _ready() -> void:
 				print("PONTA %s %d falta %.3f: %4.0f graus, a %.2f m, alto %.2f" % [f.ator.gesto, q[0], f.ator.falta_para_o_impacto(), rad_to_deg(atan2(em.x, em.z)), Vector2(em.x, em.z).length(), em.y])
 			q[0] += 1
 			return
-		if q[0] < int(_com["salta"]) or q[0] >= int(_com["pula"].get_slice("-", 0)) and q[0] < int(_com["pula"].get_slice("-", 1)):
+		if q[0] % int(_com["cada"]) != 0 or q[0] < int(_com["salta"]) or q[0] >= int(_com["pula"].get_slice("-", 0)) and q[0] < int(_com["pula"].get_slice("-", 1)):
 			q[0] += 1
 			return
 		RenderingServer.force_draw()
 		pico[0] = maxi(pico[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		pico[1] = maxi(pico[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-		get_viewport().get_texture().get_image().save_png("%s/%03d.png" % [_com["pasta"], q[0]])
+		var foto := get_viewport().get_texture().get_image()
+		if _com.has("jpg"):
+			foto.save_jpg("%s/%03d.jpg" % [_com["pasta"], q[0]], 0.93)
+		else:
+			foto.save_png("%s/%03d.png" % [_com["pasta"], q[0]])
 		q[0] += 1
 	while q[0] < int(_com["quadros"]):
 		await get_tree().process_frame

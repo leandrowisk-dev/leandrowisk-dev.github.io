@@ -106,8 +106,9 @@ func _varre() -> void:
 			for e: String in ["", "fogo", "frio"]:
 				for vez in [1, 2]:
 					_jogo.call("dar_familia", "arma", id, 20)
-					_p.heroi.equipado["arma"]["elemento"] = e
-					_p.heroi.mudou.emit()
+					if e != "":  # sem elemento é não ter a chave: vazia, a bolsa pede a cor de nada
+						_p.heroi.equipado["arma"]["elemento"] = e
+						_p.heroi.mudou.emit()
 					for i in 4:
 						_por("cepo", longe).parado = true
 					await _esperar(0.5)

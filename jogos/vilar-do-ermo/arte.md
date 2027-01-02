@@ -43,7 +43,10 @@ Fotos: `revisao/imagem/efeitos-antes-depois.jpg` e as sequências em `revisao/im
 | Osso (Estilhaço, Estalar, sangramento) | marfim | pó pardo, meio transparente | quase nenhuma |
 | Terra | castanho | castanho escuro | nenhuma |
 
-- Cada golpe tem três tempos: junta-se na arma, clarão de 0,14 s, resto. O que passa de 0,5 s fica no chão (queimado, geada, rachas) ou é fumo fino.
+- **Habilidade reconhece-se pela forma:** lança (Estilhaço), galhos (Corrente), leque de cristais deitados (Sopro), gaiola de costelas (Estalar), mão que se fecha (Cova), covas e caveiras (Cortejo), mortos a correr e os sulcos deles (Avançar), fios de fogo que se esticam até à mão (Apagar), chama negra de beira larga a arder, depois de um instante de escuro (Ofício). Corpo escuro e beira clara fina; o clarão grande já não se usa. Ver "Habilidades em camadas" em `tecnica.md`.
+- Osso é marfim frio, curvo, de cabeça redonda e escuro no pé: nunca reto nem cor de tábua.
+- Fogo da gente que arde é claro; fogo do estrondo é negro. Assim vê-se quem lá está.
+- Cada golpe tem três tempos: junta-se na arma, clarão curto no chão, resto. O que passa de 0,5 s fica no chão (queimado, geada, rachas) ou é fumo fino.
 - Com muita gente a arder as chamas baixam até metade, para se ver quem lá está.
 - Os avisos vermelhos pintam-se por cima de todos os efeitos do jogador (`render_priority` 4).
 - Sem sangue: o sangramento são lascas e um risco claro.
