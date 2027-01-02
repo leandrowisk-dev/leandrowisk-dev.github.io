@@ -61,7 +61,7 @@ static func amostra(onde: Vector3) -> Node3D:
 	aviso.material_override = AvisoNoChao.tinta()
 	aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(aviso)
-	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela()]:
+	for no: Node3D in [pedra(), porta(), marca_da_mo(), boca(), chamas([Vector3.ZERO]), CoisasDaMasmorra.monte(), CoisasDaMasmorra.vela(), CoisasDaMasmorra.pipa(), CoisasDaMasmorra.vinho(2.5), CoisasDaMasmorra.tonel(1.0), CoisasDaMasmorra.chave()]:
 		pai.add_child(no)
 	return pai
 
@@ -212,7 +212,7 @@ func _esconder(a: Atividade) -> void:
 	_porta.visible = a is AtividadeAnta
 	_chamas.visible = a is AtividadeErmida
 	_marca_da_mo.visible = a is AtividadeMoinho
-	_boca.visible = a is AtividadePedreira and atividades.masmorra.local["id"] == a.id
+	_boca.visible = a != null and atividades.masmorra.local["id"] == a.id
 	if _boca.visible:
 		_boca.position = atividades.masmorra.boca()
 		_boca.rotation.y = atividades.masmorra.giro_da_boca()

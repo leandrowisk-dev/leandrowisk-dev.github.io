@@ -4,21 +4,29 @@ extends RefCounted
 
 
 ## "Pedra solta: cai pedra onde você está, e ela fere também os outros." Uma linha por regra; sem nenhuma, nada.
-static func das_regras(m: Masmorra) -> Array[String]:
+static func das_regras(m: Masmorra, qual := "") -> Array[String]:
 	var saida: Array[String] = []
-	for id: String in m.regras():
+	for id: String in m.regras(qual):
 		var r := m.da_regra(id)
 		saida.append("%s: %s, %s." % [r["nome"], r["aperta"], r["ajuda"]])
 	return saida
 
 
-## O que o mapa mostra da masmorra: {id, nome, sala, linhas, regras}. Vazio = ainda não se abriu.
+## "a Galeria da Pedreira", "as Adegas de Vilar".
+static func com_artigo(m: Masmorra, qual: String) -> String:
+	return "%s %s" % [m.dela(qual)["artigo"], m.dela(qual)["nome"]]
+
+
+## O que o mapa mostra de cada masmorra aberta, pelo lugar dela: {id do lugar: {id, leva, nome, sala, linhas, regras, resta}}.
 static func no_mapa(m: Masmorra) -> Dictionary:
-	if not m.aberta():
-		return {}
-	var faltam := m.faltam_para_a_lendaria()
-	return {"id": m.local["id"], "nome": m.dela()["nome"], "sala": int(m.partida().get("sala", 0)), "regras": das_regras(m),
-		"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio()["firmar"].get(m.luta.dificuldade, 10))], ["suprema", "1 Lendária, à escolha entre 3" if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
+	var saida := {}
+	for q in Masmorra.todas():
+		if not m.aberta(q):
+			continue
+		var faltam := m.faltam_para_a_lendaria(q)
+		saida[m.dela(q)["lugar"]] = {"id": m.dela(q)["lugar"], "leva": Masmorra.sinal_de(q), "nome": m.dela(q)["nome"], "sala": int(m.partida(q).get("sala", 0)), "regras": das_regras(m, q), "resta": m.dela(q)["resta"],
+			"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio(q)["firmar"].get(m.luta.dificuldade, 10))], ["suprema", "1 Lendária, à escolha entre 3" if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
+	return saida
 
 
 static func da_entrada(m: Masmorra, falta: String) -> Array[String]:

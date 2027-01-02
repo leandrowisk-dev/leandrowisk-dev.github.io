@@ -58,7 +58,7 @@ static func cumprida(j: Jornada, m: Dictionary) -> bool:
 		"ouro":
 			return h.ouro >= int(alvo)
 		"masmorra":
-			return j.atividades.masmorra.vitorias() > int(alvo)
+			return j.atividades.masmorra.vitorias(m["masmorra"]) > int(alvo)
 		"quedas":
 			return j.quedas >= int(alvo)
 	return false
@@ -69,17 +69,18 @@ static func cumprida(j: Jornada, m: Dictionary) -> bool:
 ## Nunca acaba: a Lendária certa vem na primeira vitória e depois de tantas em tantas.
 static func _masmorra(j: Jornada) -> Dictionary:
 	var m := j.atividades.masmorra
-	if not m.aberta():
+	var q := m.a_melhor()
+	if q == "":
 		return {}
-	var v := m.vitorias()
-	var faltam := m.faltam_para_a_lendaria()
-	var cada := int(m.premio()["lendaria"]["a_cada"]) if v > 0 else 1
-	var sala := int(m.partida().get("sala", 0))
-	return {"id": "masmorra:%d" % v, "qual": "masmorra", "alvo": v, "tipo": "masmorra", "sinal": "s_porta", "nome": "Vencer %s" % TextosDosLugares.com_artigo("pedreira", m.dela()["nome"]),
+	var v := m.vitorias(q)
+	var faltam := m.faltam_para_a_lendaria(q)
+	var cada := int(m.premio(q)["lendaria"]["a_cada"]) if v > 0 else 1
+	var sala := int(m.partida(q).get("sala", 0))
+	return {"id": "%s:%d" % [Masmorra.sinal_de(q), v], "masmorra": q, "qual": "masmorra", "alvo": v, "tipo": "masmorra", "sinal": "s_porta", "nome": "Vencer %s" % TextosDaMasmorra.com_artigo(m, q),
 		"da": "1 Lendária, à escolha entre 3" if faltam == 1 else "Faltam %d vitórias para a Lendária certa" % faltam,
 		"conta": "Vitórias para a Lendária", "feitos": cada - faltam, "de": cada,
-		"diz": "Você parou na sala %d de %d." % [sala + 1, m.quantas()] if sala > 0 else "São %d salas, e no fim %s. Cair repete só a sala." % [m.quantas(), m.dela()["chefe"]],
-		"ganha": [["sobe", "Um poder seu fica mais forte"], ["suprema", "1 Lendária: %s" % m.dela()["da"]]], "leva": Masmorra.ID, "botao": "Jogar" if sala == 0 else "Continuar"}
+		"diz": "Você parou na sala %d de %d." % [sala + 1, m.quantas(q)] if sala > 0 else "São %d salas, e no fim %s. Cair repete só a sala." % [m.quantas(q), m.dela(q)["chefe"]],
+		"ganha": [["sobe", "Um poder seu fica mais forte"], ["suprema", "1 Lendária: %s" % m.dela(q)["da"]]], "leva": Masmorra.sinal_de(q), "botao": "Jogar" if sala == 0 else "Continuar"}
 
 
 # --- com o vale tomado ---
@@ -219,9 +220,10 @@ static func _mais_forte(j: Jornada, todos: Array) -> Dictionary:
 	var sorte := float(h.livro[id])
 	if sorte >= 1.0:
 		return {}
+	var onde := j.atividades.masmorra.a_melhor()
 	return {"id": "mais_forte:%s:%.2f" % [id, sorte], "qual": "mais_forte", "alvo": [id, sorte], "tipo": "livro", "sinal": "s_suprema", "nome": "Melhorar o poder %s" % Poderes.nome(id), "da": "O Livro guarda sempre o melhor",
-		"conta": "Força no Livro", "feitos": roundi(sorte * 100.0), "de": 100, "diz": "Agora: %s. Firme-o no fim da %s." % [Poderes.texto(id, sorte), j.atividades.masmorra.dela()["nome"]] if j.atividades.masmorra.aberta() else "Agora: %s. Uma peça com mais força sobe o número." % Poderes.texto(id, sorte),
-		"ganha": [["suprema", Poderes.de(id)["curto"]]], "leva": Masmorra.ID if j.atividades.masmorra.aberta() else "", "botao": "Jogar"}
+		"conta": "Força no Livro", "feitos": roundi(sorte * 100.0), "de": 100, "diz": "Agora: %s. Firme-o no fim d%s." % [Poderes.texto(id, sorte), TextosDaMasmorra.com_artigo(j.atividades.masmorra, onde)] if onde != "" else "Agora: %s. Uma peça com mais força sobe o número." % Poderes.texto(id, sorte),
+		"ganha": [["suprema", Poderes.de(id)["curto"]]], "leva": Masmorra.sinal_de(onde) if onde != "" else "", "botao": "Jogar"}
 
 
 ## O encaixe mais atrasado, até ao Poder que ele já pode ter.

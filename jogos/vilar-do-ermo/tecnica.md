@@ -429,7 +429,7 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - **As pinturas dos baús** são duas, fechados e abertos, da mesma câmera (`interface/nova/motor/baus.py`, `levar_baus.py`): a tela põe a primeira e recorta da segunda só o baú que ele abriu. Aqui só se usa a folha "luta": chamar a "telas" por um halo custava a folha inteira em vídeo.
 - **Paliçadas:** `TerrenoMundo.rumo` contorna-as pela ponta mais perto. Antes, quem vinha de frente empurrava até elas caírem.
 
-### As masmorras (`masmorras.json`, copiado do livro; o desenho é `masmorras.md`; feitos os passos 1 a 5)
+### As masmorras (`masmorras.json`, copiado do livro; o desenho é `masmorras.md`; construídas: Galeria da Pedreira e Adegas de Vilar)
 - **O terreno** é outro: `mundo/galeria.gd` (`Galeria extends Regiao`) cava-se ao entrar, a leste do vale, e larga-se ao sair. `Regiao.origem` diz onde começa; `TerrenoMundo.new(tamanho, origem)` faz toda a conta a partir dela. `Jornada.regiao` **continua a ser o vale**.
 - **A troca de chão** é só em `Jornada._mudar_de_terreno(para)`, com a tela escura: herói, lacaios, Besta, cortejo, `Blocos.mudar_de_regiao`, `LuzDoLugar.mudar_de_regiao` e o sinal `terreno_mudou` (mapa pequeno). Os blocos de um saem antes de entrarem os do outro.
 - **A regra** é `jogo/lugares/masmorra.gd` (fases `FORA, SALA, PASSAGEM, VITORIA`): portas, quedas, quem já pagou, prêmio. **Cada sala** é uma `SalaDaMasmorra` (limpar) ou uma que herda: `SalaDoPaiol`, `SalaDasVelas`, `SalaDoPoco`, `SalaDaForja`. Objetivo novo = uma classe e uma linha no `match` de `SalaDaMasmorra.de`.
@@ -448,10 +448,21 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - **Uma habilidade em área** que também deva partir os montes chama `Palco.abalar(onde, raio, dano_base, comando)`.
 - **`Campones.expor(segundos, vezes)`**: leva mais de tudo por esse tempo. Não soma com a janela do golpe dele.
 - **Firmar:** contas em `jogo/firmar.gd`, tela em `interface/tela_do_firmar.gd`. A Lendária do lado do chefe é `Premios.do_lado`.
-- **Save** (versão 14; da 13 para a 14 só entra este campo): herói `masmorras` = `{vitorias, firmeza, ultima_regra, ultima_ordem, partida}`; `partida` = `{qual, semente, ordem, espelho, listas, regras, sala, quedas, quedas_aqui, ofereceu, pagos, bau, pontos}`. Com partida aberta o jogo reabre à boca. `bau: true` = venceu e falta firmar; o resto do baú já foi pago.
+- **Save** (campo da versão 14; `guardadas` da 15): herói `masmorras` = `{vitorias, firmeza, ultima_regra, ultima_ordem, partida}`; `partida` = `{qual, semente, ordem, espelho, listas, regras, sala, quedas, quedas_aqui, ofereceu, pagos, bau, pontos}`. Com partida aberta o jogo reabre à boca. `bau: true` = venceu e falta firmar; o resto do baú já foi pago.
 - **Medir:** `testes/medir_masmorra.tscn -- --nivel=10 --dificuldade=normal --poder=30 [--arvores= --sementes=0-1 --teto=24 --so_golpe=2 --ordem=0-5 --espelho=1 --listas=0-31 --regras=sorteio]` (`--so_golpe=2` é a classe de prova: sem lacaios nem corpos, com habilidades). Roteiros `masmorra` e `masmorra-peso`. O robô pode chamar `na_masmorra()`, `masmorra_fase()`, `masmorra_sala()`, `masmorra_quedas()`, `masmorra_vitorias()`, `pedra_a_cair()`, `firmando()` e as provas `na_boca`, `na_galeria`, `sai_da_galeria`, `na_sala(n)`, `galeria_como(ordem, espelho, listas, "regra,regra")` (antes de `na_sala`), `tres_quedas`, `na_sala_em(x, avanço)`, `sala_cai`, `pedra_no_chefe`, `poderes_no_livro(n)`, `masmorra_vence`, `galeria_com_quarenta`.
 
-- **Missões e Mapa:** `Metas._masmorra` entra no nível dela e nunca sai (conta por vitórias); no Mapa o lugar é a própria Pedreira (`TextosDaMasmorra.no_mapa`, `Mapa.da_masmorra`), com o que falta fazer nela no fim do cartão. Os dois levam a `Principal._ir_ate_la(Masmorra.ID)`, que abre a entrada.
+- **Missões e Mapa:** `Metas._masmorra` entra no nível dela e nunca sai. Há uma folha só, a da Lendária mais perto (`Masmorra.a_melhor`), e a folha leva `"masmorra": id`; no Mapa cada lugar tem a sua (`TextosDaMasmorra.no_mapa` devolve um dicionário por id de lugar). O sinal que leva lá é `Masmorra.sinal_de(id)` (`"masmorra"` para a Galeria, `"masmorra:adegas"`), e `do_sinal` desfaz.
+
+#### Mais de uma masmorra
+- **Um objeto só** (`Atividades.masmorra`). `escolher(id)` troca `qual`, a regra, o prêmio, o lugar e a partida; só vale fora da partida. Fora dela escolhe-se a da boca mais perto. `regra` e `premio` = o de todas com o da masmorra por cima. `Jornada.jogar_masmorra(id)`.
+- **Save 15:** `masmorras.guardadas = {id: partida}` guarda a partida a meio da que não está em uso. Um baú por firmar trava a entrada nas duas.
+- **Masmorra nova:** uma entrada em `masmorras.json` com `nome, botao, artigo, de, em, venceu, vencida, resta, lugar, nivel, boca, chefe, da, planta, salas`; uma função por sala em `TracoDaGaleria`, uma linha em `FUNDO` e uma paleta `galeria_<id da sala>`. Com `parede: {material, cor}` a rocha passa a parede direita dessa pedra e as escoras a arcos (`PecasDaAdega`).
+
+#### As Adegas
+- **A pipa** (`jogo/lugares/pipas_da_masmorra.gd`) é de todas as salas com `pipas` ou `solta`. Parada: tranqueira do terreno, que ele empurra a andar ou com um golpe (`tocar`). Solta: pela faixa do meio, com aviso. Não entra em `tranqueira()`, por isso os lacaios não lhe tocam. Quem a pipa apanha passa por `SalaDaMasmorra.apanha_com_a_pipa(c)`.
+- **Salas:** `SalaDosToneis` (`esvaziar`), `SalaDasChaves` (`apanhar`), `SalaDaAdega` (`chefe_da_adega`, herda da Forja e põe o par de `rpg.json`). Campos só de uma sala: `acorda_a_m` e `montam_longe_m` (a Rampa não acorda da porta).
+- **A Lendária e a Rara** saem do lado do chefe (`premio.lendaria.lado` e `vai_em` de `poderes.json`), nas duas.
+- **Medir:** `medir_masmorra` leva também `--masmorra=adegas`, `--so_sala=5` e `--foge_da_pipa=1` (o piloto não usa as pipas contra o chefe). Roteiros `adegas` (do começo a vencer, o baú, três quedas e sair a meio), `adegas-missoes` e `adegas-peso` (40 de pé). O robô tem mais `pipa_avisa()`, `pipa_rola()` e as provas `na_boca(id)`, `na_galeria(id)`, `na_sala("id da sala")`, `empurra_pipa(i, x, avanço)`, `pipa_no_chefe`, `venceu_a(id, vezes)`.
 
 ### Eventos do mundo (`eventos.json`, `jogo/regente.gd`; o desenho está em `eventos.md`)
 - Evento novo: uma linha em `eventos`, uma em `paletas`, uma classe em `jogo/eventos` e o caso dela em `Regente._novo`. `ligado: false` tira só aquele; `ligados: false` tira todos.

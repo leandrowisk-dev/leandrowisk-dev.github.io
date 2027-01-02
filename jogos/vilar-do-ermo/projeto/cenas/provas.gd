@@ -585,12 +585,14 @@ func volta_do_mundo() -> void:
 
 # --- a masmorra ---
 
-func na_boca() -> void:
+func na_boca(qual := "galeria") -> void:
+	j.atividades.masmorra.escolher(qual)
 	j.levar_para(j.atividades.masmorra.frente())
 	Eventos.viajou.emit(Masmorra.ID)
 
 
-func na_galeria() -> void:
+func na_galeria(qual := "") -> void:
+	j._masmorra_pedida = qual
 	j._entrar_na_masmorra()
 
 
@@ -600,13 +602,26 @@ func sai_da_galeria() -> void:
 
 ## O pior caso de peso: 40 de pé lá dentro, mais do que a regra deixa.
 func galeria_com_quarenta() -> void:
-	(Dados.tabela("masmorras")["regra"]["em_cena"] as Dictionary)["normal"] = 40
+	var d: Dictionary = Dados.tabela("masmorras")
+	for de: Dictionary in [d] + Masmorra.todas().map(func(q: String) -> Dictionary: return d[q]):
+		if de.get("regra", {}).has("em_cena"):
+			(de["regra"]["em_cena"] as Dictionary)["normal"] = 40
 	j.horda.ritmo.por_teto(40)
 
 
-## À porta desta sala (a primeira é 1), com as de trás vencidas.
-func na_sala(n: int) -> void:
+## Mais gente do que a sala traz, a entrar pelas bocas: para medir o peso com o teto cheio.
+func encher_a_sala(quantos: int) -> void:
+	var s := j.atividades.masmorra.agora
+	for k in ceili(quantos / 12.0):
+		var b := s.novo_grupo("cheia%d" % k, "milicia", 12, Vector2(s.planta["centro"].x, s.planta["centro"].z), false)
+		s.grupos.append(b)
+		b.despertar(true)
+
+
+## À porta desta sala (a primeira é 1; ou o id dela, com as salas pela ordem da planta), com as de trás vencidas.
+func na_sala(qual: Variant) -> void:
 	var m := j.atividades.masmorra
+	var n := int(qual) if not qual is String else 1 + (m.dela()["salas"] as Array).find_custom(func(s: Dictionary) -> bool: return s["id"] == qual)
 	if m.andando():
 		j._sair_da_masmorra()
 	m.cavar()  # começa uma partida, se não havia
@@ -633,10 +648,26 @@ func galeria_como(ordem: int, espelho: bool, listas: int, regras := "") -> void:
 	m.partida().merge(_como, true)
 
 
+## Já venceu esta masmorra tantas vezes.
+func venceu_a(qual: String, vezes: int) -> void:
+	j.heroi.masmorras["vitorias"][qual] = int(vezes)
+	j.heroi.mudou.emit()
+
+
 ## Três quedas aqui: o jogo pergunta se quer seguir sem a regra da vez.
 func tres_quedas() -> void:
 	j.atividades.masmorra.partida()["quedas_aqui"] = 2
 	j._voltar_a_sala()
+
+
+## Encosta-se à pipa parada `i` desta sala e empurra-a para este ponto da sala.
+func empurra_pipa(i: int, x: float, avanco: float) -> void:
+	var m := j.atividades.masmorra
+	var q: Dictionary = m.agora.pipas.paradas[int(i)]
+	var para := (m.galeria.na_sala(m.sala, x, avanco) - (q["c"] as Vector2)).normalized()
+	j.levar_para(Regiao.em3((q["c"] as Vector2) - para * 1.3))
+	j.frade.olhar_para(Regiao.em3(q["c"]))
+	m.agora.pipas._empurrar(q)
 
 
 ## No meio da sala, a tantos metros do meio da parede sul.
@@ -660,6 +691,15 @@ func masmorra_vence() -> void:
 func pedra_no_chefe() -> void:
 	var s := j.atividades.masmorra.agora as SalaDaForja
 	s.pedra = {"c": s.chefe().position, "t": 0.9}
+
+
+## Uma pipa empurrada já a chegar ao Cepo.
+func pipa_no_chefe() -> void:
+	var s := j.atividades.masmorra.agora as SalaDaAdega
+	var q: Dictionary = s.pipas.paradas[0]
+	q["c"] = Vector2(s.chefe().position.x - 2.4, s.chefe().position.z)
+	s.pipas._empurrar(q)
+	q["rumo"] = Vector2.RIGHT
 
 
 func poderes_no_livro(quantos: int) -> void:

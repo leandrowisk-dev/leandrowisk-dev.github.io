@@ -43,12 +43,35 @@ func _perto(q: Dictionary) -> bool:
 	return (q["c"] as Vector2).distance_to(regiao.inicio) < 19.0
 
 
+## Pipas deitadas numa grade de madeira, lado a lado, com os fundos à vista. Baixa: não tapa ninguém.
+func _novo_estante(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	var m: Vector2 = q["meia"]
+	var deitada := m.y > m.x  # o lado comprido é o z
+	var comp := maxf(m.x, m.y) * 2.0
+	var funda := minf(m.x, m.y) * 2.0
+	var tt := t * Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3.ZERO) if deitada else t
+	for z: float in [-0.3, 0.3]:
+		p.caixa("madeira", tt * Transform3D(Basis.IDENTITY, Vector3(0, 0.12, z * funda)), Vector3(comp, 0.14, 0.13), TABUA * 1.15)
+	var n := maxi(roundi(comp / 0.92), 1)
+	var passo_dela := comp / n
+	for i in n:
+		var raio := minf(passo_dela * 0.49, 0.45)
+		var o := Vector3(-comp / 2.0 + (i + 0.5) * passo_dela, 0.17 + raio, p.sorte.randf_range(-0.04, 0.04))
+		CoisasDaMasmorra.barrica(p, tt * Transform3D(Basis(Vector3.UP, PI / 2.0), o), funda * 0.96, raio, p.variar(Color(0.36, 0.27, 0.19), 0.14), 10)
+		if i > 0:
+			p.caixa("madeira", tt * Transform3D(Basis.IDENTITY, Vector3(o.x - passo_dela / 2.0, 0.27, funda * 0.36)), Vector3(0.12, 0.26, 0.1), TABUA)
+
+
 func _novo_rocha_da_galeria(p: PedreiroMundo, q: Dictionary, _t: Transform3D) -> void:
 	RochaDaGaleria.fazer(p, regiao as Galeria, q["bloco"])
 
 
 func _novo_da_galeria(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	PecasDaGaleria.fazer(self, p, q, t)
+
+
+func _novo_da_adega(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
+	PecasDaAdega.fazer(self, p, q, t)
 
 
 func _novo_zorra(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:

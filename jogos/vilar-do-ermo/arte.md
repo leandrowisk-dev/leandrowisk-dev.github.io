@@ -96,3 +96,8 @@ Personagens e criaturas são do Estúdio de Personagens; o cenário não lhes mu
 - **Luz:** penumbra fria a neutra, poças quentes das tochas, paredes que morrem no escuro acima de 2,4 m. Única luz com sombra: a de sempre, mais a pique e mais fraca.
 - **Musgo e água** só no Poço. O vermelho só na Forja, e fraco no meio da sala, para o laranja dos avisos se ler.
 - **Peças:** todas de código (`projeto/mundo/pecas_da_galeria.gd`), com as imagens de relevo que já havia. Nenhum ficheiro de fora, nenhuma imagem nova.
+
+## Adegas de Vilar (2027-01)
+- **Luz:** a mesma penumbra pintada, mais quente, com candeias de azeite nos pilares. Sem erva e sem musgo.
+- **Paredes:** cantaria direita, arcos cegos de granito com pipas de topo lá dentro; no chefe, os tonéis grandes ao fundo.
+- **Peças:** todas de código (`projeto/mundo/pecas_da_adega.gd`, `projeto/arte/coisas_da_masmorra.gd`), com as imagens de relevo que já havia. Nenhum ficheiro de fora, nenhuma imagem nova.

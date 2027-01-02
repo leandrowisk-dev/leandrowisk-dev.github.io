@@ -139,7 +139,26 @@ func _olhar_o_chao(delta: float) -> void:
 		v[0] += delta
 		v[4] = {"n": n, "onde": partida.perigo["c"], "raio": partida.perigo["raio"]}
 		aqui[n] = v
+	# a faixa por onde vem uma pipa solta: sai-se para cima ou para baixo
+	var pipas := _pipas()
+	if pipas and pipas.na_faixa(p, 0.3) and pipas.ainda_vem(p):
+		var n := -1 - absi(hash([pipas, pipas.soltas]))
+		var v: Array = _chao.get(n, [0.0, _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO, 0.0, {}])
+		v[0] += delta
+		v[4] = {"n": n, "onde": Vector3(p.x, 0, pipas.na_faixa_z()), "raio": 1.0}
+		aqui[n] = v
 	_chao = aqui
+
+
+## Empurra a pipa parada que aponta ao chefe. Ir de propósito à faixa esperar a solta foi medido, e ele perde mais a esperar do que ganha. Falso = luta como se não as houvesse (para medir o que valem).
+var usa_pipas := true
+
+
+func _pipas() -> PipasDaMasmorra:
+	if not partida is Jornada or not (partida as Jornada).atividades.masmorra.andando():
+		return null
+	var s := (partida as Jornada).atividades.masmorra.agora
+	return s.pipas if s else null
 
 
 ## Quem viu o aviso sai a tempo; quem não viu dá por ele quando já arde. Pelo lado mais curto que não dê noutra área nem numa parede.
@@ -267,6 +286,26 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 			return _ate(onde)
 		_batendo = true
 		return Vector3.ZERO
+	if m.agora is SalaDosToneis:  # fica junto do tonel; quem o aperta vem ter com ele
+		var s := m.agora as SalaDosToneis
+		var q := s.por_secar(f.position)
+		if not q.is_empty() and f.position.distance_to(q["c"]) > float(s.regra["toneis"]["junto_m"]) - 0.6:
+			return _ate(q["c"])
+	if m.agora is SalaDasChaves and is_instance_valid((m.agora as SalaDasChaves).corredora):  # corta-lhe o caminho, não lhe corre atrás
+		var s := m.agora as SalaDasChaves
+		var d := f.distancia(s.corredora)
+		if d > (f.ate_onde_bate() * 0.85 if f.atira() or f.lanca() else 1.5):
+			return _ate(s.corredora.position.lerp(s.destino, 0.7 if d > 3.0 else 0.25))
+	if usa_pipas and m.agora is SalaDaAdega and (m.agora as SalaDaAdega).abre() and (m.agora as SalaDaAdega).chefe():
+		var c := (m.agora as SalaDaAdega).chefe()
+		var pp := m.agora.pipas
+		for q in pp.paradas:  # há uma à mão, e ele está do outro lado dela: empurra-a
+			var pipa := Regiao.em3(q["c"])
+			if q["como"] != PipasDaMasmorra.Parada.DE_PE or f.position.distance_to(pipa) > 3.5 or pipa.distance_to(c.position) > 7.0 or pipa.distance_to(c.position) < 1.5:
+				continue
+			var para := (c.position - pipa).normalized()
+			if f.position.distance_to(pipa) < 3.5 and (pipa - f.position).normalized().dot(para) > 0.97:
+				return (pipa - f.position).normalized()
 	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
 		return _ate(m.alvo())
 	return Vector3.INF
@@ -457,10 +496,19 @@ func _melhor_alvo() -> Campones:
 			n += 2.0
 		if _atira(c):
 			n -= 3.0
+		if _leva_a_chave(c):
+			n -= 5.0
 		if n < nota:
 			nota = n
 			melhor = c
 	return melhor
+
+
+func _leva_a_chave(c: Campones) -> bool:
+	if not partida is Jornada:
+		return false
+	var s := (partida as Jornada).atividades.masmorra.agora
+	return s is SalaDasChaves and (s as SalaDasChaves).corredora == c
 
 
 func _serve(_c: Campones) -> bool:

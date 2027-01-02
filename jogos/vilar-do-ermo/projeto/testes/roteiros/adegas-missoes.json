@@ -1,0 +1,16 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "prova", "com": ["vale_todo"]},
+  {"chamar": "prova", "com": ["venceu_a", "galeria", 1]},
+  {"espera": 0.3, "tocar": "Mapa"},
+  {"quando": "estado", "igual": "mapa", "ate": 3},
+  {"espera": 0.4, "tocar": "Adegas de Vilar"},
+  {"espera": 0.4, "foto": "0a-mapa"},
+  {"tocar": "Aba Missões"},
+  {"espera": 0.4, "tocar": "Missão 2"},
+  {"espera": 0.4, "foto": "0b-missoes"},
+  {"tocar": "Ir até lá"},
+  {"quando": "estado", "igual": "pausa", "ate": 3},
+  {"espera": 0.3, "foto": "1-entrada"},
+  {"espera": 0.2, "fim": true}
+]

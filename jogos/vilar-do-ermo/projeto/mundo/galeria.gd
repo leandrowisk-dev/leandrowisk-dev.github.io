@@ -114,6 +114,9 @@ func _erguer(_p: Dictionary) -> void:
 	for s in salas:
 		_mobilar(s)
 		_por_os_montes(s)
+		_por_as_pipas(s)
+		for q: Array in s["regra"].get("toneis", {}).get("onde", []):
+			terreno.por_redondo(na_sala(s["n"], q[0], q[1]), float(s["regra"]["toneis"]["raio_m"]))
 		_por_local(s)
 	for s in salas:  # depois de tudo: o que se veste não gasta o sorteio de quem já estava
 		TracoDaGaleria.vestir(self, s)
@@ -164,6 +167,17 @@ func _por_os_montes(s: Dictionary) -> void:
 		var id := "monte_%d_%d" % [s["n"], (s["montes"] as Array).size()]
 		var c := na_sala(s["n"], q[0], q[1])
 		(s["montes"] as Array[Dictionary]).append({"id": id, "c": c, "giro": float(q[2]), "larg": r["larg"]})
+		terreno.por_tranqueira(id, c, Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"])), float(q[2]))
+
+
+## As paradas: fecham o chão até ele as empurrar. Quem as desenha é `CoisasDaMasmorra`.
+func _por_as_pipas(s: Dictionary) -> void:
+	s["pipas"] = [] as Array[Dictionary]
+	for q: Array in s["regra"].get("pipas", {}).get("onde", []):
+		var r: Dictionary = regra["pipa"]
+		var id := "pipa_%d_%d" % [s["n"], (s["pipas"] as Array).size()]
+		var c := na_sala(s["n"], q[0], q[1])
+		(s["pipas"] as Array[Dictionary]).append({"id": id, "c": c, "giro": float(q[2])})
 		terreno.por_tranqueira(id, c, Vector2(float(r["larg"]) / 2.0, float(r["meia_funda"])), float(q[2]))
 
 

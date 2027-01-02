@@ -9,8 +9,12 @@ enum Fase { FORA, SALA, PASSAGEM, VITORIA }
 const ID := "masmorra"
 
 var fase := Fase.FORA
-## Qual delas: a chave em masmorras.json.
+## Qual delas: a chave em masmorras.json. Um só objeto serve todas: `escolher` troca-a, e só fora de uma partida.
 var qual := "galeria"
+## A regra e o prêmio de todas, com o que esta tem de seu por cima.
+var _premio: Dictionary = {}
+## O lugar do vale onde fica a boca de cada uma.
+var _lugares: Dictionary = {}
 var galeria: Galeria
 ## A sala em que se luta, ou a que vem a seguir a esta passagem (a primeira é 0).
 var sala := 0
@@ -22,6 +26,8 @@ var quedas_por_sala: Array[int] = []
 var tempos: Array[float] = []
 var lacaios_ao_entrar := 0
 var elites_ao_entrar := 0
+## Quantas pipas soltas já saíram nesta partida: a primeira avisa mais tempo.
+var soltas := 0
 ## Quem já pagou experiência nesta sala: repeti-la só paga os outros.
 var pagos: Dictionary = {}
 ## Só para medir: a força que teria com outro número de cidades.
@@ -33,33 +39,122 @@ var _respiro := 0.0
 func _init(da_luta: Luta, o_mundo: EstadoDoMundo, o_local: Dictionary) -> void:
 	super(da_luta, o_mundo, o_local)
 	id = ID
-	_r = Dados.tabela("masmorras")["regra"]
+	_ler()
 
 
-func dela() -> Dictionary:
-	return Dados.tabela("masmorras")[qual]
+## Todas as que há, pela ordem da tabela.
+static func todas() -> Array[String]:
+	var saida: Array[String] = []
+	var t := Dados.tabela("masmorras")
+	for k: String in t:
+		if t[k] is Dictionary and (t[k] as Dictionary).has("planta"):
+			saida.append(k)
+	return saida
+
+
+func dela(de := qual) -> Dictionary:
+	return Dados.tabela("masmorras")[de]
+
+
+## Passa a ser esta. Lá dentro não troca. O que a outra tinha a meio fica onde estava, e um baú por fechar também.
+func escolher(outra: String) -> void:
+	if outra == qual or andando() or outra not in todas():
+		return
+	qual = outra
+	_ler()
+
+
+func _ler() -> void:
+	_r = _com_o_dela("regra", qual)
+	_premio = premio(qual)
+	local = lugar_de(qual)
+	centro = Regiao.em3(local["c"])
+	raio = float(local["raio"])
+
+
+func _com_o_dela(campo: String, de: String) -> Dictionary:
+	return (Dados.tabela("masmorras")[campo] as Dictionary).merged(dela(de).get(campo, {}), true)
+
+
+## O lugar do vale onde fica a boca desta.
+func lugar_de(de: String) -> Dictionary:
+	if _lugares.is_empty():
+		for q in todas():
+			for l in mundo.regiao.locais.lista:
+				if l["id"] == dela(q)["lugar"]:
+					_lugares[q] = l
+	return _lugares[de]
+
+
+## O que se escreve num botão que leva a esta: o sinal de sempre para a primeira, e com o nome para as outras.
+static func sinal_de(de: String) -> String:
+	return ID if de == todas()[0] else "%s:%s" % [ID, de]
+
+
+## De que masmorra fala este sinal. "" = de nenhuma.
+static func do_sinal(sinal: String) -> String:
+	for q in todas():
+		if sinal == sinal_de(q):
+			return q
+	return ""
+
+
+## Fora de uma partida, é a da boca que ele tem à vista.
+func a_da_boca(ate_m: float) -> void:
+	var dele := luta.heroi_perto(centro).position
+	for q: String in _lugares:
+		if q != qual and dele.distance_to(Regiao.em3(_lugares[q]["c"])) < ate_m:
+			escolher(q)
+			return
+
+
+## A que se mostra em Missões: a da Lendária mais perto; empatadas, a que ele deixou a meio, e depois a que não fez por último.
+## "" = nenhuma aberta ainda.
+func a_melhor() -> String:
+	var melhor := ""
+	var nota := INF
+	for q in todas():
+		var n := faltam_para_a_lendaria(q) * 10.0 - (2.0 if int(partida(q).get("sala", 0)) > 0 else 0.0) + (1.0 if _heroi().masmorras["ultima"] == q else 0.0)
+		if aberta(q) and n < nota:
+			nota = n
+			melhor = q
+	return melhor
 
 
 func regra() -> Dictionary:
 	return _r
 
 
-func quantas() -> int:
-	return (dela()["salas"] as Array).size()
+func quantas(de := qual) -> int:
+	return (dela(de)["salas"] as Array).size()
 
 
 func _heroi() -> Heroi:
 	return luta.comando_de(luta.heroi_perto(centro)).heroi
 
 
-func partida() -> Dictionary:
-	return _heroi().masmorras["partida"]
+## A partida a meio nesta. Vazia = nenhuma.
+func partida(de := qual) -> Dictionary:
+	var h := _heroi().masmorras
+	return h["partida"] if (h["partida"] as Dictionary).get("qual", "") == de else (h["guardadas"] as Dictionary).get(de, {})
+
+
+## A partida em uso passa a ser a desta; a da outra espera guardada, na sala em que ficou.
+func _trocar_a_partida() -> void:
+	var h := _heroi().masmorras
+	var em_uso: Dictionary = h["partida"]
+	if em_uso.get("qual", "") == qual:
+		return
+	h["partida"] = partida()
+	(h["guardadas"] as Dictionary).erase(qual)
+	if not em_uso.is_empty():
+		h["guardadas"][em_uso["qual"]] = em_uso
 
 
 # --- a boca, no vale ---
 
-func aberta() -> bool:
-	return Dados.tabela("masmorras")["ligado"] and (_heroi().nivel >= int(dela()["nivel"]) or not partida().is_empty())
+func aberta(de := qual) -> bool:
+	return Dados.tabela("masmorras")["ligado"] and (_heroi().nivel >= int(dela(de)["nivel"]) or not partida(de).is_empty())
 
 
 func boca() -> Vector3:
@@ -71,13 +166,21 @@ func giro_da_boca() -> float:
 	return float(dela()["boca"]["giro"]) + float(local["giro"])
 
 
+## Nas Adegas, o forno a aquecer vem primeiro: entrar perdia-o.
+func lugar_a_andar() -> bool:
+	if not dela().get("espera_pelo_lugar", false):
+		return false
+	var a := (luta as Jornada).atividades.de(local["id"]) if luta is Jornada else null
+	return a != null and a.andando()
+
+
 ## Onde ele fica ao sair: diante da boca.
 func frente() -> Vector3:
 	return boca() + Vector3.BACK.rotated(Vector3.UP, giro_da_boca()) * float(dela()["boca"]["frente_m"])
 
 
 func na_boca() -> bool:
-	return not andando() and aberta() and luta.heroi_perto(frente()).position.distance_to(frente()) <= float(dela()["boca"]["alcance_m"])
+	return not andando() and aberta() and not lugar_a_andar() and luta.heroi_perto(frente()).position.distance_to(frente()) <= float(dela()["boca"]["alcance_m"])
 
 
 func rotulo() -> String:
@@ -125,9 +228,12 @@ func gente(no_normal: int) -> int:
 # --- a regra da vez ---
 
 ## Os ids das que valem nesta partida ou, por começar, na próxima.
-func regras() -> Array:
-	return partida()["regras"] if andando() or (not partida().is_empty() and not partida().get("bau", false)) \
-		else SorteDaMasmorra.regras_da_vez(qual, _heroi().masmorras, mundo.regiao.semente, int(da_faixa(_r["regras_da_vez"])))
+func regras(de := "") -> Array:
+	if de == "":
+		de = qual
+	var p := partida(de)
+	return p["regras"] if andando() or (not p.is_empty() and not p.get("bau", false)) \
+		else SorteDaMasmorra.regras_da_vez(de, _heroi().masmorras, mundo.regiao.semente, int(da_faixa(_r["regras_da_vez"])))
 
 
 func da_regra(id_dela: String) -> Dictionary:
@@ -167,6 +273,7 @@ func comecar_em(onde: Galeria) -> void:
 		pagos[k] = true
 	quedas_por_sala.clear()
 	tempos.clear()
+	soltas = 0
 	for i in quantas():
 		quedas_por_sala.append(0)
 		tempos.append(0.0)
@@ -179,6 +286,7 @@ func comecar_em(onde: Galeria) -> void:
 
 ## O terreno para esta partida; a semente é a da que ficou por acabar, se há uma.
 func cavar() -> Galeria:
+	_trocar_a_partida()
 	if partida().is_empty() or partida().get("bau", false):
 		_heroi().masmorras["partida"] = SorteDaMasmorra.nova(qual, _heroi().masmorras, regras(), luta.sorte)
 	return Galeria.cavar(qual, mundo.regiao.tamanho, int(partida()["semente"]), partida())
@@ -293,34 +401,35 @@ func _acabou() -> void:
 	largar()
 	var h := _heroi()
 	h.masmorras["vitorias"][qual] = vitorias() + 1
+	h.masmorras["ultima"] = qual
 	h.masmorras["ultima_regra"] = "+".join(PackedStringArray(usou))
 	h.masmorras["partida"] = {"qual": qual, "semente": semente, "regras": [], "sala": 0, "quedas": quedas, "bau": true, "pagos": [], "pontos": int(premio()["firmar"].get(luta.dificuldade, 10))}
 	luta.despojos_da_masmorra(premio(), f, (vitorias() - 1) % int(premio()["lendaria"]["a_cada"]) == 0)
 	Eventos.masmorra_acabou.emit("venceu")
 
 
-func premio() -> Dictionary:
-	return Dados.tabela("masmorras")["premio"]
+func premio(de := "") -> Dictionary:
+	return _premio if de == "" else _com_o_dela("premio", de)
 
 
-func vitorias() -> int:
-	return int((_heroi().masmorras["vitorias"] as Dictionary).get(qual, 0))
+func vitorias(de := qual) -> int:
+	return int((_heroi().masmorras["vitorias"] as Dictionary).get(de, 0))
 
 
 ## Quantas faltam, com esta, para a próxima Lendária certa. 1 = é nesta.
-func faltam_para_a_lendaria() -> int:
-	var cada := int(premio()["lendaria"]["a_cada"])
-	return 1 if vitorias() == 0 else cada - (vitorias() - 1) % cada
+func faltam_para_a_lendaria(de := qual) -> int:
+	var cada := int(premio(de)["lendaria"]["a_cada"])
+	return 1 if vitorias(de) == 0 else cada - (vitorias(de) - 1) % cada
 
 
-## Venceu e ainda não disse que poder firmar.
+## Venceu, numa qualquer, e ainda não disse que poder firmar.
 func deve() -> bool:
-	return not andando() and partida().get("bau", false)
+	return not andando() and _heroi().masmorras["partida"].get("bau", false)
 
 
 ## Os pontos deste baú e os que ele tinha guardado.
 func pontos() -> int:
-	return int(partida().get("pontos", 0)) + int(_heroi().masmorras["firmeza"])
+	return int(_heroi().masmorras["partida"].get("pontos", 0)) + int(_heroi().masmorras["firmeza"])
 
 
 ## Escolheu o poder ("" = guardar). Fecha o baú, uma vez só. Com todos cheios, o baú paga em Ferro. Devolve o que dizer.
@@ -374,8 +483,15 @@ func tranqueira(de: Vector3, ate: float) -> Dictionary:
 	return agora.tranqueira(de, ate) if agora and fase == Fase.SALA else {}
 
 
+## Um golpe ou uma habilidade dele passou aqui: a pipa parada que lá estiver põe-se a andar.
+func tocar_pipa(onde: Vector3, raio: float) -> void:
+	if andando() and agora and agora.pipas:
+		agora.pipas.tocar(onde, raio)
+
+
 ## Uma habilidade que pega à volta também parte o que está no chão.
 func abalar(onde: Vector3, raio: float, dano: int) -> void:
+	tocar_pipa(onde, raio)
 	var t := tranqueira(onde, raio)
 	if not t.is_empty():
 		ferir(t["id"], dano)
@@ -400,7 +516,7 @@ func frase() -> String:
 			return "Siga para a sala %d" % (sala + 1)
 		Fase.SALA:
 			return agora.frase()
-	return "A galeria é sua"
+	return dela()["venceu"]
 
 
 ## Para onde a seta aponta: a porta aberta ou, na sala, o que falta.

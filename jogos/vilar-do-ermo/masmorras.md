@@ -194,15 +194,15 @@ Os que têm número confirmam-se com o piloto: quatro árvores, duas partidas po
 
 ## 5. Depois desta
 
-Uma por cidade vencida, com as mesmas salas em outra pedra, **um objetivo novo** e outro chefe, para cada uma ser a resposta a uma pergunta diferente.
+Cada uma com o mesmo motor, **um objetivo novo** e outro chefe, para cada uma ser a resposta a uma pergunta diferente.
 
 | Ordem | Masmorra | Objetivo novo | Chefe e o que dá |
 |---|---|---|---|
-| 2 | **Adegas de Vilar** | Apanhar quem corre com a chave da porta (a chave nasce e acaba ali) | Estêvão e Constança (`estevao`): peças de **defesa** |
+| 2 | **Adegas de Vilar**: desenho completo na parte 7 | Apanhar quem corre com a chave; esvaziar os tonéis | Estêvão e Constança (`estevao`): peças de **defesa** |
 | 3 | **Celeiro do Casal** | Abrir caminho entre fardos a arder | A Caseira: Lendária de um **encaixe** à escolha |
 | 4 | **Cisterna de Pedralva** | Abrir três comportas; a água baixa e mostra o caminho | Almotacé e Cravo (`almotace`): um **poder que falta**, à escolha entre 3 |
 
-A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém, só diz o que corrigir. Com duas abertas, a folha de Missões mostra a que tem a Lendária mais perto.
+A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém, só diz o que corrigir. Com duas abertas, a folha de Missões mostra a que tem a Lendária mais perto; empatadas, a que ele não fez por último.
 
 **Pedido opcional ao Estúdio de Personagens, sem pressa:** um chefe próprio de galeria, mineiro adulto, com golpe de picareta no chão. Nada espera por ele.
 
@@ -215,3 +215,354 @@ A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém
 | Sete minutos é estimativa | Critério 1 | Mexer no número de grupos, nunca na vida deles |
 | Parede e gente a tapar o herói numa tela pequena | Fotos de cada sala com 24 e 40 | Baixar a parede sul; tirar peças do meio |
 | Firmar deixa a caça à sorte sem graça | O usuário deixa de ligar a Lendárias novas | Baixar os pontos por vitória, não o teto |
+
+## 7. A SEGUNDA: Adegas de Vilar
+
+**Em uma frase:** na Galeria ele aguenta o que lhe cai em cima; nas Adegas ele empurra pipas contra os outros e foge das que vêm a rolar.
+
+**Construída em 2027-01-02, os sete passos; falta o usuário jogar.** O que saiu diferente do desenho, e o que se mediu, está em **7.12**, que manda sobre o resto desta parte. *(medido)* = número da Galeria; *(conta)* = tirado dela ou dos JSON; *(estimativa)* = palpite a medir. O que aqui não se diz é igual à Galeria (partes 3 e 4): entrar, cair, sair, últimos de pé, experiência, poções, regra da vez, Firmar.
+
+### 7.1 O que muda
+
+| | Galeria | Adegas |
+|---|---|---|
+| O lugar | Cai pedra só no chefe | **Pipas** em todas as salas: empurram-se, rolam e rebentam |
+| Como se luta | Ficar e aguentar | Escolher o lado de onde se bate; atravessar a faixa na hora certa |
+| Objetivos novos | – | **Esvaziar** (guardar um sítio) e **apanhar** (cortar o caminho a quem corre) |
+| Chefe | Um, com pedra | **Uma dupla**, com pipa |
+| Dá | Arma, cabeça, braços | **Peito, pernas, pés** |
+
+**Ficou de fora:** o escuro com candeias. No celular taparia os avisos no chão, e duas novidades de lugar ao mesmo tempo são demais. Corredores estreitos só numa sala, e nunca abaixo de 4 m.
+
+**Onde e quando**
+- **Boca:** na **Carvoaria do Cepo** (312, 26), debaixo dos fornos do próprio Estêvão: `lugar: "carvoaria_do_cepo"`, `c: [5.2, -6.3]`, `giro: 0.12`. O sítio já existe e está livre entre os fornos e o toco *(conta)*. Lugar novo mudaria o sorteio do vale.
+- **Nível 8**, sem pedir cidade nem a Galeria. Força, 1 + cidades, de 1 a 3, como lá.
+- Apertar Aquecer no forno e entrar nas Adegas são sítios a 5 m um do outro: os botões não se cruzam. Com o forno a aquecer, não se entra.
+- **Não é** o caso das adegas de `resistencia.md` 4.4: esse pede a Guiomar e fica como está. Aqui nada se encomenda ao outro estúdio.
+
+### 7.2 A pipa
+
+Uma regra, duas maneiras de a ver. Vale em todas as salas.
+
+| | Pipa parada | Pipa solta |
+|---|---|---|
+| Onde | Nos sítios marcados `O` | Sai de uma boca e vai até à outra, pela faixa do meio |
+| Quem a põe a andar | **Ele, andando contra ela 0,25 s**, ou com um golpe ou habilidade que a apanhe | A sala, de tantos em tantos segundos, ora de um lado, ora do outro |
+| Aviso | Treme 0,25 s | Faixa no chão **1,2 s** antes |
+| Caminho | Em linha reta, para longe dele, até 10 m | Os 24 m da sala |
+| Velocidade | 7 m/s | 8 m/s |
+| Fere | **Só os outros.** Ele e os dele nunca | **Todos**, uma vez cada |
+| Acaba | Rebenta em parede, peça, tonel ou outra pipa. Não volta | Some na boca do outro lado |
+
+- **O que faz a quem apanha:** 40 de dano × a força, o da pedra; empurra 1 m para o lado e faz tropeçar. Elite e chefe não tropeçam nem são empurrados.
+- **Ao rebentar:** vinho num raio de 2,5 m, 5 s: os inimigos lá dentro andam devagar (o estado `lentidao` que já existe). A ele não faz nada.
+- **Nele**, a solta dá 26 × a força, e num lacaio 30, como a pedra. Da vida cheia nunca mata.
+- **Parada, fecha o chão** como um monte de armas; a rolar e rebentada, não.
+- **A solta espera** se alguém ainda está a entrar por uma boca, e não há segunda enquanto a primeira rola. Só corre com luta na sala.
+- **Lacaio não toca em pipa parada.** Senão gastava-as todas antes de o jogador chegar.
+- **Os tiros** passam por cima da que rola; na parada, contam como golpe.
+
+**Para as seis classes:** empurrar é andar, e fugir é andar. Nenhum objetivo pede lacaio, corpo, tiro ou golpe de perto.
+
+### 7.3 As salas
+
+Mesmo terreno da Galeria: 32 × 124 m, as mesmas portas, bocas, passagens, 6 ordens, 2 lados e listas A e B. Conferido por conta em todas: há caminho da porta a cada grupo, boca e porta; portas e bocas livres; obstáculos até 7% do chão.
+
+Plantas: 1 letra = 1 m, norte em cima, câmera do sul. `O` pipa parada, `T` tonel, `E` estante de pipas (1,1 m de altura, não tapa ninguém), `1 2 3` grupo que dorme, `k` ponto de quem corre, `X` chefe, `-` faixa da pipa solta, `< >` bocas, `b c i s l` barril, caixote, esteio, saco, lenha.
+
+**A curva:** empurrar sem risco (sala 1); as três do meio trocam de ordem, e cada uma junta uma coisa só; no chefe, tudo. Como a Ladeira pode sair depois ou antes das outras, a faixa explica-se sozinha: a primeira pipa solta da partida vem com **2 s** de aviso e quando ele ainda está perto da porta sul.
+
+**Sala 1, Rampa das Pipas (limpar) e lugar do meio, Os Três Tonéis (esvaziar)**
+```text
+                              #####    #################
+                              #...i....i..EEEEEE.......#
+#################    #####    #b..........EEEEEE.......#
+#...............i....i...#    #........................#
+#EE....................EE#    #...................TT...#
+#EE....................EE#    #...................TT...#
+#EE.........3..........EE#    #........................#
+#EE....................EE#    #............1...........#
+#........................#    <................O.......>
+#..............O.........#    <.......O................>
+#.....1.............2....#    <........................>
+#........................#    #........................#
+#........................#    #...........TT...........#
+#........................#    #...........TT...........#
+#........O......O........#    #...TT...................#
+#........................#    #...TT...................#
+#........................#    #........................#
+#.b....................c.#    #.......................b#
+#..b.....................#    #......................s.#
+###########    ###########    #################    #####
+```
+**Lugares do meio: Corredor das Chaves (apanhar) e Ladeira (limpar com pipa solta)**
+```text
+#################    #####    #####    #################
+#b.......................#    #llli....i...............#
+#........................#    #lll.....................#
+#..k.........k........k..#    #........................#
+#........2...............#    #............2.......3...#
+#...............O........#    #........................#
+#....EEEEEE....EEEEEE....#    #........................#
+#....EEEEEE....EEEEEE....#    #........................#
+<........................>    <------------------------>
+<.................1......>    <------------------------>
+<........................>    <------------------------>
+#........................#    #........................#
+#....EEEEEE....EEEEEE....#    #........................#
+#....EEEEEE....EEEEEE....#    #........................#
+#.........O..............#    #......1.................#
+#........................#    #........................#
+#..k.........k........k..#    #........................#
+#........................#    #.......................c#
+#.......................b#    #b.......................#
+#####    #################    #################    #####
+```
+**Sala 5, Adega do Cepo**
+```text
+##########################
+#.b......EEEEEEEE......c.#
+#.b......EEEEEEEE......b.#
+#........................#
+#........................#
+#........................#
+#....O..............O....#
+#........................#
+#i...........X..........i#
+#........................#
+#........................#
+#........................#
+<------------------------>
+<------------------------>
+<------------------------>
+#........................#
+#........................#
+#.....O.............O....#
+#........................#
+#........................#
+#........................#
+#........................#
+#........................#
+#####    #################
+```
+
+| Sala | Ensina | Tensão | Respiro | Dura *(conta)* |
+|---|---|---|---|---|
+| **Rampa das Pipas** | Da porta, as duas primeiras pipas apontam aos dois grupos que dormem: empurrar uma abre a luta a favor | As duas últimas vagas | Até empurrar, nada acorda | 35 a 55 s |
+| **Os Três Tonéis** | Guardar um sítio | O segundo grupo entra a meio do tonel | O caminho até ao tonel seguinte | 75 a 100 s |
+| **Corredor das Chaves** | Cortar caminho pelo vão do meio | O grupo que vem com a chave | Depois de a apanhar | 75 a 105 s |
+| **Ladeira** | Atravessar na hora certa, e pôr os outros na faixa | Duas vagas seguidas com pipa | Os lados da sala, fora da faixa | 75 a 100 s |
+| **Adega do Cepo** | Nada de novo | Aos 50% de vida do Cepo | A última passagem enche tudo | 40 a 70 s |
+
+**Os Três Tonéis.** Ficar a menos de **3,5 m** de um tonel esvazia-o em **16 s**, com a barra de `Eventos.andamento`.
+- Qualquer ordem. Sair pausa; nada se perde e não há limite de tempo.
+- Ao começar cada tonel entra um grupo; aos 8 s dele, outro. Se já há mais de 15 de pé, o grupo espera na `fila`, como as vagas.
+- Não conta com ele caído. Lacaio não esvazia.
+- Com os três secos, a sala acaba quando cair quem entrou.
+
+**Corredor das Chaves.** Três chaves, uma de cada vez. Quem a leva é uma **Vizinha**, com um feixe de luz por cima.
+- Entra por uma boca com o seu grupo e corre entre os seis pontos `k`, em roda, a **2,4 m/s** (ele anda a 3). Escolhe sempre o vizinho mais longe dele e descansa **1,2 s** em cada ponto. Não ataca.
+- **55 de vida × a da dificuldade**: uns dois golpes, para não cair com um tiro ao acaso. Tropeça, levanta-se e continua.
+- Caindo, a chave conta logo: não se apanha do chão. Aí entra o grupo que segue, e a chave seguinte vem quando sobram 15 ou menos.
+- **Nunca fica presa no jogo do gato:** aos 8 s cansa-se: anda a metade e descansa 4 s em cada ponto. Se não avança em 3 s, escolhe outro ponto.
+- Paga a experiência de uma Vizinha. Não conta para "últimos de pé": quem corre não vem ter com ele.
+
+**Ladeira.** Limpar, com uma pipa solta a cada **8 s**. Os grupos que dormem estão fora da faixa.
+
+**Elites:** uma por lugar do meio, no segundo grupo da sala; do Tormento 2 em diante, só nos lugares 3 e 4 *(medido na Galeria)*.
+
+### 7.4 O chefe: o Cepo e a Restolha
+
+Estêvão (`estevao`) e Constança (`constanca`), com a guarda. Golpes, corrida e par são os de hoje, das Ondas e de Vilar; **nenhum gesto novo**.
+
+- **O truque:** uma pipa que apanhe Estêvão, solta ou empurrada, deixa-o **descoberto 7 s** (eram 3), a levar o dobro, no máximo uma vez a cada 10 s. É o `expor` do Cravo.
+- **A solta** sai a cada **7 s**. Chegar à faixa, esperar o aviso e dar dois passos: ele vem atrás a 2,15 m/s e fica nela. Há ainda quatro paradas para quem preferir empurrar.
+- **Quem luta de longe** tem a corrida dele: ao fim de 4 s sozinho, ele corre até 10 m em linha reta. Ficar do outro lado da faixa trá-lo para ela.
+- **Constança** corre à volta e morre cedo. Caindo um, o outro bate mais seguido (`ao_cair_um`, já existe): a escolha de quem cai primeiro é do jogador.
+- **Aos 50% de Estêvão** entram 8 `corrida` pelas bocas, uma vez.
+- **Acaba** com os dois e a guarda no chão. Se Constança for a última, a seta aponta para ela.
+- Com `pedra_solta`, a pedra cai como nas outras salas, a cada 5 s, e não o abre. Ela não avisa enquanto uma pipa avisa ou rola.
+
+**Vida** *(conta, nível 10, força 3)*: Estêvão 60 × 6 × 5,0 × 1,51 = 2.720; Constança 30 × 3 × 5,0 × 1,51 = 680. Juntos **3.400**, contra 3.240 de Domingos, que durou 38 a 60 s. Nos Tormentos 1 a 3, 3,7 / 3,5 / 3,1, a mesma descida que ele precisou. **Alvo: 40 a 70 s**, com três ou quatro pipas. O relógio conta até Estêvão cair.
+
+### 7.5 Números de partida
+
+| Sala | Gente | Galeria, para comparar *(medido)* |
+|---|---|---|
+| Rampa | 82 | 82 em 33 a 56 s |
+| Tonéis | 84, e 48 s parados no mínimo | Velas: 80 em 71 a 109 s |
+| Chaves | 97, três delas a correr | Velas: 80 em 71 a 109 s |
+| Ladeira | 106 | Paiol: 118 em 77 a 106 s |
+| Adega | 22 | 25 em 38 a 60 s |
+| **Total** | **391** | 435 |
+
+- **Tempo** *(conta)*: 5 min a 7 min 10 s de luta, mais 20 a 30 s de passagens. No nível 10 deve ficar entre 6 e 7 min e meio. Se sair abaixo de 6, mais uma vaga na Ladeira e uma na Rampa.
+- **Experiência** *(conta)*: perto de 1.450, contra 1.600. Por minuto fica igual: nenhuma é a melhor para subir de nível.
+- **Laços com limite:** seis grupos nos Tonéis, seis nas Chaves, três chaves, 8 chamados no chefe, pipa a cada 7 s no mínimo.
+
+**Os dois erros da Galeria, tratados à partida:**
+
+| Erro | O que se faz já | Se voltar |
+|---|---|---|
+| **A sala 2 juntou as quedas** nos Tormentos | Sem elite no lugar 2 do Tormento 2 em diante | Uma vaga a menos no lugar 2, seja qual for a sala. Não mexer na sala em si: ela troca de lugar |
+| **Tormentos 2 e 3 mais duros que o pedido** | Começa-se **abaixo**: 28 em cena e não 32; elite com **um** poder e não dois; 3 atacantes a mais, como lá | Primeiro menos gente em cena, depois vida do chefe. Nunca vida dos comuns |
+
+Sobe-se depois de medir, se menos de 10% das partidas tiverem queda.
+
+### 7.6 Prêmio, e porque se alterna
+
+- **Firmar** dá os mesmos pontos, **em qualquer poder** e na mesma reserva. A última coisa a fazer era obrigar a uma delas.
+- **Lendária, 1 de 3:** na primeira vitória **daqui** e a cada 3 **daqui**, só de **peito, pernas e pés** (`lado: "pano"`, que `Premios.do_lado` já lê).
+- **A peça Rara** passa a sair do lado do chefe, **nas duas** masmorras: cada visita acerta no lado certo, mesmo sem Lendária.
+- Ouro, Ferro e experiência do baú: iguais.
+
+**Por que alternar:**
+1. Uma build pede os **seis** encaixes, e cada masmorra só dá três. Ficar numa só deixa metade do corpo à sorte das Ondas.
+2. A primeira vitória de cada uma dá Lendária: abrir a segunda vale logo.
+3. As contagens são à parte. Com uma a faltar 1 e outra a faltar 3, há sempre uma melhor hoje, e Missões di-lo.
+
+**Não há** prêmio que encolhe por repetir nem bônus do dia: quem gosta só de uma não perde nada.
+
+### 7.7 O que é dado e o que é código
+
+**Só dados** (`livro/dados/comum/jogo/masmorras.json`, e daí para `projeto/dados/`): a entrada `adegas`, com a `planta` da Galeria copiada e as salas de 7.8; uma paleta `adega` em `locais.json`, partindo da `galeria`, mais quente (`sol` `#FFD9A0`, `ambiente` `#8A86A0`), sem escurecer.
+
+**Código que muda** (pequeno, e a Galeria tem de ficar igual):
+
+| Onde | O quê |
+|---|---|
+| `masmorra.gd` | `escolher(qual)` troca `qual`, `local` e a partida, só por começar ou fora dela. `regra()` e `premio()` = o de todas com o da masmorra por cima, e `_r` lê-se sempre daí. "A galeria é sua" passa a dado (`venceu`) |
+| `atividades.gd` | Um só objeto `masmorra`, como hoje. Fora da partida, `escolher` a da boca mais perto |
+| `jornada.gd` | `jogar_masmorra(qual)`; `golpe_no_vazio` e `abalar` chamam também `masmorra.tocar_pipa(onde, raio)` |
+| `sorte_da_masmorra.gd` | `_virar` vira também `pipas.onde`, `toneis.onde` e `chaves.pontos` |
+| `sala_da_masmorra.gd` | Duas linhas no `match` mais a do chefe, e as pipas: `passo`, `coisas`, `tocar_pipa` |
+| `sala_da_forja.gd` | Ler o `junto` de `rpg.json` e pôr o par, como `Ondas._por_o_chefe` |
+| `galeria.gd`, `rocha_da_galeria.gd` | Pipas paradas fecham o chão, pelo caminho de `_por_os_montes`; tonéis são sólidos; cor e material da parede vêm de `parede` |
+| `sinais_dos_lugares.gd` | A boca vê-se no lugar da masmorra mais perto, não só na Pedreira |
+| `metas.gd`, `textos_da_masmorra.gd`, mapa | Uma folha só, a da Lendária mais perto; cada lugar no mapa com a sua |
+| `despojos.gd` | A Rara sai do lado do chefe |
+
+**Código novo:** `pipas_da_masmorra.gd` (a pipa inteira: paradas, solta, quem apanha, vinho), `sala_dos_toneis.gd`, `sala_das_chaves.gd`, `sala_da_adega.gd` (herda da Forja).
+
+**Ligações que já servem:** faixa no chão, `Eventos.risco_anunciado` (pede um nó de onde sai: um na boca); correr, `Campones.correr_ate`; descoberto, `Campones.expor`; entrar pelas bocas, `Bando.so_por`.
+
+**Cuidados, vistos no código:**
+- `correr_ate` põe a vida em **1**. A sala repõe a vida de quem leva a chave logo a seguir, e guarda-a entre pontos; manda-a correr outra vez depois de tropeçar.
+- A pipa **não** entra em `tranqueira()`: é por aí que os lacaios acham o que partir.
+- `golpe_no_vazio` só corre quando o golpe não acha ninguém. Por isso o empurrão com o corpo é o modo principal.
+- `luta.perigo` guarda um perigo só. A faixa não o usa, e o piloto lê-a da sala.
+- `SalaDaForja.da_pedra` lê `regra["pedra"]`, que aqui não há: `SalaDaAdega` usa o da sala de base.
+
+**Save 15**, só acrescenta: `masmorras.guardadas = {}`, a partida a meio da masmorra que não está em uso. Entrar na outra guarda esta e não a perde. O baú por firmar de uma trava a entrada nas duas, como hoje.
+
+**Cenário, tudo por código, nenhuma imagem:** pipa deitada, estante e tonel são **uma malha** de `Pedreiro`, aduelas e três aros, em três medidas. Parede `r_cantaria`, chão `laje` e `cascalho`. Sons que há: rolar `pedrisco`, rebentar `lenha`, chave `compasso_certo`. Até **12 desenhos** a mais numa sala *(estimativa)*; página, **menos de 0,05 MB**.
+
+### 7.8 Dados das salas
+
+As cinco, prontas a copiar. `estante` é peça nova do casario; `pipas.onde` = [x, avanço, giro].
+```json
+"salas": [
+{"id": "rampa", "nome": "Rampa das Pipas", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "acorda_a_m": 4, "montam_longe_m": 8, "grupos": [["feira", 12, -7, 8.5], ["ceifa", 10, 7, 8.5], ["feira", 12, -1, 12.3]], "vagas": [["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12]], "pipas": {"onde": [[-3.2, 4.4, 0.8], [3.2, 4.4, -0.8], [2.6, 9.5, 0]]}, "lista_b": {"grupos": [["ceifa", 11, -7, 8.5], ["feira", 12, 7, 8.5], ["ceifa", 11, -1, 12.3]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["estante", -10.9, 13, 0.6, 2.0, 0, 1.1], ["estante", 10.9, 12.8, 0.6, 2.0, 0, 1.1], ["barril", -10.8, 1.2, 0.32, 0.32, 0, 0.8], ["barril", -10, 0.9, 0.32, 0.32, 0, 0.8], ["caixote", 10.6, 1.2, 0.4, 0.4, 0.4, 1], ["esteio", 3.3, 15.3, 0.45, 0.3, 0.1, 2.2], ["esteio", 8.7, 15.3, 0.45, 0.3, -0.1, 2.2]]},
+{"id": "toneis", "nome": "Os Três Tonéis", "largura": 24, "lado": -1, "bocas": true, "piso": "laje", "objetivo": "esvaziar", "diz": "Fique junto do tonel", "grupos": [["feira", 12, 0, 11.5]], "toneis": {"onde": [[8, 14], [0, 6], [-8, 4]], "raio_m": 1.0, "junto_m": 3.5, "dura_s": 16, "chegam": [[["milicia", 12], ["feira", 12]], [["carroca", 12], ["romaria", 12]], [["milicia", 12], ["carroca", 12]]]}, "pipas": {"onde": [[4.5, 10, 0], [-4.5, 9.5, 0]]}, "lista_b": {"grupos": [["romaria", 12, 0, 11.5]], "toneis": {"chegam": [[["romaria", 12], ["milicia", 12]], [["feira", 12], ["carroca", 12]], [["romaria", 12], ["milicia", 12]]]}}, "pecas": [["estante", 2, 17.2, 2.5, 0.6, 0, 1.1], ["barril", -11.2, 16.8, 0.32, 0.32, 0, 0.8], ["barril", 11.2, 1.0, 0.32, 0.32, 0, 0.8], ["saco", 10.4, 0.9, 0.28, 0.28, 0.7, 0.6], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2]]},
+{"id": "chaves", "nome": "Corredor das Chaves", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "apanhar", "diz": "Apanhe quem leva a chave", "grupos": [["ceifa", 11, 5, 9], ["feira", 11, -4, 14.8]], "chaves": {"quantas": 3, "quem": "vizinha", "vida": 55, "velocidade": 2.4, "descansa_s": 1.2, "cansa_a_s": 8, "cansada_vezes": 0.5, "cansada_descansa_s": 4, "pontos": [[-9.5, 2.6], [0, 2.6], [9.5, 2.6], [9.5, 15.4], [0, 15.4], [-9.5, 15.4]], "com": [["milicia", 8], ["carroca", 8], ["romaria", 8]], "seguem": [["romaria", 8], ["milicia", 8], ["feira", 8]]}, "pipas": {"onde": [[-2.2, 4.2, 1.57], [3, 13.8, 1.57]]}, "lista_b": {"grupos": [["romaria", 11, 5, 9], ["ceifa", 11, -4, 14.8]], "chaves": {"com": [["carroca", 8], ["romaria", 8], ["milicia", 8]], "seguem": [["milicia", 8], ["feira", 8], ["carroca", 8]]}}, "pecas": [["estante", -4.75, 6, 2.75, 0.6, 0, 1.1], ["estante", 4.75, 6, 2.75, 0.6, 0, 1.1], ["estante", -4.75, 12, 2.75, 0.6, 0, 1.1], ["estante", 4.75, 12, 2.75, 0.6, 0, 1.1], ["barril", -11.3, 17.3, 0.32, 0.32, 0, 0.8], ["barril", 11.3, 0.8, 0.32, 0.32, 0, 0.8]]},
+{"id": "ladeira", "nome": "Ladeira", "largura": 24, "lado": -1, "bocas": true, "piso": "cascalho", "objetivo": "limpar", "diz": "Cuidado com a pipa", "grupos": [["milicia", 12, -6, 4.4], ["ceifa", 10, 0.5, 14.4], ["feira", 12, 8, 14.4]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["feira", 12], ["romaria", 12], ["milicia", 12]], "solta": {"a_cada_s": 8}, "lista_b": {"grupos": [["romaria", 12, -6, 4.4], ["feira", 10, 0.5, 14.4], ["ceifa", 12, 8, 14.4]], "vagas": [["milicia", 12], ["feira", 12], ["romaria", 12], ["carroca", 12], ["milicia", 12], ["romaria", 12]]}, "pecas": [["barril", -11.2, 0.9, 0.32, 0.32, 0, 0.8], ["lenha", -10.6, 16.9, 1, 0.5, 0, 1], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["caixote", 11, 1.2, 0.4, 0.4, 0.3, 1], ["lasca", -7, 9.5, 0.4, 0.4, 0, 0.3, 0], ["lasca", 6, 9.2, 0.4, 0.4, 0, 0.3, 0]]},
+{"id": "adega", "nome": "Adega do Cepo", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "chefe_da_adega", "diz": "Use a pipa nele", "grupos": [], "chefe": {"quem": "estevao", "em": [0, 14], "vida_vezes": {"normal": 5.0, "tormento_1": 3.7, "tormento_2": 3.5, "tormento_3": 3.1}, "ajudantes": ["milicia", 12], "chama": ["corrida", 8]}, "solta": {"a_cada_s": 7}, "pipas": {"onde": [[-7, 5.6, 0], [7, 5.6, 0], [-7.5, 16, 0], [7.5, 16, 0]]}, "lista_b": {"chefe": {"ajudantes": ["carroca", 10]}}, "pecas": [["estante", 0, 21.2, 4.0, 0.6, 0, 1.1], ["barril", -10.9, 20.7, 0.32, 0.32, 0, 0.8], ["barril", -10.1, 21.1, 0.32, 0.32, 0, 0.8], ["barril", 10.9, 20.7, 0.32, 0.32, 0, 0.8], ["caixote", 10, 21, 0.4, 0.4, 0.5, 1], ["esteio", -11.2, 14, 0.45, 0.3, 1.5, 2.2], ["esteio", 11.2, 14, 0.45, 0.3, 1.5, 2.2]]}
+]
+```
+O resto da entrada `adegas` (`planta`: copiar a da `galeria`, sem mudar nada):
+```json
+"nome": "Adegas de Vilar", "botao": "Adegas", "lugar": "carvoaria_do_cepo", "nivel": 8,
+"boca": {"c": [5.2, -6.3], "giro": 0.12, "frente_m": 2.3, "alcance_m": 2.6},
+"chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés", "venceu": "As adegas são suas", "luz": "adega",
+"parede": {"material": "r_cantaria", "cor": [0.42, 0.37, 0.32]},
+"premio": {"lendaria": {"a_cada": 3, "lado": "pano"}},
+"regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
+"pipa": {
+ "empurra_s": 0.25, "encosta_m": 0.45, "treme_s": 0.25, "larg": 1.3, "meia_funda": 0.65, "meia_faixa": 0.75,
+ "velocidade": 7, "ate_m": 10, "dano": 26, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "afasta_m": 1.0,
+ "vinho": {"raio_m": 2.5, "dura_s": 5},
+ "solta": {"velocidade": 8, "aviso_s": 1.2, "primeiro_aviso_s": 2.0},
+ "abre": {"folga_m": 0.6, "expoe_s": 7, "expoe_vezes": 2, "outra_vez_s": 10}
+}
+```
+`regra`, `premio` e `pipa` juntam-se campo a campo ao que já há; o que falta vem do de todas.
+
+### 7.9 Passos de construção
+
+Cada um acaba com `testar.py` sem falha e a Galeria a passar nos seus testes.
+
+1. **Duas masmorras.** `escolher`, boca, save 15, e `adegas` só com a Rampa, sem pipas. Prova: entrar, cair, sair, trocar entre as duas a meio.
+2. **A pipa parada**, na Rampa: empurrar, rolar, rebentar, vinho. **Fotos, e o usuário pode experimentar.**
+3. **A pipa solta**, e a Ladeira.
+4. **Tonéis**, depois **Chaves**, cada uma com o piloto ensinado.
+5. **O chefe**, baú, lado "pano" e a Rara do lado.
+6. **Missões, Mapa, paleta, parede**, as três regras, listas B.
+7. **Medir** e ajustar, pela ordem de 7.5. Até três rodadas.
+
+O piloto aprende quatro coisas: ficar no tonel; ir ao ponto para onde a chave corre, não atrás dela; sair da faixa; levar o Cepo à faixa. Sem isto a medida não vale.
+
+### 7.10 Está pronta quando
+
+Piloto: quatro árvores, duas partidas por árvore e dificuldade; níveis 8 e 10 Normal, 14 T1, 20 T2, 26 T3.
+
+1. Da porta ao baú, **6 a 10 min** em todas as faixas; Estêvão cai em **40 a 70 s** (mediana de cada faixa).
+2. Acaba **ao menos 7 de cada 8**; entre 10% e 40% têm queda, **também no T2 e no T3**; nenhum lugar da fila faz mais de metade das quedas, com ao menos 10 quedas para contar.
+3. **200 sementes** sem luta: há caminho da porta sul a cada porta, boca, grupo, tonel e ponto `k`, com raio de 0,4 m; ninguém dorme dentro de peça ou pipa. E as 36 combinações, com A e B, jogam-se até ao fim com teto de 40, 24 e 14.
+4. **Nada depende de pipa:** com todas tiradas, as cinco salas ainda acabam.
+5. **Mas a pipa vale a pena:** quem a usa no chefe acaba pelo menos **15% mais depressa** do que quem não a usa. Se não, sobe-se o tempo descoberto.
+6. A **classe de prova** (sem lacaios nem corpos, com habilidades) acaba as cinco salas, uma vez com golpe de perto e outra de longe.
+7. Cada chave cai em **30 s ou menos** depois de entrar, em nove de cada dez; nenhuma passa de 60 s.
+8. Um herói parado na faixa leva **uma** pancada por pipa; um que anda ao ver o aviso não leva nenhuma, do meio da faixa, em 20 de 20.
+9. Cem empurrões: a pipa nunca fere quem a empurrou nem os dele, nunca sai da sala, rebenta sempre.
+10. Partida a meio em cada masmorra, fechar e reabrir: as duas continuam onde estavam, e cada baú paga uma vez. Saves 2 a 14 abrem.
+11. A Lendária e a Rara daqui saem sempre de peito, pernas ou pés; as da Galeria, de arma, cabeça ou braços.
+12. A Galeria não mudou: mesmos testes, e tempo por sala dentro da faixa medida. `assinatura()` do vale igual.
+13. Página até 49 MB, com **menos de 0,05 MB** a mais; até 110 desenhos, 170 mil triângulos, 140 MB de vídeo.
+14. Fotos de cada sala com 24 e 40 de pé: vê-se ele, a faixa e quem leva a chave, no celular.
+15. **O que manda:** com as duas abertas, o usuário joga as duas na mesma semana sem ninguém lhe pedir.
+
+### 7.11 Riscos
+
+| Risco | Como se vê | O que se faz |
+|---|---|---|
+| Empurrar sem querer, a fugir | Pipas gastas sem apanhar ninguém | Subir `empurra_s` para 0,4 |
+| A chave aborrece | Critério 7, ou o usuário suspira | Duas chaves em vez de três; depois, mais devagar |
+| Os Tonéis são ficar parado | Ninguém sai do círculo nem é apertado | Trazer a pipa solta para perto do tonel do meio |
+| A dupla cai depressa com dano em área, que acerta nos dois | Critério 1 | Vida de Constança, não a de Estêvão |
+| Dois pesos de masmorra no mesmo objeto | A Galeria falha um teste no passo 1 | Parar aí: os outros passos não começam |
+| Página no teto | Critério 13 | Tirar a estante e usar `barril` em fila |
+
+### 7.12 Como ficou, e o que se mediu
+
+**Diferente do desenho**
+
+| O quê | Desenho | Ficou | Porquê |
+|---|---|---|---|
+| Rampa | Acorda como as outras | `acorda_a_m: 4`, `montam_longe_m: 8` | Da porta já os acordava: nunca se empurrava a primeira pipa com eles a dormir |
+| Descoberto | 3 s | **7 s** | Com 3 s, usar a pipa não compensava o tempo de lá chegar |
+| Pipa no Cepo | A largura de sempre | Mais **0,6 m** só para ele (`folga_m`) | Ele para a 2 m de quem ataca, à beira da faixa, e a pipa passava-lhe rente |
+| Chave | 90 de vida, 2,6 m/s, cansa aos 20 s | 55, 2,4 m/s, 8 s, e cansada descansa 4 s | Uma em cada quatro passava dos 30 s |
+| Corredor das Chaves | Grupos de 12 e 12 (97 pessoas) | 8 e 8 (73) | Era a sala de quase metade das quedas nos Tormentos |
+| Tormentos 2 e 3 | 28 em cena | **24** | Quedas a mais no Tormento 2 |
+| Tonel | 1,75 m de alto | 1,25 m | Tapava quem estava atrás |
+| Luz | Uma paleta `adega` | Uma por sala (`galeria_<id>`), com candeias | A Galeria passou a ser assim |
+
+**Piloto** (quatro árvores, seis sementes: 24 partidas por faixa, com a regra da vez sorteada; duas séries de 12)
+
+| | 8 Normal | 14 T1 | 20 T2 | 26 T3 |
+|---|---|---|---|---|
+| Acaba | 24 de 24 | 24 de 24 | 24 de 24 | 24 de 24 |
+| Da porta ao baú, mediana (min) | 6,6 (de 5,4 a 9,6) | 6,9 (de 6,0 a 12,4) | 8,6 (de 6,8 a 21,2) | 8,7 (de 7,2 a 21,0) |
+| Fora de 6 a 10 min | 6 | 2 | 10 | 7 |
+| Estêvão cai em, mediana (s) | 60 | 54 | 61 | 64 |
+| Partidas com queda | 6 (25%) | 5 (21%) | 12 (50%) | 7 (29%) |
+| Quedas por lugar, 1 a 5 | 0 / 0 / 3 / 4 / 0 | 0 / 0 / 2 / 4 / 0 | 0 / 11 / 12 / 6 / 0 | 0 / 3 / 7 / 2 / 0 |
+| Quedas: Rampa / Tonéis / Chaves / Ladeira / Cepo | 0 / 1 / 3 / 3 / 0 | 0 / 0 / 3 / 3 / 0 | 0 / 4 / 17 / 8 / 0 | 0 / 5 / 6 / 1 / 0 |
+| Chaves acima de 30 s | 5 de 72 (a pior, 39 s) | 7 de 72 (a pior, 40 s) | 12 de 72 (a pior, 46 s) | 12 de 72 (a pior, 50 s) |
+| Experiência, mediana | 1520 | 2080 | 2478 | 2844 |
+
+- **Tempo por sala, mediana, 8 Normal:** Rampa 54 s, Tonéis 86, Chaves 89, Ladeira 87, Cepo 60.
+- **A pipa no Cepo:** 64 lutas com ela e 64 com ela sem efeito, mesmas sementes: 53 s contra 60 s, **12% mais depressa**, com uma pipa por luta, quase sempre por acaso. Com duas ou mais, perto de 25%. Pôr o piloto a ir de propósito à faixa esperar por ela não ajudou: parado, não bate. Nos Tormentos o piloto quase nunca o abriu.
+- **Classe de prova** (sem lacaios nem corpos, nível 10): acabou com a Pá e com a Varinha, 2 de 4 partidas cada dentro de 40 min, com muitas quedas.
+- **Galeria, na mesma máquina e no mesmo dia:** 6,0 a 7,4 min no nível 10 Normal; no Tormento 2 tem queda em 5 de 8. O Tormento 2 é duro nas duas.
+- **Peso com 40 de pé:** 102 desenhos, 173 mil triângulos, 138 MB de vídeo. Página, perto de 0,05 MB a mais.

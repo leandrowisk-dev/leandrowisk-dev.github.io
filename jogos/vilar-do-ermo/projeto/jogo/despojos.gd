@@ -86,7 +86,8 @@ func bau_da_masmorra(regra: Dictionary, forca: int, com_lendaria: bool) -> void:
 	_dar_xp(float(regra["xp"]) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * float(luta.medida()["experiencia"]), onde)
 	_dar_ouro(Precos.da_queda("evento", forca, luta.medida(), h) * float(regra["eventos"]), onde, false)
 	h.ganhar_ferro(int(regra["ferro"]))
-	_entregar(sortear(regra["peca"]))
+	var dele: Array = Dados.tabela("poderes")["vai_em"][regra["lendaria"]["lado"]]
+	_entregar(sortear(regra["peca"], dele[luta.sorte.randi() % dele.size()]))  # do lado do chefe, como a Lendária
 	if com_lendaria:
 		pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, Itens.poder_do_premio(h.nivel, luta.dificuldade), h.ja_tomou.size(), regra["lendaria"]["lado"])}
 	h.mudou.emit()

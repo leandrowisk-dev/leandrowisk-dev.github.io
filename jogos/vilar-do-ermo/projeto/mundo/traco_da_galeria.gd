@@ -7,6 +7,7 @@ extends RefCounted
 const TOCHA := Vector3(1.5, 1.04, 0.66)
 const VELA := Vector3(1.35, 1.0, 0.66)
 const FORJA := Vector3(1.75, 0.8, 0.44)
+const ADEGA := {"oque": "da_adega"}
 const DIA := Vector3(0.62, 0.78, 1.0)
 ## A penumbra de cada sala e quanto musgo lá cresce. As passagens são as mais escuras.
 const FUNDO := {
@@ -15,6 +16,11 @@ const FUNDO := {
 	"velas": {"luz": Vector3(0.45, 0.44, 0.5), "musgo": 0.0},
 	"poco": {"luz": Vector3(0.5, 0.6, 0.65), "musgo": 1.0},
 	"forja": {"luz": Vector3(0.5, 0.44, 0.42), "musgo": 0.0},
+	"rampa": {"luz": Vector3(0.52, 0.48, 0.47), "musgo": 0.0},
+	"toneis": {"luz": Vector3(0.5, 0.44, 0.42), "musgo": 0.0},
+	"chaves": {"luz": Vector3(0.48, 0.44, 0.44), "musgo": 0.0},
+	"ladeira": {"luz": Vector3(0.46, 0.44, 0.47), "musgo": 0.0},
+	"adega": {"luz": Vector3(0.6, 0.52, 0.48), "musgo": 0.0},
 	"": {"luz": Vector3(0.34, 0.32, 0.33), "musgo": 0.0}}
 
 var g: Galeria
@@ -38,7 +44,10 @@ static func vestir(da: Galeria, sala: Dictionary) -> void:
 	t.s = sala
 	t.r = sala["caixa"]
 	t._sorte.seed = hash([da.semente, sala["id"]])
-	t._paredes()
+	if da.regra.has("parede"):
+		t._arcadas()
+	else:
+		t._paredes()
 	t._candeias()
 	t._portas()
 	t.call("_" + String(sala["id"]))
@@ -146,11 +155,11 @@ func _candeia(c: Vector2) -> void:
 
 ## Os dois prumos e a verga por onde se passa à sala seguinte, e uma candeia à porta por onde se entra.
 func _portas() -> void:
-	if s["id"] != "boca":  # ali é o dia que entra
+	if s["id"] not in ["boca", "rampa"]:  # ali é o dia que entra
 		_candeia((s["sul"] as Vector2) + Vector2(2.3, 0.3))
 		_luz((s["sul"] as Vector2) + Vector2(0, -1.4), 5.0, VELA * 0.45)
 	if s.has("norte"):
-		_por("portico", s["norte"], 0.0, {"larg": float(g.regra["planta"]["passagem_larg"])})
+		_por("portico" if not g.regra.has("parede") else "arco_de_passagem", s["norte"], 0.0, {"larg": float(g.regra["planta"]["passagem_larg"])}.merged({"oque": "da_adega"} if g.regra.has("parede") else {}))
 		_por("lampiao", (s["norte"] as Vector2) + Vector2(-1.55, 0.3))
 		var c := (s["norte"] as Vector2) + Vector2(-1.55, 0.34)
 		_fogo(Vector3(c.x, 1.78, c.y), 0.05, 0.16, 0.6)
@@ -271,3 +280,59 @@ func _forja() -> void:
 		if q["oque"] == "fogueira" and r.has_point(q["c"]):
 			_luz(q["c"], 6.0, FORJA * 0.55)
 			_fogo(Vector3(q["c"].x, 0.1, q["c"].y), 0.5, 1.5, 0.0, 9)
+
+
+# --- as adegas ---
+
+## Paredes de cantaria: arcos cegos de pilar em pilar, uma candeia em pilar sim, pilar não, e pipas deitadas dentro dos arcos.
+func _arcadas() -> void:
+	for norte: bool in [false, true]:
+		var n := 0
+		for t in _trocos(norte):
+			var de := t.x + 0.1
+			var vaos := maxi(roundi((t.y - t.x) / 3.3), 1)
+			var passo := (t.y - t.x - 0.2) / vaos
+			for i in vaos + 1:
+				_por("arco", _na_parede(norte, de + passo * i, 0.0), _giro(norte), ADEGA.merged({"vao": passo if i < vaos else 0.0}))
+				n += 1
+				if n % 2 == 0:
+					_candeia_na_parede(norte, de + passo * i)
+				if i < vaos and (i % 2 == 0 or s["id"] == "toneis") and not (norte and s["id"] == "adega"):
+					_por("pipas_de_topo", _na_parede(norte, de + passo * (i + 0.5), 0.0), _giro(norte), ADEGA.merged({"quantas": 2, "raio": 0.52}))
+
+
+func _candeia_na_parede(norte: bool, onde: float) -> void:
+	_por("candeia_na_parede", _na_parede(norte, onde, 0.0), _giro(norte), ADEGA)
+	var c := _na_parede(norte, onde, 0.6)
+	_fogo(Vector3(c.x, 1.8, c.y), 0.075, 0.3, 1.0)
+	_luz(_na_parede(norte, onde, 1.0), 6.4, TOCHA * 0.88)
+
+
+## Por onde as pipas descem: o dia atrás dele.
+func _rampa() -> void:
+	var de: Vector2 = s["sul"]
+	s["feixes"] = [[de + Vector2(-0.4, 0.4), 1.5, 0.2], [de + Vector2(0.9, -1.0), 0.8, 0.13]]
+	_luz(de + Vector2(0, 0.6), 7.5, DIA * 1.25)
+
+
+func _toneis() -> void:
+	_luz(r.get_center(), 9.0, VELA * 0.34)
+
+
+func _chaves() -> void:
+	_luz(r.get_center(), 9.0, VELA * 0.34)
+
+
+## Tábuas soltas por onde as pipas já passaram muitas vezes.
+func _ladeira() -> void:
+	_luz(r.get_center(), 9.0, VELA * 0.34)
+	for x: float in [3.0, 8.5, 15.0, 20.5]:
+		_por("tabuas", r.position + Vector2(x, r.size.y / 2.0 + _sorte.randf_range(-2.0, 2.0)), PI / 2.0 + _sorte.randf_range(-0.2, 0.2))
+
+
+## Os tonéis grandes do Cepo na parede do fundo.
+func _adega() -> void:
+	for x: float in [3.9, 8.0, 12.0, 16.0, 20.1]:
+		_por("pipas_de_topo", _na_parede(true, x, 0.0), 0.0, ADEGA.merged({"quantas": 1, "raio": 1.0}))
+	_luz(_na_parede(true, r.size.x / 2.0, 1.2), 8.0, VELA * 0.6)
+	_luz(r.get_center(), 9.0, VELA * 0.34)

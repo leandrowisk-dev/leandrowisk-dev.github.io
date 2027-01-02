@@ -134,7 +134,7 @@ const DA_QUEDA := {"comum": ["peca", -11.0], "magico": ["peca_magica", -7.0], "r
 const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento": "pa", "vulneravel": "golpe_grave", "sangramento": "flecha", "congelamento": "gelo_fecha"}
 const NO_LUGAR := {"cova_acende": ["acende", -5.0], "cova_certa": ["pronta", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["acende", -7.0],
-	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "monte_apanha": ["machado_preso", -9.0], "monte_quebra": ["lenha", 1.0], "comporta": ["lenha", -2.0], "marca_passa": ["mo_passa", -5.0],
+	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "monte_apanha": ["machado_preso", -9.0], "monte_quebra": ["lenha", 1.0], "comporta": ["lenha", -2.0], "tonel_seco": ["pronta", 0.0], "chave_vem": ["corno", -4.0], "chave_cai": ["pronta", 1.0], "pipa_treme": ["machado_preso", -7.0], "pipa_avisa": ["pedrisco", -1.0], "pipa_rola": ["pedrisco", 1.0], "pipa_rebenta": ["lenha", 1.0], "marca_passa": ["mo_passa", -5.0],
 	"compasso_certo": ["pronta", 0.0], "compasso_errado": ["recusa", -2.0]}
 
 
