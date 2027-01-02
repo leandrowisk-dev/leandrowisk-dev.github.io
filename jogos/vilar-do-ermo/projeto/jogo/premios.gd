@@ -178,6 +178,63 @@ static func do_encaixe(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidad
 	return saida
 
 
+# --- o poder que falta (Cisterna) ---
+
+## Os que o nível e as armas dele já abrem e que ele não tem em lado nenhum.
+static func que_faltam(h: Heroi) -> Array:
+	return Poderes.itens().keys().filter(func(id: String) -> bool: return h.abre_o_poder(id) and not h.ja_tem_o_poder(id))
+
+
+## O melhor que ele tem deste poder, no Livro ou em peça, de 0 a 1. -1 = não o tem.
+static func melhor_sorte(h: Heroi, id: String) -> float:
+	var melhor := float(h.livro.get(id, -1.0))
+	for i: Dictionary in h.equipado.values() + h.bolsa + h.bau:
+		if Poderes.da_peca(i) == id:
+			melhor = maxf(melhor, Poderes.sorte_da_peca(i))
+	return melhor
+
+
+## Três Lendárias com poderes que lhe faltam: parte serve à barra de agora, o resto é de habilidades que ele não usa. Faltando menos de
+## três, o resto são os mais fracos que ele tem, com `repetido_mais` pontos a mais. Tudo no máximo: três como no baú das Ondas.
+static func do_que_falta(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidades: int, regra: Dictionary) -> Array[Dictionary]:
+	var n := int(regra["escolhe_1_de"])
+	var novos := que_faltam(h)
+	var ids: Array = []
+	for par: Array in [[novos.filter(h.serve_o_poder), int(regra["servem_ja"])], [novos.filter(func(id: String) -> bool: return not h.serve_o_poder(id)), n], [novos, n]]:
+		while ids.size() < int(par[1]):
+			var podem := (par[0] as Array).filter(func(id: String) -> bool: return id not in ids and _ha_encaixe(ids + [id]))
+			if podem.is_empty():
+				break
+			ids.append(podem[sorte.randi() % podem.size()])
+	var tem: Array = Poderes.itens().keys().filter(func(id: String) -> bool: return h.abre_o_poder(id) and id not in novos)
+	tem.sort_custom(func(a: String, b: String) -> bool: return melhor_sorte(h, a) < melhor_sorte(h, b))
+	if novos.is_empty() and tudo_no_maximo(h):
+		return do_bau(sorte, h, poder, cidades)
+	for id: String in tem:
+		if ids.size() < n and _ha_encaixe(ids + [id]):
+			ids.append(id)
+	var livres := Itens.ENCAIXES.duplicate()
+	var saida: Array[Dictionary] = []
+	for id: String in ids:
+		var onde := livres.filter(func(e: String) -> bool: return Poderes.cabe(id, e))
+		var encaixe: String = onde[sorte.randi() % onde.size()]
+		livres.erase(encaixe)
+		var forte := sorte.randf() if id in novos else minf(melhor_sorte(h, id) + float(regra["repetido_mais"]) / 100.0, 1.0)
+		saida.append(Poderes.por(Itens.de_raridade(sorte, encaixe, poder, _r()["cidade"]["raridade"], "", cidades), id, forte))
+	return saida
+
+
+## Tem todos os que já pode ter, e a 100.
+static func tudo_no_maximo(h: Heroi) -> bool:
+	return Poderes.itens().keys().filter(h.abre_o_poder).all(func(id: String) -> bool: return melhor_sorte(h, id) >= 1.0)
+
+
+## De um encaixe cuja peça não traz poder (ou vazio), o mais fraco deles; se todas trazem, o mais fraco de todos.
+static func sem_poder(h: Heroi) -> String:
+	var sem := Itens.ENCAIXES.filter(func(e: String) -> bool: return Poderes.da_peca(h.equipado.get(e, {})) == "")
+	return sem.reduce(func(a: String, b: String) -> String: return b if h.poder_vestido(b) < h.poder_vestido(a) else a) if not sem.is_empty() else mais_fraco(h)
+
+
 ## O encaixe onde ele veste menos Poder; um vazio é o mais fraco de todos.
 static func mais_fraco(h: Heroi) -> String:
 	var pior := Itens.ENCAIXES[0]

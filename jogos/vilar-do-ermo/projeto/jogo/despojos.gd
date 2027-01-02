@@ -86,17 +86,35 @@ func bau_da_masmorra(regra: Dictionary, forca: int, com_lendaria: bool) -> void:
 	_dar_xp(float(regra["xp"]) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * float(luta.medida()["experiencia"]), onde)
 	_dar_ouro(Precos.da_queda("evento", forca, luta.medida(), h) * float(regra["eventos"]), onde, false)
 	h.ganhar_ferro(int(regra["ferro"]))
-	var fraco: bool = regra.get("peca_em", "") in ["mais_fraco", "sem_poder"]  # a Cisterna ainda não tem o baú dela (masmorras.md, 9.9, passo 6): até lá dá como as outras
 	var lado: String = regra["lendaria"].get("lado", "gume")
-	var dele: Array = [Premios.mais_fraco(h)] if fraco else Dados.tabela("poderes")["vai_em"][lado]
+	var dele: Array = Dados.tabela("poderes")["vai_em"][lado]
+	match regra.get("peca_em", ""):
+		"mais_fraco":
+			dele = [Premios.mais_fraco(h)]
+		"sem_poder":
+			dele = [Premios.sem_poder(h)]
 	_entregar(sortear(regra["peca"], dele[luta.sorte.randi() % dele.size()]))  # do lado do chefe, como a Lendária, ou de onde ele está pior
 	if com_lendaria:
 		var poder := Itens.poder_do_premio(h.nivel, luta.dificuldade)
 		if regra["lendaria"].get("encaixe", "") == "escolhe":  # guarda-se o Poder de agora: a escolha pode ficar para outro dia
 			pendente = {"encaixe": true, "poder": poder, "quantas": int(regra["lendaria"]["escolhe_1_de"])}
+		elif regra["lendaria"].get("poder", "") == "falta":
+			if Premios.tudo_no_maximo(h):
+				h.ganhar_ferro(int(regra["lendaria"]["tudo_no_maximo_ferro"]))
+			pendente = {"do_que_falta": true, "mais": int(regra["lendaria"]["repetido_mais"]), "itens": Premios.do_que_falta(luta.sorte, h, poder, h.ja_tomou.size(), regra["lendaria"])}
 		else:
 			pendente = {"ondas": true, "itens": Premios.do_lado(luta.sorte, h, poder, h.ja_tomou.size(), lado)}
 	h.mudou.emit()
+
+
+## Firmou um dos que estão à escolha: o da tela continua tantos pontos acima do que ele agora tem.
+func acertar_os_repetidos() -> void:
+	if not pendente.has("do_que_falta"):
+		return
+	for i: Dictionary in pendente["itens"]:
+		var tem := Premios.melhor_sorte(luta.heroi, Poderes.da_peca(i))
+		if tem >= 0.0:
+			i["poder_lendario"]["sorte"] = maxf(Poderes.sorte_da_peca(i), minf(tem + float(pendente["mais"]) / 100.0, 1.0))
 
 
 ## Ele disse para onde vai a Lendária: sorteiam-se as peças, e já não muda.
@@ -298,6 +316,8 @@ func ficar_com(i: int) -> void:
 	var item: Dictionary = pendente["itens"][clampi(i, 0, (pendente["itens"] as Array).size() - 1)]
 	if ensina():
 		_ensinar(item)
+	if pendente.has("do_que_falta") and Poderes.da_peca(item) != "":  # o poder entra logo no Livro, com a força da peça, que fica inteira
+		luta.heroi.aprender(Poderes.da_peca(item), Poderes.sorte_da_peca(item))
 	var era := pendente
 	pendente = {}
 	if era.has("armas"):  # depois da peça, o cajado de brasa ou de geada

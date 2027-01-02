@@ -77,10 +77,16 @@ static func _masmorra(j: Jornada) -> Dictionary:
 	var cada := int(m.premio(q)["lendaria"]["a_cada"]) if v > 0 else 1
 	var sala := int(m.partida(q).get("sala", 0))
 	return {"id": "%s:%d" % [Masmorra.sinal_de(q), v], "masmorra": q, "qual": "masmorra", "alvo": v, "tipo": "masmorra", "sinal": "s_porta", "nome": "Vencer %s" % TextosDaMasmorra.com_artigo(m, q),
-		"da": m.dela(q)["promete"] if faltam == 1 else "Faltam %d vitórias para a Lendária certa" % faltam,
+		"da": m.que_promete(q) if faltam == 1 else "Faltam %d vitórias para a Lendária certa" % faltam,
 		"conta": "Vitórias para a Lendária", "feitos": cada - faltam, "de": cada,
-		"diz": "Você parou na sala %d de %d." % [sala + 1, m.quantas(q)] if sala > 0 else "São %d salas, e no fim %s. Cair repete só a sala." % [m.quantas(q), m.dela(q)["chefe"]],
-		"ganha": [["sobe", "Um poder seu fica mais forte"], ["suprema", "1 Lendária: %s" % m.dela(q)["da"]]], "leva": Masmorra.sinal_de(q), "botao": "Jogar" if sala == 0 else "Continuar"}
+		"diz": "Você parou na sala %d de %d." % [sala + 1, m.quantas(q)] if sala > 0 else "São %d salas, e no fim %s. Cair repete só a sala." % [m.quantas(q), m.dela(q)["chefe"]] + _quantos_faltam(j, m, q),
+		"ganha": [["sobe", "Um poder seu fica mais forte"], ["suprema", "1 Lendária: %s" % m.que_da(q)]], "leva": Masmorra.sinal_de(q), "botao": "Jogar" if sala == 0 else "Continuar"}
+
+
+## Na que dá o poder que falta, quantos são. Vazio nas outras, ou sem nenhum a faltar.
+static func _quantos_faltam(j: Jornada, m: Masmorra, q: String) -> String:
+	var n := Premios.que_faltam(j.heroi).size() if m.premio(q)["lendaria"].get("poder", "") == "falta" else 0
+	return "" if n == 0 else (" Falta 1 poder." if n == 1 else " Faltam %d poderes." % n)
 
 
 # --- com o vale tomado ---

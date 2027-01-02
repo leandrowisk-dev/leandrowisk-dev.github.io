@@ -19,6 +19,7 @@ var _ficar := FichaDoHeroi.botao("Toque numa peça", 38, Vector2(370, 98), true)
 var _marcado := -1
 var _itens: Array = []
 var _de_peca := false
+var _do_poder := false
 ## Nas curtas, pede-se para confirmar. O que o botão diz por marcar e depois; vazio = escolhe-se ao primeiro toque.
 var _confirma: Array = []
 
@@ -109,6 +110,17 @@ func abrir_do_encaixe(encaixe: String, itens: Array, heroi: Heroi) -> void:
 	_arrumar()
 
 
+## As três da Cisterna: o que se escolhe é o poder, e a peça vem por baixo.
+func abrir_do_que_falta(itens: Array, heroi: Heroi) -> void:
+	_do_poder = true
+	abrir_pecas("", itens, heroi)
+	_do_poder = false
+	var novos := itens.filter(func(i: Dictionary) -> bool: return Premios.melhor_sorte(heroi, Poderes.da_peca(i)) < 0.0).size()
+	_titulo.text = "%s poderes que você não tem" % ["Dois", "Três"][clampi(itens.size() - 2, 0, 1)] if novos == itens.size() else ("Um poder novo, ou um mais forte" if novos > 0 else "Um poder seu, mais forte")
+	_sub.text = "Leve um. Ele entra logo no Livro, e a peça é sua"
+	_arrumar()
+
+
 ## A mesma escolha, mas a peça saiu de um baú das Ondas.
 func do_bau(nome: String) -> void:
 	_titulo.text = "Baú: %s" % nome
@@ -164,7 +176,8 @@ func _cartao_da_peca(i: int, item: Dictionary, heroi: Heroi) -> void:
 		Folhas.no_meio(foto, "itens", FolhaDeCelas.figura(item), m, foto.size.y * 1.02, Color(1.2, 1.2, 1.2)))
 	c.add_child(foto)
 	var cor := Itens.cor(item).lightened(0.12)
-	c.add_child(Cartao.meio(Estilo.nome(Itens.nome(item), 29, cor)))
+	var id := Poderes.da_peca(item)
+	c.add_child(Cartao.meio(Estilo.nome(Poderes.nome(id) if _do_poder else Itens.nome(item), 29, cor)))
 	var grau := HBoxContainer.new()
 	grau.alignment = BoxContainer.ALIGNMENT_CENTER
 	grau.add_theme_constant_override("separation", 7)
@@ -174,14 +187,17 @@ func _cartao_da_peca(i: int, item: Dictionary, heroi: Heroi) -> void:
 		for k in Itens.pontos(item):
 			Folhas.no_meio(pontos, "luta", "s_losango", Vector2(8.0 + k * 16.0, 14), 15.0, cor))
 	grau.add_child(pontos)
-	grau.add_child(Estilo.rotulo("%s, Poder %d" % [FichaDoHeroi.que_e(item), int(item["poder"])], 21, cor))
+	grau.add_child(Estilo.rotulo("%s, Poder %d" % [Itens.nome(item) if _do_poder else FichaDoHeroi.que_e(item), int(item["poder"])], 21, cor))
 	c.add_child(grau)
 	c.add_child(FichaDoHeroi._divisor())
 	var rolo := Rolo.new(4)
 	c.add_child(rolo)
-	var id := Poderes.da_peca(item)
 	if id != "":
-		rolo.dentro.add_child(Cartao.quebra(Estilo.nome(Poderes.nome(id), 25, cor)))
+		var tinha := Premios.melhor_sorte(heroi, id)
+		if not _do_poder:
+			rolo.dentro.add_child(Cartao.quebra(Estilo.nome(Poderes.nome(id), 25, cor)))
+		elif tinha >= 0.0:
+			rolo.dentro.add_child(Cartao.quebra(Estilo.nome("De %d para %d" % [roundi(tinha * 100.0), roundi(Poderes.sorte_da_peca(item) * 100.0)], 24, Estilo.MELHOR)))
 		rolo.dentro.add_child(Cartao.quebra(Estilo.rotulo(Poderes.texto(id, Poderes.sorte_da_peca(item), false) + ".", 23)))
 	var linhas := LinhasDaPeca.new(22)
 	linhas.por(item)

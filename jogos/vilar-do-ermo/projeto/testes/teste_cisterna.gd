@@ -811,3 +811,154 @@ func teste_a_masmorra_inteira_vence_se() -> void:
 	confere(await _ate(func() -> bool: return not m.andando(), 20.0), "venceu")
 	igual(m.vitorias(), 1, "conta a vitória")
 	await _fechar()
+
+
+# --- o baú: o poder que falta (passo 6) ---
+
+func _lendaria() -> Dictionary:
+	return m_dados()["premio"]["lendaria"]
+
+
+func _nivel_doze() -> Heroi:
+	await _abrir()
+	await vale_todo(12)
+	j.heroi.livro.clear()
+	for lista: Array in [j.heroi.bolsa, j.heroi.bau]:
+		lista.clear()
+	for i: Dictionary in j.heroi.equipado.values():
+		i.erase("poder_lendario")
+	return j.heroi
+
+
+func teste_os_quatro_casos_do_poder_que_falta() -> void:
+	var h: Heroi = await _nivel_doze()
+	var abertos: Array = Poderes.itens().keys().filter(h.abre_o_poder)
+	var sorte := RandomNumberGenerator.new()
+	# faltam 3 ou mais: três novos, ao menos um que serve já, de encaixes diferentes; nunca um por abrir
+	for id: String in abertos.slice(0, 5):
+		h.livro[id] = 0.4
+	for k in 200:
+		sorte.seed = k
+		var tres := Premios.do_que_falta(sorte, h, 30, 3, _lendaria())
+		var ids := tres.map(Poderes.da_peca)
+		if tres.size() != 3 or ids.any(func(id: String) -> bool: return h.ja_tem_o_poder(id) or id not in abertos) or not ids.any(h.serve_o_poder) \
+				or _diferentes(ids) != 3 or _diferentes(tres.map(func(i: Dictionary) -> String: return i["encaixe"])) != 3 or not tres.all(func(i: Dictionary) -> bool: return Poderes.cabe(Poderes.da_peca(i), i["encaixe"])):
+			confere(false, "sorteio %d: %s" % [k, ids])
+			break
+	# dois dos três são para experimentar outra coisa
+	sorte.seed = 1
+	igual(Premios.do_que_falta(sorte, h, 30, 3, _lendaria()).filter(func(i: Dictionary) -> bool: return h.serve_o_poder(Poderes.da_peca(i))).size(), 1, "um serve já, dois são de fora da barra")
+	# falta um: esse, e os dois mais fracos com 20 pontos a mais
+	for id: String in abertos:
+		h.livro[id] = 0.9
+	h.livro.erase(abertos[3])
+	h.livro[abertos[0]] = 0.3
+	h.livro[abertos[1]] = 0.5
+	for k in 200:
+		sorte.seed = k
+		var por := {}
+		for i in Premios.do_que_falta(sorte, h, 30, 3, _lendaria()):
+			por[Poderes.da_peca(i)] = roundi(Poderes.sorte_da_peca(i) * 100.0)
+		if por.size() != 3 or not por.has(abertos[3]) or por.get(abertos[0]) != 50 or por.get(abertos[1]) != 70:
+			confere(false, "falta um, sorteio %d: %s" % [k, por])
+			break
+	# nenhum: os três mais fracos, até 100
+	h.livro[abertos[3]] = 0.95
+	for id: String in abertos:
+		if id not in [abertos[0], abertos[1], abertos[3]]:
+			h.livro[id] = 1.0
+	var fortes := Premios.do_que_falta(sorte, h, 30, 3, _lendaria()).map(func(i: Dictionary) -> int: return roundi(Poderes.sorte_da_peca(i) * 100.0))
+	fortes.sort()
+	igual(fortes, [50, 70, 100], "nenhum falta: os três mais fracos, com o teto em 100")
+	# tudo a 100: como no baú das Ondas, e 12 de Ferro
+	for id: String in abertos:
+		h.livro[id] = 1.0
+	igual(Premios.do_que_falta(sorte, h, 30, 3, _lendaria()).size(), 3, "três de qualquer lado")
+	var ferro := h.ferro
+	m = j.atividades.masmorra
+	m.escolher(qual)
+	j.despojos_da_masmorra(m.premio(), 4, true)
+	igual(h.ferro - ferro, int(m.premio()["ferro"]) + 12, "e mais 12 de Ferro")
+	await _fechar()
+
+
+func _diferentes(de: Array) -> int:
+	var vistos := {}
+	for x: Variant in de:
+		vistos[x] = true
+	return vistos.size()
+
+
+func teste_o_poder_escolhido_fica_no_livro_e_paga_uma_vez() -> void:
+	var h: Heroi = await _nivel_doze()
+	m = j.atividades.masmorra
+	m.escolher(qual)
+	var tem := h.equipado.size()
+	h.equipado["pes"] = Poderes.por(h.equipado["pes"], "fila_sem_fim", 0.5) if h.equipado.has("pes") else {}
+	j.despojos_da_masmorra(m.premio(), 4, true)
+	confere(tem > 0 and j.despojos.pendente.has("do_que_falta"), "deixa a escolha")
+	var tres: Array = (j.despojos.pendente["itens"] as Array).duplicate(true)
+	# o arquivo guarda as mesmas três
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.despojos.pendente))
+	j.despojos.pendente = d
+	igual((d["itens"] as Array).map(Poderes.da_peca), tres.map(Poderes.da_peca), "fechar e abrir: as mesmas")
+	var ha := h.bolsa.size() + h.bau.size()
+	h.livro_ensinado = true
+	j.despojos.ficar_com(1)
+	var id := Poderes.da_peca(tres[1])
+	confere(h.livro.has(id) and absf(float(h.livro[id]) - Poderes.sorte_da_peca(tres[1])) < 0.001, "fica no Livro com a força da peça")
+	igual(h.bolsa.size() + h.bau.size(), ha + 1, "e a peça é dele, com o poder")
+	confere(not h.livro.has(Poderes.da_peca(tres[0])), "os outros dois não")
+	h.bolsa.clear()
+	h.bau.clear()
+	confere(id not in Premios.que_faltam(h), "vendida a peça, o poder não volta a faltar")
+	j.despojos.ficar_com(0)
+	igual(h.bolsa.size() + h.bau.size(), 0, "paga uma vez só")
+	await _fechar()
+
+
+## Firma-se primeiro: o poder que ele acabou de firmar ficava só 10 pontos acima, e não os 20.
+func teste_firmar_antes_nao_come_os_pontos_do_repetido() -> void:
+	var h: Heroi = await _nivel_doze()
+	m = j.atividades.masmorra
+	m.escolher(qual)
+	for id: String in Poderes.itens().keys():
+		h.livro[id] = 0.4
+	h.masmorras["partida"] = {"qual": qual, "bau": true, "pontos": 10, "regras": [], "sala": 0}
+	j.despojos_da_masmorra(m.premio(), 4, true)
+	var id := Poderes.da_peca(j.despojos.pendente["itens"][0])
+	m.firmar(id)
+	igual(roundi(float(h.livro[id]) * 100.0), 50, "firmado")
+	igual(roundi(Poderes.sorte_da_peca(j.despojos.pendente["itens"][0]) * 100.0), 70, "e o da tela continua 20 acima")
+	igual(roundi(Poderes.sorte_da_peca(j.despojos.pendente["itens"][1]) * 100.0), 60, "os outros ficam como estavam")
+	await _fechar()
+
+
+func teste_a_rara_vai_para_onde_nao_ha_poder() -> void:
+	var h: Heroi = await _nivel_doze()
+	for e: String in h.equipado:
+		if e != "peito" and e != "pernas":
+			h.equipado[e]["poder_lendario"] = {"id": "fila_sem_fim", "sorte": 0.5}
+	h.equipado["peito"]["poder"] = 30
+	h.equipado["pernas"]["poder"] = 20
+	h.equipado["pes" if h.equipado.has("pes") else "arma"]["poder"] = 5
+	var vazios := Itens.ENCAIXES.filter(func(e: String) -> bool: return not h.equipado.has(e))
+	igual(Premios.sem_poder(h), "pernas" if vazios.is_empty() else vazios[0], "dos que não trazem poder, o mais fraco")
+	for e: String in Itens.ENCAIXES:
+		if not h.equipado.has(e):
+			h.equipado[e] = Itens.de_raridade(j.sorte, e, 40, "raro")
+		h.equipado[e]["poder_lendario"] = {"id": "fila_sem_fim", "sorte": 0.5}
+	igual(Premios.sem_poder(h), Premios.mais_fraco(h), "todos trazem: o mais fraco de todos")
+	await _fechar()
+
+
+func teste_no_empate_ganha_a_do_poder_que_falta_e_so_enquanto_falta() -> void:
+	var h: Heroi = await _nivel_doze()
+	m = j.atividades.masmorra
+	igual(m.a_melhor(), qual, "nenhuma vencida: a que dá o poder que falta")
+	confere(m.que_promete(qual).contains("não tem"), m.que_promete(qual))
+	for id: String in Poderes.itens().keys():
+		h.livro[id] = 0.5
+	confere(m.a_melhor() != qual, "sem nenhum a faltar, as outras primeiro")
+	confere(m.que_da(qual).contains("mais forte"), m.que_da(qual))
+	await _fechar()

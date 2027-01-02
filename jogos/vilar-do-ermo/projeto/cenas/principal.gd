@@ -666,6 +666,9 @@ func _abrir_escolha() -> void:
 	if p.has("do_encaixe"):
 		hud.escolha.abrir_do_encaixe(p["do_encaixe"], p["itens"], partida.heroi)
 		return
+	if p.has("do_que_falta"):
+		hud.escolha.abrir_do_que_falta(p["itens"], partida.heroi)
+		return
 	if p.has("evento"):
 		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
 		if p["evento"] == Ondas.ID:
@@ -985,7 +988,7 @@ func _process(delta: float) -> void:
 	if _salvo_ha >= float(_regra_salvar["a_cada_s"]) and partida.pode_guardar():
 		_guardar()
 	_espera_escolha -= delta
-	var firma_antes := partida.despojos.pendente.has("encaixe") and partida.atividades.masmorra.deve()  # no Celeiro, o poder vem primeiro
+	var firma_antes := (partida.despojos.pendente.has("encaixe") or partida.despojos.pendente.has("do_que_falta")) and partida.atividades.masmorra.deve()  # no Celeiro e na Cisterna, firma-se primeiro
 	if not partida.despojos.pendente.is_empty() and not firma_antes and _espera_escolha <= 0.0 and not partida.acabou():
 		_abrir_escolha()
 		return

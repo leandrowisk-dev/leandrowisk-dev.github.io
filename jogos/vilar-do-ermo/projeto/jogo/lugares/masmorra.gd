@@ -121,6 +121,8 @@ func a_melhor() -> String:
 	var nota := INF
 	for q in todas():
 		var n := faltam_para_a_lendaria(q) * 10.0 - (2.0 if int(partida(q).get("sala", 0)) > 0 else 0.0) + (1.0 if _heroi().masmorras["ultima"] == q else 0.0)
+		if premio(q)["lendaria"].get("poder", "") == "falta":  # no empate ganha a que dá o poder que lhe falta; sem nenhum a faltar, perde-o
+			n += 0.5 if Premios.que_faltam(_heroi()).is_empty() else -0.5
 		if aberta(q) and n < nota:
 			nota = n
 			melhor = q
@@ -443,6 +445,15 @@ func faltam_para_a_lendaria(de := qual) -> int:
 	return 1 if vitorias(de) == 0 else cada - (vitorias(de) - 1) % cada
 
 
+## O que a Lendária desta traz, para quem joga agora. O poder que falta acaba-se: aí é um dele, mais forte.
+func que_da(de := qual) -> String:
+	return dela(de)["da"] if not dela(de).has("da_sem_falta") or not Premios.que_faltam(_heroi()).is_empty() else dela(de)["da_sem_falta"]
+
+
+func que_promete(de := qual) -> String:
+	return dela(de)["promete"] if not dela(de).has("da_sem_falta") or not Premios.que_faltam(_heroi()).is_empty() else "1 Lendária: %s" % dela(de)["da_sem_falta"]
+
+
 ## Venceu, numa qualquer, e ainda não disse que poder firmar.
 func deve() -> bool:
 	return not andando() and _heroi().masmorras["partida"].get("bau", false)
@@ -468,6 +479,7 @@ func firmar(id: String) -> String:
 	h.masmorras["firmeza"] = Firmar.firmar(h, id, tinha) if id != "" else tinha
 	if id != "" and int(h.masmorras["firmeza"]) < tinha:
 		diz = "%s ficou mais forte" % Poderes.nome(id)
+		(luta as Jornada).despojos.acertar_os_repetidos()
 	return diz
 
 

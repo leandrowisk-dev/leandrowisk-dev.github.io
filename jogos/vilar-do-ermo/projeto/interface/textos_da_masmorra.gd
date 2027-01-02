@@ -25,7 +25,7 @@ static func no_mapa(m: Masmorra) -> Dictionary:
 			continue
 		var faltam := m.faltam_para_a_lendaria(q)
 		saida[m.dela(q)["lugar"]] = {"id": m.dela(q)["lugar"], "leva": Masmorra.sinal_de(q), "nome": m.dela(q)["nome"], "sala": int(m.partida(q).get("sala", 0)), "regras": das_regras(m, q), "resta": m.dela(q)["resta"],
-			"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio(q)["firmar"].get(m.luta.dificuldade, 10))], ["suprema", m.dela(q)["promete"] if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
+			"linhas": [["sobe", "Um poder seu sobe %d pontos" % int(m.premio(q)["firmar"].get(m.luta.dificuldade, 10))], ["suprema", m.que_promete(q) if faltam == 1 else "Lendária daqui a %d vitórias" % faltam]]}
 	return saida
 
 
@@ -39,5 +39,5 @@ static func da_entrada(m: Masmorra, falta: String) -> Array[String]:
 		return saida
 	saida.append("Prêmio: um poder seu sobe %d pontos." % int(m.premio()["firmar"].get(m.luta.dificuldade, 10)))
 	var faltam := m.faltam_para_a_lendaria()
-	saida.append("E uma Lendária: %s." % m.dela()["da"] if faltam == 1 else "Lendária daqui a %d vitórias." % faltam)
+	saida.append("E uma Lendária: %s." % m.que_da() if faltam == 1 else "Lendária daqui a %d vitórias." % faltam)
 	return saida
