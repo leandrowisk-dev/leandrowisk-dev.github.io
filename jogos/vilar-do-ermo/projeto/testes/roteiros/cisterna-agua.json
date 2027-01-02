@@ -18,5 +18,10 @@
   {"chamar": "prova", "com": ["na_sala", "comportas"]},
   {"chamar": "prova", "com": ["na_sala_em", 0.0, 3.0]},
   {"espera": 4.0, "foto": "5-comportas"},
+  {"chamar": "prova", "com": ["na_sala", "braseiros"]},
+  {"chamar": "prova", "com": ["na_sala_em", 5.0, 5.2]},
+  {"espera": 4.0, "foto": "6-braseiro-aceso"},
+  {"chamar": "prova", "com": ["agua_em", 1]},
+  {"espera": 4.0, "foto": "7-braseiro-na-agua"},
   {"espera": 0.5, "fim": true}
 ]

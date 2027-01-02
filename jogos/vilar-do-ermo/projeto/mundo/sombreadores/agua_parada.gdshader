@@ -21,7 +21,7 @@ void vertex() {
 
 void fragment() {
 	vec2 p = uv * tam;
-	vec3 luz = max(luz_de_dentro(onde).rgb, vec3(0.3, 0.33, 0.37));  // longe das candeias lê-se água, e não um buraco
+	vec3 luz = max(luz_de_dentro(onde).rgb, vec3(0.42, 0.45, 0.49));  // longe das candeias lê-se água, e não um buraco
 	vec3 n2 = texture(misturas, onde * 0.19 - TIME * vec2(0.013, -0.009)).rgb;
 	float pulso = 0.5 + 0.5 * sin(TIME * 11.0);
 	vec3 c;

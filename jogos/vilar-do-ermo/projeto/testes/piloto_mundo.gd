@@ -404,7 +404,7 @@ func _cabe() -> bool:
 
 ## Sai do chão aceso (se viu a tempo), corre atrás da mensageira, manda os mortos no trecho apagado.
 func _responder() -> Vector3:
-	if _fardos():
+	if _tapa():
 		return super()
 	var f := j.frade as Frade
 	if not _faixa.is_empty() and _sai and _faixa_s >= REACAO:

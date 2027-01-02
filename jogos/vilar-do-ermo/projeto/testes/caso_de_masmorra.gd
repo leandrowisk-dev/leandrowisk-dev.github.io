@@ -61,6 +61,8 @@ func _limpar_a_sala(limite := 140.0) -> bool:
 			j.frade.position = m.centro_da_sala()
 		if i % 30 == 0 and m.agora and m.agora.tapa and m.agora.tapa.convida() != Vector3.INF:
 			m.agora.tapa.tocar(m.agora.tapa.convida(), m.agora.tapa.convida(), 0.3)
+		if i % 30 == 0 and m.agora is SalaDosBraseiros and (m.agora as SalaDosBraseiros).pede_roda():
+			m.agora.agua.girar(0)
 		if i % 30 == 0:  # quem dorme percebe
 			for b in m.bandos():
 				if b.fase == Bando.Fase.DORMINDO and not (m.agora.tapa and m.agora.tapa.prende(b)):

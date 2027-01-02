@@ -41,13 +41,13 @@ static func _comporta(a: CasarioNovo, p: PedreiroMundo, t: Transform3D) -> void:
 	p.caixa("r_madeira", a._em(t, 0, 0.72, -0.16), Vector3(0.9, 0.8, 0.05), Color(0.2, 0.165, 0.125))  # a tábua da comporta, atrás da roda
 
 
-## Uma taça de ferro em três pés, com a brasa dentro.
+## Uma taça de ferro larga em cima da laje, baixa para a água a apanhar, com a brasa dentro.
 static func _braseiro(p: PedreiroMundo, t: Transform3D) -> void:
-	for i in 3:
-		var d := Vector3(sin(TAU * i / 3.0), 0, cos(TAU * i / 3.0))
-		p.tronco("r_rocha", t * (d * 0.36), t * (d * 0.2 + Vector3(0, 0.52, 0)), 0.035, 0.03, FERRO * 1.2, 5)
-	p.tronco("r_rocha", t * Vector3(0, 0.42, 0), t * Vector3(0, 0.66, 0), 0.2, 0.4, FERRO * 1.3, 12, Color(0.05, 0.045, 0.045))
-	p.tronco("r_rocha", t * Vector3(0, 0.64, 0), t * Vector3(0, 0.7, 0), 0.42, 0.42, FERRO * 1.9, 12, Color(0.035, 0.03, 0.03))
-	for i in 5:
-		var d := Vector3(sin(TAU * i / 5.0), 0, cos(TAU * i / 5.0)) * 0.2
-		p.caixa("r_rocha", t * Transform3D(Basis.from_euler(Vector3(i * 1.3, i * 0.9, 0.4)), d + Vector3(0, 0.72, 0)), Vector3(0.16, 0.1, 0.13), Color(0.07, 0.06, 0.06))
+	for i in 4:
+		var d := Vector3(sin(TAU * (i + 0.5) / 4.0), 0, cos(TAU * (i + 0.5) / 4.0))
+		p.tronco("r_rocha", t * (d * 0.47), t * (d * 0.36 + Vector3(0, 0.3, 0)), 0.05, 0.04, FERRO * 1.5, 5)
+	p.tronco("r_rocha", t * Vector3(0, 0.02, 0), t * Vector3(0, 0.27, 0), 0.26, 0.45, FERRO * 1.6, 12, Color(0.05, 0.045, 0.045))
+	p.tronco("r_rocha", t * Vector3(0, 0.25, 0), t * Vector3(0, 0.31, 0), 0.48, 0.48, FERRO * 2.4, 12, Color(0.035, 0.03, 0.03))
+	for i in 7:
+		var d := Vector3(sin(TAU * i / 7.0), 0, cos(TAU * i / 7.0)) * (0.28 if i % 2 == 0 else 0.14)
+		p.caixa("r_rocha", t * Transform3D(Basis.from_euler(Vector3(i * 1.3, i * 0.9, 0.4)), d + Vector3(0, 0.33, 0)), Vector3(0.19, 0.11, 0.15), Color(0.07, 0.06, 0.06))

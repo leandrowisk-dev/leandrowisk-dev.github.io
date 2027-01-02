@@ -13,6 +13,8 @@ var tanques: Array[Dictionary] = []
 var pares: Array[Dictionary] = []
 ## {id, c: Vector2, giro, par, encosta, volta: quanto já rodou}
 var rodas: Array[Dictionary] = []
+## O lume dos braseiros, só para se ver: {c: Vector3, arde (0 a 1), chia, fumega}. Quem o diz é a sala.
+var lumes: Array[Dictionary] = []
 ## As que mudam sozinhas: há quanto tempo há luta desde a última vez.
 var _relogio := 0.0
 var _molha := 0.0
@@ -65,6 +67,11 @@ func preparar() -> void:
 				tanques[k]["entrada"] = na_beira(k, q["c"])
 		(pares[qual]["rodas"] as Array[int]).append(rodas.size())
 		rodas.append({"id": q["id"], "c": q["c"], "giro": q["giro"], "par": qual, "encosta": 0.0, "volta": 0.0})
+
+
+## Um fundo por vazar chama sempre, haja ou não quem durma atrás dele.
+func por_abrir() -> Dictionary:
+	return sala.a_que_chama(filas.filter(func(f: Dictionary) -> bool: return not f["aberta"] and tem_sinal(f)))
 
 
 ## O ponto da beira deste tanque mais perto daqui.

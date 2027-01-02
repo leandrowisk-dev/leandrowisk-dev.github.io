@@ -104,6 +104,8 @@ func _process(_delta: float) -> void:
 			if rodas < _rodas.multimesh.instance_count:
 				_rodas.multimesh.set_instance_transform(rodas, Transform3D(Basis(Vector3.UP, float(q["giro"])) * Basis(Vector3.BACK, float(q["volta"]) * TAU), Regiao.em3(q["c"]) + Vector3(0, 0.74, 0.02)))
 				rodas += 1
+		for l in a.lumes:
+			_um_braseiro(l)
 	_quem_la_anda(quais)
 	_agua.multimesh.visible_instance_count = _k
 	_tabuas.multimesh.visible_instance_count = tabuas
@@ -162,6 +164,22 @@ func _os_regos(a: AguaDaMasmorra, p: Dictionary) -> void:
 			var meio := de.lerp(ate, 0.5)
 			var comp := de.distance_to(ate)
 			_lamina(Rect2(meio - Vector2(0.17, comp / 2.0), Vector2(0.34, comp)), 0.025, Color(0, 0, 0, Peca.REGO), Color(aceso, vivo, 0, 1), atan2(d.x, d.y))
+
+
+## A chama encolhe com a água por cima, e o que ela larga é vapor; apagado, fica um fio de fumo.
+func _um_braseiro(l: Dictionary) -> void:
+	var agora := Time.get_ticks_msec() * 0.001
+	var c: Vector3 = l["c"]
+	var arde := float(l["arde"])
+	if arde > 0.0:
+		for k in 5:
+			_chama(c + Vector3(0.15 * (k - 2), 0.2, 0.1 * (k % 2) - 0.05), Vector2(0.5, 0.85 + 0.2 * (k % 2)) * lerpf(0.45, 1.15, arde), k * 2.1 + c.x, lerpf(0.5, 1.0, arde))
+		_lumes.append([c + Vector3(0, 0.6, 0), 5.0, PancadasAVista.LUZ[0.0], lerpf(0.35, 1.1, arde) * ElementosAVista.treme(agora, c.x)])
+	if l["chia"]:
+		for k in 6:
+			_fumo(c + Vector3(0.3 * sin(k * 2.4), 0.1, 0.25 * cos(k * 1.9)), agora * 1.4, k * 0.37 + c.x, 0.85)
+	elif l["fumega"]:
+		_fumo(c + Vector3(0, 0.2, 0), agora * 0.6, c.x, 0.35)
 
 
 ## Espuma à volta das pernas de quem está dentro de um raso: é por ela que se lê quem a água apanhou.

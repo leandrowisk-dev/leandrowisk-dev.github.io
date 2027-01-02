@@ -30,10 +30,10 @@ const FUNDO := {
 	"carro": {"luz": Vector3(0.56, 0.47, 0.41), "musgo": 0.0},
 	"costas": {"luz": Vector3(0.55, 0.45, 0.4), "musgo": 0.0},
 	"celeiro": {"luz": Vector3(0.62, 0.52, 0.44), "musgo": 0.0},
-	"tanque": {"luz": Vector3(0.5, 0.52, 0.58), "musgo": 0.35},
-	"comportas": {"luz": Vector3(0.5, 0.5, 0.56), "musgo": 0.35},
-	"braseiros": {"luz": Vector3(0.48, 0.46, 0.5), "musgo": 0.25},
-	"mare": {"luz": Vector3(0.48, 0.52, 0.6), "musgo": 0.45},
+	"tanque": {"luz": Vector3(0.56, 0.58, 0.64), "musgo": 0.35},
+	"comportas": {"luz": Vector3(0.58, 0.58, 0.64), "musgo": 0.35},
+	"braseiros": {"luz": Vector3(0.55, 0.53, 0.57), "musgo": 0.25},
+	"mare": {"luz": Vector3(0.58, 0.62, 0.7), "musgo": 0.45},
 	"cisterna": {"luz": Vector3(0.54, 0.53, 0.57), "musgo": 0.35},
 	"": {"luz": Vector3(0.34, 0.32, 0.33), "musgo": 0.0}}
 

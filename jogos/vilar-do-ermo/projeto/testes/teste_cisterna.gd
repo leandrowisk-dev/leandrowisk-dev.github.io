@@ -349,3 +349,139 @@ func teste_o_tanque_joga_se_ate_ao_fim_e_a_agua_fica() -> void:
 	confere(m.agua_de_tras != null and m.agua_de_tras.molha(Regiao.em3((m.agua_de_tras.tanques[1]["caixa"] as Rect2).get_center())), "a água de trás continua à vista")
 	confere(m.aguas().size() == 2, "e vê-se com a da sala nova")
 	await _fechar()
+
+
+# --- a Maré ---
+
+func teste_a_mare_so_corre_com_luta_e_avisa_tres_segundos() -> void:
+	await _na_sala(_sala_de("mare"))
+	await _pisar_a_sala()
+	_ninguem()
+	m.regra()["vaga_com"] = -1  # e a que falta não entra
+	var a := m.agora.agua
+	_longe()
+	await _passos(60 * 16)
+	igual([a.sozinhas, a.pares[0]["como"]], [0, AguaDaMasmorra.Roda.PARADA], "sem luta, a água não mexe")
+	j.frade.position = _roda() + Vector3(0, 0, 0.9)
+	for k in 40:
+		j.frade.direcao = Vector3.FORWARD
+		await _passos(1)
+	j.frade.direcao = Vector3.ZERO
+	j.golpe_no_vazio(_roda())
+	igual(a.giradas, 0, "a esta roda ninguém a gira")
+	_boneco("ajudante", m.centro_da_sala()).engrossar(900.0)
+	var viradas: Array[float] = []
+	var avisos: Array[float] = []
+	var antes: int = a.pares[0]["como"]
+	for k in 60 * 31:
+		_longe()
+		await _passos(1)
+		var agora: int = a.pares[0]["como"]
+		if agora != antes and agora == AguaDaMasmorra.Roda.AVISA:
+			avisos.append(k / 60.0)
+		if agora != antes and agora == AguaDaMasmorra.Roda.MUDA:
+			viradas.append(k / 60.0)
+		antes = agora
+	igual(viradas.size(), 2, "duas viradas em 31 s: %s" % [viradas])
+	confere(absf(viradas[0] - avisos[0] - 3.0) < 0.1, "três segundos de aviso: %s %s" % [avisos, viradas])
+	confere(absf(viradas[1] - viradas[0] - 14.0) < 0.2, "e uma a cada 14 s: %s" % [viradas])
+	igual(a.pares[0]["foi"], 0.0, "foi e voltou")
+	await _fechar()
+
+
+func teste_quem_dorme_no_tanque_que_enche_acorda() -> void:
+	await _na_sala(_sala_de("mare"))
+	await _pisar_a_sala()
+	var a := m.agora.agua
+	_longe()
+	await _passos(3)
+	var de := func(i: int) -> Bando: return m.bandos()[i]
+	igual([de.call(1).fase, de.call(2).fase], [Bando.Fase.DORMINDO, Bando.Fase.DORMINDO], "dois dormem no tanque do fundo")
+	a.girar(0, true)
+	await _passos(60 * 2)
+	confere(de.call(1).fase == Bando.Fase.DORMINDO, "o aviso não os acorda")
+	confere(await _ate(func() -> bool: return a.pares[0]["como"] == AguaDaMasmorra.Roda.MUDA, 2.0), "a virar")
+	await _passos(3)
+	igual([de.call(1).fase, de.call(2).fase], [Bando.Fase.ACORDADO, Bando.Fase.ACORDADO], "a água acorda-os")
+	await _fechar()
+
+
+func teste_a_mare_joga_se_ate_ao_fim() -> void:
+	await _na_sala(_sala_de("mare"))
+	await _pisar_a_sala()
+	confere(await _limpar_a_sala(), "venceu-se")
+	await _fechar()
+
+
+# --- os Braseiros ---
+
+func _aceso() -> Dictionary:
+	return (m.agora as SalaDosBraseiros).aceso()
+
+
+func teste_a_agua_apaga_em_oito_segundos_e_tira_la_so_pausa() -> void:
+	await _na_sala(_sala_de("braseiros"))
+	await _pisar_a_sala()
+	var s := m.agora as SalaDosBraseiros
+	var a := s.agua
+	await _passos(3)
+	igual(s.braseiros.map(func(q: Dictionary) -> int: return q["como"]), [1, 0, 0], "um aceso de cada vez")
+	_ninguem()
+	s.fila.clear()
+	confere(s.pede_roda() and s.alvo() == _roda(), "a seco, a seta aponta a roda")
+	a.girar(0)
+	_longe()
+	var q := _aceso()
+	confere(await _ate(func() -> bool: return float(q["t"]) > 3.0, 7.0), "com água, conta")
+	igual(s.fila.size(), 0, "aos 3 s ainda não vem outro grupo")
+	confere(not s.pede_roda(), "a água está onde é precisa")
+	# tira-lhe a água a meio
+	confere(await _ate(func() -> bool: return a.pode(0), 9.0), "a roda volta a obedecer")
+	var t := float(q["t"])
+	if q["como"] == SalaDosBraseiros.Lume.ACESO:
+		a.girar(0)
+		await _ate(func() -> bool: return a.pares[0]["como"] == AguaDaMasmorra.Roda.DESCANSA, 4.0)
+		t = float(q["t"])
+		await _passos(60 * 3)
+		igual(float(q["t"]), t, "sem água, pausa: nada se perde")
+		confere(await _ate(func() -> bool: return a.pode(0), 7.0), "descansou")
+		a.girar(0)
+	confere(await _ate(func() -> bool: return q["como"] == SalaDosBraseiros.Lume.APAGADO, 14.0), "apagou-se: %.1f" % float(q["t"]))
+	confere(absf(float(q["t"]) - 8.0) < 0.05, "com oito segundos de água: %.2f" % float(q["t"]))
+	igual(s.braseiros[1]["como"], SalaDosBraseiros.Lume.ACESO, "e acende-se o seguinte, do outro lado")
+	confere(s.braseiros[1]["tanque"] != s.braseiros[0]["tanque"] and s.pede_roda() or not a.pode(0), "que está a seco")
+	await _fechar()
+
+
+func teste_cada_braseiro_traz_dois_grupos() -> void:
+	await _na_sala(_sala_de("braseiros"))
+	await _pisar_a_sala()
+	var s := m.agora as SalaDosBraseiros
+	await _passos(3)
+	var total: int = s.grupos.size() + s.fila.size()
+	igual(total, 2, "o que dormia, e o do primeiro")
+	s.agua.girar(0)
+	await _ate(func() -> bool: return float(_aceso()["t"]) > 4.1, 9.0)
+	igual(s.grupos.size() + s.fila.size(), 3, "aos quatro segundos, outro")
+	await _fechar()
+
+
+func teste_os_braseiros_jogam_se_ate_ao_fim() -> void:
+	await _na_sala(_sala_de("braseiros"))
+	await _pisar_a_sala()
+	confere(await _limpar_a_sala(), "venceu-se: %s" % m.frase())
+	await _fechar()
+
+
+## Ao espelho, a comporta de leste continua a encher o tanque de leste.
+func teste_ao_espelho_cada_roda_enche_o_tanque_do_seu_lado() -> void:
+	for id: String in ["tanque", "comportas", "braseiros", "mare"]:
+		await _na_sala(_sala_de(id), {"partida": {"espelho": true}})
+		var a := m.agora.agua
+		for p in a.pares:
+			var raso: Dictionary = a.tanques[p["leva"][1]]
+			confere((raso["caixa"] as Rect2).size.x > 0.0, "%s: a caixa não virou do avesso" % id)
+			confere(a.na_beira(p["leva"][1], a.rodas[p["rodas"][0]]["c"]).distance_to(a.rodas[p["rodas"][0]]["c"]) < 4.7, "%s: a roda fica ao pé do tanque dela" % id)
+		if id == "braseiros":
+			confere((m.agora as SalaDosBraseiros).braseiros.all(func(q: Dictionary) -> bool: return q["tanque"] >= 0), "cada braseiro dentro de um tanque")
+		await _fechar()

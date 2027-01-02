@@ -15,6 +15,7 @@ extends Node
 ##   {"carregando": true}                                    (em qualquer lugar do roteiro: a tela de carregamento anda no ritmo de verdade)
 ##   {"cena": "cenas/mundo"}                                 (troca para res://cenas/mundo.tscn)
 ##   {"piloto": "misturar", "esquiva": 0.8}                  (joga sozinho, com o dedo na tela)
+##   {"piloto": "misturar", "escolhas": {"comportas": [0, 2, 1]}}   (variáveis do piloto: o que ele prefere)
 ##
 ## Um passo também pode esperar: "espera" = segundos depois do passo anterior;
 ## "quando" + "igual" = até o método da cena devolver aquilo, por no máximo "ate" segundos (60).
@@ -202,6 +203,8 @@ func _ligar_piloto(cena: Node, passo: Dictionary) -> void:
 	_piloto.set("segurar", _segurar_ataque)
 	add_child(_piloto)
 	_piloto.call("preparar", cena.get("partida"), passo["piloto"], int(passo.get("semente", 7)), float(passo.get("esquiva", 0.8)), float(passo.get("vagar", 1.0)))
+	for qual: String in passo.get("escolhas", {}):
+		_piloto.set(qual, (passo["escolhas"][qual] as Array).duplicate() if passo["escolhas"][qual] is Array else passo["escolhas"][qual])
 
 
 ## Dedo que fica em Atacar enquanto o piloto quiser.

@@ -27,5 +27,11 @@
   {"espera": 0.5, "foto": "7b"},
   {"espera": 0.5, "foto": "7c"},
   {"chamar": "prova", "com": ["memoria", "quarenta"]},
+  {"chamar": "prova", "com": ["na_sala", "mare"]},
+  {"chamar": "prova", "com": ["na_sala_em", 0.0, 4.5]},
+  {"chamar": "prova", "com": ["gente_aqui", 24, 0.0, 4.5]},
+  {"espera": 3.0, "foto": "8-mare-cheia"},
+  {"espera": 0.5, "foto": "8b"},
+  {"chamar": "prova", "com": ["memoria", "mare com quarenta"]},
   {"espera": 0.5, "fim": true}
 ]

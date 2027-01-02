@@ -2089,6 +2089,12 @@ func mares() -> int:
 	return s.agua.sozinhas if s and s.agua else 0
 
 
+## Braseiros já apagados, na sala deles.
+func braseiros_apagados() -> int:
+	var s := partida.atividades.masmorra.agora as SalaDosBraseiros
+	return s.apagados() if s else 0
+
+
 ## Os pés dele estão na água?
 func na_agua() -> bool:
 	var s := partida.atividades.masmorra.agora

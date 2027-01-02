@@ -387,12 +387,29 @@ var usa_agua := true
 func _da_agua(f: Frade, s: SalaDaMasmorra) -> Vector3:
 	var a := s.agua
 	var roda := a.convida()
+	if s is SalaDosBraseiros:
+		roda = s.alvo() if (s as SalaDosBraseiros).pede_roda() else Vector3.INF
 	if roda != Vector3.INF:
 		return _para_a_candeia(f, roda)
 	if usa_agua and a.molha(f.position):
 		var seco := _seco_mais_perto(f.position, a)
 		if seco != Vector3.INF:
 			return _ate(seco)
+	return Vector3.INF
+
+
+## As comportas que gira, por esta ordem, a contar de 0 de oeste para leste como na planta. Vazio = à sorte.
+var comportas: Array = []
+
+
+func _da_comporta(a: AguaDaMasmorra) -> Vector3:
+	while comportas.size() < a.rodas.size():
+		var q := _sorte.randi() % a.rodas.size()
+		if q not in comportas:
+			comportas.append(q)
+	for q: int in comportas:
+		if a.pode(a.rodas[q]["par"]):
+			return Regiao.em3(a.rodas[q]["c"])
 	return Vector3.INF
 
 

@@ -53,6 +53,8 @@ static func de(da_masmorra: Masmorra, qual: int) -> SalaDaMasmorra:
 			s = SalaDoCarro.new()
 		"chefe_do_celeiro":
 			s = SalaDaCaseira.new()
+		"apagar":
+			s = SalaDosBraseiros.new()
 		"avancar":
 			s = SalaDoFogoAtras.new()
 		_:
