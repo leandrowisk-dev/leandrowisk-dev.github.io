@@ -105,7 +105,7 @@
   "pressa": {"nome": "Pressa", "aperta": "eles andam 15% mais depressa", "ajuda": "e as poções voltam em metade do tempo", "andam_vezes": 1.15, "pocao_volta_vezes": 0.5}
  },
  "premio": {
-  "firmar": {"facil": 10, "normal": 10, "facil": 15, "dificil": 15, "tormento_1": 15, "tormento_2": 20, "tormento_3": 25},
+  "firmar": {"facil": 10, "normal": 10, "dificil": 15, "tormento_1": 15, "tormento_2": 20, "tormento_3": 25},
   "tudo_cheio_ferro": 12,
   "lendaria": {"a_cada": 3, "lado": "gume"},
   "peca": "raro", "eventos": 2, "ferro": 8, "xp": 200
