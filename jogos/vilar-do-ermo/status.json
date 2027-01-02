@@ -30,8 +30,9 @@
     },
     "testador": {
       "inicio": "2027-01-02T04:48:38+00:00",
-      "estado": "em_andamento",
-      "nota": "Testes completos com as Adegas de Vilar"
+      "estado": "concluido",
+      "nota": "Adegas de Vilar conferidas: todas as regras e o robô, sem falhas",
+      "fim": "2027-01-02T05:57:06+00:00"
     },
     "som": {
       "inicio": "2026-12-31T20:54:22+00:00",
@@ -52,5 +53,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-02T04:48:38+00:00"
+  "atualizado": "2027-01-02T05:57:06+00:00"
 }
