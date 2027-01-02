@@ -1364,6 +1364,392 @@
     ]
    },
    {
+    "id": "toneis",
+    "nome": "Os Três Tonéis",
+    "largura": 24,
+    "lado": -1,
+    "bocas": true,
+    "piso": "laje",
+    "objetivo": "esvaziar",
+    "diz": "Fique junto do tonel",
+    "grupos": [
+     [
+      "feira",
+      12,
+      0,
+      11.5
+     ]
+    ],
+    "toneis": {
+     "onde": [
+      [
+       8,
+       14
+      ],
+      [
+       0,
+       6
+      ],
+      [
+       -8,
+       4
+      ]
+     ],
+     "raio_m": 1.0,
+     "junto_m": 3.5,
+     "dura_s": 16,
+     "chegam": [
+      [
+       [
+        "milicia",
+        12
+       ],
+       [
+        "feira",
+        12
+       ]
+      ],
+      [
+       [
+        "carroca",
+        12
+       ],
+       [
+        "romaria",
+        12
+       ]
+      ],
+      [
+       [
+        "milicia",
+        12
+       ],
+       [
+        "carroca",
+        12
+       ]
+      ]
+     ]
+    },
+    "pipas": {
+     "onde": [
+      [
+       4.5,
+       10,
+       0
+      ],
+      [
+       -4.5,
+       9.5,
+       0
+      ]
+     ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "romaria",
+       12,
+       0,
+       11.5
+      ]
+     ],
+     "toneis": {
+      "chegam": [
+       [
+        [
+         "romaria",
+         12
+        ],
+        [
+         "milicia",
+         12
+        ]
+       ],
+       [
+        [
+         "feira",
+         12
+        ],
+        [
+         "carroca",
+         12
+        ]
+       ],
+       [
+        [
+         "romaria",
+         12
+        ],
+        [
+         "milicia",
+         12
+        ]
+       ]
+      ]
+     }
+    },
+    "pecas": [
+     [
+      "estante",
+      2,
+      17.2,
+      2.5,
+      0.6,
+      0,
+      1.1
+     ],
+     [
+      "barril",
+      -11.2,
+      16.8,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "barril",
+      11.2,
+      1.0,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "saco",
+      10.4,
+      0.9,
+      0.28,
+      0.28,
+      0.7,
+      0.6
+     ],
+     [
+      "esteio",
+      -8.7,
+      17.3,
+      0.45,
+      0.3,
+      0.1,
+      2.2
+     ],
+     [
+      "esteio",
+      -3.3,
+      17.3,
+      0.45,
+      0.3,
+      -0.1,
+      2.2
+     ]
+    ]
+   },
+   {
+    "id": "chaves",
+    "nome": "Corredor das Chaves",
+    "largura": 24,
+    "lado": 1,
+    "bocas": true,
+    "piso": "laje",
+    "objetivo": "apanhar",
+    "diz": "Apanhe quem leva a chave",
+    "grupos": [
+     [
+      "ceifa",
+      11,
+      5,
+      9
+     ],
+     [
+      "feira",
+      11,
+      -4,
+      14.8
+     ]
+    ],
+    "chaves": {
+     "quantas": 3,
+     "quem": "vizinha",
+     "vida": 90,
+     "velocidade": 2.6,
+     "descansa_s": 1.2,
+     "cansa_a_s": 20,
+     "cansada_vezes": 0.5,
+     "pontos": [
+      [
+       -9.5,
+       2.6
+      ],
+      [
+       0,
+       2.6
+      ],
+      [
+       9.5,
+       2.6
+      ],
+      [
+       9.5,
+       15.4
+      ],
+      [
+       0,
+       15.4
+      ],
+      [
+       -9.5,
+       15.4
+      ]
+     ],
+     "com": [
+      [
+       "milicia",
+       12
+      ],
+      [
+       "carroca",
+       12
+      ],
+      [
+       "romaria",
+       12
+      ]
+     ],
+     "seguem": [
+      [
+       "romaria",
+       12
+      ],
+      [
+       "milicia",
+       12
+      ],
+      [
+       "feira",
+       12
+      ]
+     ]
+    },
+    "pipas": {
+     "onde": [
+      [
+       -2.2,
+       4.2,
+       1.57
+      ],
+      [
+       3,
+       13.8,
+       1.57
+      ]
+     ]
+    },
+    "lista_b": {
+     "grupos": [
+      [
+       "romaria",
+       11,
+       5,
+       9
+      ],
+      [
+       "ceifa",
+       11,
+       -4,
+       14.8
+      ]
+     ],
+     "chaves": {
+      "com": [
+       [
+        "carroca",
+        12
+       ],
+       [
+        "romaria",
+        12
+       ],
+       [
+        "milicia",
+        12
+       ]
+      ],
+      "seguem": [
+       [
+        "milicia",
+        12
+       ],
+       [
+        "feira",
+        12
+       ],
+       [
+        "carroca",
+        12
+       ]
+      ]
+     }
+    },
+    "pecas": [
+     [
+      "estante",
+      -4.75,
+      6,
+      2.75,
+      0.6,
+      0,
+      1.1
+     ],
+     [
+      "estante",
+      4.75,
+      6,
+      2.75,
+      0.6,
+      0,
+      1.1
+     ],
+     [
+      "estante",
+      -4.75,
+      12,
+      2.75,
+      0.6,
+      0,
+      1.1
+     ],
+     [
+      "estante",
+      4.75,
+      12,
+      2.75,
+      0.6,
+      0,
+      1.1
+     ],
+     [
+      "barril",
+      -11.3,
+      17.3,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ],
+     [
+      "barril",
+      11.3,
+      0.8,
+      0.32,
+      0.32,
+      0,
+      0.8
+     ]
+    ]
+   },
+   {
     "id": "ladeira",
     "nome": "Ladeira",
     "largura": 24,
@@ -1371,7 +1757,7 @@
     "bocas": true,
     "piso": "cascalho",
     "objetivo": "limpar",
-    "diz": "Cuidado com a pipa. Limpe a sala",
+    "diz": "Cuidado com a pipa",
     "grupos": [
      [
       "milicia",

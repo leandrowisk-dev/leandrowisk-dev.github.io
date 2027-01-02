@@ -254,7 +254,8 @@ func coisas() -> Array[Dictionary]:
 	if rolando():
 		saida.append({"que": "pipa", "c": Regiao.em3(onde_vai()) + Vector3(0, raio, 0), "giro": float(solta["lado"]) * PI / 2.0, "ha": true, "roda": float(solta["x"]) / raio})
 	if not solta.is_empty():
-		saida.append({"que": "faixa", "c": Regiao.em3(_ponta(solta["lado"])) + Vector3(0, 0.05, 0), "giro": float(solta["lado"]) * PI / 2.0, "ha": true, "comp": (sala.planta["caixa"] as Rect2).size.x, "meia": float(r["meia_faixa"]), "cheio": clampf(float(solta["t"]) / float(solta["aviso"]), 0.0, 1.0)})
+		var comp := (sala.planta["caixa"] as Rect2).size.x
+		saida.append({"que": "faixa", "c": Regiao.em3(onde_vai()) + Vector3(0, 0.05, 0), "resta": maxf(1.0 - maxf(solta["x"], 0.0) / comp, 0.01), "giro": float(solta["lado"]) * PI / 2.0, "ha": true, "comp": comp, "meia": float(r["meia_faixa"]), "cheio": clampf(float(solta["t"]) / float(solta["aviso"]), 0.0, 1.0)})
 	for v in vinhos:
 		saida.append({"que": "vinho", "c": Regiao.em3(v["c"]) + Vector3(0, 0.035, 0), "giro": 0.0, "ha": true, "raio": float(r["vinho"]["raio_m"]), "resta": float(v["resta"]), "ha_s": float(r["vinho"]["dura_s"]) - float(v["resta"])})
 	return saida

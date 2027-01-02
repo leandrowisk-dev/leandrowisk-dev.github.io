@@ -50,8 +50,12 @@ func _limpar_a_sala(limite := 140.0) -> bool:
 					m.ferir(q["id"], 200)
 			elif m.agora is SalaDasVelas and not (m.agora as SalaDasVelas).postas() == 3:
 				j.frade.position = m.alvo() * Vector3(1, 0, 1) + Vector3(0, 0, 1.0)
+			elif m.agora is SalaDosToneis and (m.agora as SalaDosToneis).secos() < 3:
+				j.frade.position = m.alvo() + Vector3(0, 0, 1.6)
+			elif m.agora is SalaDasChaves and is_instance_valid((m.agora as SalaDasChaves).corredora):
+				j.frade.position = m.alvo() + Vector3(0, 0, 1.0)
 		await _matar(j.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(j.frade) < (7.0 if c.tipo != "garca" else 14.0) and j.terreno.em_reta(j.frade.position, c.position)).slice(0, 3))
-		if i % 60 == 0:
+		if i % 60 == 0 and not (m.agora is SalaDosToneis and (m.agora as SalaDosToneis).secos() < 3):
 			j.frade.position = m.centro_da_sala()
 		if i % 30 == 0:  # quem dorme percebe
 			for b in m.bandos():

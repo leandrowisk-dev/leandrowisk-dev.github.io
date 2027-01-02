@@ -445,3 +445,94 @@ func teste_sem_luta_nao_ha_solta() -> void:
 	await _passos(60 * 12)
 	igual(pp.soltas, 0, "nenhuma")
 	await _fechar()
+
+
+# --- Os Três Tonéis ---
+
+func teste_toneis_esvaziam_ao_pe_e_sair_pausa() -> void:
+	await _na_sala(_qual_sala("toneis"))
+	var s := m.agora as SalaDosToneis
+	await _pisar_a_sala()
+	igual([s.toneis.size(), s.secos(), s.fila.size()], [3, 0, 0], "três cheios")
+	confere(not j.terreno.livre(s.toneis[1]["c"], 0.3), "são sólidos")
+	var ao_pe := (s.toneis[1]["c"] as Vector3) + Vector3(0, 0, 2.5)
+	j.lacaios[0].position = s.toneis[2]["c"] + Vector3(0, 0, 1.5)
+	for i in 60 * 7:
+		j.frade.position = ao_pe
+		await _passos(1)
+	confere(absf(float(s.toneis[1]["t"]) - 7.0) < 0.2 and float(s.toneis[2]["t"]) == 0.0, "sete segundos dele, e o lacaio não conta: %s" % [s.toneis])
+	igual(s.toneis[1]["chamou"], 1, "ao começar, um grupo")
+	for i in 120:
+		j.frade.position = m.entra()
+		await _passos(1)
+	confere(absf(float(s.toneis[1]["t"]) - 7.0) < 0.2, "longe, pausa e não perde")
+	for i in 60 * 2:
+		j.frade.position = ao_pe
+		await _passos(1)
+	igual(s.toneis[1]["chamou"], 2, "aos oito, o segundo")
+	for i in 60 * 8:
+		j.frade.position = ao_pe
+		await _passos(1)
+	igual(s.secos(), 1, "seco aos 16: %s" % s.frase())
+	confere(not s.feita() and s.restam() + s.por_vir() > 20, "e há quem acabar: %d" % (s.restam() + s.por_vir()))
+	j._voltar_a_sala()
+	await _passos(2)
+	igual((m.agora as SalaDosToneis).secos(), 0, "caiu: a sala recomeça")
+	await _fechar()
+
+
+func teste_toneis_acaba_quando_cai_quem_entrou() -> void:
+	await _na_sala(_qual_sala("toneis"))
+	await _pisar_a_sala()
+	var s := m.agora as SalaDosToneis
+	igual(await _limpar_a_sala(200.0), true, "acaba: %s" % m.frase())
+	igual(s.secos(), 3, "com os três secos")
+	await _fechar()
+
+
+# --- Corredor das Chaves ---
+
+func teste_a_chave_corre_em_roda_para_longe_dele() -> void:
+	await _na_sala(_qual_sala("chaves"), {"vale": false})
+	await _pisar_a_sala()
+	var s := m.agora as SalaDasChaves
+	confere(await _ate(func() -> bool: return is_instance_valid(s.corredora), 6.0), "entrou a primeira")
+	var c := s.corredora
+	igual([c.tipo, c.vida], ["vizinha", 90], "uma Vizinha com a vida da regra")
+	confere(s.coisas().any(func(q: Dictionary) -> bool: return q["que"] == "chave" and q["ha"]), "com o feixe")
+	var batia := [0]
+	var visitou := {}
+	var rapida := 0.0
+	var antes := c.position
+	for i in 60 * 18:
+		j.frade.position = m.entra()
+		await _passos(1)
+		visitou[s._para] = true
+		rapida = maxf(rapida, c.position.distance_to(antes) * 60.0)
+		antes = c.position
+		batia[0] += int(c.golpeando())
+	confere(visitou.size() >= 3, "corre de ponto em ponto: %s" % [visitou.keys()])
+	igual(batia[0], 0, "não ataca")
+	confere(rapida <= 2.9, "nunca mais depressa do que ele: %.2f" % rapida)
+	await _passos(60 * 4)
+	confere(is_equal_approx(s._velocidade(), 1.3), "aos 20 s cansa-se: %.2f" % s._velocidade())
+	# um golpe que não a mata: tropeça, e continua com a vida que tinha
+	c.apanhar(30, j.frade)
+	await _passos(3)
+	igual(c.vida, 60, "fica com 60")
+	confere(await _ate(func() -> bool: return c.estado == Campones.Estado.CORRE, 3.0) and c.vida == 60, "levanta-se e corre: %d" % c.vida)
+	confere(s.restam() == m.bandos().reduce(func(t: int, b: Bando) -> int: return t + (b.restam() if b.fase != Bando.Fase.VENCIDO else 0), 0) - 1, "não conta para os últimos")
+	await _matar([c])
+	await _passos(2)
+	igual(s.apanhadas, 1, "caiu, e a chave conta logo")
+	confere(s.frase().contains("1 de 3"), s.frase())
+	await _fechar()
+
+
+func teste_chaves_acaba_e_cada_uma_vem_a_seu_tempo() -> void:
+	await _na_sala(_qual_sala("chaves"))
+	await _pisar_a_sala()
+	var s := m.agora as SalaDasChaves
+	igual(await _limpar_a_sala(260.0), true, "acaba: %s" % m.frase())
+	igual([s.apanhadas, s.duraram.size()], [3, 3], "as três")
+	await _fechar()

@@ -76,6 +76,8 @@ func _partida(a: String, s: int, op: Dictionary) -> Dictionary:
 				c.afundar(0.05)
 		if m.agora is SalaDaForja and m.fase == Masmorra.Fase.SALA and (m.agora as SalaDaForja).chefe():
 			conta["chefe_s"] += 1.0 / 60.0
+		if m.andando() and m.agora is SalaDasChaves:
+			conta["chaves_s"] = (m.agora as SalaDasChaves).duraram.map(func(x: float) -> int: return roundi(x))
 		if m.andando() and m.agora and m.agora.pipas:  # soltas que saíram, paradas que ele empurrou, a quantos acertaram, e nele
 			var pp := m.agora.pipas
 			if pp.get_instance_id() != int(conta.get("_pp", 0)):

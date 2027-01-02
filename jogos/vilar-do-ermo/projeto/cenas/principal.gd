@@ -1975,6 +1975,15 @@ func pedra_a_cair() -> bool:
 	return not partida.atividades.masmorra.pedra().is_empty()
 
 
+func pipa_avisa() -> bool:
+	var s := partida.atividades.masmorra.agora
+	return s != null and s.pipas != null and not s.pipas.solta.is_empty()
+
+
+func pipa_rola() -> bool:
+	return pipa_avisa() and partida.atividades.masmorra.agora.pipas.rolando()
+
+
 func masmorra_quedas() -> int:
 	return partida.atividades.masmorra.quedas
 

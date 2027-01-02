@@ -75,6 +75,57 @@ static func pipa() -> Node3D:
 	return no
 
 
+## Baixo bastante para não tapar quem está atrás dele.
+const TONEL_ALTO := 1.25
+
+
+## Um tonel de pé, aberto em cima: vê-se o vinho, que desce.
+static func tonel(raio: float) -> Node3D:
+	var no := Node3D.new()
+	var p := Pedreiro.new(23)
+	var cor := Color(0.4, 0.28, 0.18)
+	var dentro := raio * 0.86
+	var lados := 16
+	p.tronco("madeira", Vector3(0, 0, 0), Vector3(0, TONEL_ALTO * 0.5, 0), raio * 0.9, raio, cor * 0.8, lados)
+	p.tronco("madeira", Vector3(0, TONEL_ALTO * 0.5, 0), Vector3(0, TONEL_ALTO, 0), raio, raio * 0.94, cor, lados)
+	for a: Array in [[0.12, 0.94], [0.44, 0.99], [0.76, 1.0], [1.1, 0.965]]:
+		p.tronco("madeira", Vector3(0, a[0], 0), Vector3(0, float(a[0]) + 0.07, 0), raio * float(a[1]) + 0.015, raio * float(a[1]) + 0.015, Color(0.13, 0.125, 0.13), lados)
+	for i in lados:  # a beira e a parede de dentro
+		var u := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / lados)
+		var v := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / lados)
+		var alto := Vector3(0, TONEL_ALTO, 0)
+		p.face("madeira", u * raio * 0.94 + alto, v * raio * 0.94 + alto, v * dentro + alto, u * dentro + alto, Vector3.UP, cor * 1.25)
+		p.face("madeira", u * dentro + Vector3(0, 0.1, 0), v * dentro + Vector3(0, 0.1, 0), v * dentro + alto, u * dentro + alto, -(u + v).normalized(), cor * 0.45)
+	p.tronco("madeira", Vector3(0, 0.45, raio * 0.95), Vector3(0, 0.45, raio * 0.95 + 0.28), 0.06, 0.05, cor * 1.3, 6, cor * 0.5)  # a torneira
+	p.entregar(no)
+	var tampo := MeshInstance3D.new()
+	tampo.name = "Vinho"
+	var disco := CylinderMesh.new()
+	disco.top_radius = dentro
+	disco.bottom_radius = dentro
+	disco.height = 0.02
+	disco.radial_segments = lados
+	disco.rings = 0
+	tampo.mesh = disco
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.24, 0.015, 0.045)
+	m.roughness = 0.18
+	tampo.material_override = m
+	tampo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tampo.position.y = TONEL_ALTO - 0.15
+	no.add_child(tampo)
+	return no
+
+
+## O feixe de luz por cima de quem leva a chave: anda com ela.
+static func chave() -> Node3D:
+	var no := MeshInstance3D.new()
+	no.mesh = SinaisDosLugares.malha([{"c": Vector3.ZERO, "raio": 0.75, "cor": Atividade.CONVITE, "alto": 6.5}])
+	no.material_override = Claridade.tinta()
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return no
+
+
 ## O que se entornou: uma poça de vinho que alastra e seca.
 static func vinho(raio: float) -> Node3D:
 	var no := MeshInstance3D.new()
@@ -149,6 +200,9 @@ func _process(_delta: float) -> void:
 		if que == "faixa":
 			var m := (no as MeshInstance3D).material_override as ShaderMaterial
 			m.set_shader_parameter("cheio", q["cheio"])
+			no.scale.z = q["resta"]
+		elif que == "tonel":
+			(no.get_node("Vinho") as Node3D).position.y = lerpf(0.12, TONEL_ALTO - 0.15, float(q["cheio"]))
 		elif que == "vinho":
 			var m := (no as MeshInstance3D).material_override as ShaderMaterial
 			m.set_shader_parameter("cheio", clampf(0.35 + float(q["ha_s"]) * 2.6, 0.0, 1.0))
@@ -168,7 +222,7 @@ func _no(q: Dictionary, i: int) -> Node3D:
 			"faixa":
 				no = faixa(q["comp"], q["meia"])
 			_:
-				no = (lista[0] as Node3D).duplicate() if i > 0 else {"monte": monte, "vela": vela, "pipa": pipa}[q["que"]].call()
+				no = (lista[0] as Node3D).duplicate() if i > 0 else {"monte": monte, "vela": vela, "pipa": pipa, "tonel": tonel.bind(1.0), "chave": chave}[q["que"]].call()
 		add_child(no)
 		lista.append(no)
 	return lista[i]

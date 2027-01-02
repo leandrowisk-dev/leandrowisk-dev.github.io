@@ -113,6 +113,8 @@ func _erguer(_p: Dictionary) -> void:
 		_mobilar(s)
 		_por_os_montes(s)
 		_por_as_pipas(s)
+		for q: Array in s["regra"].get("toneis", {}).get("onde", []):
+			terreno.por_redondo(na_sala(s["n"], q[0], q[1]), float(s["regra"]["toneis"]["raio_m"]))
 		_por_local(s)
 	for b: Vector2i in _blocos_com_rocha():
 		pecas.append({"oque": "rocha_da_galeria", "c": Vector2(b.x + 0.5, -(b.y + 0.5)) * BLOCO, "meia": Vector2.ONE * BLOCO / 2.0, "giro": 0.0, "alto": 0.05, "solido": false, "semente": semente + b.y, "bloco": b})

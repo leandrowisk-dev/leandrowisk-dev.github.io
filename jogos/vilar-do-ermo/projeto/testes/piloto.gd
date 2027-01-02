@@ -286,6 +286,16 @@ func _na_masmorra(m: Masmorra) -> Vector3:
 			return _ate(onde)
 		_batendo = true
 		return Vector3.ZERO
+	if m.agora is SalaDosToneis:  # fica junto do tonel; quem o aperta vem ter com ele
+		var s := m.agora as SalaDosToneis
+		var q := s.por_secar(f.position)
+		if not q.is_empty() and f.position.distance_to(q["c"]) > float(s.regra["toneis"]["junto_m"]) - 0.6:
+			return _ate(q["c"])
+	if m.agora is SalaDasChaves and is_instance_valid((m.agora as SalaDasChaves).corredora):  # corta-lhe o caminho, não lhe corre atrás
+		var s := m.agora as SalaDasChaves
+		var d := f.distancia(s.corredora)
+		if d > (f.ate_onde_bate() * 0.85 if f.atira() or f.lanca() else 1.5):
+			return _ate(s.corredora.position.lerp(s.destino, 0.7 if d > 3.0 else 0.25))
 	if m.agora is SalaDasVelas and (m.agora as SalaDasVelas).velas.any(func(v: Dictionary) -> bool: return v["como"] == SalaDasVelas.Vela.NA_MAO):
 		return _ate(m.alvo())
 	return Vector3.INF
@@ -476,10 +486,19 @@ func _melhor_alvo() -> Campones:
 			n += 2.0
 		if _atira(c):
 			n -= 3.0
+		if _leva_a_chave(c):
+			n -= 5.0
 		if n < nota:
 			nota = n
 			melhor = c
 	return melhor
+
+
+func _leva_a_chave(c: Campones) -> bool:
+	if not partida is Jornada:
+		return false
+	var s := (partida as Jornada).atividades.masmorra.agora
+	return s is SalaDasChaves and (s as SalaDasChaves).corredora == c
 
 
 func _serve(_c: Campones) -> bool:

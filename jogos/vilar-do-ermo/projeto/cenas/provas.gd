@@ -606,9 +606,10 @@ func galeria_com_quarenta() -> void:
 	j.horda.ritmo.por_teto(40)
 
 
-## À porta desta sala (a primeira é 1), com as de trás vencidas.
-func na_sala(n: int) -> void:
+## À porta desta sala (a primeira é 1; ou o id dela, com as salas pela ordem da planta), com as de trás vencidas.
+func na_sala(qual: Variant) -> void:
 	var m := j.atividades.masmorra
+	var n := int(qual) if not qual is String else 1 + (m.dela()["salas"] as Array).find_custom(func(s: Dictionary) -> bool: return s["id"] == qual)
 	if m.andando():
 		j._sair_da_masmorra()
 	m.cavar()  # começa uma partida, se não havia
