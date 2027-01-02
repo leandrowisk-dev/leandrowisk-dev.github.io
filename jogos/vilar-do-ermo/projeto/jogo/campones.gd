@@ -522,6 +522,11 @@ func exposto() -> bool:
 	return _exposto_s > 0.0
 
 
+## Quantas vezes leva agora o que lhe dão, por estar exposto.
+func exposto_vezes() -> float:
+	return _exposto_vezes if exposto() else 1.0
+
+
 func de_costas() -> bool:
 	return _de_costas > 0.0
 

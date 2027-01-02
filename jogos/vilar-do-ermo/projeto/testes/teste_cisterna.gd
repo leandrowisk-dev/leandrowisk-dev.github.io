@@ -309,7 +309,7 @@ func teste_quem_dorme_atras_do_fundo_so_vem_quando_abre() -> void:
 	await _na_sala(0)
 	await _pisar_a_sala()
 	igual(m.bandos().map(func(b: Bando) -> int: return b.fase), [Bando.Fase.DORMINDO, Bando.Fase.DORMINDO], "os dois dormem à vista")
-	igual(m.agora.por_vir(), 36, "três vagas à espera")
+	igual(m.agora.por_vir(), 60, "cinco vagas à espera")
 	_longe()
 	await _passos(60 * 4)
 	igual(m.bandos().size(), 2, "com o fundo cheio não entra ninguém")
@@ -686,11 +686,29 @@ func teste_no_seco_a_roda_chama_e_a_agua_vai_ter_com_ele() -> void:
 	s.agua.girar(0)
 	await _segurar({s.chefe(): seco, s.o_par(): m.entra()}, 60 * 4)
 	confere(s.chefe().exposto(), "e atola")
+	igual([s.agua.pela_roda, s.chefe().exposto_vezes()], [1, float(s.agua.r["atola"]["da_roda_vezes"])], "pela roda leva mais do que por acaso")
 	igual(s.agua.pares.size(), 1, "as duas rodas movem a mesma água")
 	await _fechar()
 
 
 ## Acima dos 66% a água é só dele. Abaixo, vem ter com ele de 16 em 16 s; no fim, de 10 em 10.
+## Atolou há pouco por acaso: o relógio ainda não deixava, mas a roda que ele gira apanha-o na mesma, até à beira do tanque.
+func teste_a_roda_apanha_sem_esperar_pelo_relogio_e_ate_a_beira() -> void:
+	var s: SalaDaCisterna = await _com_o_chefe()
+	var a := s.agua
+	await _segurar({s.chefe(): _no_meio(0), s.o_par(): m.entra()}, 60)
+	igual([a.atolados, a.pela_roda], [1, 0], "por acaso")
+	var caixa: Rect2 = a.tanques[1]["caixa"]
+	var beira := Vector3(caixa.position.x - 1.0 if caixa.get_center().x > a.rodas[0]["c"].x else caixa.end.x + 1.0, 0, caixa.get_center().y)
+	await _segurar({s.chefe(): beira, s.o_par(): m.entra()}, 60 * 7)
+	confere(not s.chefe().exposto() and not a.pode_atolar(s.chefe()), "levantou-se, e por acaso ainda não volta a atolar")
+	confere(s.convida_a_roda(0), "mas a roda chama")
+	a.girar(0)
+	await _segurar({s.chefe(): beira, s.o_par(): m.entra()}, 60 * 4)
+	igual([a.atolados, a.pela_roda], [2, 1], "a onda apanhou-o")
+	await _fechar()
+
+
 func teste_ferido_o_almotace_manda_a_agua_para_onde_ele_esta() -> void:
 	var s: SalaDaCisterna = await _com_o_chefe()
 	var c := s.chefe()

@@ -29,6 +29,8 @@ var _molha := 0.0
 var giradas := 0
 var sozinhas := 0
 var dentro_s := 0.0
+## Das vezes que atolaram, as que foi a água que ele lhes levou.
+var pela_roda := 0
 
 
 func _init(da_sala: SalaDaMasmorra) -> void:
@@ -132,6 +134,8 @@ func _passo_do_par(i: int, delta: float) -> void:
 			_contar_os_niveis()
 			if float(p["foi"]) == float(p["para"]):
 				p.merge({"como": Roda.GIRADA if p["uma_vez"] else Roda.DESCANSA, "t": 0.0}, true)
+				if not p["sozinha"]:
+					_apanhar_os_de_ferro(tanques[p["leva"][p["para"]]])
 		Roda.DESCANSA:
 			if float(p["t"]) >= float(r["descansa_s"]):
 				p.merge({"como": Roda.PARADA, "t": 0.0}, true)
@@ -242,6 +246,23 @@ func _atrasar(delta: float) -> void:
 			c.molhar_os_pes(float(r["renova_s"]) * 2.0, float(r["lento_ferro"] if c.tipo in ferro else r["lento"]))
 
 
+## A água que ele lhes leva apanha-os sempre, sem esperar pelo relógio, e por mais tempo: girar a roda vale mais do que o acaso.
+func _apanhar_os_de_ferro(enche: Dictionary) -> void:
+	for c: Campones in sala.luta.camponeses:
+		if c.tipo in r["atola"]["quem"] and c.vivo() and c.na_luta() and not c.exposto() and a_beira_de(enche, c.position):
+			_atolar[c.get_instance_id()] = {"dentro": float(r["atola"]["dentro_s"]), "espera": 0.0, "da_roda": true}
+
+
+## Dentro do tanque, ou tão perto da beira que a onda o apanha.
+func a_beira_de(q: Dictionary, onde: Vector3) -> bool:
+	return (q["caixa"] as Rect2).grow(float(r["atola"]["da_beira_m"])).has_point(Vector2(onde.x, onde.z))
+
+
+## O raso vazio cuja onda apanhava quem está aqui. -1 = nenhum.
+func seco_a_beira(onde: Vector3) -> int:
+	return tanques.find_custom(func(q: Dictionary) -> bool: return not q["fundo"] and float(q["nivel"]) < 0.5 and a_beira_de(q, onde))
+
+
 ## O ferro atola: o chefe ou o par dele, com tanto tempo seguido num raso cheio, fica descoberto. Cada um tem o seu relógio.
 func _passo_de_atolar(delta: float) -> void:
 	for v in vapores:
@@ -253,11 +274,13 @@ func _passo_de_atolar(delta: float) -> void:
 			continue
 		var q: Dictionary = _atolar.get_or_add(c.get_instance_id(), {"dentro": 0.0, "espera": 0.0})
 		q["espera"] = maxf(float(q["espera"]) - delta, 0.0)
-		q["dentro"] = float(q["dentro"]) + delta if c.vivo() and c.na_luta() and molha(c.position) else 0.0
+		q["dentro"] = float(q["dentro"]) + delta if c.vivo() and c.na_luta() and (molha(c.position) or q.get("da_roda", false)) else 0.0
 		if float(q["dentro"]) >= float(a["dentro_s"]) and float(q["espera"]) <= 0.0:
 			q["espera"] = float(a["outra_vez_s"])
 			atolados += 1
-			c.expor(float(a["expoe_s"]), float(a["expoe_vezes"]))
+			pela_roda += 1 if q.get("da_roda", false) else 0
+			c.expor(float(a["da_roda_s"] if q.get("da_roda", false) else a["expoe_s"]), float(a["da_roda_vezes"] if q.get("da_roda", false) else a["expoe_vezes"]))
+			q["da_roda"] = false
 			Eventos.no_lugar.emit("atola", c.position)
 
 
