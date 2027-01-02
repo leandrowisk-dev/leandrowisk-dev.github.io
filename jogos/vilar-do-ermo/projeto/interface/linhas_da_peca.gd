@@ -64,7 +64,7 @@ func _draw() -> void:
 	var col := _coluna()
 	for i in _pares.size():
 		var p := _pares[i]
-		var y := _cortes[i].x + fonte.get_ascent(_corpo())
+		var y := _cortes[i].x + 4.0 + fonte.get_ascent(_corpo())  # a folga vai em cima: o acento de um "É" sobe acima da linha
 		if p[0] != "":
 			draw_string(Estilo.numero(), Vector2(0, y), p[0], HORIZONTAL_ALIGNMENT_RIGHT, col, _corpo(), Estilo.TEXTO)
 		draw_multiline_string(fonte, Vector2(col + 11.0 if p[0] != "" else 0.0, y), p[1], HORIZONTAL_ALIGNMENT_LEFT, size.x - (col + 11.0 if p[0] != "" else 0.0), _corpo(), -1, Estilo.TEXTO)

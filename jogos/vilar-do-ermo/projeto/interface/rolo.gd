@@ -48,8 +48,6 @@ func _init(separa := 6) -> void:
 	add_child(mais)
 	resized.connect(_medir)
 	dentro.minimum_size_changed.connect(_medir)
-	# a arrumação pode vir depois da medida, e muda o sítio das linhas
-	dentro.sort_children.connect(func() -> void: _acertar.call_deferred())
 
 
 func _ready() -> void:
