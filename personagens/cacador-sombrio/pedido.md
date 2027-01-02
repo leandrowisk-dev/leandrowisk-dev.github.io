@@ -37,3 +37,4 @@ No máximo dois agentes ao mesmo tempo, esforço baixo no simples e médio no di
 - 2027-01-02 — Diretor: retoques de forma conferidos (inspetor limpo na cheia e na leve). Aceites: aljava a 40 mm para fora, e 17 mm entre armadilhas e braço só na pose de apresentação. Segue a pintura.
 - 2027-01-02 — Pintura entregue e conferida pelo Diretor: inspetor limpo na cheia e na leve; a capa fica em couro macio e fosco, como na ficha. À espera do sim do usuário para as animações.
 - 2027-01-02 — O usuário aprovou a pintura. Começam as animações do corpo e os desenhos das quatro armas (arco, adagas duplas, besta de mão, armadilhas), que só se modelam depois do sim dele.
+- 2027-01-02 — Desenhos das armas entregues (`conceitos/armas.jpg`) e conferidos pelo Diretor: arco A/B, adagas, besta A/B, armadilhas. Recomendados arco A e besta B. Aceite uma só armadilha fechada no gancho, em tamanho real. À espera da escolha do usuário.
