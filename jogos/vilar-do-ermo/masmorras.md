@@ -220,7 +220,7 @@ A segunda começa quando os critérios 1 a 10 passarem; o 11 não trava ninguém
 
 **Em uma frase:** na Galeria ele aguenta o que lhe cai em cima; nas Adegas ele empurra pipas contra os outros e foge das que vêm a rolar.
 
-Desenho de 2027-01-02. **Nada disto foi jogado.** *(medido)* = número da Galeria; *(conta)* = tirado dela ou dos JSON; *(estimativa)* = palpite a medir. O que aqui não se diz é igual à Galeria (partes 3 e 4): entrar, cair, sair, últimos de pé, experiência, poções, regra da vez, Firmar.
+**Construída em 2027-01-02, os sete passos; falta o usuário jogar.** O que saiu diferente do desenho, e o que se mediu, está em **7.12**, que manda sobre o resto desta parte. *(medido)* = número da Galeria; *(conta)* = tirado dela ou dos JSON; *(estimativa)* = palpite a medir. O que aqui não se diz é igual à Galeria (partes 3 e 4): entrar, cair, sair, últimos de pé, experiência, poções, regra da vez, Firmar.
 
 ### 7.1 O que muda
 
@@ -361,10 +361,10 @@ Plantas: 1 letra = 1 m, norte em cima, câmera do sul. `O` pipa parada, `T` tone
 - Com os três secos, a sala acaba quando cair quem entrou.
 
 **Corredor das Chaves.** Três chaves, uma de cada vez. Quem a leva é uma **Vizinha**, com um feixe de luz por cima.
-- Entra por uma boca com o seu grupo e corre entre os seis pontos `k`, em roda, a **2,6 m/s** (ele anda a 3). Escolhe sempre o vizinho mais longe dele e descansa **1,2 s** em cada ponto. Não ataca.
-- **90 de vida × a da dificuldade** *(estimativa)*: uns três ou quatro golpes, para não cair com um tiro ao acaso. Tropeça, levanta-se e continua.
+- Entra por uma boca com o seu grupo e corre entre os seis pontos `k`, em roda, a **2,4 m/s** (ele anda a 3). Escolhe sempre o vizinho mais longe dele e descansa **1,2 s** em cada ponto. Não ataca.
+- **55 de vida × a da dificuldade**: uns dois golpes, para não cair com um tiro ao acaso. Tropeça, levanta-se e continua.
 - Caindo, a chave conta logo: não se apanha do chão. Aí entra o grupo que segue, e a chave seguinte vem quando sobram 15 ou menos.
-- **Nunca fica presa no jogo do gato:** aos 20 s cansa-se e anda a metade. Se não avança em 3 s, escolhe outro ponto.
+- **Nunca fica presa no jogo do gato:** aos 8 s cansa-se: anda a metade e descansa 4 s em cada ponto. Se não avança em 3 s, escolhe outro ponto.
 - Paga a experiência de uma Vizinha. Não conta para "últimos de pé": quem corre não vem ter com ele.
 
 **Ladeira.** Limpar, com uma pipa solta a cada **8 s**. Os grupos que dormem estão fora da faixa.
@@ -375,7 +375,7 @@ Plantas: 1 letra = 1 m, norte em cima, câmera do sul. `O` pipa parada, `T` tone
 
 Estêvão (`estevao`) e Constança (`constanca`), com a guarda. Golpes, corrida e par são os de hoje, das Ondas e de Vilar; **nenhum gesto novo**.
 
-- **O truque:** uma pipa que apanhe Estêvão, solta ou empurrada, deixa-o **descoberto 3 s**, a levar o dobro, no máximo uma vez a cada 10 s. É o `expor` do Cravo.
+- **O truque:** uma pipa que apanhe Estêvão, solta ou empurrada, deixa-o **descoberto 7 s** (eram 3), a levar o dobro, no máximo uma vez a cada 10 s. É o `expor` do Cravo.
 - **A solta** sai a cada **7 s**. Chegar à faixa, esperar o aviso e dar dois passos: ele vem atrás a 2,15 m/s e fica nela. Há ainda quatro paradas para quem preferir empurrar.
 - **Quem luta de longe** tem a corrida dele: ao fim de 4 s sozinho, ele corre até 10 m em linha reta. Ficar do outro lado da faixa trá-lo para ela.
 - **Constança** corre à volta e morre cedo. Caindo um, o outro bate mais seguido (`ao_cair_um`, já existe): a escolha de quem cai primeiro é do jogador.
@@ -462,11 +462,11 @@ Sobe-se depois de medir, se menos de 10% das partidas tiverem queda.
 As cinco, prontas a copiar. `estante` é peça nova do casario; `pipas.onde` = [x, avanço, giro].
 ```json
 "salas": [
-{"id": "rampa", "nome": "Rampa das Pipas", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "grupos": [["feira", 12, -7, 8.5], ["ceifa", 10, 7, 8.5], ["feira", 12, -1, 12.3]], "vagas": [["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12]], "pipas": {"onde": [[-3.2, 4.4, 0.8], [3.2, 4.4, -0.8], [2.6, 9.5, 0]]}, "lista_b": {"grupos": [["ceifa", 11, -7, 8.5], ["feira", 12, 7, 8.5], ["ceifa", 11, -1, 12.3]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["estante", -10.9, 13, 0.6, 2.0, 0, 1.1], ["estante", 10.9, 12.8, 0.6, 2.0, 0, 1.1], ["barril", -10.8, 1.2, 0.32, 0.32, 0, 0.8], ["barril", -10, 0.9, 0.32, 0.32, 0, 0.8], ["caixote", 10.6, 1.2, 0.4, 0.4, 0.4, 1], ["esteio", 3.3, 15.3, 0.45, 0.3, 0.1, 2.2], ["esteio", 8.7, 15.3, 0.45, 0.3, -0.1, 2.2]]},
+{"id": "rampa", "nome": "Rampa das Pipas", "largura": 24, "lado": 1, "bocas": false, "piso": "laje", "objetivo": "limpar", "diz": "Limpe a sala", "acorda_a_m": 4, "montam_longe_m": 8, "grupos": [["feira", 12, -7, 8.5], ["ceifa", 10, 7, 8.5], ["feira", 12, -1, 12.3]], "vagas": [["milicia", 12], ["carroca", 12], ["romaria", 12], ["milicia", 12]], "pipas": {"onde": [[-3.2, 4.4, 0.8], [3.2, 4.4, -0.8], [2.6, 9.5, 0]]}, "lista_b": {"grupos": [["ceifa", 11, -7, 8.5], ["feira", 12, 7, 8.5], ["ceifa", 11, -1, 12.3]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["milicia", 12]]}, "pecas": [["estante", -10.9, 13, 0.6, 2.0, 0, 1.1], ["estante", 10.9, 12.8, 0.6, 2.0, 0, 1.1], ["barril", -10.8, 1.2, 0.32, 0.32, 0, 0.8], ["barril", -10, 0.9, 0.32, 0.32, 0, 0.8], ["caixote", 10.6, 1.2, 0.4, 0.4, 0.4, 1], ["esteio", 3.3, 15.3, 0.45, 0.3, 0.1, 2.2], ["esteio", 8.7, 15.3, 0.45, 0.3, -0.1, 2.2]]},
 {"id": "toneis", "nome": "Os Três Tonéis", "largura": 24, "lado": -1, "bocas": true, "piso": "laje", "objetivo": "esvaziar", "diz": "Fique junto do tonel", "grupos": [["feira", 12, 0, 11.5]], "toneis": {"onde": [[8, 14], [0, 6], [-8, 4]], "raio_m": 1.0, "junto_m": 3.5, "dura_s": 16, "chegam": [[["milicia", 12], ["feira", 12]], [["carroca", 12], ["romaria", 12]], [["milicia", 12], ["carroca", 12]]]}, "pipas": {"onde": [[4.5, 10, 0], [-4.5, 9.5, 0]]}, "lista_b": {"grupos": [["romaria", 12, 0, 11.5]], "toneis": {"chegam": [[["romaria", 12], ["milicia", 12]], [["feira", 12], ["carroca", 12]], [["romaria", 12], ["milicia", 12]]]}}, "pecas": [["estante", 2, 17.2, 2.5, 0.6, 0, 1.1], ["barril", -11.2, 16.8, 0.32, 0.32, 0, 0.8], ["barril", 11.2, 1.0, 0.32, 0.32, 0, 0.8], ["saco", 10.4, 0.9, 0.28, 0.28, 0.7, 0.6], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2]]},
-{"id": "chaves", "nome": "Corredor das Chaves", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "apanhar", "diz": "Apanhe quem leva a chave", "grupos": [["ceifa", 11, 5, 9], ["feira", 11, -4, 14.8]], "chaves": {"quantas": 3, "quem": "vizinha", "vida": 90, "velocidade": 2.6, "descansa_s": 1.2, "cansa_a_s": 20, "cansada_vezes": 0.5, "pontos": [[-9.5, 2.6], [0, 2.6], [9.5, 2.6], [9.5, 15.4], [0, 15.4], [-9.5, 15.4]], "com": [["milicia", 12], ["carroca", 12], ["romaria", 12]], "seguem": [["romaria", 12], ["milicia", 12], ["feira", 12]]}, "pipas": {"onde": [[-2.2, 4.2, 1.57], [3, 13.8, 1.57]]}, "lista_b": {"grupos": [["romaria", 11, 5, 9], ["ceifa", 11, -4, 14.8]], "chaves": {"com": [["carroca", 12], ["romaria", 12], ["milicia", 12]], "seguem": [["milicia", 12], ["feira", 12], ["carroca", 12]]}}, "pecas": [["estante", -4.75, 6, 2.75, 0.6, 0, 1.1], ["estante", 4.75, 6, 2.75, 0.6, 0, 1.1], ["estante", -4.75, 12, 2.75, 0.6, 0, 1.1], ["estante", 4.75, 12, 2.75, 0.6, 0, 1.1], ["barril", -11.3, 17.3, 0.32, 0.32, 0, 0.8], ["barril", 11.3, 0.8, 0.32, 0.32, 0, 0.8]]},
-{"id": "ladeira", "nome": "Ladeira", "largura": 24, "lado": -1, "bocas": true, "piso": "cascalho", "objetivo": "limpar", "diz": "Cuidado com a pipa. Limpe a sala", "grupos": [["milicia", 12, -6, 4.4], ["ceifa", 10, 0.5, 14.4], ["feira", 12, 8, 14.4]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["feira", 12], ["romaria", 12], ["milicia", 12]], "solta": {"a_cada_s": 8}, "lista_b": {"grupos": [["romaria", 12, -6, 4.4], ["feira", 10, 0.5, 14.4], ["ceifa", 12, 8, 14.4]], "vagas": [["milicia", 12], ["feira", 12], ["romaria", 12], ["carroca", 12], ["milicia", 12], ["romaria", 12]]}, "pecas": [["barril", -11.2, 0.9, 0.32, 0.32, 0, 0.8], ["lenha", -10.6, 16.9, 1, 0.5, 0, 1], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["caixote", 11, 1.2, 0.4, 0.4, 0.3, 1], ["lasca", -7, 9.5, 0.4, 0.4, 0, 0.3, 0], ["lasca", 6, 9.2, 0.4, 0.4, 0, 0.3, 0]]},
-{"id": "adega", "nome": "Adega do Cepo", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "chefe_da_adega", "diz": "Ponha o Cepo na frente da pipa", "grupos": [], "chefe": {"quem": "estevao", "em": [0, 14], "vida_vezes": {"normal": 5.0, "tormento_1": 3.7, "tormento_2": 3.5, "tormento_3": 3.1}, "ajudantes": ["milicia", 12], "chama": ["corrida", 8]}, "solta": {"a_cada_s": 7}, "pipas": {"onde": [[-7, 5.6, 0], [7, 5.6, 0], [-7.5, 16, 0], [7.5, 16, 0]]}, "lista_b": {"chefe": {"ajudantes": ["carroca", 10]}}, "pecas": [["estante", 0, 21.2, 4.0, 0.6, 0, 1.1], ["barril", -10.9, 20.7, 0.32, 0.32, 0, 0.8], ["barril", -10.1, 21.1, 0.32, 0.32, 0, 0.8], ["barril", 10.9, 20.7, 0.32, 0.32, 0, 0.8], ["caixote", 10, 21, 0.4, 0.4, 0.5, 1], ["esteio", -11.2, 14, 0.45, 0.3, 1.5, 2.2], ["esteio", 11.2, 14, 0.45, 0.3, 1.5, 2.2]]}
+{"id": "chaves", "nome": "Corredor das Chaves", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "apanhar", "diz": "Apanhe quem leva a chave", "grupos": [["ceifa", 11, 5, 9], ["feira", 11, -4, 14.8]], "chaves": {"quantas": 3, "quem": "vizinha", "vida": 55, "velocidade": 2.4, "descansa_s": 1.2, "cansa_a_s": 8, "cansada_vezes": 0.5, "cansada_descansa_s": 4, "pontos": [[-9.5, 2.6], [0, 2.6], [9.5, 2.6], [9.5, 15.4], [0, 15.4], [-9.5, 15.4]], "com": [["milicia", 8], ["carroca", 8], ["romaria", 8]], "seguem": [["romaria", 8], ["milicia", 8], ["feira", 8]]}, "pipas": {"onde": [[-2.2, 4.2, 1.57], [3, 13.8, 1.57]]}, "lista_b": {"grupos": [["romaria", 11, 5, 9], ["ceifa", 11, -4, 14.8]], "chaves": {"com": [["carroca", 8], ["romaria", 8], ["milicia", 8]], "seguem": [["milicia", 8], ["feira", 8], ["carroca", 8]]}}, "pecas": [["estante", -4.75, 6, 2.75, 0.6, 0, 1.1], ["estante", 4.75, 6, 2.75, 0.6, 0, 1.1], ["estante", -4.75, 12, 2.75, 0.6, 0, 1.1], ["estante", 4.75, 12, 2.75, 0.6, 0, 1.1], ["barril", -11.3, 17.3, 0.32, 0.32, 0, 0.8], ["barril", 11.3, 0.8, 0.32, 0.32, 0, 0.8]]},
+{"id": "ladeira", "nome": "Ladeira", "largura": 24, "lado": -1, "bocas": true, "piso": "cascalho", "objetivo": "limpar", "diz": "Cuidado com a pipa", "grupos": [["milicia", 12, -6, 4.4], ["ceifa", 10, 0.5, 14.4], ["feira", 12, 8, 14.4]], "vagas": [["romaria", 12], ["milicia", 12], ["carroca", 12], ["feira", 12], ["romaria", 12], ["milicia", 12]], "solta": {"a_cada_s": 8}, "lista_b": {"grupos": [["romaria", 12, -6, 4.4], ["feira", 10, 0.5, 14.4], ["ceifa", 12, 8, 14.4]], "vagas": [["milicia", 12], ["feira", 12], ["romaria", 12], ["carroca", 12], ["milicia", 12], ["romaria", 12]]}, "pecas": [["barril", -11.2, 0.9, 0.32, 0.32, 0, 0.8], ["lenha", -10.6, 16.9, 1, 0.5, 0, 1], ["esteio", -8.7, 17.3, 0.45, 0.3, 0.1, 2.2], ["esteio", -3.3, 17.3, 0.45, 0.3, -0.1, 2.2], ["caixote", 11, 1.2, 0.4, 0.4, 0.3, 1], ["lasca", -7, 9.5, 0.4, 0.4, 0, 0.3, 0], ["lasca", 6, 9.2, 0.4, 0.4, 0, 0.3, 0]]},
+{"id": "adega", "nome": "Adega do Cepo", "largura": 24, "lado": 1, "bocas": true, "piso": "laje", "objetivo": "chefe_da_adega", "diz": "Use a pipa nele", "grupos": [], "chefe": {"quem": "estevao", "em": [0, 14], "vida_vezes": {"normal": 5.0, "tormento_1": 3.7, "tormento_2": 3.5, "tormento_3": 3.1}, "ajudantes": ["milicia", 12], "chama": ["corrida", 8]}, "solta": {"a_cada_s": 7}, "pipas": {"onde": [[-7, 5.6, 0], [7, 5.6, 0], [-7.5, 16, 0], [7.5, 16, 0]]}, "lista_b": {"chefe": {"ajudantes": ["carroca", 10]}}, "pecas": [["estante", 0, 21.2, 4.0, 0.6, 0, 1.1], ["barril", -10.9, 20.7, 0.32, 0.32, 0, 0.8], ["barril", -10.1, 21.1, 0.32, 0.32, 0, 0.8], ["barril", 10.9, 20.7, 0.32, 0.32, 0, 0.8], ["caixote", 10, 21, 0.4, 0.4, 0.5, 1], ["esteio", -11.2, 14, 0.45, 0.3, 1.5, 2.2], ["esteio", 11.2, 14, 0.45, 0.3, 1.5, 2.2]]}
 ]
 ```
 O resto da entrada `adegas` (`planta`: copiar a da `galeria`, sem mudar nada):
@@ -476,13 +476,13 @@ O resto da entrada `adegas` (`planta`: copiar a da `galeria`, sem mudar nada):
 "chefe": "o Cepo e a Restolha", "da": "peito, pernas e pés", "venceu": "As adegas são suas", "luz": "adega",
 "parede": {"material": "r_cantaria", "cor": [0.42, 0.37, 0.32]},
 "premio": {"lendaria": {"a_cada": 3, "lado": "pano"}},
-"regra": {"em_cena": {"normal": 24, "tormento_2": 28}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
+"regra": {"em_cena": {"normal": 24, "tormento_2": 24}, "poderes_da_elite": {"normal": 1, "tormento_2": 1}},
 "pipa": {
  "empurra_s": 0.25, "encosta_m": 0.45, "treme_s": 0.25, "larg": 1.3, "meia_funda": 0.65, "meia_faixa": 0.75,
  "velocidade": 7, "ate_m": 10, "dano": 26, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "afasta_m": 1.0,
  "vinho": {"raio_m": 2.5, "dura_s": 5},
  "solta": {"velocidade": 8, "aviso_s": 1.2, "primeiro_aviso_s": 2.0},
- "abre": {"expoe_s": 3, "expoe_vezes": 2, "outra_vez_s": 10}
+ "abre": {"folga_m": 0.6, "expoe_s": 7, "expoe_vezes": 2, "outra_vez_s": 10}
 }
 ```
 `regra`, `premio` e `pipa` juntam-se campo a campo ao que já há; o que falta vem do de todas.
@@ -531,3 +531,38 @@ Piloto: quatro árvores, duas partidas por árvore e dificuldade; níveis 8 e 10
 | A dupla cai depressa com dano em área, que acerta nos dois | Critério 1 | Vida de Constança, não a de Estêvão |
 | Dois pesos de masmorra no mesmo objeto | A Galeria falha um teste no passo 1 | Parar aí: os outros passos não começam |
 | Página no teto | Critério 13 | Tirar a estante e usar `barril` em fila |
+
+### 7.12 Como ficou, e o que se mediu
+
+**Diferente do desenho**
+
+| O quê | Desenho | Ficou | Porquê |
+|---|---|---|---|
+| Rampa | Acorda como as outras | `acorda_a_m: 4`, `montam_longe_m: 8` | Da porta já os acordava: nunca se empurrava a primeira pipa com eles a dormir |
+| Descoberto | 3 s | **7 s** | Com 3 s, usar a pipa não compensava o tempo de lá chegar |
+| Pipa no Cepo | A largura de sempre | Mais **0,6 m** só para ele (`folga_m`) | Ele para a 2 m de quem ataca, à beira da faixa, e a pipa passava-lhe rente |
+| Chave | 90 de vida, 2,6 m/s, cansa aos 20 s | 55, 2,4 m/s, 8 s, e cansada descansa 4 s | Uma em cada quatro passava dos 30 s |
+| Corredor das Chaves | Grupos de 12 e 12 (97 pessoas) | 8 e 8 (73) | Era a sala de quase metade das quedas nos Tormentos |
+| Tormentos 2 e 3 | 28 em cena | **24** | Quedas a mais no Tormento 2 |
+| Tonel | 1,75 m de alto | 1,25 m | Tapava quem estava atrás |
+| Luz | Uma paleta `adega` | Uma por sala (`galeria_<id>`), com candeias | A Galeria passou a ser assim |
+
+**Piloto** (quatro árvores, seis sementes: 24 partidas por faixa, com a regra da vez sorteada; duas séries de 12)
+
+| | 8 Normal | 14 T1 | 20 T2 | 26 T3 |
+|---|---|---|---|---|
+| Acaba | 24 de 24 | 24 de 24 | 24 de 24 | 24 de 24 |
+| Da porta ao baú, mediana (min) | 6,6 (de 5,4 a 9,6) | 6,9 (de 6,0 a 12,4) | 8,6 (de 6,8 a 21,2) | 8,7 (de 7,2 a 21,0) |
+| Fora de 6 a 10 min | 6 | 2 | 10 | 7 |
+| Estêvão cai em, mediana (s) | 60 | 54 | 61 | 64 |
+| Partidas com queda | 6 (25%) | 5 (21%) | 12 (50%) | 7 (29%) |
+| Quedas por lugar, 1 a 5 | 0 / 0 / 3 / 4 / 0 | 0 / 0 / 2 / 4 / 0 | 0 / 11 / 12 / 6 / 0 | 0 / 3 / 7 / 2 / 0 |
+| Quedas: Rampa / Tonéis / Chaves / Ladeira / Cepo | 0 / 1 / 3 / 3 / 0 | 0 / 0 / 3 / 3 / 0 | 0 / 4 / 17 / 8 / 0 | 0 / 5 / 6 / 1 / 0 |
+| Chaves acima de 30 s | 5 de 72 (a pior, 39 s) | 7 de 72 (a pior, 40 s) | 12 de 72 (a pior, 46 s) | 12 de 72 (a pior, 50 s) |
+| Experiência, mediana | 1520 | 2080 | 2478 | 2844 |
+
+- **Tempo por sala, mediana, 8 Normal:** Rampa 54 s, Tonéis 86, Chaves 89, Ladeira 87, Cepo 60.
+- **A pipa no Cepo:** 64 lutas com ela e 64 com ela sem efeito, mesmas sementes: 53 s contra 60 s, **12% mais depressa**, com uma pipa por luta, quase sempre por acaso. Com duas ou mais, perto de 25%. Pôr o piloto a ir de propósito à faixa esperar por ela não ajudou: parado, não bate. Nos Tormentos o piloto quase nunca o abriu.
+- **Classe de prova** (sem lacaios nem corpos, nível 10): acabou com a Pá e com a Varinha, 2 de 4 partidas cada dentro de 40 min, com muitas quedas.
+- **Galeria, na mesma máquina e no mesmo dia:** 6,0 a 7,4 min no nível 10 Normal; no Tormento 2 tem queda em 5 de 8. O Tormento 2 é duro nas duas.
+- **Peso com 40 de pé:** 102 desenhos, 173 mil triângulos, 138 MB de vídeo. Página, perto de 0,05 MB a mais.

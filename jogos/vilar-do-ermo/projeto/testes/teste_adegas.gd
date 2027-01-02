@@ -522,7 +522,7 @@ func teste_a_chave_corre_em_roda_para_longe_dele() -> void:
 	c.apanhar(30, j.frade)
 	await _passos(3)
 	igual(c.vida, cheia - 30, "fica com o que tinha")
-	confere(await _ate(func() -> bool: return c.estado == Campones.Estado.CORRE, 3.0) and c.vida == cheia - 30, "levanta-se e corre: %d" % c.vida)
+	confere(await _ate(func() -> bool: return c.estado == Campones.Estado.CORRE, 6.0) and c.vida == cheia - 30, "levanta-se e corre: %d" % c.vida)
 	confere(s.restam() == m.bandos().reduce(func(t: int, b: Bando) -> int: return t + (b.restam() if b.fase != Bando.Fase.VENCIDO else 0), 0) - 1, "não conta para os últimos")
 	await _matar([c])
 	await _passos(2)
