@@ -79,7 +79,6 @@ func _ready() -> void:
 	add_child(agua)
 	Eventos.area_rebentou.connect(func(onde: Vector3, raio: float) -> void:
 		_soltar("pira", onde + Vector3(0, 0.6, 0), Color.TRANSPARENT, {"raio": raio})
-		_abrir_onda(onde, raio, 0.3, Color(1.0, 0.5, 0.2))
 		camera.tremer(float(_r["tremor_estalo"])))
 	Eventos.muro_subiu.connect(func(onde: Vector3) -> void: _soltar("terra", onde + Vector3(0, 0.2, 0)))
 	for i in 5:
@@ -110,28 +109,15 @@ func _ready() -> void:
 			luz = luz.duplicate()
 			luz["cor"] = Dados.tabela("elementos")["elementos"][h.elemento_da_arma()]["borda"]
 		_rastros[0].seguir(quem as Lutador, luz))
-	Eventos.cova_abriu.connect(func(onde: Vector3) -> void:
-		_soltar("cova", onde + Vector3(0, 0.1, 0), Color.TRANSPARENT, {"raio": 1.5}))
-	Eventos.cova_puxou.connect(func(onde: Vector3, raio: float) -> void:
-		_elementos.pancadas.soltar("puxa", onde, {"raio": raio}))
-	Eventos.pira_acendeu.connect(func(onde: Vector3, raio: float) -> void:
-		_soltar("pira", onde + Vector3(0, 0.6, 0), Color.TRANSPARENT, {"raio": raio})
-		_abrir_onda(onde, raio, 0.4, Color(1.0, 0.5, 0.14)))
-	Eventos.vela_apagou.connect(func(onde: Vector3, _n: int, raio: float) -> void:
-		_abrir_onda(onde, raio, 0.32, BRASA)
-		camera.tremer(float(_r["tremor_golpe"])))
+	Eventos.pira_acendeu.connect(func(onde: Vector3, raio: float) -> void: _soltar("pira", onde + Vector3(0, 0.6, 0), Color.TRANSPARENT, {"raio": raio}))
+	Eventos.vela_apagou.connect(func(_onde: Vector3, _n: int, _raio: float) -> void: camera.tremer(float(_r["tremor_golpe"])))
 	Eventos.trevas_estrondo.connect(func(_o: Vector3, _raio: float) -> void:
-		if _tween_onda:  # o anel da vela de antes: a coroa é do `TrevasAVista`
-			_tween_onda.kill()
-			_onda.hide()
 		frade.ator.congelar(float(_r["congelar_queda_s"]))
 		camera.tremer(float(_r["tremor_do_estrondo"])))
 	Eventos.besta_ergueu.connect(func(_q: Node3D, b: Node3D) -> void:
-		_soltar("cova", b.global_position + Vector3(0, 0.1, 0), Color.TRANSPARENT, {"raio": 2.0})
-		_elementos.pancadas.soltar("cortejo", b.global_position, {"raio": 2.6}))
+		_elementos.feitos.soltar("besta_ergueu", b.global_position, {"raio": 2.4}))
 	Eventos.besta_tremeu.connect(func(_o: Vector3, forca: float) -> void: camera.tremer(float(_r["tremor_golpe"]) * 1.6 * forca))
-	Eventos.besta_pisou.connect(func(centro: Vector3, raio: float, punho: Vector3, _n: int) -> void:
-		_elementos.pancadas.soltar("rebenta", centro + Vector3(0, 0.5, 0), {"cor": PancadasAVista.OSSO, "raio": raio})
+	Eventos.besta_pisou.connect(func(_centro: Vector3, _raio: float, punho: Vector3, _n: int) -> void:
 		_soltar("terra", punho + Vector3(0, 0.25, 0))
 		camera.tremer(float(_r["tremor_da_besta"])))
 	Eventos.besta_rugiu.connect(_mostrar_o_rugido)
@@ -140,7 +126,7 @@ func _ready() -> void:
 		_soltar("ossos", onde + Vector3(0, 1.8, 0), Color.TRANSPARENT, {"raio": 1.6}))
 	Eventos.besta_desabou.connect(func(de: Vector3, ate: Vector3, meia: float) -> void:
 		for i in 3:
-			_elementos.pancadas.soltar("rebenta", de.lerp(ate, (i + 0.5) / 3.0) + Vector3(0, 0.5, 0), {"cor": PancadasAVista.OSSO, "raio": meia * 1.4})
+			_elementos.feitos.soltar("besta_desabou", de.lerp(ate, (i + 0.5) / 3.0), {"raio": meia * 1.4})
 		camera.tremer(float(_r["tremor_do_estrondo"])))
 	Eventos.girou.connect(func(quem: Node3D, raio: float) -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.15, 0))
@@ -150,9 +136,6 @@ func _ready() -> void:
 		var livre: Rastro = _rastros.pop_at(1)
 		_rastros.append(livre)
 		livre.seguir(quem as Lutador, Dados.tabela("regras")["lacaio"]["rastro"]))
-	Eventos.habilidade_saiu.connect(func(n: String, onde: Vector3) -> void:
-		if n != "sopro":  # o sopro traz a sua névoa
-			_soltar("alma", onde))
 	_montar_marca()
 	_montar_ordem()
 	_montar_praca()
@@ -184,14 +167,10 @@ func _ready() -> void:
 	Eventos.pa_varreu.connect(func(onde: Vector3) -> void:
 		_soltar("terra", onde + Vector3(0, 0.15, 0))
 		camera.tremer(float(_r["tremor_golpe"])))
-	Eventos.exercito_avancou.connect(_mostrar_ordem)
-	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void:
-		_elementos.pancadas.soltar("rebenta", onde + Vector3(0, 0.75, 0), {"raio": raio, "cor": PancadasAVista.OSSO})
-		_abrir_onda(onde, raio, 0.3)
-		camera.tremer(float(_r["tremor_estalo"])))
-	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void:
-		_elementos.pancadas.soltar("cortejo", onde, {"raio": raio})
-		_abrir_onda(onde, raio, 0.7))
+	Eventos.exercito_avancou.connect(func(onde: Vector3, raio: float, segundos: float) -> void:
+		_elementos.feitos.soltar("exercito_avancou", frade.global_position, {"em": onde})
+		_mostrar_ordem(onde, raio, segundos))
+	Eventos.lacaio_estourou.connect(func(_onde: Vector3, _raio: float) -> void: camera.tremer(float(_r["tremor_estalo"])))
 	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("marca", alvo.global_position + Vector3(0, 1.0, 0)))
 	Eventos.roubou_vida.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, VIDA))
 	Eventos.abate_deu_mana.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, MANA))
@@ -208,19 +187,14 @@ func _ready() -> void:
 	Eventos.bola_rebentou.connect(func(onde: Vector3, raio: float, cor: Color) -> void:
 		if raio > 0.0:
 			_elementos.pancadas.soltar("estoura", onde, {"raio": raio, "cor": _de_que(cor)})
-			_abrir_onda(onde, raio, 0.22, Color(cor, 0.6))
 		else:
 			_soltar("saida", onde, cor))
-	Eventos.estilhaco_pegou.connect(func(onde: Vector3, rumo: Vector3) -> void: _soltar("lascas", onde, Color.TRANSPARENT, {"rumo": rumo}))
 	Eventos.golpe_acertou.connect(_golpe)
 	Eventos.lamina_presa.connect(func(onde: Vector3) -> void:
 		_soltar("terra", onde + Vector3(0, 0.1, 0))
 		camera.tremer(float(_r["tremor_golpe"])))
 	Eventos.golpe_na_guarda.connect(func(onde: Vector3) -> void: _soltar("terra", onde + Vector3(0, 1.0, 0)))
 	Eventos.golpe_na_lamina_presa.connect(func(onde: Vector3) -> void: _soltar("clarao", onde + Vector3(0, 1.2, 0)))
-	Eventos.lacaio_erguido.connect(func(onde: Vector3) -> void:
-		_soltar("cova", onde + Vector3(0, 0.1, 0))
-		_abrir_onda(onde, float(Dados.tabela("regras")["erguer"]["espanto_raio"]), 0.55))
 	Eventos.chamado_falhou.connect(func(onde: Vector3) -> void: _soltar("terra", Vector3(onde.x, 0.1, onde.z)))
 	Eventos.corpo_recolhido.connect(_recolhido)
 
@@ -650,11 +624,12 @@ func _mostrar_o_rugido(quem: Node3D, raio: float, segundos: float) -> void:
 func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
 	_alvo_da_ordem.position = Vector3(onde.x, 0.07, onde.z)
 	_alvo_da_ordem.visible = true
+	var cor: Color = PancadasAVista.LUZ[FeitosAVista.materia(FeitosAVista.regra("exercito_avancou").get("lume", "aco"))]
 	var t := _novo_tween()
 	t.tween_method(func(f: float) -> void:
 		_alvo_da_ordem.scale = Vector3.ONE * lerpf(raio * 1.5, raio * 0.7, f)
-		Claridade.tingir(_alvo_da_ordem, Color(DA_ORDEM, lerpf(0.2, 1.0, f))), 0.0, 1.0, 0.25)
-	t.tween_method(func(f: float) -> void: Claridade.tingir(_alvo_da_ordem, Color(DA_ORDEM, f)), 1.0, 0.0, segundos).set_ease(Tween.EASE_IN)
+		Claridade.tingir(_alvo_da_ordem, Color(cor, lerpf(0.1, 0.5, f))), 0.0, 1.0, 0.25)
+	t.tween_method(func(f: float) -> void: Claridade.tingir(_alvo_da_ordem, Color(cor, f)), 0.5, 0.0, segundos).set_ease(Tween.EASE_IN)
 	t.tween_callback(_alvo_da_ordem.hide)
 
 
