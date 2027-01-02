@@ -286,7 +286,7 @@ func teste_quem_dorme_atras_so_vem_quando_abre() -> void:
 	await _pisar_a_sala()
 	var ff := m.agora.fardos
 	igual(m.bandos().map(func(b: Bando) -> int: return b.fase), [Bando.Fase.DORMINDO, Bando.Fase.DORMINDO], "os dois dormem à vista")
-	igual(m.agora.por_vir(), 48, "quatro vagas à espera")
+	igual(m.agora.por_vir(), 84, "seis vagas à espera")
 	_longe()
 	await _passos(60 * 4)
 	igual(m.bandos().size(), 2, "com a fila por abrir não entra ninguém")
@@ -502,7 +502,7 @@ func teste_currais_pede_dois_e_o_terceiro_nao_conta() -> void:
 			m.agora.fardos.acender(k)
 			confere(await _ate(func() -> bool: return m.agora.fardos.filas[k]["aberta"], 7.0), "abriu")
 			await _passos(2)
-			confere(m.bandos().any(func(b: Bando) -> bool: return b.membros.size() == 8 and b.restam() == 8), "entram oito das bocas")
+			confere(m.bandos().any(func(b: Bando) -> bool: return b.membros.size() == 10 and b.restam() == 10), "entram dez das bocas")
 		igual([m.agora.rotulos().size(), m.agora.fardos.convida(), m.agora.marcas().size()], [0, Vector3.INF, 0], "abertos dois, o terceiro cala-se")
 		var nesta := m.sala
 		var terceiro: Bando = s.currais[2]["b"]
@@ -528,15 +528,15 @@ func teste_terceiro_aceso_tem_de_ser_vencido() -> void:
 	await _fechar()
 
 
-func teste_currais_sem_elite_nos_tormentos_do_lugar_dois() -> void:
+func teste_currais_sem_elite_no_lugar_dois_do_tormento_3() -> void:
 	await _na_sala(1)
 	j._sair_da_masmorra()
-	j.heroi.ondas["degrau_aberto"] = Dificuldade.pede("tormento_2") + 1
-	j.trocar_dificuldade("tormento_2")
+	j.heroi.ondas["degrau_aberto"] = Dificuldade.pede("tormento_3") + 1
+	j.trocar_dificuldade("tormento_3")
 	m.partida()["sala"] = 1
 	j._entrar_na_masmorra()
 	await _passos(2)
-	igual(j.dificuldade, "tormento_2", "no Tormento 2")
+	igual(j.dificuldade, "tormento_3", "no Tormento 3")
 	confere(m.bandos().all(func(b: Bando) -> bool: return not b.membros.any(func(q: Dictionary) -> bool: return q.has("elite"))), "nenhuma elite")
 	await _fechar()
 
@@ -582,7 +582,7 @@ func teste_costas_arde_as_horas_certas_e_nunca_ao_fundo() -> void:
 				var k := "%s%d" % [o_que[0], i]
 				if o_que[1] and not horas.has(k):
 					horas[k] = t
-	var certo := {"acende0": 16.0, "abre0": 21.2, "avisa0": 23.0, "arde0": 26.0, "apaga0": 36.0, "acende1": 44.0, "abre1": 49.2, "avisa1": 51.0, "arde1": 54.0, "apaga1": 64.0}
+	var certo := {"acende0": 13.0, "abre0": 18.2, "avisa0": 20.0, "arde0": 23.0, "apaga0": 33.0, "acende1": 41.0, "abre1": 46.2, "avisa1": 48.0, "arde1": 51.0, "apaga1": 61.0}
 	for k: String in certo:
 		confere(absf(float(horas.get(k, -9.0)) - float(certo[k])) < 0.15, "%s aos %s s: %.2f" % [k, certo[k], horas.get(k, -9.0)])
 	igual(ff.nele, 0, "ao fundo não arde nunca")
@@ -622,7 +622,7 @@ func teste_costas_a_faixa_queima_todos_com_o_mesmo_relogio() -> void:
 	_ninguem()
 	(j.frade as Frade).protegido = false
 	var ff := m.agora.fardos
-	(m.agora as SalaDoFogoAtras)._t = 15.5
+	(m.agora as SalaDoFogoAtras)._t = 12.5
 	var onde := _candeia() + Vector3(0, 0, 1.3)
 	var antes := 0
 	for i in 60 * 16:
@@ -640,9 +640,9 @@ func teste_costas_as_vagas_esperam_e_a_sala_acaba() -> void:
 	await _na_sala(3)
 	await _pisar_a_sala()
 	var s := m.agora as SalaDoFogoAtras
-	igual(s.fila.size(), 2, "duas vagas")
+	igual(s.fila.size(), 3, "três vagas")
 	confere(not s._vagas_podem(), "nenhuma entra antes de a primeira fila abrir")
-	s._t = 50.9
+	s._t = 47.9
 	await _passos(60)
 	confere(not s._vagas_podem(), "nem com a faixa do meio a avisar")
 	s._t = 10.0
@@ -766,7 +766,7 @@ func teste_caseira_com_fogo_fica_descoberta_e_ninguem_entra() -> void:
 	igual(m.frase(), "Está aberta: bata!", "diz-se")
 	var vida := s.chefe().vida
 	s.chefe().apanhar(100, null)
-	igual(vida - s.chefe().vida, 200, "leva o dobro")
+	igual(vida - s.chefe().vida, 250, "leva duas vezes e meia")
 	await _passos(60 * 2)
 	confere(s.chefe().position.distance_to(de) > 2.4, "saiu do círculo: %.1f" % s.chefe().position.distance_to(de))
 	confere(await _ate(func() -> bool: return not s.chefe().exposto(), 6.0), "sete segundos")
