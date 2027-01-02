@@ -348,10 +348,11 @@ void fragment() {
 		float u = (p.y - cauda) / max(cabeca - cauda, 0.02);
 		float ha = step(0.0, u) * step(u, 1.0);
 		float n = 0.5 + 0.5 * sin(p.y * mede.y * 4.0 + qual.y * 3.0 - TIME * 26.0);
-		float grosso = (0.022 + 0.10 * pow(clamp(u, 0.0, 1.0), 1.6) * smoothstep(1.0, 0.93, u) + 0.03 * n * u) * smoothstep(0.0, 0.08, u);
+		float barriga = smoothstep(0.0, 0.7, u) * smoothstep(1.0, 0.7, u);  // acaba em ponta dos dois lados, e o curto é mais fino
+		float grosso = (0.012 + 0.058 * barriga + 0.016 * n * u) * smoothstep(0.0, 0.08, u) * smoothstep(1.0, 0.86, u) * clamp((cabeca - cauda) * mede.y * 0.9, 0.35, 1.0) + 0.001;
 		float d = abs(p.x - meio) * mede.x;
 		float miolo = smoothstep(grosso, grosso * 0.25, d) * ha;
-		float halo = smoothstep(grosso * 3.2 + 0.05, 0.0, d) * ha;
+		float halo = smoothstep(grosso * 3.0 + 0.035, 0.0, d) * ha * smoothstep(1.0, 0.9, u);
 		cor = mix(mix(escuro(qual.w), paleta(qual.w, 0.3), halo), mix(paleta(qual.w, 0.55), claro(qual.w), smoothstep(0.35, 1.0, u)), miolo);
 		soma = max(miolo, halo * 0.8);
 		tapa = max(miolo * 0.9, halo * 0.5);

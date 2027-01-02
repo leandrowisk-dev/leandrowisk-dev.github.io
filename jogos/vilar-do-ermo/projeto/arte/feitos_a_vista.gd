@@ -135,15 +135,6 @@ func _ponta(pedras: CristaisAVista, onde: Vector3, rumo: Vector3, largo: float, 
 	pedras.por(Transform3D(Basis(x * largo, y * alto, x.cross(y) * largo), onde), PancadasAVista._pedra_de(cor), onde.x + rumo.x, brilho)
 
 
-## Um osso curvo de três peças: nasce deitado `de` para `fora` e acaba virado `ate` (para dentro, se for menos de zero).
-func _curva(pedras: CristaisAVista, pe: Vector3, fora: Vector3, de: float, ate: float, largo: float, alto: float, cor: float) -> void:
-	var em := pe
-	for i in 3:
-		var rumo := (fora * lerpf(de, ate, i / 2.0) + Vector3.UP * (1.0 if i < 2 else 0.75)).normalized()
-		_ponta(pedras, em, rumo, largo * (1.0 - 0.24 * i), alto * 1.3, cor, 1.0 + 0.2 * i)
-		em += rumo * alto * 0.85
-
-
 ## Um osso inteiro, se a matéria for osso; de outra matéria, a mesma curva em lascas.
 func _costela(pedras: CristaisAVista, pe: Vector3, rumo: Vector3, para: Vector3, comprido: float, grosso: float, curva: float, cor: float, tipo := CristaisAVista.COSTELA) -> void:
 	if cor == PancadasAVista.OSSO:
