@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2027-01-02T10:14:09+00:00",
-      "estado": "em_andamento",
-      "nota": "Aliviar o peso do jogo para caber mais conteúdo"
+      "estado": "concluido",
+      "nota": "Página 12 MB mais leve (48,8 para 36,4), à espera da bateria",
+      "fim": "2027-01-02T11:21:40+00:00"
     },
     "combate": {
       "inicio": "2027-01-02T10:13:15+00:00",
@@ -22,10 +23,9 @@
       "nota": "Celeiro mais difícil e Galeria no Tormento 3"
     },
     "fases": {
-      "inicio": "2027-01-02T00:11:51+00:00",
-      "estado": "concluido",
-      "nota": "Adegas de Vilar desenhada: pipas que rolam, tonéis para esvaziar e a chave que foge",
-      "fim": "2027-01-02T00:18:16+00:00"
+      "inicio": "2027-01-02T11:21:40+00:00",
+      "estado": "em_andamento",
+      "nota": "Desenho da quarta masmorra, a Cisterna de Pedralva"
     },
     "testador": {
       "inicio": "2027-01-02T08:44:23+00:00",
@@ -52,5 +52,5 @@
       "fim": "2026-12-31T20:53:41+00:00"
     }
   },
-  "atualizado": "2027-01-02T10:14:09+00:00"
+  "atualizado": "2027-01-02T11:21:40+00:00"
 }
