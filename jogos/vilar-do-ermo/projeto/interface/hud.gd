@@ -111,6 +111,7 @@ func _ready() -> void:
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
 	_jogo.add_child(rotulos_da_sala)
+	rotulos_da_sala.calados = func() -> bool: return _anuncio.modulate.a > 0.0 and _anuncio.visible or voz.quer(Voz.Ordem.LUGAR)
 	rotulos_da_sala.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.add_child(nomes_do_chao)
 	nomes_do_chao.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

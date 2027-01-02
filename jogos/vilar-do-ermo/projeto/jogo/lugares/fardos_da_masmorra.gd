@@ -242,7 +242,7 @@ func _ver_atras() -> void:
 			acender(i, true)
 			for c in b.vivos:
 				if not c.parado:
-					c.parar()
+					c.esperar_a_fila()
 
 
 func _soltar(f: Dictionary) -> void:

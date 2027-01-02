@@ -351,6 +351,51 @@ func teste_acordar_por_cima_acende_a_fila_e_esperam_no_lugar() -> void:
 	await _fechar()
 
 
+## Ficavam a tropeçar até ao fim da sala: esperar cortava-lhes o gesto, e o estado nunca acabava.
+func teste_quem_tropeca_atras_da_fila_nao_fica_preso() -> void:
+	await _na_sala(0)
+	await _pisar_a_sala()
+	var b := m.bandos()[0]
+	var c := b.vivos.filter(func(q: Campones) -> bool: return q.ficha["tropeca_no_ataque"])[0] as Campones
+	c.engrossar(50.0)
+	c.apanhar(1, j.frade)
+	await _passos(3)
+	c.apanhar(1, j.frade)
+	igual(c.estado, Campones.Estado.TROPECA, "o segundo golpe fê-lo tropeçar")
+	_longe()
+	await _passos(90)
+	confere(c.parado and c.estado == Campones.Estado.DORME, "espera: %s" % Campones.Estado.keys()[c.estado])
+	confere(await _ate(func() -> bool: return m.agora.fardos.filas[0]["aberta"], 7.0), "abriu")
+	var onde := c.position
+	confere(await _ate(func() -> bool: return c.position.distance_to(onde) > 0.6, 5.0), "e vem: %s" % Campones.Estado.keys()[c.estado])
+	await _fechar()
+
+
+## Oito pessoas paradas dentro do fogo, de vida sem fim: nenhuma fica a tropeçar sem parar.
+func teste_o_fogo_nao_prende_ninguem_em_tropeco() -> void:
+	await _na_sala(3, {"partida": {"regras": []}})
+	await _pisar_a_sala()
+	_ninguem()
+	(m.agora as SalaDoFogoAtras)._t = 22.5
+	j.frade.position = m.galeria.salas[3]["centro"] + Vector3(0, 0, -7.0)
+	var quem: Array[Campones] = []
+	for t: String in ["fornada", "vara", "vizinha", "ajudante", "cepo", "miliciano", "restolha", "rezadeira"]:
+		var c := _boneco(t, m.entra() + Vector3(quem.size() - 4.0, 0, -2.0))
+		c.engrossar(80.0)
+		quem.append(c)
+	var seguidos := {}
+	var pior := 0.0
+	for i in 60 * 13:
+		await _passos(1)
+		for c in quem:
+			c.position = m.entra() + Vector3(quem.find(c) - 4.0, 0, -2.0)
+			seguidos[c] = float(seguidos.get(c, 0.0)) + 1.0 / 60.0 if c.estado == Campones.Estado.TROPECA else 0.0
+			pior = maxf(pior, seguidos[c])
+	confere(m.agora.fardos.nos_outros > 100, "arderam: %d toques" % m.agora.fardos.nos_outros)
+	confere(pior < 2.0, "o pior tropeço seguido: %.1f s" % pior)
+	await _fechar()
+
+
 func teste_sem_lugar_na_cena_ninguem_nasce_atras_dos_fardos() -> void:
 	await _abrir()
 	j.horda.ritmo.por_teto(14)
@@ -471,6 +516,12 @@ func teste_currais_pede_dois_e_o_terceiro_nao_conta() -> void:
 		confere((s.currais[1]["b"] as Bando).membros.any(func(q: Dictionary) -> bool: return q.has("elite")), "a elite está com os duros")
 		igual([m.frase(), m.agora.rotulos().size()], ["Abra dois currais: 0 de 2", 3], "o que se lê")
 		igual(m.agora.restam(), 10, "só conta o grupo do meio")
+		var r := RotulosDaSala.new()
+		r.masmorra = m
+		confere(r.com_nome(s.fardos.candeia_de(s.fardos.filas[0])) == (j.frade.position.distance_to(s.fardos.candeia_de(s.fardos.filas[0])) <= RotulosDaSala.NOME_A_M), "de perto lê-se o nome")
+		r.calados = func() -> bool: return true
+		confere(not r.com_nome(j.frade.position), "com o título da sala na tela, espera")
+		r.free()
 		await _matar(m.bandos()[0].vivos.duplicate())
 		confere(not s.feita(), "sem abrir nenhum não acaba")
 		for k in 2:

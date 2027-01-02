@@ -7,6 +7,8 @@ const CORPO := 28
 const NOME_A_M := 11.0
 
 var masmorra: Masmorra
+## Há um texto grande na tela? Os nomes esperam que ele saia; o sinal fica.
+var calados := Callable()
 var _tinha := false
 
 
@@ -20,6 +22,10 @@ func _process(_delta: float) -> void:
 	if ha or _tinha:
 		_tinha = ha
 		queue_redraw()
+
+
+func com_nome(onde: Vector3) -> bool:
+	return not (calados.is_valid() and calados.call()) and masmorra.luta.heroi_perto(onde).position.distance_to(onde) <= NOME_A_M
 
 
 func _draw() -> void:
@@ -36,7 +42,7 @@ func _draw() -> void:
 			continue
 		Folhas.no_meio(self, "luta", "halo", c, 92.0, Color(0, 0, 0, 0.95))
 		Folhas.no_meio(self, "luta", r["sinal"], c, 46.0, Atividade.CONVITE)
-		if masmorra.luta.heroi_perto(alto).position.distance_to(r["c"]) > NOME_A_M:
+		if not com_nome(r["c"]):
 			continue
 		var larg := Estilo.titulo().get_string_size(r["nome"], HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 		var o := Vector2(clampf(c.x - larg / 2.0, 8.0, size.x - larg - 8.0), c.y + 24.0 + tam)

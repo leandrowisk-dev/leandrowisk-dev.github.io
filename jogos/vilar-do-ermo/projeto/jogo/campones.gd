@@ -545,7 +545,7 @@ func ver_queda(onde: Vector3) -> void:
 	# sem exército em pé, ninguém tem medo dele; e há quem nunca recue
 	if partida.sem_exercito() or not ficha.get("recua", true) or _mandado > 0.0:
 		return
-	if vaga != Vector3.INF or correndo() or de_costas():
+	if vaga != Vector3.INF or correndo() or de_costas() or guardado:
 		return
 	if parado or not vivo() or _sem_recuo > 0.0 or estado == Estado.ENTRA or global_position.distance_to(onde) > float(_medo["recuar_raio"]):
 		return
@@ -595,6 +595,12 @@ func parar() -> void:
 	direcao = Vector3.ZERO
 	partida.vez.soltar(self)
 	ator.soltar()
+
+
+## Acordado, mas do lado de lá de uma fila por abrir: espera no lugar. Quem ainda tropeçava deixa de tropeçar, senão ninguém lhe acabava o gesto.
+func esperar_a_fila() -> void:
+	parar()
+	estado = Estado.DORME
 
 
 ## O Capataz deles caiu: param e olham, e a ordem dele acaba.
@@ -941,7 +947,7 @@ func _medir_solto(quanto: int) -> int:
 func _deve_tropecar() -> bool:
 	if estado == Estado.INVESTE:  # tiro não para quem já vem
 		return false
-	if estados.parado() or ultimo_com in ["golpe_em_volta", "oficio_de_trevas"]:  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
+	if estados.parado() or ultimo_com in ["golpe_em_volta", "oficio_de_trevas", "fardo"]:  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu; o chão a arder, duas vezes por segundo, prendia-o
 		return false
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
 		return false
@@ -1292,6 +1298,8 @@ func _ao_terminar(acao: String) -> void:
 			bateu_no_ferro.emit()
 		_cercar()
 		return
+	if guardado and parado and estado == Estado.TROPECA:  # quem espera pela fila também leva golpes: o tropeço dele acaba como os outros
+		estado = Estado.DORME
 	if parado or acao not in ["attack", "hit"]:
 		return
 	if _recuar_depois:
