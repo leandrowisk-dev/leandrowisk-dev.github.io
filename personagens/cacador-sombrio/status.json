@@ -20,15 +20,16 @@
     },
     "modelador": {
       "inicio": "2027-01-02T02:04:58+00:00",
-      "estado": "em_andamento",
-      "nota": "Forma em 3D, ainda sem pintura"
+      "estado": "concluido",
+      "nota": "Forma pronta, falta o seu sim",
+      "fim": "2027-01-02T05:57:55+00:00"
     },
     "aprovacao": {
-      "inicio": "2027-01-02T01:52:55+00:00",
-      "estado": "pendente",
-      "nota": "Desenho aprovado: Lua Nova, capuz, capa B"
+      "inicio": "2027-01-02T05:57:55+00:00",
+      "estado": "em_andamento",
+      "nota": "À espera do seu sim para a forma"
     }
   },
-  "atualizado": "2027-01-02T02:04:58+00:00",
+  "atualizado": "2027-01-02T05:57:55+00:00",
   "rodada": 2
 }
